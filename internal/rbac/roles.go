@@ -214,6 +214,14 @@ func (s *Store) UpdateRole(ctx context.Context, r Role) error {
 	}
 	defer tx.Rollback(ctx)
 
+	// Taking rbac:admin out of the last role that grants it to anyone
+	// is refused, as deleting that role is - see changeKeepingAnAdmin,
+	// whose check this repeats inside this function's own transaction.
+	adminsBefore, err := adminCount(ctx, tx)
+	if err != nil {
+		return err
+	}
+
 	tag, err := tx.Exec(ctx, `UPDATE roles SET name = $1 WHERE id = $2`, r.Name, r.ID)
 	if err != nil {
 		return translateError(err)
@@ -246,22 +254,36 @@ func (s *Store) UpdateRole(ctx context.Context, r Role) error {
 		}
 	}
 
+	if adminsBefore > 0 {
+		after, err := adminCount(ctx, tx)
+		if err != nil {
+			return err
+		}
+		if after == 0 {
+			return ErrLastAdmin
+		}
+	}
+
 	if err := tx.Commit(ctx); err != nil {
 		return fmt.Errorf("commit: %w", err)
 	}
 	return nil
 }
 
-// DeleteRole removes the role identified by id.
+// DeleteRole removes the role identified by id. It refuses with
+// ErrLastAdmin when that would leave nobody able to administer users and
+// roles.
 func (s *Store) DeleteRole(ctx context.Context, id int64) error {
-	tag, err := s.pool.Exec(ctx, `DELETE FROM roles WHERE id = $1`, id)
-	if err != nil {
-		return fmt.Errorf("delete role: %w", err)
-	}
-	if tag.RowsAffected() == 0 {
-		return ErrNotFound
-	}
-	return nil
+	return s.changeKeepingAnAdmin(ctx, func(tx pgx.Tx) error {
+		tag, err := tx.Exec(ctx, `DELETE FROM roles WHERE id = $1`, id)
+		if err != nil {
+			return fmt.Errorf("delete role: %w", err)
+		}
+		if tag.RowsAffected() == 0 {
+			return ErrNotFound
+		}
+		return nil
+	})
 }
 
 // AssignRole gives userID the role roleID.
@@ -276,13 +298,15 @@ func (s *Store) AssignRole(ctx context.Context, userID, roleID int64) error {
 	return nil
 }
 
-// UnassignRole removes roleID from userID.
+// UnassignRole removes roleID from userID. It refuses with ErrLastAdmin
+// when that would leave nobody able to administer users and roles.
 func (s *Store) UnassignRole(ctx context.Context, userID, roleID int64) error {
-	_, err := s.pool.Exec(ctx, `DELETE FROM user_roles WHERE user_id = $1 AND role_id = $2`, userID, roleID)
-	if err != nil {
-		return fmt.Errorf("unassign role: %w", err)
-	}
-	return nil
+	return s.changeKeepingAnAdmin(ctx, func(tx pgx.Tx) error {
+		if _, err := tx.Exec(ctx, `DELETE FROM user_roles WHERE user_id = $1 AND role_id = $2`, userID, roleID); err != nil {
+			return fmt.Errorf("unassign role: %w", err)
+		}
+		return nil
+	})
 }
 
 // ViaDirect is the Via value of a role assigned to the user themselves,

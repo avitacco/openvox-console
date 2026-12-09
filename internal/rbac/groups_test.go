@@ -3,7 +3,10 @@ package rbac
 import (
 	"context"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"reflect"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -339,8 +342,77 @@ func TestGroups_TheLastAdministratorCannotBeRemovedThroughAGroup(t *testing.T) {
 	if err := s.RemoveGroupMember(ctx, g.ID, u.ID); err != nil {
 		t.Errorf("removing one of two administrators: %v", err)
 	}
-	// A direct path is unchanged: the guard covers group changes only.
-	if err := s.UnassignRole(ctx, other.ID, admin.ID); err != nil {
-		t.Errorf("unassigning directly: %v", err)
+	// other is now the only administrator, and the direct path is
+	// guarded too: see TestUsersAndRoles_TheLastAdministratorCannotBeRemoved.
+	if err := s.UnassignRole(ctx, other.ID, admin.ID); !errors.Is(err, ErrLastAdmin) {
+		t.Errorf("unassigning the last administrator directly: err = %v, want ErrLastAdmin", err)
+	}
+}
+
+// The same protection holds outside groups: deleting the last
+// administrator, unticking their admin role, deleting that role, or
+// taking rbac:admin out of it are all refused, and leave everything as
+// it was.
+func TestUsersAndRoles_TheLastAdministratorCannotBeRemoved(t *testing.T) {
+	s := NewStore(testdb.ScratchPool(t))
+	ctx := context.Background()
+	admin, err := s.CreateRole(ctx, "only-admin", []string{"rbac:admin", "nodes:read"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	u, err := s.CreateUser(ctx, "only-admin-user", "password-long-enough")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.AssignRole(ctx, u.ID, admin.ID); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := s.DeleteUser(ctx, u.ID); !errors.Is(err, ErrLastAdmin) {
+		t.Errorf("deleting the only administrator: err = %v, want ErrLastAdmin", err)
+	}
+	if err := s.UnassignRole(ctx, u.ID, admin.ID); !errors.Is(err, ErrLastAdmin) {
+		t.Errorf("unticking their admin role: err = %v, want ErrLastAdmin", err)
+	}
+	if err := s.DeleteRole(ctx, admin.ID); !errors.Is(err, ErrLastAdmin) {
+		t.Errorf("deleting the admin role: err = %v, want ErrLastAdmin", err)
+	}
+	stripped := admin
+	stripped.Permissions = []string{"nodes:read"}
+	if err := s.UpdateRole(ctx, stripped); !errors.Is(err, ErrLastAdmin) {
+		t.Errorf("taking rbac:admin out of the role: err = %v, want ErrLastAdmin", err)
+	}
+
+	// Nothing changed.
+	if _, err := s.GetUser(ctx, u.ID); err != nil {
+		t.Errorf("the administrator is gone: %v", err)
+	}
+	got, err := s.GetRole(ctx, admin.ID)
+	if err != nil || !slices.Contains(got.Permissions, "rbac:admin") {
+		t.Errorf("admin role after refusals = %+v, %v", got, err)
+	}
+
+	// With a second administrator, each of these is allowed again.
+	other, err := s.CreateUser(ctx, "second-admin-user", "password-long-enough")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.AssignRole(ctx, other.ID, admin.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.UnassignRole(ctx, u.ID, admin.ID); err != nil {
+		t.Errorf("unticking one of two administrators: %v", err)
+	}
+	if err := s.DeleteUser(ctx, u.ID); err != nil {
+		t.Errorf("deleting a non-administrator: %v", err)
+	}
+}
+
+// A refusal reaches the page as a 409 naming the reason, not a 502.
+func TestWriteStoreError_LastAdminIsAConflict(t *testing.T) {
+	rec := httptest.NewRecorder()
+	writeStoreError(rec, ErrLastAdmin)
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), `"last-admin"`) {
+		t.Errorf("status %d, body %s", rec.Code, rec.Body)
 	}
 }
