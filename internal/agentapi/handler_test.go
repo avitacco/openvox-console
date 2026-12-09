@@ -49,6 +49,13 @@ func (f *fakeStarter) StartPatch(context.Context, orchestrator.PatchRequest) (or
 	f.started.Add(1)
 	return orchestrator.Job{}, nil
 }
+func (f *fakeStarter) CheckPuppetAgentUpgrade(context.Context, orchestrator.PuppetAgentUpgradeRequest) error {
+	return nil
+}
+func (f *fakeStarter) StartPuppetAgentUpgrade(context.Context, orchestrator.PuppetAgentUpgradeRequest) (orchestrator.Job, error) {
+	f.started.Add(1)
+	return orchestrator.Job{}, nil
+}
 func (f *fakeStarter) StartTask(context.Context, orchestrator.TaskRequest) (orchestrator.Job, error) {
 	f.started.Add(1)
 	return orchestrator.Job{}, nil
@@ -245,7 +252,7 @@ func TestProtocol_InitializeAndToolListFollowThePermissions(t *testing.T) {
 	runner := r.token("nodes:read", "orchestrator:read", "orchestrator:run")
 	_, out, _ = r.rpc(runner, `{"jsonrpc":"2.0","id":2,"method":"tools/list"}`)
 	names = strings.Join(toolNames(out), ",")
-	for _, want := range []string{"request_task", "request_puppet_run", "request_plan", "request_patch_run", "request_code_plan", "list_jobs", "get_request"} {
+	for _, want := range []string{"request_task", "request_puppet_run", "request_plan", "request_patch_run", "request_puppet_agent_upgrade", "request_code_plan", "list_jobs", "get_request", "get_puppet_agent_versions"} {
 		if !strings.Contains(names, want) {
 			t.Errorf("a full token is not offered %s (%s)", want, names)
 		}
@@ -287,10 +294,11 @@ func TestChangeTools_StoreARequestAndStartNothing(t *testing.T) {
 	tok := r.token("nodes:read", "orchestrator:read", "orchestrator:run")
 
 	kinds := map[string]string{
-		"request_task":       `{"task":"package::install","targets":["web01"],"params":{"name":"git"}}`,
-		"request_puppet_run": `{"targets":["web01"],"options":{"noop":true}}`,
-		"request_patch_run":  `{"targets":["web01"],"options":{"scope":"security"}}`,
-		"request_plan":       `{"name":"p","targets":["web01"],"steps":[{"kind":"run"}]}`,
+		"request_task":                 `{"task":"package::install","targets":["web01"],"params":{"name":"git"}}`,
+		"request_puppet_run":           `{"targets":["web01"],"options":{"noop":true}}`,
+		"request_patch_run":            `{"targets":["web01"],"options":{"scope":"security"}}`,
+		"request_puppet_agent_upgrade": `{"targets":["web01"],"options":{"dryRun":true,"confirmCollectionChange":true}}`,
+		"request_plan":                 `{"name":"p","targets":["web01"],"steps":[{"kind":"run"}]}`,
 	}
 	var firstID float64
 	for tool, args := range kinds {
@@ -317,7 +325,7 @@ func TestChangeTools_StoreARequestAndStartNothing(t *testing.T) {
 	if _, body := r.call(other, "get_request", fmt.Sprintf(`{"requestId":%d}`, int64(firstID))); !strings.Contains(body, "request not found") {
 		t.Errorf("another token read a request: %s", body)
 	}
-	if _, body := r.call(tok, "list_requests", `{}`); strings.Count(body, "requestId") != 4 {
+	if _, body := r.call(tok, "list_requests", `{}`); strings.Count(body, "requestId") != 5 {
 		t.Errorf("list_requests = %s", body)
 	}
 	// Target choices are exclusive.

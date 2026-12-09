@@ -67,6 +67,10 @@
             <vox-icon slot="icon" name="refresh"></vox-icon>
             <span data-i18n>Patching</span>
           </vox-sidenav-item>
+          <vox-sidenav-item href="/agent-versions.html">
+            <vox-icon slot="icon" name="layers"></vox-icon>
+            <span data-i18n>Agent versions</span>
+          </vox-sidenav-item>
           <vox-sidenav-item href="/vulnerabilities.html" id="nav-vulnerabilities-link" style="display: none">
             <vox-icon slot="icon" name="vulnerability"></vox-icon>
             <span data-i18n>Vulnerabilities</span>
@@ -135,16 +139,16 @@
             <div class="field-grow">
               <vox-select id="environment-choice" label="Environment" data-i18n-attr="label"></vox-select>
               <p class="native-note" data-i18n>Puppet environment matching nodes compile against. Not set means this group doesn't choose one; it takes its parent's.</p>
-              <div class="native-field vox-m-top-sm" hidden>
-                <label for="environment" data-i18n>Environment name</label>
-                <input id="environment" class="native-control" autocomplete="off" spellcheck="false">
-              </div>
               <div id="environment-agent-note" class="vox-m-top-sm" hidden>
                 <vox-alert variant="info" data-i18n>
                   A node in this group runs whatever environment it asks for: the one in its puppet.conf,
                   the one given with --environment, or a console run's Environment option. Anyone who can
                   run Puppet as root on the node can choose any deployed environment.
                 </vox-alert>
+              </div>
+              <div class="native-field vox-m-top-sm" hidden>
+                <label for="environment" data-i18n>Environment name</label>
+                <input id="environment" class="native-control" autocomplete="off" spellcheck="false">
               </div>
             </div>
           </div>

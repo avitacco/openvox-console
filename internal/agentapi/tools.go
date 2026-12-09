@@ -273,6 +273,7 @@ func buildTools() []tool {
 		readTool("get_patch_inventory", "Summarize pending updates across the nodes you may see.", "nodes:read", "/api/v1/patches",
 			param{name: "os", typ: "string", desc: "Only this operating system family."},
 			param{name: "package", typ: "string", desc: "Only nodes with an update for this package."}),
+		readTool("get_puppet_agent_versions", "Show which Puppet agent package each node you may see runs (puppet-agent or openvox-agent, and its version) against the console's target openvox-agent version, with counts.", "nodes:read", "/api/v1/puppet-agents"),
 		readTool("list_groups", "List node groups: their classes, environment and match rule. An environment of agent-specified means nodes the group wins for run whatever environment they ask for.", "classifier:read", "/api/v1/groups"),
 		readTool("get_group", "Show one node group.", "classifier:read", "/api/v1/groups/{id}",
 			param{name: "id", typ: "integer", desc: "The group's id.", required: true, path: true}),
@@ -291,7 +292,7 @@ func buildTools() []tool {
 			param{name: "environment", typ: "string", desc: "The code environment; default production."}),
 		readTool("list_jobs", "List jobs, newest first.", "orchestrator:read", "/api/v1/orchestrator/jobs",
 			withPaging(
-				param{name: "kind", typ: "string", desc: "Only this kind: run, task, plan, patch or codeplan."},
+				param{name: "kind", typ: "string", desc: "Only this kind: run, task, plan, patch, codeplan or puppet_agent_upgrade."},
 				param{name: "status", typ: "string", desc: "Only this status: running, succeeded or failed."},
 				param{name: "target", typ: "string", desc: "Only jobs that ran on a node whose certname contains this text."},
 				param{name: "agent", typ: "boolean", desc: "Only jobs started by approved agent requests."})...),
@@ -347,6 +348,15 @@ func buildTools() []tool {
 				{name: "options", typ: "object", desc: "scope (security, all or packages), packages (a list, with scope packages), reboot, dryRun (true to install nothing), batchSize and stopAfterFailures."},
 			}, targetParams...),
 			run: submit(orchestrator.JobKindPatch),
+		},
+		tool{
+			name:        "request_puppet_agent_upgrade",
+			permission:  "orchestrator:run",
+			description: "Ask to replace puppet-agent with openvox-agent, or upgrade openvox-agent, on nodes, in batches, to the console's target version (see get_puppet_agent_versions). Nodes already at the target are left alone. The approver must hold nodes:manage on every node." + approval,
+			params: append([]param{
+				{name: "options", typ: "object", desc: "dryRun (true to only download and report), batchSize, stopAfterFailures, and confirmCollectionChange (true when nodes would move to another release collection, such as 7 to 8; required then)."},
+			}, targetParams...),
+			run: submit(orchestrator.JobKindPuppetAgentUpgrade),
 		},
 		tool{
 			name:        "request_plan",
@@ -460,7 +470,7 @@ func submit(kind orchestrator.JobKind) func(c *call, args map[string]any) (strin
 				return "", err
 			}
 			in.TimeoutSeconds = int(timeout)
-		case orchestrator.JobKindRun, orchestrator.JobKindPatch:
+		case orchestrator.JobKindRun, orchestrator.JobKindPatch, orchestrator.JobKindPuppetAgentUpgrade:
 			if in.Options, err = argJSON(args, "options"); err != nil {
 				return "", err
 			}

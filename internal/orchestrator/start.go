@@ -97,6 +97,8 @@ type Starter struct {
 	environments EnvironmentLister
 	targets      *TargetResolver
 	patches      *PatchCoordinator
+	puppetAgents *PuppetAgentUpgradeCoordinator
+	enrollments  *EnrollCoordinator
 	agentless    AgentlessLookup
 }
 
@@ -303,6 +305,13 @@ func IsRefusal(err error) bool {
 	var beingPatched *NodesBeingPatchedError
 	var agentless *AgentlessTargetsError
 	var notPermitted *TaskNotPermittedError
+	var collection *CollectionChangeError
+	var notAgentless *NotAgentlessError
+	var untrusted *UntrustedHostKeysError
+	var enrolling *TargetsBeingEnrolledError
+	if errors.Is(err, ErrNoPuppetAgentTarget) || errors.As(err, &collection) || errors.As(err, &notAgentless) || errors.As(err, &untrusted) || errors.As(err, &enrolling) {
+		return true
+	}
 	return errors.As(err, &agentless) || errors.As(err, &patchOptions) || errors.As(err, &beingPatched) || errors.As(err, &scope) || errors.As(err, &target) || errors.As(err, &options) || errors.As(err, &task) || errors.As(err, &plan) || errors.As(err, &notPermitted)
 }
 

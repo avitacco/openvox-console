@@ -1,0 +1,43 @@
+{{define "content" -}}
+    <main class="vox-container vox-p-y-xl">
+      <h1 class="vox-ts-xl vox-m-bottom-sm" data-i18n>Agent versions</h1>
+      <p class="vox-ts-sm vox-color-text-2 vox-m-top-none vox-m-bottom-lg" data-i18n>
+        The Puppet agent package each node runs, as its client reports it, against the version the
+        console upgrades nodes to. An upgrade run replaces puppet-agent with openvox-agent, or
+        upgrades openvox-agent, in batches, keeping each node's certificate and configuration.
+      </p>
+
+      <div id="page-error"></div>
+
+      <section class="vox-m-bottom-lg">
+        <h2 class="vox-ts-lg vox-m-bottom-sm" data-i18n>Target version</h2>
+        <div id="target-current"></div>
+        <div id="target-form" class="vox-display-flex vox-items-end vox-gap-md vox-flex-wrap vox-m-top-sm" style="display: none">
+          <vox-select id="target-collection" label="Collection" data-i18n-attr="label">
+            <option value="8">8</option>
+            <option value="7">7</option>
+          </vox-select>
+          <vox-input id="target-version" label="Version" placeholder="Latest in the collection" data-i18n-attr="label,placeholder"></vox-input>
+          <vox-button id="target-save" variant="brand" data-i18n>Save</vox-button>
+        </div>
+        <div id="target-error"></div>
+      </section>
+
+      <vox-grid min="10rem" class="vox-m-bottom-lg" id="counts"></vox-grid>
+
+      <div class="filters vox-display-flex vox-items-end vox-gap-md vox-flex-wrap vox-m-bottom-md">
+        <vox-select id="state-filter" label="Show" data-i18n-attr="label">
+          <option value="" data-i18n>All</option>
+          <option value="puppet-agent" data-i18n>Runs puppet-agent</option>
+          <option value="other" data-i18n>Other openvox-agent</option>
+          <option value="current" data-i18n>At the target</option>
+          <option value="unknown" data-i18n>Unknown</option>
+        </vox-select>
+        <vox-input id="name-filter" label="Node" placeholder="Filter by name" data-i18n-attr="label,placeholder"></vox-input>
+        <span id="selection-count" class="vox-ts-sm vox-color-text-2"></span>
+        <vox-button id="upgrade-selected" variant="brand" style="display: none" disabled data-i18n>Upgrade selected…</vox-button>
+      </div>
+
+      <div id="nodes"></div>
+    </main>
+{{- end}}

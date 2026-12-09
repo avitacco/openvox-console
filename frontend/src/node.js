@@ -2,6 +2,7 @@ import { fetchJSON, sendJSON, escapeHtml, hasPermission, statusVariant, statusLa
 import { openRunTaskDialog } from './run-task.js';
 import { openRunPuppetDialog } from './run-puppet.js';
 import { openPatchDialog, patchOptionBadges, patchPackagesTable } from './run-patch.js';
+import { stateHTML, packageLabel, openUpgradeDialog } from './puppet-agent.js';
 
 const certname = qs('name');
 const factsEl = document.getElementById('facts');
@@ -643,6 +644,32 @@ async function upgradeAgent(event) {
   agentNotice = '';
 }
 
+// The Puppet agent package (add-openvox-agent-migration): which one the
+// node runs, against the target version, and - with nodes:manage - the
+// action to upgrade it.
+const puppetAgentEl = document.getElementById('puppet-agent-status');
+
+async function loadPuppetAgent() {
+  let state;
+  try {
+    state = await fetchJSON(`/api/v1/nodes/${encodeURIComponent(certname)}/puppet-agent`);
+  } catch {
+    puppetAgentEl.innerHTML = '';
+    return;
+  }
+  const upgradable = (state.state === 'puppet-agent' || state.state === 'other') && !state.newer;
+  const canUpgrade = upgradable && hasPermission('nodes:manage');
+  puppetAgentEl.innerHTML = `
+    <div class="vox-display-flex vox-items-center vox-gap-sm vox-flex-wrap">
+      <strong class="vox-ts-sm">${t('Puppet agent')}</strong>
+      <span class="vox-ts-sm">${escapeHtml(packageLabel(state))}</span>
+      ${stateHTML(state)}
+      <a class="vox-ts-sm" href="/agent-versions.html">${t('Agent versions')}</a>
+      ${canUpgrade ? `<vox-button id="puppet-agent-upgrade" variant="alt" size="sm">${t('Upgrade agent…')}</vox-button>` : ''}
+    </div>`;
+  document.getElementById('puppet-agent-upgrade')?.addEventListener('click', () => openUpgradeDialog([certname]));
+}
+
 statusFilter.addEventListener('change', loadReports);
 
 // Patches (add-patch-inventory): the updates this node's package manager
@@ -849,6 +876,7 @@ if (!certname) {
   loadLastPatchRun();
   loadPackageInventoryToggle();
   loadAgentStatus();
+  loadPuppetAgent();
   // An upgrade finishes on its own, a minute or so after it is asked
   // for; keep the panel honest without a reload.
   setInterval(loadAgentStatus, 30_000);

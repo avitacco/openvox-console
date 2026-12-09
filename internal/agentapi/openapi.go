@@ -32,6 +32,9 @@ var documented = []route{
 	{"GET", "/api/v1/packages", "nodes:read", "Find nodes by installed package", []string{"name"}, ""},
 	{"GET", "/api/v1/packages/catalog", "nodes:read", "Search the package catalogue", []string{"name", "group"}, ""},
 	{"GET", "/api/v1/nodes/{name}/patches", "nodes:read", "Show a node's pending updates", nil, ""},
+	{"GET", "/api/v1/nodes/{name}/puppet-agent", "nodes:read", "Show a node's Puppet agent package against the target version", nil, ""},
+	{"GET", "/api/v1/puppet-agents", "nodes:read", "Count and list nodes by Puppet agent package against the target version", nil, ""},
+	{"GET", "/api/v1/puppet-agents/target", "nodes:read", "Show the target openvox-agent version", nil, ""},
 	{"GET", "/api/v1/patches", "nodes:read", "Summarize pending updates", []string{"os", "package", "group"}, ""},
 	{"GET", "/api/v1/patches/packages", "nodes:read", "Search pending updates by package", []string{"name"}, ""},
 	{"GET", "/api/v1/nodes/{name}/vulnerabilities", "vulnerabilities:read", "List a node's vulnerabilities", nil, ""},
@@ -51,6 +54,8 @@ var documented = []route{
 	{"POST", "/api/v1/orchestrator/tasks", "orchestrator:run", "Run a task on nodes", nil, "task"},
 	{"POST", "/api/v1/orchestrator/plans", "orchestrator:run", "Run an ordered list of steps on nodes", nil, "plan"},
 	{"POST", "/api/v1/orchestrator/patches", "orchestrator:run", "Apply operating system updates to nodes", nil, "patch"},
+	{"POST", "/api/v1/orchestrator/puppet-agent-upgrades", "nodes:manage", "Replace puppet-agent with openvox-agent, or upgrade openvox-agent, on nodes", nil, "puppetAgentUpgrade"},
+	{"POST", "/api/v1/orchestrator/puppet-agent-upgrades/preview", "nodes:manage", "Preview a Puppet agent upgrade run, node by node", nil, "puppetAgentUpgrade"},
 	{"POST", "/api/v1/orchestrator/code-plans", "orchestrator:run", "Run a plan from deployed code", nil, "codeplan"},
 	{"GET", "/api/v1/agent-requests", "agent-requests:read", "List requests made by agents", []string{"status", "limit"}, ""},
 	{"GET", "/api/v1/agent-requests/pending-count", "agent-requests:read", "Count requests awaiting a decision", nil, ""},
@@ -93,7 +98,7 @@ var undocumented = map[string]string{
 // changesLeftOut are prefixes under which only reading is documented: a
 // route there that changes something is configuration the console's own
 // pages make.
-var changesLeftOut = []string{"/api/v1/groups", "/api/v1/nodes", "/api/v1/classes", "/api/v1/vulnerabilities"}
+var changesLeftOut = []string{"/api/v1/groups", "/api/v1/nodes", "/api/v1/classes", "/api/v1/vulnerabilities", "/api/v1/puppet-agents"}
 
 // Undocumented reports why a route is left out of the OpenAPI document, or
 // "" when it is in it. A route that is neither documented nor excluded on
@@ -139,6 +144,10 @@ var bodies = map[string]map[string]any{
 	"patch": obj(map[string]any{
 		"targets": arr("string", "Node certnames."), "query": str("A PQL query."), "group": integer("A node group id."),
 		"options": obj(map[string]any{"scope": str("security, all or packages"), "packages": arr("string", ""), "reboot": boolean(), "dryRun": boolean(), "batchSize": integer(""), "stopAfterFailures": integer("")}, ""),
+	}, ""),
+	"puppetAgentUpgrade": obj(map[string]any{
+		"targets": arr("string", "Node certnames."), "query": str("A PQL query."), "group": integer("A node group id."),
+		"options": obj(map[string]any{"dryRun": boolean(), "batchSize": integer(""), "stopAfterFailures": integer(""), "confirmCollectionChange": boolean()}, "The target version is the console's; see GET /api/v1/puppet-agents/target."),
 	}, ""),
 	"codeplan": obj(map[string]any{
 		"plan": str("The plan's full name."), "environment": str("Code environment; default production."), "parameters": map[string]any{"type": "object"},

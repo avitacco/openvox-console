@@ -68,6 +68,10 @@ type agentStatus struct {
 	Arch            string `json:"arch"`
 	InstallMethod   string `json:"installMethod"`
 	AcceptsUpgrades bool   `json:"acceptsUpgrades"`
+	// PuppetAgent is the package providing the node's Puppet agent.
+	// Absent from a client that predates add-openvox-agent-migration,
+	// which the console reads as unknown.
+	PuppetAgent *puppetAgentPackage `json:"puppetAgent,omitempty"`
 }
 
 // upgradeParams is an agent_upgrade request. Digest and BuildTime name
@@ -253,7 +257,15 @@ func (u *Upgrader) Status(ctx context.Context) []byte {
 		Arch:            u.goarch,
 		InstallMethod:   u.installMethod(ctx),
 		AcceptsUpgrades: u.cfg.AcceptUpgrades,
+		PuppetAgent:     u.puppetAgent(ctx),
 	}})
+}
+
+// puppetAgent reads the Puppet agent package afresh: it changes when
+// the agent is upgraded, which this process outlives.
+func (u *Upgrader) puppetAgent(ctx context.Context) *puppetAgentPackage {
+	pkg := puppetAgentProbe{goos: u.goos, runner: u.runner, lookPath: u.lookPath, puppetBin: u.cfg.PuppetBinPath}.detect(ctx)
+	return &pkg
 }
 
 // Upgrade answers an agent_upgrade request: it downloads the artifact,

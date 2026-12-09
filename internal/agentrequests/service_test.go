@@ -23,14 +23,15 @@ import (
 // fakeStarter checks and starts nothing real. It records what it was asked
 // to start, so a test can say that nothing was started - or exactly what was.
 type fakeStarter struct {
-	mu        sync.Mutex
-	started   []string
-	taskReq   orchestrator.TaskRequest
-	planReq   orchestrator.PlanRequest
-	runReq    orchestrator.RunRequest
-	checkErr  error
-	sensitive map[string]any
-	nextID    atomic.Int64
+	mu         sync.Mutex
+	started    []string
+	taskReq    orchestrator.TaskRequest
+	planReq    orchestrator.PlanRequest
+	runReq     orchestrator.RunRequest
+	upgradeReq orchestrator.PuppetAgentUpgradeRequest
+	checkErr   error
+	sensitive  map[string]any
+	nextID     atomic.Int64
 }
 
 func (f *fakeStarter) Targets() *orchestrator.TargetResolver {
@@ -69,6 +70,13 @@ func (f *fakeStarter) StartRun(_ context.Context, r orchestrator.RunRequest) (or
 }
 func (f *fakeStarter) StartPatch(context.Context, orchestrator.PatchRequest) (orchestrator.Job, error) {
 	return f.start("patch")
+}
+func (f *fakeStarter) CheckPuppetAgentUpgrade(context.Context, orchestrator.PuppetAgentUpgradeRequest) error {
+	return f.checkErr
+}
+func (f *fakeStarter) StartPuppetAgentUpgrade(_ context.Context, r orchestrator.PuppetAgentUpgradeRequest) (orchestrator.Job, error) {
+	f.upgradeReq = r
+	return f.start("puppet_agent_upgrade")
 }
 func (f *fakeStarter) StartTask(_ context.Context, r orchestrator.TaskRequest) (orchestrator.Job, error) {
 	f.taskReq = r
@@ -125,7 +133,7 @@ func newEnv(t *testing.T, withSealer bool) *env {
 	nodeA, nodeB := name+"-a", name+"-b"
 	e.scope = nodescope.Of(nodeA, nodeB)
 	e.caller = Caller{TokenID: tokenID, TokenName: name, Scope: e.scope, Tasks: taskscope.Unrestricted()}
-	e.approver = Approver{Name: "alice", Scope: nodescope.Everything(), Tasks: taskscope.Unrestricted()}
+	e.approver = Approver{Name: "alice", Scope: nodescope.Everything(), Tasks: taskscope.Unrestricted(), Manage: nodescope.Everything()}
 	authority := func(_ context.Context, id int64) (Authorization, error) {
 		if !e.tokenOK.Load() {
 			return Authorization{}, ErrTokenGone
@@ -426,5 +434,46 @@ func TestPlansAndCodePlans(t *testing.T) {
 	}
 	if e.plans.started == nil || e.plans.started.Parameters["token"] != "s3cret" || e.plans.started.Start.Agent == nil {
 		t.Errorf("code plan start = %+v", e.plans.started)
+	}
+}
+
+func TestPuppetAgentUpgradeRequests_NeedAnApproverWhoMayManageTheNodes(t *testing.T) {
+	ctx := context.Background()
+	e := newEnv(t, true)
+	nodes := e.scope.Certnames()
+	in := Input{Kind: orchestrator.JobKindPuppetAgentUpgrade, Target: orchestrator.Target{Nodes: nodes},
+		Options: json.RawMessage(`{"confirmCollectionChange":true,"batchSize":5}`)}
+	req, err := e.svc.Submit(ctx, e.caller, in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if req.Kind != "puppet_agent_upgrade" || !strings.Contains(req.Summary, "Puppet agent upgrade") || len(e.starter.started) != 0 {
+		t.Fatalf("submitted %+v, started %v", req, e.starter.started)
+	}
+
+	// Running things on the nodes is not enough: upgrading needs nodes:manage.
+	runner := e.approver
+	runner.Manage = nodescope.Scope{}
+	if _, err := e.svc.Approve(ctx, req.ID, runner, ""); err == nil || !strings.Contains(err.Error(), "nodes:manage") || len(e.starter.started) != 0 {
+		t.Fatalf("approver without nodes:manage = %v, started %v", err, e.starter.started)
+	}
+	partly := e.approver
+	partly.Manage = nodescope.Of(nodes[0])
+	if _, err := e.svc.Approve(ctx, req.ID, partly, ""); err == nil || len(e.starter.started) != 0 {
+		t.Fatalf("approver managing only some nodes = %v", err)
+	}
+
+	done, err := e.svc.Approve(ctx, req.ID, e.approver, "")
+	if err != nil || done.Status != StatusApproved {
+		t.Fatalf("approval = %v %+v", err, done)
+	}
+	got := e.starter.upgradeReq
+	var opts struct {
+		Confirm   bool `json:"confirmCollectionChange"`
+		BatchSize int  `json:"batchSize"`
+	}
+	_ = json.Unmarshal(got.Options, &opts)
+	if !opts.Confirm || opts.BatchSize != 5 || got.Agent == nil || len(got.Target.Nodes) != 2 {
+		t.Errorf("started %+v", got)
 	}
 }

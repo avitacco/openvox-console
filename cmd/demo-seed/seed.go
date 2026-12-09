@@ -29,6 +29,7 @@ func seed(ctx context.Context, opts options) error {
 		stage{name: "job history (fabricated, via the orchestrator's own store)", run: seedJobs},
 		stage{name: "vulnerability findings (via the engine's own apply path)", run: seedVulnerabilities},
 		stage{name: "pending updates (via the patch inventory's own store)", run: seedPatches},
+		stage{name: "Puppet agent packages (via the agent package store)", run: seedPuppetAgents},
 		stage{name: "AI agent tokens and requests", run: seedAgentAccess},
 	)
 

@@ -3,7 +3,6 @@ package orchestrator
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"sort"
 
@@ -15,15 +14,22 @@ import (
 // will be patched in. Nodes are batched in certname order, so a run is
 // repeatable. Its heartbeat starts now.
 func (s *Store) CreatePatchJob(ctx context.Context, options PatchOptions, targets []string, triggeredBy string, origin JobOrigin) (Job, error) {
-	if len(targets) == 0 {
-		return Job{}, errors.New("create patch job: at least one target is required")
-	}
-	if options.BatchSize < 1 {
-		return Job{}, errors.New("create patch job: batch size must be at least 1")
-	}
 	params, err := json.Marshal(options)
 	if err != nil {
 		return Job{}, fmt.Errorf("encode patch options: %w", err)
+	}
+	return s.createBatchedJob(ctx, JobKindPatch, params, options.BatchSize, targets, triggeredBy, origin)
+}
+
+// createBatchedJob records a batched job - a patch, Puppet agent upgrade
+// or enroll run - refusing nodes already in a run that conflicts: a
+// patch or upgrade run for the first two, an enroll job for the last.
+func (s *Store) createBatchedJob(ctx context.Context, kind JobKind, params json.RawMessage, batchSize int, targets []string, triggeredBy string, origin JobOrigin) (Job, error) {
+	if len(targets) == 0 {
+		return Job{}, fmt.Errorf("create %s job: at least one target is required", kind)
+	}
+	if batchSize < 1 {
+		return Job{}, fmt.Errorf("create %s job: batch size must be at least 1", kind)
 	}
 	sorted := append([]string(nil), targets...)
 	sort.Strings(sorted)
@@ -39,16 +45,16 @@ func (s *Store) CreatePatchJob(ctx context.Context, options PatchOptions, target
 	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock($1)`, patchStartLock); err != nil {
 		return Job{}, fmt.Errorf("lock patch start: %w", err)
 	}
-	busy, err := nodesBeingPatched(ctx, tx, sorted)
-	if err != nil {
+	if kind == JobKindEnroll {
+		if err := refuseTargetsBeingEnrolled(ctx, tx, sorted); err != nil {
+			return Job{}, err
+		}
+	} else if err := refuseBusyNodes(ctx, tx, sorted); err != nil {
 		return Job{}, err
-	}
-	if len(busy) > 0 {
-		return Job{}, &NodesBeingPatchedError{Nodes: busy}
 	}
 
 	at := s.now()
-	id, err := insertJobRow(ctx, tx, at, JobKindPatch, "", "", "", params, StatusRunning, triggeredBy, nil, nil)
+	id, err := insertJobRow(ctx, tx, at, kind, "", "", "", params, StatusRunning, triggeredBy, nil, nil)
 	if err != nil {
 		return Job{}, err
 	}
@@ -58,7 +64,7 @@ func (s *Store) CreatePatchJob(ctx context.Context, options PatchOptions, target
 	for i, certname := range sorted {
 		if _, err := tx.Exec(ctx,
 			`INSERT INTO job_targets (job_id, certname, status, batch) VALUES ($1, $2, $3, $4)`,
-			id, certname, StatusPending, i/options.BatchSize+1); err != nil {
+			id, certname, StatusPending, i/batchSize+1); err != nil {
 			return Job{}, fmt.Errorf("create patch target %q: %w", certname, err)
 		}
 	}
@@ -129,23 +135,57 @@ type querier interface {
 }
 
 // NodesBeingPatched returns those of certnames that are a pending or
-// running target of a running patch job.
+// running target of a running patch or Puppet agent upgrade run: both
+// use the node's package manager, so a node is in at most one at a time.
 func (s *Store) NodesBeingPatched(ctx context.Context, certnames []string) ([]string, error) {
-	return nodesBeingPatched(ctx, s.pool, certnames)
+	patching, upgrading, err := nodesInPackageRuns(ctx, s.pool, certnames)
+	if err != nil {
+		return nil, err
+	}
+	all := append(patching, upgrading...)
+	sort.Strings(all)
+	return all, nil
 }
 
-func nodesBeingPatched(ctx context.Context, q querier, certnames []string) ([]string, error) {
+// refuseBusyNodes is the refusal for a new patch or upgrade run naming
+// a node already in one.
+func refuseBusyNodes(ctx context.Context, q querier, certnames []string) error {
+	patching, upgrading, err := nodesInPackageRuns(ctx, q, certnames)
+	if err != nil {
+		return err
+	}
+	if len(patching) > 0 || len(upgrading) > 0 {
+		return &NodesBeingPatchedError{Nodes: patching, Upgrading: upgrading}
+	}
+	return nil
+}
+
+// nodesInPackageRuns returns those of certnames that are a pending or
+// running target of a running patch run, and of a running Puppet agent
+// upgrade run.
+func nodesInPackageRuns(ctx context.Context, q querier, certnames []string) (patching, upgrading []string, err error) {
 	rows, err := q.Query(ctx,
-		`SELECT DISTINCT t.certname FROM job_targets t JOIN jobs j ON j.id = t.job_id
-		 WHERE j.kind = 'patch' AND j.status = $1 AND t.status IN ($2, $3) AND t.certname = ANY($4)
+		`SELECT DISTINCT t.certname, j.kind FROM job_targets t JOIN jobs j ON j.id = t.job_id
+		 WHERE j.kind IN ($5, $6) AND j.status = $1 AND t.status IN ($2, $3) AND t.certname = ANY($4)
 		 ORDER BY t.certname`,
-		StatusRunning, StatusPending, StatusRunning, certnames)
+		StatusRunning, StatusPending, StatusRunning, certnames, string(JobKindPatch), string(JobKindPuppetAgentUpgrade))
 	if err != nil {
-		return nil, fmt.Errorf("find nodes being patched: %w", err)
+		return nil, nil, fmt.Errorf("find nodes being patched: %w", err)
 	}
-	names, err := pgx.CollectRows(rows, pgx.RowTo[string])
-	if err != nil {
-		return nil, fmt.Errorf("find nodes being patched: %w", err)
+	defer rows.Close()
+	for rows.Next() {
+		var certname, kind string
+		if err := rows.Scan(&certname, &kind); err != nil {
+			return nil, nil, fmt.Errorf("find nodes being patched: %w", err)
+		}
+		if kind == string(JobKindPatch) {
+			patching = append(patching, certname)
+		} else {
+			upgrading = append(upgrading, certname)
+		}
 	}
-	return names, nil
+	if err := rows.Err(); err != nil {
+		return nil, nil, fmt.Errorf("find nodes being patched: %w", err)
+	}
+	return patching, upgrading, nil
 }

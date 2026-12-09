@@ -230,5 +230,5 @@ func (c *Client) dispatch(ctx context.Context, msg *nats.Msg) {
 // the handler reports what is wrong with it.
 func answeredWhileBusy(payload []byte) bool {
 	var req requestData
-	return json.Unmarshal(payload, &req) == nil && (req.Action == actionAgentStatus || req.Action == actionPatchStatus)
+	return json.Unmarshal(payload, &req) == nil && (req.Action == actionAgentStatus || req.Action == actionPatchStatus || req.Action == actionPuppetAgentUpgradeStatus)
 }

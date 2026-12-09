@@ -2,7 +2,8 @@
 // reaches over SSH instead of a node agent. Logins are write-only: this
 // page can set or replace a key or password, never read one back.
 
-import { fetchJSON, sendJSON, escapeHtml, hasPermission, confirmDialog, withLoading, t, formatDateTime } from './app.js';
+import { fetchJSON, sendJSON, escapeHtml, hasPermission, confirmDialog, withLoading, t, tn, formatDateTime } from './app.js';
+import { openEnrollDialog } from './puppet-agent.js';
 
 const targetsEl = document.getElementById('targets');
 const pageError = document.getElementById('page-error');
@@ -14,6 +15,12 @@ const addCredential = document.getElementById('add-credential');
 
 const canManage = hasPermission('agentless:manage');
 const canCheck = hasPermission('orchestrator:run');
+// Enrolling installs the agent on a target and then deletes it, so it
+// takes both (add-openvox-agent-migration).
+const canEnroll = canManage && hasPermission('nodes:manage');
+const enrollButton = document.getElementById('enroll-selected');
+const enrollCount = document.getElementById('enroll-count');
+const chosen = new Set();
 
 let targets = [];
 let credentials = [];
@@ -79,8 +86,16 @@ function renderTargets() {
       </vox-empty-state>`;
     return;
   }
+  for (const name of chosen) if (!targets.some((x) => x.name === name)) chosen.delete(name);
+  const trusted = (x) => Boolean(x.hostKey.pinned) && !x.hostKey.changed;
+  const pick = (x) => {
+    if (!canEnroll) return '';
+    const title = trusted(x) ? '' : ` title="${escapeHtml(t('Trust its host key before enrolling it.'))}" disabled`;
+    return `<td><vox-checkbox data-enroll="${escapeHtml(x.name)}"${chosen.has(x.name) ? ' checked' : ''}${title}></vox-checkbox></td>`;
+  };
   const rows = targets.map((x) => `
     <tr>
+      ${pick(x)}
       <th scope="row">${escapeHtml(x.name)}</th>
       <td>${escapeHtml(x.address)}:${x.port}</td>
       <td>${loginCell(x)}</td>
@@ -92,6 +107,7 @@ function renderTargets() {
     <div class="vox-table-wrap">
       <table class="vox-table vox-table--striped">
         <thead><tr>
+          ${canEnroll ? `<th scope="col"><span class="vox-sr-only">${escapeHtml(t('Enroll'))}</span></th>` : ''}
           <th scope="col">${t('Name')}</th><th scope="col">${t('Address')}</th><th scope="col">${t('Login')}</th>
           <th scope="col">${t('Host key')}</th><th scope="col">${t('Last check')}</th><th scope="col"></th>
         </tr></thead>
@@ -103,7 +119,22 @@ function renderTargets() {
   targetsEl.querySelectorAll('[data-key]').forEach((b) => b.addEventListener('click', () => reviewKey(byId(b.dataset.key))));
   targetsEl.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => openTargetDialog(byId(b.dataset.edit))));
   targetsEl.querySelectorAll('[data-delete]').forEach((b) => b.addEventListener('click', () => removeTarget(byId(b.dataset.delete))));
+  targetsEl.querySelectorAll('vox-checkbox[data-enroll]').forEach((el) => el.addEventListener('change', () => {
+    if (el.checked) chosen.add(el.dataset.enroll);
+    else chosen.delete(el.dataset.enroll);
+    renderEnrollSelection();
+  }));
+  renderEnrollSelection();
 }
+
+function renderEnrollSelection() {
+  if (!canEnroll) return;
+  enrollButton.style.display = '';
+  enrollButton.disabled = chosen.size === 0;
+  enrollCount.textContent = chosen.size ? tn('{count} target selected', '{count} targets selected', chosen.size) : '';
+}
+
+enrollButton?.addEventListener('click', () => openEnrollDialog([...chosen].sort()));
 
 function renderCredentials() {
   if (!credentialsReadable) {

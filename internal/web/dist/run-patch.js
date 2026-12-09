@@ -38,7 +38,8 @@ export function patchOptionBadges(options) {
  * has got.
  */
 export function patchProgressHTML(job) {
-  const o = job.patchOptions;
+  // Upgrade runs and enroll jobs are batched the same way.
+  const o = job.patchOptions || job.puppetAgentUpgradeOptions || job.enrollOptions;
   if (!o) return '';
   const batches = new Set((job.targets || []).map((x) => x.batch || 1));
   const done = (job.targets || []).filter((x) => x.status === 'succeeded' || x.status === 'failed').length;

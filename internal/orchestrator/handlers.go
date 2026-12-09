@@ -38,6 +38,11 @@ type Handlers struct {
 	// taskScope says which tasks the caller may run, from their roles or
 	// token: see SetTaskScope.
 	taskScope taskscope.Func
+	// enrollScope is a caller's agentless:manage scope, for enrolling.
+	enrollScope nodescope.Func
+	// enrollServer is the node-facing Puppet server enrolled targets are
+	// pointed at.
+	enrollServer string
 
 	// recordAudit writes audit events for what these handlers refuse -
 	// see SetAuditWrite. Optional.
@@ -64,6 +69,29 @@ func (h *Handlers) SetTargetSources(query QueryFunc, group GroupLookup) {
 // SetPatches lets patch runs be started. Without it a patch request is
 // refused as unavailable.
 func (h *Handlers) SetPatches(c *PatchCoordinator) { h.starter.patches = c }
+
+// SetEnrollments gives the handlers the coordinator enroll jobs are
+// followed by, and how to work out a caller's agentless:manage scope
+// (StartRequest's scope is their nodes:manage). Without them enrolling
+// is refused.
+func (h *Handlers) SetEnrollments(c *EnrollCoordinator, manage nodescope.Func, puppetServer string) {
+	h.starter.enrollments = c
+	h.enrollScope = manage
+	h.enrollServer = puppetServer
+}
+
+// enrollServer answers which Puppet server enrolled targets are pointed
+// at, for the dialog to name. Empty when none is configured, in which
+// case enrolling fails on every target.
+func (h *Handlers) enrollServerInfo(w http.ResponseWriter, _ *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]any{"puppetServer": h.enrollServer, "available": h.starter.enrollments != nil})
+}
+
+// SetPuppetAgentUpgrades gives the handlers the coordinator Puppet agent
+// upgrade runs are followed by. Without one they are refused.
+func (h *Handlers) SetPuppetAgentUpgrades(c *PuppetAgentUpgradeCoordinator) {
+	h.starter.puppetAgents = c
+}
 
 // SetScope limits each caller to the nodes in their node group scope -
 // see internal/nodescope. Without it every caller is fleet-wide.
@@ -109,6 +137,14 @@ func (h *Handlers) Register(mux *http.ServeMux, authorize func(permission string
 	mux.HandleFunc("POST /api/v1/orchestrator/patches", authorize("orchestrator:run", h.triggerPatch))
 	mux.HandleFunc("POST /api/v1/orchestrator/targets/resolve", authorize("orchestrator:run", h.resolveTargets))
 	mux.HandleFunc("POST /api/v1/orchestrator/plans", authorize("orchestrator:run", h.triggerPlan))
+	// Upgrading the Puppet agent installs software, so it takes
+	// nodes:manage, as upgrading a node's client does.
+	mux.HandleFunc("POST /api/v1/orchestrator/puppet-agent-upgrades", authorize("nodes:manage", h.triggerPuppetAgentUpgrade))
+	mux.HandleFunc("POST /api/v1/orchestrator/puppet-agent-upgrades/preview", authorize("nodes:manage", h.previewPuppetAgentUpgrade))
+	// Enrolling installs software on agentless targets and then removes
+	// them, so it takes nodes:manage and agentless:manage both.
+	mux.HandleFunc("POST /api/v1/agentless/enrollments", authorize("nodes:manage", h.triggerEnroll))
+	mux.HandleFunc("GET /api/v1/agentless/enrollments/server", authorize("nodes:manage", h.enrollServerInfo))
 	mux.HandleFunc("GET /api/v1/orchestrator/jobs", authorize("orchestrator:read", h.listJobs))
 	mux.HandleFunc("GET /api/v1/orchestrator/jobs/{id}", authorize("orchestrator:read", h.getJob))
 }
@@ -186,7 +222,21 @@ func refusalResponse(err error) (int, map[string]any) {
 	var patchOptions *InvalidPatchOptionsError
 	var beingPatched *NodesBeingPatchedError
 	var agentless *AgentlessTargetsError
+	var collection *CollectionChangeError
+	var notAgentless *NotAgentlessError
+	var untrusted *UntrustedHostKeysError
+	var enrolling *TargetsBeingEnrolledError
 	switch {
+	case errors.As(err, &notAgentless):
+		return http.StatusBadRequest, map[string]any{"error": err.Error(), "nodes": notAgentless.Names}
+	case errors.As(err, &untrusted):
+		return http.StatusBadRequest, map[string]any{"error": err.Error(), "nodes": untrusted.Targets, "reason": "untrusted-host-key"}
+	case errors.As(err, &enrolling):
+		return http.StatusConflict, map[string]any{"error": err.Error(), "nodes": enrolling.Targets}
+	case errors.Is(err, ErrNoPuppetAgentTarget):
+		return http.StatusConflict, map[string]any{"error": err.Error(), "reason": "no-target"}
+	case errors.As(err, &collection):
+		return http.StatusConflict, map[string]any{"error": err.Error(), "field": "confirmCollectionChange", "nodes": collection.Nodes}
 	case errors.As(err, &agentless):
 		return http.StatusBadRequest, map[string]any{"error": err.Error(), "agentless": agentless.Targets}
 	case errors.As(err, &patchOptions):
@@ -196,7 +246,7 @@ func refusalResponse(err error) (int, map[string]any) {
 		}
 		return http.StatusBadRequest, body
 	case errors.As(err, &beingPatched):
-		return http.StatusConflict, map[string]any{"error": err.Error(), "nodes": beingPatched.Nodes}
+		return http.StatusConflict, map[string]any{"error": err.Error(), "nodes": beingPatched.AllNodes()}
 	case errors.As(err, &notPermitted):
 		// Before the out-of-scope case: a plan step can wrap either, and
 		// the task is what the caller needs to be told.
@@ -271,6 +321,83 @@ func (h *Handlers) triggerPatch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, job)
+}
+
+type triggerEnrollRequest struct {
+	targetFields
+	Options json.RawMessage `json:"options,omitempty"`
+}
+
+func (h *Handlers) triggerEnroll(w http.ResponseWriter, r *http.Request) {
+	var req triggerEnrollRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, errors.New("invalid request body"))
+		return
+	}
+	start, ok := h.startRequest(w, r, req.target())
+	if !ok {
+		return
+	}
+	manage := nodescope.Scope{}
+	if h.enrollScope != nil {
+		var err error
+		if manage, err = h.enrollScope(r); err != nil {
+			writeError(w, http.StatusBadGateway, errors.New("could not determine which agentless targets you may manage: "+err.Error()))
+			return
+		}
+	}
+	job, err := h.starter.StartEnroll(r.Context(), EnrollRequest{StartRequest: start, Manage: manage, Options: req.Options})
+	if err != nil {
+		h.writeStartError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, job)
+}
+
+type triggerPuppetAgentUpgradeRequest struct {
+	targetFields
+	Options json.RawMessage `json:"options,omitempty"`
+}
+
+func (h *Handlers) puppetAgentUpgradeRequest(w http.ResponseWriter, r *http.Request) (PuppetAgentUpgradeRequest, bool) {
+	var req triggerPuppetAgentUpgradeRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, errors.New("invalid request body"))
+		return PuppetAgentUpgradeRequest{}, false
+	}
+	start, ok := h.startRequest(w, r, req.target())
+	if !ok {
+		return PuppetAgentUpgradeRequest{}, false
+	}
+	return PuppetAgentUpgradeRequest{StartRequest: start, Options: req.Options}, true
+}
+
+func (h *Handlers) triggerPuppetAgentUpgrade(w http.ResponseWriter, r *http.Request) {
+	req, ok := h.puppetAgentUpgradeRequest(w, r)
+	if !ok {
+		return
+	}
+	job, err := h.starter.StartPuppetAgentUpgrade(r.Context(), req)
+	if err != nil {
+		h.writeStartError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, job)
+}
+
+// previewPuppetAgentUpgrade is the run dialog's preview: each node
+// against the target, or the refusal the run would get. Nothing starts.
+func (h *Handlers) previewPuppetAgentUpgrade(w http.ResponseWriter, r *http.Request) {
+	req, ok := h.puppetAgentUpgradeRequest(w, r)
+	if !ok {
+		return
+	}
+	preview, err := h.starter.PreviewPuppetAgentUpgrade(r.Context(), req)
+	if err != nil {
+		h.writeStartError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, preview)
 }
 
 type triggerTaskRequest struct {
@@ -410,10 +537,10 @@ func (h *Handlers) listJobs(w http.ResponseWriter, r *http.Request) {
 	}
 	if kind := r.URL.Query().Get("kind"); kind != "" {
 		switch JobKind(kind) {
-		case JobKindRun, JobKindTask, JobKindPlan, JobKindPatch, JobKindCodePlan:
+		case JobKindRun, JobKindTask, JobKindPlan, JobKindPatch, JobKindCodePlan, JobKindPuppetAgentUpgrade, JobKindEnroll:
 			filter.Kind = kind
 		default:
-			writeError(w, http.StatusBadRequest, fmt.Errorf("invalid kind %q: must be %q, %q, %q, %q or %q", kind, JobKindRun, JobKindTask, JobKindPlan, JobKindPatch, JobKindCodePlan))
+			writeError(w, http.StatusBadRequest, fmt.Errorf("invalid kind %q: must be %q, %q, %q, %q, %q, %q or %q", kind, JobKindRun, JobKindTask, JobKindPlan, JobKindPatch, JobKindCodePlan, JobKindPuppetAgentUpgrade, JobKindEnroll))
 			return
 		}
 	}

@@ -56,6 +56,28 @@ On Windows, run PowerShell as Administrator.
 > the Linux script has. Report anything that does not go as described
 > here.
 
+### A node that already has an agent
+
+On a node that already runs a Puppet agent with a certificate, such as
+one enrolled with Puppet Enterprise, the script keeps both: it installs
+neither an agent nor a new certificate, only the node agent. The node
+stays pointed at the Puppet server it had.
+
+To point it at this console's Puppet server instead, add
+`switch_server` (Linux only):
+
+```sh
+curl -fsSL 'https://console.example.com/packages/install.sh?switch_server' | sudo bash
+```
+
+The script then sets `server` in the `[main]` section of `puppet.conf`
+to `CONSOLE_PUPPET_SERVER_PUBLIC_ADDR`, which must be set, and removes
+`server` from `[agent]` and `server_list` and `ca_server` from both
+sections, so that nothing overrides it. The certificate is kept, so openvoxserver has to trust the
+CA that issued it; see [Move nodes off Puppet Enterprise](migrate-from-pe.html).
+The console's **Enroll** action on [agentless targets](agentless.html)
+does the same over SSH, for many nodes at once.
+
 ## Sign the node's certificate
 
 If the CA signs requests automatically, the script finishes on its own.

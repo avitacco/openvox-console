@@ -70,6 +70,12 @@ type wireResponse struct {
 			Arch            string `json:"arch"`
 			InstallMethod   string `json:"installMethod"`
 			AcceptsUpgrades bool   `json:"acceptsUpgrades"`
+			PuppetAgent     *struct {
+				Name       string `json:"name"`
+				Version    string `json:"version"`
+				Collection int    `json:"collection"`
+				Reason     string `json:"reason"`
+			} `json:"puppetAgent,omitempty"`
 		} `json:"agent,omitempty"`
 		Upgrade *struct {
 			Started bool `json:"started"`
@@ -129,6 +135,7 @@ type Coordinator struct {
 	// connected lists the nodes connected to this instance. Nil on an
 	// instance with no node listener, which then sweeps nothing.
 	connected func() []string
+	onStatus  func(ctx context.Context, certname string, status *Status)
 	baseURL   string
 	auto      bool
 	logger    *slog.Logger
@@ -182,6 +189,10 @@ type Config struct {
 	Logger      *slog.Logger
 	// Now is the clock; nil means time.Now.
 	Now func() time.Time
+	// OnStatus, when set, is told each status recorded: nil for a
+	// client that cannot report its build. internal/agentpackage records
+	// the node's Puppet agent package from it.
+	OnStatus func(ctx context.Context, certname string, status *Status)
 }
 
 // NewCoordinator builds a Coordinator. Call Start to begin working.
@@ -199,6 +210,7 @@ func NewCoordinator(cfg Config) *Coordinator {
 		transport:     cfg.Transport,
 		catalog:       cfg.Catalog,
 		connected:     cfg.Connected,
+		onStatus:      cfg.OnStatus,
 		baseURL:       strings.TrimRight(cfg.BaseURL, "/"),
 		auto:          cfg.AutoUpgrade,
 		logger:        logger,
@@ -348,6 +360,9 @@ func (c *Coordinator) pollStatus(ctx context.Context, certname string) (recorded
 		c.logger.Warn("could not record a node's client build", "certname", certname, "error", err)
 		return false, false
 	}
+	if c.onStatus != nil {
+		c.onStatus(ctx, certname, status)
+	}
 	return true, false
 }
 
@@ -416,6 +431,9 @@ func (c *Coordinator) askStatus(ctx context.Context, certname string) (*Status, 
 	status := &Status{
 		Digest: a.Digest, Version: a.Version, OS: a.OS, Arch: a.Arch,
 		InstallMethod: a.InstallMethod, AcceptsUpgrades: a.AcceptsUpgrades,
+	}
+	if p := a.PuppetAgent; p != nil {
+		status.PuppetAgent = &PuppetAgent{Name: p.Name, Version: p.Version, Collection: p.Collection, Reason: p.Reason}
 	}
 	if a.BuildTime != "" {
 		if t, err := time.Parse(time.RFC3339, a.BuildTime); err == nil {

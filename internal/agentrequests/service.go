@@ -38,6 +38,8 @@ type Starter interface {
 	StartTask(ctx context.Context, req orchestrator.TaskRequest) (orchestrator.Job, error)
 	StartPlan(ctx context.Context, req orchestrator.PlanRequest) (orchestrator.Job, error)
 	StartPatch(ctx context.Context, req orchestrator.PatchRequest) (orchestrator.Job, error)
+	CheckPuppetAgentUpgrade(ctx context.Context, req orchestrator.PuppetAgentUpgradeRequest) error
+	StartPuppetAgentUpgrade(ctx context.Context, req orchestrator.PuppetAgentUpgradeRequest) (orchestrator.Job, error)
 	Targets() *orchestrator.TargetResolver
 }
 
@@ -80,6 +82,10 @@ type Approver struct {
 	Name  string
 	Scope nodescope.Scope
 	Tasks taskscope.Scope
+	// Manage is where the approver holds nodes:manage: a Puppet agent
+	// upgrade installs software, which a person approves only on nodes
+	// they could upgrade themselves. The zero value covers no node.
+	Manage nodescope.Scope
 }
 
 // Input is a request as an agent writes it. Kind decides which of the other
@@ -94,7 +100,7 @@ type Input struct {
 	Params         json.RawMessage `json:"params,omitempty"`
 	TimeoutSeconds int             `json:"timeoutSeconds,omitempty"`
 
-	// Run and patch requests.
+	// Run, patch and Puppet agent upgrade requests.
 	Options json.RawMessage `json:"options,omitempty"`
 
 	// Plan requests.
@@ -272,6 +278,12 @@ func (s *Service) Submit(ctx context.Context, caller Caller, in Input) (Request,
 			}
 			b.Options = in.Options
 			summary = "a patch run"
+		case orchestrator.JobKindPuppetAgentUpgrade:
+			if err := s.starter.CheckPuppetAgentUpgrade(ctx, orchestrator.PuppetAgentUpgradeRequest{StartRequest: start, Options: in.Options}); err != nil {
+				return Request{}, err
+			}
+			b.Options = in.Options
+			summary = "a Puppet agent upgrade run"
 		case orchestrator.JobKindTask:
 			check, err := s.starter.CheckTask(ctx, orchestrator.TaskRequest{StartRequest: start, Task: in.Task, Environment: in.Environment, Params: in.Params, TimeoutSeconds: in.TimeoutSeconds})
 			if err != nil {
@@ -441,6 +453,11 @@ func (a Approver) covers(req Request, b body, agent Authorization) error {
 	if outside := a.Scope.Outside(req.Targets); len(outside) > 0 {
 		return &Refusal{Reason: fmt.Sprintf("you may not run things on %s, so you cannot approve this request", strings.Join(firstN(outside, 5), ", "))}
 	}
+	if req.Kind == string(orchestrator.JobKindPuppetAgentUpgrade) {
+		if outside := a.Manage.Outside(req.Targets); len(outside) > 0 {
+			return &Refusal{Reason: fmt.Sprintf("upgrading the Puppet agent needs nodes:manage, which you do not hold on %s, so you cannot approve this request", strings.Join(firstN(outside, 5), ", "))}
+		}
+	}
 	var tasks []string
 	switch req.Kind {
 	case string(orchestrator.JobKindTask):
@@ -483,6 +500,8 @@ func (s *Service) start(ctx context.Context, req Request, b body, auth Authoriza
 		return s.starter.StartRun(ctx, orchestrator.RunRequest{StartRequest: startReq, Options: b.Options})
 	case orchestrator.JobKindPatch:
 		return s.starter.StartPatch(ctx, orchestrator.PatchRequest{StartRequest: startReq, Options: b.Options})
+	case orchestrator.JobKindPuppetAgentUpgrade:
+		return s.starter.StartPuppetAgentUpgrade(ctx, orchestrator.PuppetAgentUpgradeRequest{StartRequest: startReq, Options: b.Options})
 	case orchestrator.JobKindTask:
 		params, err := mergeParams(b.Params, sensitive.Params)
 		if err != nil {

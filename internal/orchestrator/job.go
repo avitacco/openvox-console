@@ -21,6 +21,10 @@ const (
 	JobKindPlan JobKind = "plan"
 	// JobKindPatch applies pending updates in batches (see patch.go).
 	JobKindPatch JobKind = "patch"
+	// JobKindPuppetAgentUpgrade replaces puppet-agent with
+	// openvox-agent, or upgrades openvox-agent, in batches
+	// (puppetagentupgrade.go). It shares the patch runs' batch runner.
+	JobKindPuppetAgentUpgrade JobKind = "puppet_agent_upgrade"
 	// JobKindCodePlan is the run of a plan from environment code; its task
 	// steps are child jobs (see codeplanstore.go).
 	JobKindCodePlan JobKind = "codeplan"
@@ -59,6 +63,11 @@ type Job struct {
 	RunOptions *RunOptions `json:"runOptions,omitempty"`
 	// PatchOptions are a patch run's options, derived from Params.
 	PatchOptions *PatchOptions `json:"patchOptions,omitempty"`
+	// PuppetAgentUpgradeOptions are a Puppet agent upgrade run's
+	// options, derived from Params.
+	PuppetAgentUpgradeOptions *PuppetAgentUpgradeOptions `json:"puppetAgentUpgradeOptions,omitempty"`
+	// EnrollOptions are an enroll job's options, derived from Params.
+	EnrollOptions *EnrollOptions `json:"enrollOptions,omitempty"`
 	// HeartbeatAt is when a patch run or code plan last reported progress.
 	HeartbeatAt *time.Time `json:"heartbeatAt,omitempty"`
 	// Trace, Result and Error are a code plan's: what each step did, what
