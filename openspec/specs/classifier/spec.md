@@ -516,7 +516,9 @@ The system SHALL let a user edit a group's classes by choosing classes
 and their declared parameters from the code of the group's environment,
 with value inputs suited to each parameter's type, while keeping the
 underlying JSON viewable and editable. The environment used SHALL be
-the group's own, else its nearest ancestor's, else `production`.
+the group's own named environment, else its nearest ancestor's named
+environment, else `production`; `agent-specified` SHALL count as not
+naming one.
 
 #### Scenario: Adding a class from the picker
 - **WHEN** a user adds a class by choosing it from the list for the
@@ -538,6 +540,12 @@ the group's own, else its nearest ancestor's, else `production`.
 #### Scenario: A group that inherits its environment
 - **WHEN** a group sets no environment and its parent sets `staging`
 - **THEN** the picker offers the classes of `staging`
+
+#### Scenario: An agent-specified group under a named environment
+- **WHEN** a group is set to `agent-specified` and its parent sets
+  `staging`
+- **THEN** the picker offers the classes of `staging`, and the group's
+  classes are checked against `staging`
 
 #### Scenario: Switching to the JSON view
 - **WHEN** a user switches the classes editor to its JSON view
@@ -599,3 +607,57 @@ when discovery is unavailable or stale.
 #### Scenario: Discovery is unavailable
 - **WHEN** discovery is unavailable or stale for the group's environment
 - **THEN** no class or parameter of the group is flagged
+
+### Requirement: A group can leave the environment to the agent
+The system SHALL accept `agent-specified` as a group's environment,
+meaning that the nodes it applies to run in whichever environment the
+agent asks for. It SHALL take part in the classification merge exactly
+as a named environment does, and SHALL be shown on the group page as a
+choice distinct from leaving the environment unset.
+
+#### Scenario: Setting a group to agent-specified
+- **WHEN** a user with `classifier:write` saves a group with the
+  environment `agent-specified`
+- **THEN** the group is stored with that environment and the groups
+  list and API show `agent-specified`
+
+#### Scenario: Offered on the group page
+- **WHEN** a user opens the environment choice on the group page
+- **THEN** it offers "Chosen by the agent" alongside "Not set", the
+  server's environments and "Other...", and says that a node in the
+  group runs whatever environment the node itself asks for
+
+### Requirement: An agent-specified environment resolves to none
+When the environment that wins a node's classification merge is
+`agent-specified`, the system SHALL give that node's merged
+classification no environment, and SHALL treat the node as having no
+assigned environment wherever assigned environments are shown or
+counted.
+
+#### Scenario: A child hands the choice back to the agent
+- **WHEN** All Nodes sets `production`, a child group set to
+  `agent-specified` matches a node, and no other matching group sets an
+  environment
+- **THEN** the node's classification has no environment
+
+#### Scenario: A descendant overrides agent-specified
+- **WHEN** a group set to `agent-specified` has a matching child that
+  sets `staging`
+- **THEN** the node's classification environment is `staging`
+
+#### Scenario: Priority decides between unrelated groups
+- **WHEN** two matching groups that are not ancestor and descendant set
+  `agent-specified` and `production`, and the `production` group ranks
+  higher
+- **THEN** the node's classification environment is `production`
+
+#### Scenario: Counted as unassigned
+- **WHEN** the code repository overview counts nodes by assigned
+  environment and a node's environment resolves from `agent-specified`
+- **THEN** the node is not counted against any environment, and no
+  environment named `agent-specified` appears
+
+#### Scenario: Other classification is unaffected
+- **WHEN** a node's environment resolves from `agent-specified`
+- **THEN** its classes, top-scope parameters and configuration data are
+  merged exactly as they would be otherwise

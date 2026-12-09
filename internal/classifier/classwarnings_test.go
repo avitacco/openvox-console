@@ -19,8 +19,10 @@ func TestEffectiveEnvironment(t *testing.T) {
 		{ID: 4, Name: "web canary", ParentID: int64Ptr(3), Environment: strPtr("canary")},
 		{ID: 5, Name: "db", ParentID: int64Ptr(1)},
 		{ID: 6, Name: "blank", ParentID: int64Ptr(2), Environment: strPtr("")},
+		{ID: 7, Name: "branch testing", ParentID: int64Ptr(2), Environment: strPtr(AgentSpecified)},
+		{ID: 8, Name: "branch testing at the top", ParentID: int64Ptr(1), Environment: strPtr(AgentSpecified)},
 	}
-	want := map[int64]string{1: "production", 2: "staging", 3: "staging", 4: "canary", 5: "production", 6: "staging"}
+	want := map[int64]string{1: "production", 2: "staging", 3: "staging", 4: "canary", 5: "production", 6: "staging", 7: "staging", 8: "production"}
 	for _, g := range groups {
 		if got := EffectiveEnvironment(groups, g); got != want[g.ID] {
 			t.Errorf("%s: environment = %q, want %q", g.Name, got, want[g.ID])
@@ -108,6 +110,27 @@ func TestGetGroup_ClassWarnings(t *testing.T) {
 	got, _ = getGroupFields(t, h, "4")
 	if got.ClassEnvironment != "production" || !got.ClassesChecked || len(got.ClassWarnings) != 0 {
 		t.Errorf("db: %+v", got)
+	}
+}
+
+func TestGetGroup_AgentSpecifiedGroupChecksAgainstInheritedEnvironment(t *testing.T) {
+	var asked []string
+	s := classStore()
+	s.groups[5] = Group{ID: 5, Name: "branch testing", ParentID: int64Ptr(2), Priority: 4,
+		Environment: strPtr(AgentSpecified), Classes: []Class{{Name: "nginx"}}}
+	h := NewHandlers(s, noopRecordActivity, noopRecordAudit, noopRecordAudit)
+	h.SetClassChecker(checkerFor(&asked, true))
+
+	got, body := getGroupFields(t, h, "5")
+	if got.ClassEnvironment != "staging" || !got.ClassesChecked {
+		t.Errorf("environment %q checked %v; want the parent's staging, checked", got.ClassEnvironment, got.ClassesChecked)
+	}
+	if len(asked) != 1 || asked[0] != "staging" {
+		t.Errorf("checker asked about %v, want staging", asked)
+	}
+	// The group's own setting is returned as stored.
+	if !strings.Contains(body, `"environment":"agent-specified"`) {
+		t.Errorf("environment not returned as stored: %s", body)
 	}
 }
 

@@ -142,6 +142,7 @@ test('every module that renders text imports the translation functions', () => {
     'schedule-draft.js', // sessionStorage hand-off only, renders nothing
     'pattern-text.js', // turns a field's text into a list and back, renders nothing
     'role-sources.js', // splits a user's roles into direct and from-group, renders nothing
+    'environment-choice.js', // maps a stored environment to the dropdown's value and back, renders nothing
   ]);
 
   const missing = [];

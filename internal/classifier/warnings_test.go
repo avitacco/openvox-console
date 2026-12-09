@@ -60,6 +60,28 @@ func TestWarnings_NeverAgainstTheRoot(t *testing.T) {
 	}
 }
 
+// A child set to agent-specified under a higher-priority ancestor that
+// names an environment overrides it, and says so like any other value.
+func TestWarnings_AgentSpecifiedOverridingAnAncestor(t *testing.T) {
+	groups := []Group{
+		rootGroup(),
+		{ID: 2, Name: "top", ParentID: int64Ptr(1), Priority: 90, Environment: strPtr("production")},
+		{ID: 3, Name: "branch testing", ParentID: int64Ptr(2), Priority: 10, Environment: strPtr(AgentSpecified)},
+	}
+	want := map[int64][]Warning{3: {{AncestorID: 2, AncestorName: "top", Kind: WarningEnvironment}}}
+	if got := Warnings(groups); !reflect.DeepEqual(got, want) {
+		t.Errorf("Warnings() = %+v, want %+v", got, want)
+	}
+
+	// Under All Nodes, the usual layout, there is nothing to warn about.
+	root := rootGroup()
+	root.Environment = strPtr("production")
+	underRoot := []Group{root, {ID: 2, Name: "branch testing", ParentID: int64Ptr(1), Priority: 10, Environment: strPtr(AgentSpecified)}}
+	if got := Warnings(underRoot); len(got) != 0 {
+		t.Errorf("under the root: Warnings() = %+v, want none", got)
+	}
+}
+
 func TestWarnings_EveryKindAndDistantAncestors(t *testing.T) {
 	groups := []Group{
 		rootGroup(),

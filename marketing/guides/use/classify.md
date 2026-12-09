@@ -70,10 +70,13 @@ Facts are named by their path, with dots for structured facts:
 2. Name it, choose its **parent group**, and choose its **environment**
    if it should set one. The environment is a dropdown. **Not set**
    (which says what the group then inherits from its parent) leaves the
-   choice to the parent. The environments openvoxserver reports are
-   listed below it. **Other...** opens a text field for a name that is
-   not listed yet, such as a branch you have just pushed, or when the
-   list could not be loaded.
+   choice to the parent. **Chosen by the agent** lets each node run the
+   environment it asks for; see
+   [Let a node choose its environment](#let-a-node-choose-its-environment).
+   The environments openvoxserver reports are listed below it.
+   **Other...** opens a text field for a name that is not listed yet,
+   such as a branch you have just pushed, or when the list could not be
+   loaded.
 3. Add **classes**, each with any parameters it needs, and any
    **top-scope parameters**. See [Choose classes](#choose-classes)
    below.
@@ -83,7 +86,7 @@ Facts are named by their path, with dots for structured facts:
    condition with no fact path, or a regular expression that does not
    compile, and shows which row is wrong.
 5. Pin any nodes by certname that should belong whatever their facts.
-6. Give it a **priority**, then save.
+6. Give it a **priority**, a number no other group has, then save.
 
 ![](shot:group-editor)
 
@@ -115,7 +118,8 @@ openvoxserver, so a group's classes are picked, not typed.
    Remove a parameter to go back to that.
 
 The classes come from the group's **environment**: its own, or else the
-nearest parent's that sets one, or else `production`. The page says
+nearest parent's that sets one, or else `production`. A group whose
+environment is **Chosen by the agent** takes its parent's here too. The page says
 which, and when the list was read. A node that also matches another
 group that sets a different environment compiles against that one, which
 the group cannot know.
@@ -203,6 +207,41 @@ two groups.
 
 Values set on All Nodes never raise it: every group is expected to
 override those.
+
+## Let a node choose its environment
+
+Once a group a node is in sets an environment, openvoxserver uses that
+one for the node, whatever the node asks for. Even
+`puppet agent -t --environment=my_branch`, or a console run's
+**Environment** option, is ignored. That is usually what you want, but
+it stops you trying a branch on a real node.
+
+Set a group's environment to **Chosen by the agent** to hand the choice
+back. It takes part in the rules in
+[When groups overlap](#when-groups-overlap) like any environment: it
+beats the groups above it, a group below it that names an environment
+beats it, and priority decides against unrelated groups. When it wins
+for a node, the console gives openvoxserver no environment for that
+node, so the node runs in the environment it asks for: the one given
+with `--environment`, a console run's **Environment** option, or else
+the one in its `puppet.conf`, which is `production` unless changed.
+
+The usual way to use it is a group directly under **All Nodes**, set to
+**Chosen by the agent**, with nodes pinned to it by name while you test
+on them:
+
+```text
+All Nodes                    environment: production
+└─ Branch testing            environment: Chosen by the agent, pinned: dev-01
+```
+
+In the API, and in the groups list, the value is `agent-specified`, the
+same name Puppet Enterprise uses.
+
+> [!WARNING]
+> A node in such a group runs any deployed environment that someone with
+> root on it asks for. Pin the nodes you are testing on rather than
+> matching by a rule, and unpin them when you are done.
 
 ## Set configuration data
 

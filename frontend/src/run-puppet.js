@@ -29,7 +29,7 @@ export function createRunOptions(root, initial = {}) {
       <label for="${uid}">${escapeHtml(t('Environment (optional)'))}</label>
       <input id="${uid}" class="native-control" list="${uid}-options" autocomplete="off" spellcheck="false" data-run-environment>
       <datalist id="${uid}-options"></datalist>
-      <p class="native-note">${escapeHtml(t("Asks the node to run against this environment. A node whose node groups set an environment runs in that one instead; the job shows which was used."))}</p>
+      <p class="native-note">${escapeHtml(t("Asks the node to run against this environment. A node whose node groups set an environment runs in that one instead, unless the winning group leaves the choice to the agent; the job shows which was used."))}</p>
     </div>`;
   const noopEl = root.querySelector('[data-option="noop"]');
   const debugEl = root.querySelector('[data-option="debug"]');

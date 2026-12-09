@@ -6,6 +6,13 @@ import "context"
 // nothing assigns one.
 const DefaultEnvironment = "production"
 
+// AgentSpecified is the environment a group sets to leave the choice to
+// the agent: it takes part in the merge like any environment, and a
+// node it wins for is classified with none (see Tree.Classify). It is
+// PE's own spelling, and the hyphen means no real environment can be
+// called this - Puppet's names are letters, digits and underscores.
+const AgentSpecified = "agent-specified"
+
 // ClassWarning says that one of a group's classes does not match the
 // code of the group's environment: the class is not defined there, a
 // parameter is not one the class declares, or a value does not fit the
@@ -34,12 +41,15 @@ func (h *Handlers) SetClassChecker(check ClassChecker) {
 }
 
 // EffectiveEnvironment is the environment a group's classes are looked
-// up in: its own, else its nearest ancestor's that sets one, else
+// up in: its own, else its nearest ancestor's that names one, else
 // production. groups is every group; it may be nil, in which case only
 // the group's own setting can be seen.
 //
 // This is the environment a node in the group gets when no other group
 // it matches says otherwise - which a group, on its own, cannot know.
+// AgentSpecified names none: a node in such a group runs whatever it
+// asks for, so the inherited environment is the best guess, and the one
+// it gets when it asks for nothing different.
 func EffectiveEnvironment(groups []Group, g Group) string {
 	byID := make(map[int64]Group, len(groups))
 	for _, other := range groups {
@@ -48,7 +58,7 @@ func EffectiveEnvironment(groups []Group, g Group) string {
 	// Bounded by the number of groups, so a cycle in stored data (which
 	// the store refuses to create) could not loop here.
 	for hops := 0; hops <= len(groups); hops++ {
-		if g.Environment != nil && *g.Environment != "" {
+		if g.Environment != nil && *g.Environment != "" && *g.Environment != AgentSpecified {
 			return *g.Environment
 		}
 		if g.ParentID == nil {

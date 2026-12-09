@@ -273,7 +273,7 @@ func buildTools() []tool {
 		readTool("get_patch_inventory", "Summarize pending updates across the nodes you may see.", "nodes:read", "/api/v1/patches",
 			param{name: "os", typ: "string", desc: "Only this operating system family."},
 			param{name: "package", typ: "string", desc: "Only nodes with an update for this package."}),
-		readTool("list_groups", "List node groups: their classes, environment and match rule.", "classifier:read", "/api/v1/groups"),
+		readTool("list_groups", "List node groups: their classes, environment and match rule. An environment of agent-specified means nodes the group wins for run whatever environment they ask for.", "classifier:read", "/api/v1/groups"),
 		readTool("get_group", "Show one node group.", "classifier:read", "/api/v1/groups/{id}",
 			param{name: "id", typ: "integer", desc: "The group's id.", required: true, path: true}),
 		readTool("get_group_nodes", "List the nodes currently in a node group.", "classifier:read", "/api/v1/groups/{id}/nodes",

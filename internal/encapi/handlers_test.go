@@ -182,6 +182,34 @@ func TestClassify_WarnedGroupGivesNormalResponseWithChildValue(t *testing.T) {
 	}
 }
 
+// agent-specified never reaches openvoxserver: the node gets no
+// environment key at all, so the agent's own choice applies.
+func TestClassify_AgentSpecifiedOmitsEnvironment(t *testing.T) {
+	prod, agent := "production", classifier.AgentSpecified
+	groups := []classifier.Group{
+		{ID: 1, Name: "All Nodes", IsRoot: true, Environment: &prod},
+		{
+			ID: 2, Name: "branch testing", ParentID: idPtr(1), Priority: 10, Pins: []string{"dev01"},
+			Environment: &agent, Classes: []classifier.Class{{Name: "profile::base"}},
+		},
+	}
+
+	rec, resp := classifyFor(t, groups, "dev01", map[string]any{})
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", rec.Code)
+	}
+	if _, ok := resp.Classes["profile::base"]; !ok {
+		t.Errorf("Classes = %v, want profile::base", resp.Classes)
+	}
+	var raw map[string]json.RawMessage
+	if err := json.Unmarshal(rec.Body.Bytes(), &raw); err != nil {
+		t.Fatalf("decode raw response: %v", err)
+	}
+	if env, ok := raw["environment"]; ok {
+		t.Errorf("response has environment %s, want no environment key", env)
+	}
+}
+
 func TestConfigData_MergedAcrossMatchingGroups(t *testing.T) {
 	root := classifier.Group{ID: 1, Name: "All Nodes", IsRoot: true, ConfigData: map[string]any{"dns::timeout": 5.0, "root::only": "r"}}
 	parent := classifier.Group{ID: 2, Name: "debian", ParentID: ptr(1), Priority: 10,
