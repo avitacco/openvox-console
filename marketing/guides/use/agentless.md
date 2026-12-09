@@ -96,6 +96,35 @@ failed or timed out. Nothing needs to be installed on the host beyond `sh`,
 - A `/tmp` mounted `noexec` stops a task from running there. The failure says
   so; make a directory available or remount.
 
+## Enroll a target as a node
+
+When a target should become a full node, with Puppet runs and patching,
+**Enroll** it rather than installing the agent by hand. Select one or
+more targets whose host key you trust, choose **Enroll…**, and check the
+Puppet server the dialog names: `CONSOLE_PUPPET_SERVER_PUBLIC_ADDR`,
+which must be set. Enrolling needs `agentless:manage` and `nodes:manage`
+for the targets.
+
+For each target, a batch at a time, the console:
+
+1. Runs the Linux install script on the host over SSH as its run-as
+   user, which must be root, or able to become it with `sudo`. The host
+   needs `apt-get`, `dnf` or `yum`. A host without a Puppet agent gets
+   `openvox-agent` and a certificate request, which the script waits
+   five minutes for you to sign, as in [Add nodes](add.html). A host that already has an agent and
+   certificate keeps both and is pointed at the console's Puppet server.
+2. Waits up to ten minutes for the host's node agent to connect.
+3. Replaces the target with the node: the target's node group pins move
+   to the node's certname, and the target and its own login are deleted.
+   A shared credential is kept.
+
+A target whose script fails, or whose node does not connect in time, is
+kept, and the job shows why with the script's output. The job page
+lists each target with the certname it became.
+
+[Move nodes off Puppet Enterprise](migrate-from-pe.html) uses this to
+bring PE nodes over with their certificates.
+
 ## Where it is audited
 
 Adding, changing, deleting and checking a target, trusting or replacing a
@@ -106,4 +135,5 @@ audited as always.
 ## Not covered
 
 Windows and WinRM, jump hosts, SSH certificates, Puppet runs, patch scans
-and patch runs, collecting facts, and Puppet-language plans.
+and patch runs, collecting facts, and Puppet-language plans. For any of
+those, enroll the host as a node.

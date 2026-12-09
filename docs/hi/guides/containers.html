@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">गाइड</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Node प्रमाणपत्र प्रबंधित करें</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>किसी Node को हटाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node एजेंटों को नवीनतम रखें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>OpenVox एजेंट अपग्रेड करें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Puppet Enterprise से Nodes हटाएँ</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="विस्तार">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Run modes</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">इंस्टॉल</p>
     <h1 class="guide-title vox-ts-xxl">कंटेनरों से इंस्टॉल करें</h1>
+    
     <p class="guide-summary">openvoxserver, openvoxdb, दोनों डेटाबेस और कंसोल को Docker Compose से चलाइए — खाली होस्ट से Nodes के लिए तैयार कंसोल तक।</p>
 
     
@@ -196,10 +200,11 @@ CONSOLE_BOOTSTRAP_ADMIN_USERNAME=admin
 # the console&#34; below.
 CONSOLE_HTTP_PORT=127.0.0.1:8080
 </code></vox-code-block>
-<p>चुनिए कि कंसोल की कौन-सी इमेज चलानी है। <code>CONSOLE_IMAGE_TAG</code> का डिफ़ॉल्ट <code>main</code> है, जो नवीनतम commit के साथ चलता है। जिस परिनियोजन को आप स्थिर रखना चाहते हैं, उसके लिए इसके बजाय किसी एक commit का अपरिवर्तनीय टैग पिन कीजिए:</p>
-<vox-code-block language="sh" copy-label="कोड कॉपी करें" copied-label="कॉपी हो गया" copied-message="क्लिपबोर्ड पर कॉपी हो गया"><code>CONSOLE_IMAGE_TAG=sha-a1b2c3d
+<p>चुनें कि कौन सा रिलीज़ चलाना है, और उसे प्रोजेक्ट द्वारा प्रकाशित दोनों इमेज के लिए सेट करें: कंसोल और उसका openvoxserver। प्रोजेक्ट के <a href="https://github.com/avitacco/openvox-console/releases">रिलीज़ पेज</a> पर सबसे नया रिलीज़ उपयोग करें:</p>
+<vox-code-block language="sh" copy-label="कोड कॉपी करें" copied-label="कॉपी हो गया" copied-message="क्लिपबोर्ड पर कॉपी हो गया"><code>CONSOLE_IMAGE_TAG=0.5.0
+OPENVOXSERVER_IMAGE_TAG=0.5.0
 </code></vox-code-block>
-<vox-callout variant="info" heading="नोट"><p><code>v1.2.3</code> जैसे संस्करण टैग, और <code>latest</code>, केवल release जारी होने के बाद ही प्रकाशित होते हैं। तब तक <code>latest</code> माँगना <code>manifest unknown</code> के साथ विफल होता है।</p>
+<vox-callout variant="warning" heading="चेतावनी"><p>इमेज टैग में रिलीज़ का शुरुआती <code>v</code> नहीं होता: रिलीज़ <code>v0.5.0</code> का इमेज टैग <code>0.5.0</code> है, और <code>v0.5.0</code> माँगने पर <code>not found</code> से विफलता होती है। इमेज केवल रिलीज़ बनने पर प्रकाशित होती हैं, इसलिए दोनों में से कोई सेटिंग खाली न छोड़ें: दोनों का डिफ़ॉल्ट <code>main</code> है, जिसे अद्यतन नहीं रखा जाता।</p>
 </vox-callout>
 <h2 id="write-the-secrets">गोपनीय मान लिखें</h2>
 <p>गोपनीय मान environment variables नहीं, बल्कि <code>secrets/</code> में फ़ाइलें होते हैं, हर फ़ाइल में एक मान, ताकि वे कभी <code>docker inspect</code> में न दिखें:</p>
@@ -274,7 +279,7 @@ docker compose -f docker-compose.yml cp \
 docker run --rm --entrypoint &#34;&#34; \
   -v openvox-console_openvoxserver-ssl:/etc/puppetlabs/puppet/ssl \
   -v openvox-console_openvoxserver-ca:/etc/puppetlabs/puppetserver/ca \
-  ghcr.io/avitacco/openvox-console-server:main \
+  ghcr.io/avitacco/openvox-console-server:0.5.0 \
   puppetserver ca generate --ca-client --force --certname console-ca-client
 
 docker compose -f docker-compose.yml start openvoxserver
@@ -410,7 +415,7 @@ environment: production
 <p>यहाँ आने वाली त्रुटि ही वह विफलता है जिसे पकड़ना है। <code>permission denied</code> का अर्थ है कि openvoxserver जिस उपयोगकर्ता के रूप में चलता है, वह टोकन को पढ़ नहीं सकता, और 401 का अर्थ है कि टोकन गलत है या उसमें <code>enc:read</code> नहीं है।</p>
 <vox-callout variant="tip" heading="सुझाव"><p>यदि किसी Node का अगला Puppet रन <code>Could not find class &lt;name&gt;</code> के साथ विफल होता है, तो वर्गीकरण काम कर रहा है: कंसोल ने openvoxserver से एक ऐसी क्लास शामिल करने को कहा है जिसे आपका Puppet कोड अभी परिभाषित नहीं करता।</p>
 </vox-callout>
-<p>openvoxserver Environments को कैश करता है, इसलिए Puppet कोड जोड़ने के बाद उसका कैश साफ़ कीजिए, वरना वही त्रुटि बनी रहती है:</p>
+<p>openvoxserver Environments को कैश करता है। कंसोल से deploy किया गया कोड यह कैश अपने आप फ़्लश करता है। किसी और तरीके से, जैसे हाथ से या स्क्रिप्ट से, सर्वर पर रखे गए कोड के लिए कैश हाथ से फ़्लश करना पड़ता है, वरना वही त्रुटि बनी रहती है:</p>
 <vox-code-block language="sh" copy-label="कोड कॉपी करें" copied-label="कॉपी हो गया" copied-message="क्लिपबोर्ड पर कॉपी हो गया"><code>docker compose -f docker-compose.yml exec openvoxserver sh -c \
   &#39;curl -ksS -X DELETE \
      --cert /etc/puppetlabs/puppet/ssl/certs/openvoxserver.pem \
@@ -418,7 +423,7 @@ environment: production
      https://127.0.0.1:8140/puppet-admin-api/v1/environment-cache&#39;
 </code></vox-code-block>
 <h2 id="upgrade-later">बाद में अपग्रेड करें</h2>
-<p>नए कंसोल पर जाने के लिए <code>CONSOLE_IMAGE_TAG</code> बदलिए (या यदि आप <code>main</code> का अनुसरण करते हैं तो फिर से pull कीजिए) और स्टैक को दोबारा चालू कीजिए। Compose केवल वही दोबारा बनाता है जो बदला है:</p>
+<p>किसी नए रिलीज़ पर जाने के लिए <code>.env</code> में <code>CONSOLE_IMAGE_TAG</code> और <code>OPENVOXSERVER_IMAGE_TAG</code> दोनों को उस पर सेट करें, बिना <code>v</code> के, और स्टैक को फिर से चालू करें। Compose केवल वही दोबारा बनाता है जो बदला है:</p>
 <vox-code-block language="sh" copy-label="कोड कॉपी करें" copied-label="कॉपी हो गया" copied-message="क्लिपबोर्ड पर कॉपी हो गया"><code>docker compose -f docker-compose.yml pull
 docker compose -f docker-compose.yml up -d
 </code></vox-code-block>
@@ -461,6 +466,16 @@ docker compose -f docker-compose.yml up -d
 <p>आपका कंसोल Nodes के लिए तैयार है। पहला Node नामांकित करने के लिए <a href="add.html">Nodes जोड़ें</a> पर आगे बढ़िए।</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">इस गाइड का उपयोग करने वाले Tasks</h2>
+      <ul>
+        <li><a href="../tasks/check-new-installation.html">नए इंस्टॉलेशन को शुरू से अंत तक जाँचें</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        <li><a href="../tasks/back-up-the-console.html">कंसोल का बैकअप लें</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="इंस्टॉल" previous-text="पिछला" next-text="अगला" previous-href="../guides/plan.html" previous-label="परिनियोजन की योजना बनाएँ" next-href="../guides/packages.html" next-label="पैकेजों और बाइनरी से इंस्टॉल करें"></vox-series-nav>
   </article>

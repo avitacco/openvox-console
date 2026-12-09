@@ -1,0 +1,335 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="اعرف أي حزمة وكيل Puppet يشغّلها كل Node، واضبط الإصدار الذي ينبغي أن يشغّله الأسطول، ورقِّ الـ Nodes إليه على دفعات، مستبدلًا puppet-agent الخاص بـ Puppet بـ openvox-agent حيث يلزم."/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>ترقية وكيل OpenVox - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="اللغة">
+        <vox-dropdown label="العربية">
+          <a data-lang="en" href="../../guides/openvox-agent.html" hreflang="en" lang="en">English</a>
+          <a data-lang="zh" href="../../zh/guides/openvox-agent.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/guides/openvox-agent.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/guides/openvox-agent.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/guides/openvox-agent.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/guides/openvox-agent.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/guides/openvox-agent.html" hreflang="ja" lang="ja">日本語</a>
+          <a aria-current="page" data-lang="ar" href="../../ar/guides/openvox-agent.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a aria-current="page" href="../guides/index.html" slot="actions">الأدلة</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="الإمكانات" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">التصنيف</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">التنسيق</a>
+      <a href="../features/patching.html">تثبيت التصحيحات</a>
+      <a href="../features/security.html">الأمان</a>
+      <a href="../features/access-control.html">التحكم في الوصول</a>
+      <a href="../features/ai-agents.html">وكلاء الذكاء الاصطناعي</a>
+      <a href="../features/scaling.html">التوسّع</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  <vox-sidenav class="guide-nav" label="الأدلة" toggle-label="كل الأدلة">
+    <vox-sidenav-group heading="التثبيت">
+      <vox-sidenav-item href="../guides/plan.html"><span>خطّط للنشر</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/containers.html"><span>التثبيت باستخدام الحاويات</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/packages.html"><span>التثبيت من الحزم والملفات التنفيذية</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="Nodes" open="">
+      <vox-sidenav-item href="../guides/add.html"><span>إضافة Nodes</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/certificates.html"><span>إدارة شهادات الـ Nodes</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/remove.html"><span>إزالة Node</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agent-upgrades.html"><span>إبقاء وكلاء الـ Nodes محدَّثين</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html" current="" aria-current="page"><span>ترقية وكيل OpenVox</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>نقل الـ Nodes من Puppet Enterprise</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="التوسّع">
+      <vox-sidenav-item href="../guides/run-modes.html"><span>أوضاع التشغيل</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/cluster.html"><span>تشغيل مزيد من المثيلات</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="الاستخدام">
+      <vox-sidenav-item href="../guides/classify.html"><span>تصنيف الـ Nodes</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/deploy-code.html"><span>deploy الكود</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/run-jobs.html"><span>تشغيل الـ Jobs</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/run-plans.html"><span>تشغيل الـ Plans</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/schedule-jobs.html"><span>جدولة الـ Jobs</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/access.html"><span>المستخدمون والأدوار والرموز</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/vulnerabilities.html"><span>تتبّع الثغرات</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/patching.html"><span>العثور على التحديثات الناقصة وتطبيقها</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agentless.html"><span>تشغيل Tasks على مضيفين بلا وكيل</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/code-plans.html"><span>تشغيل Plans من الكود الخاص بك</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agents.html"><span>السماح لوكلاء الذكاء الاصطناعي باستخدام وحدة التحكم</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="التشغيل">
+      <vox-sidenav-item href="../guides/postgres-failover.html"><span>الانتقال إلى قاعدة بيانات احتياطية عند الفشل</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/rotate-signing-key.html"><span>تدوير مفتاح توقيع الرموز</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/upgrade-postgres.html"><span>ترقية قواعد بيانات الحاويات إلى Postgres 18</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">Nodes</p>
+    <h1 class="guide-title vox-ts-xxl">ترقية وكيل OpenVox</h1>
+    
+    <p class="guide-summary">اعرف أي حزمة وكيل Puppet يشغّلها كل Node، واضبط الإصدار الذي ينبغي أن يشغّله الأسطول، ورقِّ الـ Nodes إليه على دفعات، مستبدلًا puppet-agent الخاص بـ Puppet بـ openvox-agent حيث يلزم.</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>يشغّل كل Node حزمة وكيل Puppet: إما <code>puppet-agent</code> الخاصة بـ Puppet، كما يثبّتها Puppet Enterprise ومستودعات Puppet مفتوحة المصدر، أو <code>openvox-agent</code>. تعرض وحدة التحكم أيّها يشغّل كل Node، مقارنةً بإصدار تختاره للأسطول كله، وترقّي الـ Nodes إليه على دفعات، كما يرقّع تشغيل الترقيع الـ Nodes.</p>
+<p>تحافظ الترقية على كل ما يجعل الـ Node ما هو عليه: شهادته ومفتاحه الخاص، و<code>puppet.conf</code>، وما إذا كانت خدمة وكيل Puppet تعمل. واستبدال <code>puppet-agent</code> بـ <code>openvox-agent</code> ترقية كأي ترقية أخرى.</p>
+<p>هذا ليس <a href="agent-upgrades.html">وكيل الـ Node</a>، خدمة وحدة التحكم نفسها على كل Node، التي تبقي نفسها محدَّثة دون تدخلك. فتغيير Puppet نفسه أمر تبدؤه أنت دائمًا.</p>
+<vox-callout variant="info" heading="ملاحظة"><p>يشمل هذا Nodes Linux التي تستخدم <code>apt</code> أو <code>dnf</code> أو <code>yum</code>. يظهر Node Windows أو macOS على أنه <strong>غير معروف</strong>. أبقِه خارج التشغيل: فسيفشل فيه، مع ذكر السبب.</p>
+</vox-callout>
+<h2 id="see-where-the-fleet-stands">اعرف أين يقف الأسطول</h2>
+<p>افتح <strong>إصدارات الوكيل</strong>. تتطلب <code>nodes:read</code>، وتعرض الـ Nodes التي تشملها مجموعات Nodes الخاصة بأدوارك.</p>
+<ul>
+<li><strong>الإصدار المستهدف</strong> هو <code>openvox-agent</code> الذي ينبغي أن يشغّله الأسطول: الأحدث في مجموعة إصدار (7 أو 8)، أو إصدار محدد مثل <code>8.24.1</code>.</li>
+<li><span>يُعدّ كل Node ويُدرج في إحدى أربع حالات:</span><ul>
+<li><strong>يشغّل puppet-agent</strong>: حزمة Puppet، التي تستبدلها الترقية.</li>
+<li><strong>openvox-agent آخر</strong>: <code>openvox-agent</code>، لكنه ليس الهدف.</li>
+<li><strong>عند الهدف</strong>: لا شيء لفعله.</li>
+<li><strong>غير معروف</strong>: لم يُبلغ وكيل الـ Node عن حزمة بعد، أو أن الـ Node ليس Linux.</li>
+</ul>
+</li>
+<li>تميّز <strong>يغيّر المجموعة</strong> الـ Node الذي ستنقله الترقية من المجموعة 7 إلى 8. وتميّز <strong>أحدث من الهدف</strong> الـ Node الذي تجاوز هدفًا محددًا، وتتركه الترقية كما هو: فهي لا تخفّض الإصدار أبدًا.</li>
+</ul>
+<p>تعرض صفحة الـ Node نفسه السطر ذاته تحت اسمه، مع <strong>ترقية الوكيل…</strong> عندما يحق لك ترقيته.</p>
+<p>يُبلغ وكيل الـ Node عن الحزمة عند اتصاله وبعد كل ترقية. ويظهر الـ Node الذي يسبق وكيله هذه الميزة على أنه <strong>غير معروف</strong> إلى أن <a href="agent-upgrades.html">يرقّي وكيله نفسه</a>.</p>
+<h2 id="set-the-target">اضبط الهدف</h2>
+<p>مع <code>nodes:manage</code>، اختر المجموعة، واترك الإصدار فارغًا للأحدث فيها أو أدخل إصدارًا، ثم اختر <strong>حفظ</strong>. الهدف إعداد واحد لوحدة التحكم كلها. ويسجّل التشغيل الهدف الذي بدأ به، لذا لا يغيّر تغييرُه لاحقًا تشغيلًا جاريًا.</p>
+<p>فضّل إصدارًا محددًا بعد أن تختبر واحدًا: فـ&#34;الأحدث&#34; يعني ما يقدمه المستودع في اليوم الذي يُرقّى فيه كل Node.</p>
+<h2 id="upgrade-nodes">ترقية الـ Nodes</h2>
+<ol>
+<li>في <strong>إصدارات الوكيل</strong>، حدّد الـ Nodes، أو صفِّ القائمة إلى <strong>يشغّل puppet-agent</strong> وحدّد كل المعروض، ثم اختر <strong>ترقية المحدد…</strong>. ولـ Node واحد، اختر <strong>ترقية الوكيل…</strong> في صفحته.</li>
+<li>يعرض مربع الحوار مسبقًا ما سيفعله التشغيل: كم Node سيُرقّى، وكم Node عند الهدف أو أحدث فيُترك كما هو، وكم Node لم يُبلغ عن حزمة (يُطلب منها رغم ذلك، وتفشل إن لم تستطع الترقية)، وأي Node مشغول بالفعل في تشغيل ترقيع أو ترقية آخر، مما يمنع التشغيل من البدء.</li>
+<li>إذا كان أي Node سينتقل إلى مجموعة أخرى، فإن مربع الحوار يذكر ذلك ويطلب منك تأكيده. Puppet 8 إصدار رئيسي: قد تحتاج الشيفرة المكتوبة لـ Puppet 7 إلى تغييرات، فجرّبه أولًا على بضعة Nodes.</li>
+<li>اختر عدد الـ Nodes التي تُرقّى في كل مرة وبعد كم Node فاشل يتوقف التشغيل، ثم <strong>ترقية</strong>.</li>
+</ol>
+<p>يتطلب بدء التشغيل <code>nodes:manage</code> على كل Node فيه. وتتابعه صفحة الـ Job دفعة بدفعة.</p>
+<h3 id="try-it-first-with-a-dry-run">جرّبه أولًا بتشغيل تجريبي</h3>
+<p>حدّد <strong>تشغيل تجريبي</strong> ليُنزّل كل Node الحزمة الجديدة ويُبلغ بما سيزيله ويثبّته، دون تغيير أي شيء: لا حزمة ولا مستودع ولا خدمة. ويعرض الـ Job نتيجة كل Node على أنها <strong>ستتم الترقية</strong>، مع الإصدار الذي سيثبّته وما إذا نجح التنزيل.</p>
+<h2 id="what-happens-on-a-node">ما يحدث على الـ Node</h2>
+<ol>
+<li>ينسخ الـ Node دليل SSL الخاص بـ Puppet و<code>puppet.conf</code> إلى <code>/var/lib/node-agent-client/agent-upgrade/&lt;time&gt;/</code>، ويسجّل ما إذا كانت خدمة Puppet مفعّلة وتعمل.</li>
+<li>يضيف مستودع <code>openvoxN-release</code> لمجموعة الهدف ويعطّل المستودع الذي جاءت منه الحزمة القديمة، بإعادة تسمية ملفه باللاحقة <code>.disabled-by-openvox-console</code>.</li>
+<li>ينزّل الحزمة أولًا. فإن فشل التنزيل، أعاد المستودعات كما كانت وتوقف، دون تغيير أي شيء آخر.</li>
+<li>يثبّت <code>openvox-agent</code>، الذي يحل محل <code>puppet-agent</code> في معاملة الحزم نفسها.</li>
+<li>يعيد أي ملف منسوخ مفقود أو مختلف، ويستعيد حالة الخدمة، ويتحقق من أن <code>puppet --version</code> يعمل وأن الشهادة ما زالت موجودة.</li>
+</ol>
+<p>تُحفظ النسخة سبعة أيام ثم تُحذف.</p>
+<h2 id="read-the-results">قراءة النتائج</h2>
+<p>تسرد صفحة الـ Job كل Node مع دفعته، والحزمة قبل الترقية وبعدها، ونتيجة:</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>النتيجة</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>تمت الترقية</strong></td>
+<td>يشغّل الـ Node الهدف، وشهادته في مكانها.</td>
+</tr>
+<tr>
+<td><strong>ستتم الترقية</strong></td>
+<td>تشغيل تجريبي: ما الذي ستثبّته الترقية.</td>
+</tr>
+<tr>
+<td><strong>دون تغيير</strong></td>
+<td>عند الهدف بالفعل. لم يُرسل شيء.</td>
+</tr>
+<tr>
+<td><strong>تم التخطي</strong></td>
+<td>أحدث من هدف محدد: لا يُخفَّض إصداره أبدًا.</td>
+</tr>
+<tr>
+<td><strong>فشل</strong></td>
+<td>راجع الخطأ و<strong>التفاصيل</strong>، التي تحوي مخرجات مدير الحزم نفسه.</td>
+</tr>
+</tbody>
+</table></div>
+<p>تذكر <strong>التفاصيل</strong> أيضًا ما إذا كانت الخدمة تعمل قبل الترقية وبعدها، والإصدار الذي يبلغ عنه <code>puppet --version</code>، وأي ملف أُعيد من النسخة.</p>
+<p>يواصل الـ Node الذي فشل العمل بما كان لديه إذا وقع الفشل قبل التثبيت. أما الفشل بعده، كفقدان الشهادة لاحقًا، فيُصلح من النسخة حيث أمكن، ويذكر الـ Job الملفات التي استُعيدت.</p>
+<h2 id="ask-for-an-upgrade-from-an-ai-agent">اطلب ترقية من وكيل ذكاء اصطناعي</h2>
+<p>يمكن لـ <a href="agents.html">وكيل ذكاء اصطناعي</a> لديه <code>orchestrator:run</code> أن يطلب تشغيل ترقية عبر <code>request_puppet_agent_upgrade</code>. ومثل كل طلبات الوكلاء، ينتظر في <strong>الموافقات</strong>، ولا يوافق عليه إلا من لديه <code>nodes:manage</code> على كل Node فيه. ويقرأ <code>get_puppet_agent_versions</code> العرض نفسه الذي تعرضه الصفحة.</p>
+<h2 id="not-covered">ما لا يشمله</h2>
+<p>Nodes Windows وmacOS، وإعادة Node إلى <code>puppet-agent</code> (راجع <a href="migrate-from-pe.html">نقل الـ Nodes من Puppet Enterprise</a> للخطوات اليدوية)، وترقية Puppet وفق جدول: فتغيير Puppet أمر يبدؤه أحد دائمًا.</p>
+
+    </div>
+
+    
+    
+
+    <vox-series-nav label="Nodes" previous-text="السابق" next-text="التالي" previous-href="../guides/agent-upgrades.html" previous-label="إبقاء وكلاء الـ Nodes محدَّثين" next-href="../guides/migrate-from-pe.html" next-label="نقل الـ Nodes من Puppet Enterprise"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="في هذه الصفحة">
+      <vox-toc-item href="#see-where-the-fleet-stands"><span>اعرف أين يقف الأسطول</span>
+      </vox-toc-item>
+      <vox-toc-item href="#set-the-target"><span>اضبط الهدف</span>
+      </vox-toc-item>
+      <vox-toc-item href="#upgrade-nodes"><span>ترقية الـ Nodes</span>
+        <vox-toc-item slot="children" href="#try-it-first-with-a-dry-run"><span>جرّبه أولًا بتشغيل تجريبي</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#what-happens-on-a-node"><span>ما يحدث على الـ Node</span>
+      </vox-toc-item>
+      <vox-toc-item href="#read-the-results"><span>قراءة النتائج</span>
+      </vox-toc-item>
+      <vox-toc-item href="#ask-for-an-upgrade-from-an-ai-agent"><span>اطلب ترقية من وكيل ذكاء اصطناعي</span>
+      </vox-toc-item>
+      <vox-toc-item href="#not-covered"><span>ما لا يشمله</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="شغّله بنفسك">
+      <p>يُوزَّع OpenVox Console على هيئة صور حاويات تُبنى لمعماريتَي amd64 وarm64 مع كل push، وعلى هيئة ملف تنفيذي واحد. تأخذك أدلة التثبيت من مضيف فارغ إلى نشر عامل - openvoxserver وopenvoxdb وPostgres ووحدة التحكم - باستخدام الحاويات أو الحزم.</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">أدلة التثبيت</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">الشيفرة المصدرية على GitHub</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">صور الحاويات</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="لقطة الشاشة بالحجم الكامل">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">إغلاق</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">نظرة عامة</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">الشيفرة المصدرية</a>
+        <a href="../guides/index.html#install">أدلة التثبيت</a>
+      </vox-footer-column>
+      <vox-footer-column heading="الإمكانات">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">التصنيف</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">التنسيق</a>
+        <a href="../features/patching.html">تثبيت التصحيحات</a>
+        <a href="../features/security.html">الأمان</a>
+        <a href="../features/access-control.html">التحكم في الوصول</a>
+        <a href="../features/ai-agents.html">وكلاء الذكاء الاصطناعي</a>
+        <a href="../features/scaling.html">التوسّع</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="اللغة">
+        <a href="../../guides/openvox-agent.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guides/openvox-agent.html" hreflang="zh" lang="zh">中文</a>
+        <a href="../../hi/guides/openvox-agent.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../es/guides/openvox-agent.html" hreflang="es" lang="es">Español</a>
+        <a href="../../fr/guides/openvox-agent.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/guides/openvox-agent.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/guides/openvox-agent.html" hreflang="ja" lang="ja">日本語</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>مرخَّص بموجب GPL-3.0</span>
+        <span>لقطات الشاشة لوحدة التحكم وهي تعمل مقابل أسطول تجريبي اصطناعي.</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

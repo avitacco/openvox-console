@@ -68,6 +68,25 @@ func TestRun_ProducesValidExecTerminusYAML(t *testing.T) {
 	}
 }
 
+// A node whose group leaves the environment to the agent gets a
+// response with no environment key; the YAML must then carry no
+// environment line, or openvoxserver would force one on the node.
+func TestRun_NoEnvironmentLineWhenTheResponseHasNone(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"classes": {"common": {}}, "parameters": {}}`))
+	}))
+	defer srv.Close()
+
+	var buf bytes.Buffer
+	if err := run(srv.URL, "", "dev01", &buf); err != nil {
+		t.Fatalf("run() error: %v", err)
+	}
+	if strings.Contains(buf.String(), "environment") {
+		t.Errorf("output has an environment line:\n%s", buf.String())
+	}
+}
+
 func TestRun_EmptyClassificationProducesEmptyOutput(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")

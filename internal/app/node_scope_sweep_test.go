@@ -106,6 +106,8 @@ var exemptRoutes = map[string]string{
 	"GET /api/v1/vulnerability-providers":          "provider configuration",
 	"GET /api/v1/vulnerability-providers/{id}":     "provider configuration",
 	"GET /api/v1/patches/settings":                 "the periodic scan interval: console configuration, not node data",
+	"GET /api/v1/puppet-agents/target":             "the console-wide target openvox-agent version: configuration, not node data",
+	"GET /api/v1/agentless/enrollments/server":     "the node-facing Puppet server address enrolled targets are pointed at: configuration, not node data",
 
 	// Writes that are not actions on a node.
 	"POST /api/v1/groups":                              "group definitions: classifier:write is not scoped to a subtree",
@@ -637,7 +639,9 @@ func TestNodeScope_NoRouteReachesANodeOutsideTheCallersGroups(t *testing.T) {
 			fmt.Sprintf("/api/v1/agentless/targets/%d", hiddenAgentlessID),
 			"/api/v1/agentless/targets/999999999",
 		},
-		"GET /api/v1/nodes/{name}/patches": {"/api/v1/nodes/" + hiddenNode + "/patches"},
+		"GET /api/v1/nodes/{name}/patches":      {"/api/v1/nodes/" + hiddenNode + "/patches"},
+		"GET /api/v1/puppet-agents":             {"/api/v1/puppet-agents"},
+		"GET /api/v1/nodes/{name}/puppet-agent": {"/api/v1/nodes/" + hiddenNode + "/puppet-agent"},
 		"GET /api/v1/patches": {
 			"/api/v1/patches",
 			"/api/v1/patches?package=hidden-only-patch",
@@ -689,6 +693,17 @@ func TestNodeScope_NoRouteReachesANodeOutsideTheCallersGroups(t *testing.T) {
 		"POST /api/v1/orchestrator/patches": {
 			{http.MethodPost, "/api/v1/orchestrator/patches", map[string]any{"targets": []string{hiddenNode}}},
 			{http.MethodPost, "/api/v1/orchestrator/patches", map[string]any{"targets": mixed}},
+		},
+		"POST /api/v1/agentless/enrollments": {
+			{http.MethodPost, "/api/v1/agentless/enrollments", map[string]any{"targets": []string{hiddenNode}}},
+			{http.MethodPost, "/api/v1/agentless/enrollments", map[string]any{"targets": mixed}},
+		},
+		"POST /api/v1/orchestrator/puppet-agent-upgrades": {
+			{http.MethodPost, "/api/v1/orchestrator/puppet-agent-upgrades", map[string]any{"targets": []string{hiddenNode}}},
+			{http.MethodPost, "/api/v1/orchestrator/puppet-agent-upgrades", map[string]any{"targets": mixed}},
+		},
+		"POST /api/v1/orchestrator/puppet-agent-upgrades/preview": {
+			{http.MethodPost, "/api/v1/orchestrator/puppet-agent-upgrades/preview", map[string]any{"targets": mixed}},
 		},
 		"POST /api/v1/orchestrator/targets/resolve": {
 			{http.MethodPost, "/api/v1/orchestrator/targets/resolve", map[string]any{"targets": mixed}},
@@ -746,7 +761,11 @@ func TestNodeScope_NoRouteReachesANodeOutsideTheCallersGroups(t *testing.T) {
 		"POST /api/v1/agent-requests/{id}/approve": {http.MethodPost, "/api/v1/agent-requests/%d/approve", nil},
 		"POST /api/v1/agent-requests/{id}/reject":  {http.MethodPost, "/api/v1/agent-requests/%d/reject", nil},
 	}
-	agentlessCredentials := map[string]action{
+	// Fleet-wide settings and shared credentials belong to no node, so a
+	// caller limited to some nodes is refused them outright. The target
+	// openvox-agent version decides what every node is upgraded to.
+	fleetWideOnly := map[string]action{
+		"PUT /api/v1/puppet-agents/target":          {http.MethodPut, "/api/v1/puppet-agents/target", map[string]any{"collection": 8}},
 		"GET /api/v1/agentless/credentials":         {http.MethodGet, "/api/v1/agentless/credentials", nil},
 		"GET /api/v1/agentless/credentials/{id}":    {http.MethodGet, "/api/v1/agentless/credentials/1", nil},
 		"POST /api/v1/agentless/credentials":        {http.MethodPost, "/api/v1/agentless/credentials", map[string]any{"name": "c", "username": "u", "password": "x"}},
@@ -761,7 +780,7 @@ func TestNodeScope_NoRouteReachesANodeOutsideTheCallersGroups(t *testing.T) {
 		_, acted := actions[route]
 		_, hidden := notFound[route]
 		_, byID := agentlessByID[route]
-		_, cred := agentlessCredentials[route]
+		_, cred := fleetWideOnly[route]
 		_, reqByID := agentRequestByID[route]
 		swept := read || acted || hidden || byID || cred || reqByID
 		_, exempt := exemptRoutes[route]
@@ -787,6 +806,7 @@ func TestNodeScope_NoRouteReachesANodeOutsideTheCallersGroups(t *testing.T) {
 		fmt.Sprintf("/api/v1/groups/%d/nodes", db):             hiddenNode,
 		fmt.Sprintf("/api/v1/orchestrator/jobs/%d", hiddenJob): "hidden-job-output",
 		"/api/v1/node-connectivity":                            hiddenNode,
+		"/api/v1/puppet-agents":                                hiddenNode,
 		"/api/v1/patches?package=hidden-only-patch":            hiddenNode,
 		"/api/v1/patches/packages?name=hidden-only-patch":      "hidden-only-patch",
 		"/api/v1/nodes/" + hiddenNode + "/patches":             "hidden-only-patch",
@@ -877,7 +897,7 @@ func TestNodeScope_NoRouteReachesANodeOutsideTheCallersGroups(t *testing.T) {
 	if status, body := c.get(fmt.Sprintf("/api/v1/agentless/targets/%d", visibleAgentlessID), scoped); status != http.StatusOK || !strings.Contains(body, visibleAgentless) {
 		t.Errorf("the scoped user's own agentless target: %d %s", status, body)
 	}
-	for route, a := range agentlessCredentials {
+	for route, a := range fleetWideOnly {
 		if status, body := c.do(a.method, a.path, scoped, a.body); status != http.StatusForbidden {
 			t.Errorf("%s as a caller limited to some nodes = %d %s; want 403", route, status, body)
 		}

@@ -118,6 +118,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">Guides</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -150,6 +151,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Manage node certificates</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Remove a node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Keep node agents current</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Upgrade the OpenVox agent</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Move nodes off Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Scale">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Run modes</span></vox-sidenav-item>
@@ -178,6 +181,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Install</p>
     <h1 class="guide-title vox-ts-xxl">Install with containers</h1>
+    
     <p class="guide-summary">Run openvoxserver, openvoxdb, both databases and the console with Docker Compose, from an empty host to a console ready for nodes.</p>
 
     
@@ -232,14 +236,17 @@ CONSOLE_BOOTSTRAP_ADMIN_USERNAME=admin
 # the console&#34; below.
 CONSOLE_HTTP_PORT=127.0.0.1:8080
 </code></vox-code-block>
-<p>Choose which console image to run. <code>CONSOLE_IMAGE_TAG</code> defaults to
-<code>main</code>, which follows the latest commit. For a deployment you want to hold
-still, pin the immutable tag of one commit instead:</p>
-<vox-code-block language="sh" copy-label="Copy code" copied-label="Copied" copied-message="Copied to clipboard"><code>CONSOLE_IMAGE_TAG=sha-a1b2c3d
+<p>Choose which release to run, and set it for both images the project
+publishes: the console and its openvoxserver. Use the newest release on
+the project&#39;s
+<a href="https://github.com/avitacco/openvox-console/releases">releases page</a>:</p>
+<vox-code-block language="sh" copy-label="Copy code" copied-label="Copied" copied-message="Copied to clipboard"><code>CONSOLE_IMAGE_TAG=0.5.0
+OPENVOXSERVER_IMAGE_TAG=0.5.0
 </code></vox-code-block>
-<vox-callout variant="info" heading="Note"><p>Version tags such as <code>v1.2.3</code>, and <code>latest</code>, are published only once a
-release is cut. Until then, asking for <code>latest</code> fails with
-<code>manifest unknown</code>.</p>
+<vox-callout variant="warning" heading="Warning"><p>Image tags drop the release&#39;s leading <code>v</code>: release <code>v0.5.0</code> is image tag
+<code>0.5.0</code>, and asking for <code>v0.5.0</code> fails with <code>not found</code>. Images are
+published only when a release is cut, so leave neither setting unset:
+both default to <code>main</code>, which is not kept up to date.</p>
 </vox-callout>
 <h2 id="write-the-secrets">Write the secrets</h2>
 <p>Secrets are files in <code>secrets/</code>, one value per file, rather than
@@ -347,7 +354,7 @@ check the exact names first:</p>
 docker run --rm --entrypoint &#34;&#34; \
   -v openvox-console_openvoxserver-ssl:/etc/puppetlabs/puppet/ssl \
   -v openvox-console_openvoxserver-ca:/etc/puppetlabs/puppetserver/ca \
-  ghcr.io/avitacco/openvox-console-server:main \
+  ghcr.io/avitacco/openvox-console-server:0.5.0 \
   puppetserver ca generate --ca-client --force --certname console-ca-client
 
 docker compose -f docker-compose.yml start openvoxserver
@@ -560,8 +567,9 @@ the token is wrong or lacks <code>enc:read</code>.</p>
 classification is working: the console told openvoxserver to include a
 class your Puppet code does not define yet.</p>
 </vox-callout>
-<p>openvoxserver caches environments, so after adding Puppet code, flush its
-cache or the same error persists:</p>
+<p>openvoxserver caches environments. Code deployed from the console flushes
+that cache automatically. Code placed on the server any other way, such as
+by hand or by a script, needs a manual flush, or the same error persists:</p>
 <vox-code-block language="sh" copy-label="Copy code" copied-label="Copied" copied-message="Copied to clipboard"><code>docker compose -f docker-compose.yml exec openvoxserver sh -c \
   &#39;curl -ksS -X DELETE \
      --cert /etc/puppetlabs/puppet/ssl/certs/openvoxserver.pem \
@@ -569,9 +577,9 @@ cache or the same error persists:</p>
      https://127.0.0.1:8140/puppet-admin-api/v1/environment-cache&#39;
 </code></vox-code-block>
 <h2 id="upgrade-later">Upgrade later</h2>
-<p>To move to a newer console, change <code>CONSOLE_IMAGE_TAG</code> (or pull again if
-you follow <code>main</code>) and bring the stack up again. Compose recreates only
-what changed:</p>
+<p>To move to a newer release, set both <code>CONSOLE_IMAGE_TAG</code> and
+<code>OPENVOXSERVER_IMAGE_TAG</code> in <code>.env</code> to it, without the <code>v</code>, and bring the
+stack up again. Compose recreates only what changed:</p>
 <vox-code-block language="sh" copy-label="Copy code" copied-label="Copied" copied-message="Copied to clipboard"><code>docker compose -f docker-compose.yml pull
 docker compose -f docker-compose.yml up -d
 </code></vox-code-block>
@@ -617,6 +625,16 @@ below, ask it from inside its container:
 <a href="add.html">Add nodes</a> to enroll the first one.</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">Tasks that use this guide</h2>
+      <ul>
+        <li><a href="../tasks/check-new-installation.html">Check a new installation end to end</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        <li><a href="../tasks/back-up-the-console.html">Back up the console</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="Install" previous-text="Previous" next-text="Next" previous-href="../guides/plan.html" previous-label="Plan a deployment" next-href="../guides/packages.html" next-label="Install from packages and binaries"></vox-series-nav>
   </article>

@@ -709,7 +709,7 @@ func (h *Handlers) unassignRole(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.store.UnassignRole(r.Context(), userID, roleID); err != nil {
-		writeJSONError(w, http.StatusBadGateway, err.Error())
+		writeStoreError(w, err)
 		return
 	}
 	h.recordActivity(r, "role.unassigned", h.roleGrantSummary(r.Context(), userID, roleID))
@@ -996,6 +996,10 @@ func writeStoreError(w http.ResponseWriter, err error) {
 		writeJSONError(w, http.StatusConflict, err.Error())
 	case errors.Is(err, ErrUnknownNodeGroup):
 		writeJSONError(w, http.StatusBadRequest, err.Error())
+	case errors.Is(err, ErrLastAdmin):
+		// Same shape as the user group handlers' refusal, so a page
+		// can tell it apart from any other conflict.
+		writeJSON(w, http.StatusConflict, map[string]any{"error": err.Error(), "reason": "last-admin"})
 	default:
 		writeJSONError(w, http.StatusBadGateway, err.Error())
 	}

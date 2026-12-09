@@ -174,7 +174,8 @@
       {{/* The guides are reachable from every page, beside the other
            way off the marketing pages. Within the reader's locale, like
            every page link here - see LocaleRoot in gen. */}}
-      <a slot="actions" href="{{.LocaleRoot}}/guides/index.html"{{if .GuideView}} aria-current="page"{{end}} data-i18n>Guides</a>
+      <a slot="actions" href="{{.LocaleRoot}}/guides/index.html"{{if or (eq .Name "guides/index.html") (and .GuideView (not .GuideView.Task))}} aria-current="page"{{end}} data-i18n>Guides</a>
+      <a slot="actions" href="{{.LocaleRoot}}/tasks/index.html"{{if or (eq .Name "tasks/index.html") (and .GuideView .GuideView.Task)}} aria-current="page"{{end}} data-i18n>Tasks</a>
       <a slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank" rel="noopener">GitHub</a>
     </vox-header>
 
@@ -201,6 +202,18 @@
           <vox-card heading="{{.Title}}" href="{{$.LocaleRoot}}/{{.PageName}}" data-i18n-attr="heading"><p data-i18n>{{.Summary}}</p></vox-card>
           {{end -}}
         </vox-grid>
+      </section>
+      {{- end}}
+      {{- if .RelatedTasks}}
+      {{/* The administrator tasks that rely on those guides, derived from
+           the tasks' own front matter. */}}
+      <section class="site-section do-it" aria-labelledby="tasks-heading">
+        <h2 id="tasks-heading" class="vox-ts-xxl" data-i18n>Tasks</h2>
+        <ul class="related-tasks">
+          {{range .RelatedTasks -}}
+          <li><a href="{{$.LocaleRoot}}/{{.PageName}}" data-i18n>{{.Title}}</a> <vox-badge variant="neutral" data-i18n>{{.DayLabel}}</vox-badge></li>
+          {{end -}}
+        </ul>
       </section>
       {{- end}}
       </div>

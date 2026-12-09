@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">Guides</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Gérer les certificats des Nodes</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Retirer un Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Tenir les agents de Node à jour</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Mettre à niveau l&#39;agent OpenVox</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Quitter Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Passer à l&#39;échelle">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Modes d&#39;exécution</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Utiliser</p>
     <h1 class="guide-title vox-ts-xxl">Exécuter des Tasks sur des hôtes sans agent</h1>
+    
     <p class="guide-summary">Enregistrez des hôtes que la console joint en SSH, épinglez leurs clés d&#39;hôte, vérifiez-les, et exécutez des Tasks dessus comme sur n&#39;importe quel Node.</p>
 
     
@@ -196,12 +200,25 @@
 <li>Une cible exécute <strong>un seul Task à la fois</strong> ; un second est refusé pour cause d&#39;occupation. Au plus 20 sessions SSH tournent simultanément sur l&#39;ensemble de la console, et les autres attendent.</li>
 <li>Un <code>/tmp</code> monté en <code>noexec</code> empêche un Task de s&#39;y exécuter. L&#39;échec l&#39;indique ; mettez un répertoire à disposition ou remontez le système de fichiers.</li>
 </ul>
+<h2 id="enroll-a-target-as-a-node">Inscrire une cible comme Node</h2>
+<p>Quand une cible doit devenir un Node à part entière, avec exécutions Puppet et correctifs, <strong>inscrivez</strong>-la plutôt que d&#39;installer l&#39;agent à la main. Sélectionnez une ou plusieurs cibles dont vous approuvez la clé d&#39;hôte, choisissez <strong>Inscrire…</strong>, et vérifiez le serveur Puppet que nomme la boîte de dialogue : <code>CONSOLE_PUPPET_SERVER_PUBLIC_ADDR</code>, qui doit être défini. Inscrire nécessite <code>agentless:manage</code> et <code>nodes:manage</code> pour les cibles.</p>
+<p>Pour chaque cible, un lot à la fois, la console :</p>
+<ol>
+<li>Exécute le script d&#39;installation Linux sur l&#39;hôte par SSH en tant que son utilisateur d&#39;exécution, qui doit être root ou pouvoir le devenir avec <code>sudo</code>. L&#39;hôte doit avoir <code>apt-get</code>, <code>dnf</code> ou <code>yum</code>. Un hôte sans agent Puppet reçoit <code>openvox-agent</code> et une demande de certificat, que le script attend cinq minutes que vous signiez, comme dans <a href="add.html">Ajouter des Nodes</a>. Un hôte qui a déjà un agent et un certificat garde les deux et est pointé vers le serveur Puppet de la console.</li>
+<li>Attend jusqu&#39;à dix minutes que l&#39;agent de Node de l&#39;hôte se connecte.</li>
+<li>Remplace la cible par le Node : les épinglages de la cible dans les groupes de Nodes passent au certname du Node, et la cible et sa propre connexion sont supprimées. Un identifiant partagé est conservé.</li>
+</ol>
+<p>Une cible dont le script échoue, ou dont le Node ne se connecte pas à temps, est conservée, et le job en donne la raison avec la sortie du script. La page du job liste chaque cible avec le certname qu&#39;elle est devenue.</p>
+<p><a href="migrate-from-pe.html">Quitter Puppet Enterprise</a> s&#39;en sert pour faire venir les Nodes de PE avec leurs certificats.</p>
 <h2 id="where-it-is-audited">Où c&#39;est audité</h2>
 <p>L&#39;ajout, la modification, la suppression et la vérification d&#39;une cible, l&#39;acceptation ou le remplacement d&#39;une clé d&#39;hôte, et chaque modification d&#39;un identifiant partagé donnent lieu à des entrées d&#39;audit qui nomment qui et quoi. Elles nomment les secrets définis, jamais leurs valeurs. Les Jobs sont audités comme toujours.</p>
 <h2 id="not-covered">Non couvert</h2>
-<p>Windows et WinRM, les hôtes de rebond, les certificats SSH, les exécutions Puppet, les analyses et exécutions de correctifs, la collecte de Facts, et les Plans en langage Puppet.</p>
+<p>Windows et WinRM, les hôtes de rebond, les certificats SSH, les exécutions Puppet, les analyses et exécutions de correctifs, la collecte des facts et les plans en langage Puppet. Pour tout cela, inscrivez l&#39;hôte comme Node.</p>
 
     </div>
+
+    
+    
 
     <vox-series-nav label="Utiliser" previous-text="Précédent" next-text="Suivant" previous-href="../guides/patching.html" previous-label="Trouver et appliquer les mises à jour manquantes" next-href="../guides/code-plans.html" next-label="Exécuter des Plans issus de votre code"></vox-series-nav>
   </article>
@@ -214,6 +231,8 @@
       <vox-toc-item href="#trust-its-host-key"><span>Accepter sa clé d&#39;hôte</span>
       </vox-toc-item>
       <vox-toc-item href="#run-a-task-on-one"><span>Exécuter un Task sur une cible</span>
+      </vox-toc-item>
+      <vox-toc-item href="#enroll-a-target-as-a-node"><span>Inscrire une cible comme Node</span>
       </vox-toc-item>
       <vox-toc-item href="#where-it-is-audited"><span>Où c&#39;est audité</span>
       </vox-toc-item>

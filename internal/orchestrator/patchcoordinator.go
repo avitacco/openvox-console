@@ -3,16 +3,10 @@ package orchestrator
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"log/slog"
-	"strconv"
 	"strings"
-	"sync"
 	"time"
-
-	"github.com/voxpupuli/enterprise-console/internal/auditlog"
-	"github.com/voxpupuli/enterprise-console/internal/nodetransport"
 )
 
 // The patch actions. The node agent has the counterpart; the JSON is
@@ -24,10 +18,10 @@ const (
 
 // Agent run states, as patch_status reports them.
 const (
-	agentPatchRunning     = "running"
-	agentPatchDone        = "done"
-	agentPatchFailed      = "failed"
-	agentPatchInterrupted = "interrupted"
+	agentPatchRunning     = agentBatchRunning
+	agentPatchDone        = agentBatchDone
+	agentPatchFailed      = agentBatchFailed
+	agentPatchInterrupted = agentBatchInterrupted
 )
 
 // patchAgentParams is patch_apply's parameters.
@@ -113,78 +107,20 @@ const (
 	patchNotStopped  = "not started: the run stopped after %d failed node(s)"
 )
 
-// PatchCoordinator carries a patch run through its batches. Each batch
-// is patched at once and in full before the next begins; within a batch
-// every node is asked to start, then asked for its status at a regular
-// interval until it has finished, each answer being a heartbeat.
-//
-// A run is followed by the instance that started it. If that instance
-// stops, nothing follows it and the reaper fails the job once its
-// heartbeat is stale.
+// PatchCoordinator carries a patch run through its batches, on the
+// batch runner it shares with Puppet agent upgrade runs (batchrun.go).
 type PatchCoordinator struct {
-	store     *Store
-	transport Transport
-	logger    *slog.Logger
-
-	inventory     PatchInventory
-	recorder      ActivityRecorder
-	auditRecorder AuditRecorder
-
-	// Timing, overridable in tests.
-	pollEvery       time.Duration // between status requests
-	startTimeout    time.Duration // for the request that starts a node
-	pollTimeout     time.Duration // for one status request
-	silence         time.Duration // a node unheard of this long has failed
-	maxPerNode      time.Duration // a node still running after this has failed
-	rebootSettle    time.Duration // before the first scan of a rebooted node
-	rebootWait      time.Duration // how long a rebooted node has to return
-	rebootPollEvery time.Duration
-
-	mu     sync.Mutex
-	runCtx context.Context
-	wg     sync.WaitGroup
+	*batchRunner
+	inventory PatchInventory
 }
 
 // NewPatchCoordinator builds a PatchCoordinator. logger may be nil.
 func NewPatchCoordinator(store *Store, transport Transport, logger *slog.Logger) *PatchCoordinator {
-	if logger == nil {
-		logger = slog.Default()
-	}
-	return &PatchCoordinator{
-		store: store, transport: transport, logger: logger,
-		pollEvery: 15 * time.Second, startTimeout: 2 * time.Minute, pollTimeout: 30 * time.Second,
-		silence: 10 * time.Minute, maxPerNode: 4 * time.Hour,
-		rebootSettle: time.Minute, rebootWait: 10 * time.Minute, rebootPollEvery: 15 * time.Second,
-		runCtx: context.Background(),
-	}
+	return &PatchCoordinator{batchRunner: newBatchRunner(store, transport, logger)}
 }
 
 // SetInventory lets a finished run refresh the patch inventory.
 func (c *PatchCoordinator) SetInventory(i PatchInventory) { c.inventory = i }
-
-// SetActivityRecorder records a run's start and end in the activity log.
-func (c *PatchCoordinator) SetActivityRecorder(r ActivityRecorder) { c.recorder = r }
-
-// SetAuditRecorder records a run's start and end as audit events.
-func (c *PatchCoordinator) SetAuditRecorder(r AuditRecorder) { c.auditRecorder = r }
-
-// Run holds ctx as the context every run is followed under, until it
-// ends: a run outlives the request that started it.
-func (c *PatchCoordinator) Run(ctx context.Context) {
-	c.mu.Lock()
-	c.runCtx = ctx
-	c.mu.Unlock()
-	<-ctx.Done()
-}
-
-// Wait waits for every run and every post-reboot scan started so far.
-func (c *PatchCoordinator) Wait() { c.wg.Wait() }
-
-func (c *PatchCoordinator) context() context.Context {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return c.runCtx
-}
 
 // Start records the run as triggered and follows it in the background.
 func (c *PatchCoordinator) Start(job Job) {
@@ -201,180 +137,28 @@ func (c *PatchCoordinator) Start(job Job) {
 		"batchSize": opts.BatchSize, "stopAfterFailures": opts.StopAfterFailures, "nodes": len(job.Targets),
 		"source": job.TargetSource,
 	})
-	ctx := c.context()
-	c.wg.Add(1)
-	go func() {
-		defer c.wg.Done()
-		c.follow(ctx, job, opts)
-	}()
+	c.launch(job, patchKind{c: c, opts: opts})
 }
 
-func (c *PatchCoordinator) audit(action string, job Job, after any) {
-	if c.auditRecorder == nil {
-		return
-	}
-	c.auditRecorder(auditlog.Event{
-		Action: action, Actor: job.TriggeredBy, ResourceType: "job", ResourceID: strconv.FormatInt(job.ID, 10), After: after,
-	})
+// patchKind is a patch run as a batchKind.
+type patchKind struct {
+	c    *PatchCoordinator
+	opts PatchOptions
 }
 
-// follow runs the batches of one job to the end.
-func (c *PatchCoordinator) follow(ctx context.Context, job Job, opts PatchOptions) {
-	batches := map[int][]string{}
-	var order []int
-	for _, t := range job.Targets {
-		b := 1
-		if t.Batch != nil {
-			b = *t.Batch
-		}
-		if _, ok := batches[b]; !ok {
-			order = append(order, b)
-		}
-		batches[b] = append(batches[b], t.Certname)
-	}
+func (patchKind) label() string        { return "patch" }
+func (patchKind) runNoun() string      { return "patch run" }
+func (patchKind) verb() string         { return "patching" }
+func (k patchKind) stopAfter() int     { return k.opts.StopAfterFailures }
+func (patchKind) startAction() string  { return actionPatchApply }
+func (patchKind) statusAction() string { return actionPatchStatus }
 
-	failed := 0
-	stopped := false
-	for _, b := range order {
-		if ctx.Err() != nil {
-			return // shutting down: the reaper fails what is left
-		}
-		if opts.StopAfterFailures > 0 && failed >= opts.StopAfterFailures {
-			stopped = true
-			break
-		}
-		if cur, err := c.store.GetJob(ctx, job.ID); err != nil || cur.Status != StatusRunning {
-			return // the reaper already failed it, or it is gone
-		}
-		var mu sync.Mutex
-		var wg sync.WaitGroup
-		for _, certname := range batches[b] {
-			wg.Add(1)
-			go func() {
-				defer wg.Done()
-				if !c.patchNode(ctx, job, opts, certname) {
-					mu.Lock()
-					failed++
-					mu.Unlock()
-				}
-			}()
-		}
-		wg.Wait()
-		if ctx.Err() != nil {
-			return
-		}
-		if err := c.store.TouchJob(ctx, job.ID); err != nil {
-			c.logger.Warn("failed to record patch heartbeat", "error", err, "jobID", job.ID)
-		}
-	}
-
-	if stopped {
-		if _, err := c.store.CloseNotStarted(ctx, job.ID, fmt.Sprintf(patchNotStopped, opts.StopAfterFailures)); err != nil {
-			c.logger.Error("failed to close targets not started", "error", err, "jobID", job.ID)
-		}
-	}
-	status := StatusSucceeded
-	if failed > 0 || stopped {
-		status = StatusFailed
-	}
-	if cur, err := c.store.GetJob(ctx, job.ID); err != nil || cur.Status != StatusRunning {
-		return
-	}
-	if err := c.store.CompleteJob(ctx, job.ID, status); err != nil {
-		c.logger.Error("failed to complete patch job", "error", err, "jobID", job.ID)
-		return
-	}
-	summary := fmt.Sprintf("patch run %s: %d of %d node(s) failed", status, failed, len(job.Targets))
-	if stopped {
-		summary += ", stopped before the last batch"
-	}
-	if c.recorder != nil {
-		c.recorder("patch."+status, job.TriggeredBy, summary)
-	}
-	c.audit("patch."+status, job, nil)
+func (k patchKind) prepare(context.Context, Job, string) (json.RawMessage, bool, bool) {
+	params, _ := json.Marshal(patchAgentParams{Scope: k.opts.Scope, Packages: k.opts.Packages, DryRun: k.opts.DryRun, Reboot: k.opts.Reboot})
+	return params, false, false
 }
 
-// patchNode patches one node and records its result. It returns whether
-// the node was patched. A node ends failed with a reason, whatever goes
-// wrong; only the console shutting down leaves it open.
-func (c *PatchCoordinator) patchNode(ctx context.Context, job Job, opts PatchOptions, certname string) bool {
-	fail := func(reason string, result any) bool {
-		var raw json.RawMessage
-		if result != nil {
-			raw, _ = json.Marshal(result)
-		}
-		if err := c.store.RecordTaskResult(ctx, job.ID, certname, StatusFailed, nil, "", reason, raw); err != nil {
-			c.logger.Error("failed to record patch failure", "error", err, "jobID", job.ID, "certname", certname)
-		}
-		return false
-	}
-	if err := c.store.StartPatchTarget(ctx, job.ID, certname); err != nil {
-		c.logger.Error("failed to start patch target", "error", err, "jobID", job.ID, "certname", certname)
-		return false
-	}
-
-	params, _ := json.Marshal(patchAgentParams{Scope: opts.Scope, Packages: opts.Packages, DryRun: opts.DryRun, Reboot: opts.Reboot})
-	st, reason := c.ask(ctx, certname, actionPatchApply, params, c.startTimeout)
-	if ctx.Err() != nil {
-		return false
-	}
-	if reason != "" {
-		return fail(reason, nil)
-	}
-	if st.State != agentPatchRunning {
-		return fail(fmt.Sprintf("the node did not accept the patch run (state %q)", st.State), nil)
-	}
-
-	begun := time.Now()
-	lastHeard := begun
-	ticker := time.NewTicker(c.pollEvery)
-	defer ticker.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return false
-		case <-ticker.C:
-		}
-		if time.Since(begun) > c.maxPerNode {
-			return fail(fmt.Sprintf("the node had not finished patching after %s", c.maxPerNode), nil)
-		}
-		st, reason := c.ask(ctx, certname, actionPatchStatus, nil, c.pollTimeout)
-		if ctx.Err() != nil {
-			return false
-		}
-		if reason != "" {
-			if time.Since(lastHeard) > c.silence {
-				return fail(fmt.Sprintf("the node stopped answering: no answer for %s (%s)", c.silence, reason), nil)
-			}
-			continue
-		}
-		lastHeard = time.Now()
-		switch st.State {
-		case agentPatchRunning:
-			if err := c.store.TouchTarget(ctx, job.ID, certname); err != nil {
-				c.logger.Warn("failed to record target heartbeat", "error", err, "jobID", job.ID)
-			}
-		case agentPatchDone, agentPatchFailed:
-			return c.finishNode(ctx, job, opts, certname, st)
-		case agentPatchInterrupted:
-			return fail("the node agent restarted while patching; the packages may be partly installed. "+st.Error, nil)
-		default:
-			return fail(fmt.Sprintf("the node agent has no record of this run (state %q)", st.State), nil)
-		}
-	}
-}
-
-// ask sends one patch request to a node and reads the answer. A non-empty
-// reason says why there is no usable answer, in words for the target.
-func (c *PatchCoordinator) ask(ctx context.Context, certname, action string, params json.RawMessage, timeout time.Duration) (*patchAgentStatus, string) {
-	payload, _ := json.Marshal(requestData{Module: moduleNamePuppet, Action: action, Params: params})
-	raw, err := c.transport.Dispatch(ctx, certname, payload, timeout)
-	switch {
-	case errors.Is(err, nodetransport.ErrNodeNotConnected):
-		return nil, "agent not connected"
-	case err != nil:
-		return nil, fmt.Sprintf("dispatch failed: %v", err)
-	}
+func (patchKind) decode(raw []byte) (*batchProgress, string) {
 	var resp patchAgentResponse
 	if err := json.Unmarshal(raw, &resp); err != nil {
 		return nil, fmt.Sprintf("invalid response: %v", err)
@@ -388,7 +172,16 @@ func (c *PatchCoordinator) ask(ctx context.Context, certname, action string, par
 	if resp.Result == nil || resp.Result.PatchRun == nil {
 		return nil, "response carried no patch run status"
 	}
-	return resp.Result.PatchRun, ""
+	st := resp.Result.PatchRun
+	return &batchProgress{State: st.State, Error: st.Error, status: st}, ""
+}
+
+func (patchKind) interrupted(p *batchProgress) string {
+	return "the node agent restarted while patching; the packages may be partly installed. " + p.Error
+}
+
+func (k patchKind) finish(ctx context.Context, job Job, certname string, p *batchProgress) bool {
+	return k.c.finishNode(ctx, job, k.opts, certname, p.status.(*patchAgentStatus))
 }
 
 // finishNode records a node's final result, refreshes its inventory and,

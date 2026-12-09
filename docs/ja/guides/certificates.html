@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">ガイド</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html" current="" aria-current="page"><span>Node の証明書を管理する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Node を削除する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node エージェントを最新に保つ</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>OpenVox エージェントをアップグレードする</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Puppet Enterprise から Node を移行する</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="スケール">
       <vox-sidenav-item href="../guides/run-modes.html"><span>実行モード</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Nodes</p>
     <h1 class="guide-title vox-ts-xxl">Node の証明書を管理する</h1>
+    
     <p class="guide-summary">コンソールから Node の証明書に署名、失効、クリーンアップを行う方法と、それぞれが接続中の Node に何をもたらすか。</p>
 
     
@@ -217,7 +221,7 @@
 <p>特定の Node グループに対して付与されたロールは、それらのグループ内の Node の証明書しか操作できません。<a href="access.html">ユーザー、ロール、トークン</a>を参照してください。署名を待っている新しい Node は一度も Puppet を実行していないため、Facts がなく、どのグループのルールにも含まれません。チームがそれに署名するには、先にその名前をチームのグループに固定します:</p>
 <ol>
 <li><strong>グループ</strong>を開き、チームのグループを開きます。そのグループは <strong>All Nodes</strong> の直下になければなりません。より深い階層のグループへの固定は、その上位の各グループにも Node が固定されている場合にだけ有効です。</li>
-<li><strong>固定された Nodes</strong> に、Node が登録するときの名前を正確に追加して保存します。これには <code>classifier:write</code> が必要です。</li>
+<li><strong>固定された Node の certname（JSON 配列）</strong>に、<code>[&#34;web-01.example.com&#34;]</code> のように、登録時とまったく同じ Node 名を追加して保存します。これには <code>classifier:write</code> が必要です。</li>
 <li>これで、チームの <code>nodes:certs:manage</code> の保持者には <strong>Nodes</strong> ページにその要求が表示され、署名できるようになります。</li>
 </ol>
 <p>Node が Puppet を実行した後は、その Facts によって通常どおりグループに振り分けられるため、固定は削除できます。<strong>All Nodes</strong> に対してロールが付与されている人は、これまでどおりどの要求にも署名できます。</p>
@@ -269,6 +273,16 @@
 <p>次に、この認証情報が設定されたままのすべてのコンソールから、4 つの <code>CONSOLE_CA_CLIENT_*</code> 設定を削除します。クリーンアップ済みの認証情報を保持したままのコンソールは、すべての証明書を <code>unknown</code> と報告するだけで、他に機能しなくなるものはありません。</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">このガイドを使う Task</h2>
+      <ul>
+        <li><a href="../tasks/pin-a-node.html">名前で Node をグループに追加する</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/approve-a-waiting-node.html">待機中の Node を承認する</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="Nodes" previous-text="前へ" next-text="次へ" previous-href="../guides/add.html" previous-label="Node を追加する" next-href="../guides/remove.html" next-label="Node を削除する"></vox-series-nav>
   </article>

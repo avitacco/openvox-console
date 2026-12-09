@@ -183,13 +183,19 @@ func (s *Store) UpdatePassword(ctx context.Context, id int64, password string) e
 // are removed too (ON DELETE CASCADE); already-issued tokens remain valid
 // until they expire or are explicitly revoked - deleting a user prevents
 // future logins, it doesn't retroactively invalidate a live session.
+//
+// It refuses with ErrLastAdmin when the user is the last one able to
+// administer users and roles: nobody could then manage the console's
+// access, and getting it back needs direct database access.
 func (s *Store) DeleteUser(ctx context.Context, id int64) error {
-	tag, err := s.pool.Exec(ctx, `DELETE FROM users WHERE id = $1`, id)
-	if err != nil {
-		return fmt.Errorf("delete user: %w", err)
-	}
-	if tag.RowsAffected() == 0 {
-		return ErrNotFound
-	}
-	return nil
+	return s.changeKeepingAnAdmin(ctx, func(tx pgx.Tx) error {
+		tag, err := tx.Exec(ctx, `DELETE FROM users WHERE id = $1`, id)
+		if err != nil {
+			return fmt.Errorf("delete user: %w", err)
+		}
+		if tag.RowsAffected() == 0 {
+			return ErrNotFound
+		}
+		return nil
+	})
 }

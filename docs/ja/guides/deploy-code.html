@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">ガイド</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Node の証明書を管理する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Node を削除する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node エージェントを最新に保つ</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>OpenVox エージェントをアップグレードする</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Puppet Enterprise から Node を移行する</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="スケール">
       <vox-sidenav-item href="../guides/run-modes.html"><span>実行モード</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">使う</p>
     <h1 class="guide-title vox-ts-xxl">コードを deploy する</h1>
+    
     <p class="guide-summary">1 つ以上の control リポジトリから、openvoxserver がコンパイルに使う Environments へ Puppet コードを deploy します。</p>
 
     
@@ -257,7 +261,7 @@ secrets:
 <li><strong>Secret:</strong> そのソースの webhook シークレット</li>
 <li><strong>Events:</strong> pushes</li>
 </ul>
-<p>コンソールは各配信の署名 (<code>X-Hub-Signature-256</code> ヘッダー) をシークレットと照合し、push されたブランチを deploy します。</p>
+<p>コンソールは各配信の署名 (<code>X-Hub-Signature-256</code> ヘッダー) をシークレットと照合し、push されたブランチを deploy します。応答は数秒以内です。deploy が終わっていれば <code>200</code>、まだ実行中なら <code>202</code> を返し、git ホストが待つのをやめた後も実行を続けます。いずれの場合も、結果は Deploy 履歴に残ります。</p>
 <h2 id="read-the-repositories-tab">リポジトリタブの読み方</h2>
 <p>各リポジトリには 2 つの Node 数が表示され、その差こそが有用な情報です:</p>
 <ul>
@@ -270,6 +274,20 @@ secrets:
 </vox-callout>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">このガイドを使う Task</h2>
+      <ul>
+        <li><a href="../tasks/connect-control-repo.html">control リポジトリを接続して production を deploy する</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        <li><a href="../tasks/deploy-on-push.html">push したら自動で deploy する</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        <li><a href="../tasks/add-a-second-repository.html">2 つ目の control リポジトリを追加する</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/add-or-upgrade-a-module.html">モジュールを追加またはアップグレードする</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/test-a-branch-on-one-node.html">1 台の Node でブランチをテストする</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/run-a-task-across-a-group.html">グループ全体で Task を実行する</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="使う" previous-text="前へ" next-text="次へ" previous-href="../guides/classify.html" previous-label="Node を分類する" next-href="../guides/run-jobs.html" next-label="Jobs を実行する"></vox-series-nav>
   </article>

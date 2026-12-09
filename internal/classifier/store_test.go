@@ -27,6 +27,30 @@ func cleanupGroup(t *testing.T, s *Store, id int64) {
 	})
 }
 
+func TestStore_AgentSpecifiedEnvironmentIsStoredAsIs(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+
+	env := AgentSpecified
+	created, err := s.CreateGroup(ctx, Group{
+		Name:        "classifier-store-test-agent-specified",
+		Environment: &env,
+		Priority:    100011,
+	})
+	if err != nil {
+		t.Fatalf("CreateGroup() error: %v", err)
+	}
+	cleanupGroup(t, s, created.ID)
+
+	got, err := s.GetGroup(ctx, created.ID)
+	if err != nil {
+		t.Fatalf("GetGroup() error: %v", err)
+	}
+	if got.Environment == nil || *got.Environment != AgentSpecified {
+		t.Errorf("Environment = %v, want %q", got.Environment, AgentSpecified)
+	}
+}
+
 func TestStore_CreateAndGetGroup(t *testing.T) {
 	s := testStore(t)
 	ctx := context.Background()

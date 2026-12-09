@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"os/exec"
 	"os/signal"
 	"syscall"
 
@@ -93,13 +94,18 @@ func run(ctx context.Context, logger *slog.Logger) error {
 	}
 
 	patcher := nodeagent.NewPatcher(nodeagent.RunCommand, nodeagent.FileExists, nodeagent.PatchStateFile(cfg), logger)
-	handler := nodeagent.NewHandlerWithPatches(nodeagent.RunCommand, cfg.PuppetBinPath, cfg.FactsDDir, nodeagent.FileExists, tasks, agent, patcher)
+	puppetAgent := nodeagent.NewPuppetAgentUpgrader(cfg, nodeagent.RunCommand, nodeagent.FileExists, exec.LookPath, logger)
+	puppetAgent.CleanupBackups()
+	handler := nodeagent.NewHandlerWithPuppetAgentUpgrades(nodeagent.RunCommand, cfg.PuppetBinPath, cfg.FactsDDir, nodeagent.FileExists, tasks, agent, patcher, puppetAgent)
 	client := nodeagent.New(cfg, handler, logger)
 	client.SetAfterReply(func() func(context.Context) {
 		if upgrader != nil {
 			if f := upgrader.TakeAfterReply(); f != nil {
 				return f
 			}
+		}
+		if f := puppetAgent.TakeAfterReply(); f != nil {
+			return f
 		}
 		return patcher.TakeAfterReply()
 	})

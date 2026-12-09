@@ -1,4 +1,5 @@
 import { fetchJSON, escapeHtml, withLoading, t, tn, treeOrder } from './app.js';
+import { AGENT_SPECIFIED } from './environment-choice.js';
 
 const results = document.getElementById('results');
 
@@ -45,7 +46,7 @@ function renderGroups(groups, nodeCounts) {
           </span>
         </td>
         <td>${g.isRoot ? '—' : g.priority}</td>
-        <td>${escapeHtml(g.environment || '')}</td>
+        <td>${g.environment === AGENT_SPECIFIED ? escapeHtml(t('Chosen by the agent')) : escapeHtml(g.environment || '')}</td>
         <td>${g.classes.length}</td>
         <td>${nodeCounts ? (nodeCounts.get(g.id) ?? 0) : '—'}</td>
         <td>${g.pins.length}</td>

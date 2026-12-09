@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">指南</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>管理 Node 证书</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>移除 Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>保持 Node 代理为最新</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>升级 OpenVox 代理</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>从 Puppet Enterprise 迁出 Node</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="扩展">
       <vox-sidenav-item href="../guides/run-modes.html"><span>运行模式</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">使用</p>
     <h1 class="guide-title vox-ts-xxl">为 Nodes 分类</h1>
+    
     <p class="guide-summary">借助一棵按 Facts 匹配或按名称固定的 Node 组树，决定每个 Node 获得哪些类、参数和 Environment。</p>
 
     
@@ -206,11 +210,11 @@
 <h2 id="create-a-group">创建组</h2>
 <ol>
 <li>打开<strong>组</strong>并创建一个组。</li>
-<li>为它命名，选择其<strong>父组</strong>，如果它需要设置 Environment，再选择其 <strong>Environment</strong>。Environment 是一个下拉列表。<strong>未设置</strong>（会注明该组将从父组继承什么）表示把选择权交给父组。openvoxserver 报告的 Environments 列在其下方。<strong>Other...</strong> 会打开一个文本字段，用于输入尚未列出的名称，例如你刚刚 push 的分支，或者在列表无法加载时使用。</li>
+<li>为它命名，选择其<strong>父组</strong>，如需设置则选择其 <strong>Environment</strong>。Environment 是一个下拉列表。<strong>未设置</strong>（会注明该组此时从父组继承什么）将选择交给父组。<strong>由 Agent 选择</strong>让每个 Node 使用它自己请求的 Environment；参见<a href="#let-a-node-choose-its-environment">让 Node 自行选择 Environment</a>。其下列出 openvoxserver 报告的 Environment。<strong>其他...</strong> 会打开一个文本框，用于尚未列出的名称（例如刚推送的分支），或在列表无法加载时使用。</li>
 <li>添加<strong>类</strong>（每个类带上其所需的参数），以及任何<strong>顶层作用域参数</strong>。参见下文的<a href="#choose-classes">选择类</a>。</li>
 <li>构建其<strong>匹配规则</strong>，每行一个条件：一个 Fact 路径、一个运算符和一个值。选择 Node 必须满足<strong>所有条件</strong>还是满足其中<strong>任意一个</strong>。编辑器会拒绝保存没有 Fact 路径的条件或无法编译的正则表达式，并指出哪一行有误。</li>
 <li>按 certname 固定那些无论 Facts 如何都应属于该组的 Nodes。</li>
-<li>为它设置<strong>优先级</strong>，然后保存。</li>
+<li>给它设置一个<strong>优先级</strong>，即其他组没有的数字，然后保存。</li>
 </ol>
 <figure class="shot">
   <a class="shot-link" href="../../assets/screenshots/group-editor-light-zh.png">
@@ -231,7 +235,7 @@
 <li>要设置它的某个参数，请在<strong>设置参数</strong>下选择该参数。出现的字段与参数类型相符：Boolean 或 Enum 为选项，Integer 或 Float 为数字，String 为文本。其备注会显示类型和代码中的默认值。其他任何类型都以 JSON 输入，因此文本需要加双引号：<code>&#34;value&#34;</code>、<code>[&#34;a&#34;, &#34;b&#34;]</code>。</li>
 <li>省略某个参数即可保留代码或 Hiera 为其提供的值。移除参数即可恢复为该值。</li>
 </ol>
-<p>类来自该组的 <strong>Environment</strong>：它自己的，否则取最近一个设置了 Environment 的父组的，再否则为 <code>production</code>。页面会说明采用的是哪个，以及列表的读取时间。如果某个 Node 还匹配另一个设置了不同 Environment 的组，它会针对那个 Environment 编译，而这是该组无从得知的。</p>
+<p>类来自该组的 <strong>Environment</strong>：它自己的，否则是最近一个设置了 Environment 的父组的，再否则是 <code>production</code>。Environment 为<strong>由 Agent 选择</strong>的组在这里同样使用父组的。页面会显示用的是哪个，以及列表的读取时间。如果某个 Node 还匹配另一个设置了不同 Environment 的组，它会按那个 Environment 编译，而本组无法得知这一点。</p>
 <p>该列表会被复用五分钟，并在代码 deploy 后重新读取。<strong>刷新类</strong>会立即读取它，需要 <code>classifier:write</code>。</p>
 <vox-callout variant="info" heading="说明"><p>openvoxserver 会为每个 Environment 维护自己的缓存。如果它被设置为无限期保留 Environments（容器镜像就是如此），新代码添加的类在该缓存被刷新之前不会出现——这与 catalog 看到新代码所需的刷新相同。参见<a href="containers.html">使用容器安装</a>。</p>
 </vox-callout>
@@ -263,6 +267,16 @@
 <h3 id="when-a-child-overrides-a-higher-priority">当子组覆盖更高的优先级时</h3>
 <p>如果某个组的设置与其上层一个优先级<strong>更高</strong>的组不同，仍然会采用子组的值，但单看优先级本应得出相反的结论。控制台会告诉你：打开或保存该组时，组页面会指出该父组以及相关的值；组列表会把该组标记为<strong>覆盖优先级</strong>；这一变更也会记录在<strong>活动</strong>页面上。这是一个警告，而不是错误。不会拒绝任何操作，Nodes 也会照常分类。要消除它，请为子组设置更高的优先级，或者从两个组之一中删除该值。</p>
 <p>在 All Nodes 上设置的值永远不会引发此警告：每个组都应当覆盖这些值。</p>
+<h2 id="let-a-node-choose-its-environment">让 Node 自行选择 Environment</h2>
+<p>一旦 Node 所在的某个组设置了 Environment，无论 Node 请求什么，openvoxserver 都会为该 Node 使用那个 Environment。即使是 <code>puppet agent -t --environment=my_branch</code>，或从控制台运行时的 <strong>Environment</strong> 选项，也会被忽略。这通常正是你想要的，但也让你无法在真实的 Node 上试用某个分支。</p>
+<p>把组的 Environment 设为<strong>由 Agent 选择</strong>，即可把选择权交还给 Node。它和其他 Environment 一样遵循<a href="#when-groups-overlap">当组相互重叠时</a>中的规则：它胜过其上方的组，其下方指定了 Environment 的组胜过它，与无关的组之间则由优先级决定。当它对某个 Node 胜出时，控制台不会向 openvoxserver 提供该 Node 的 Environment，因此 Node 在它自己请求的 Environment 中运行：通过 <code>--environment</code> 指定的、控制台运行的 <strong>Environment</strong> 选项，否则是其 <code>puppet.conf</code> 中的（除非修改过，否则为 <code>production</code>）。</p>
+<p>常见用法是在 <strong>All Nodes</strong> 下直接建一个组，设为<strong>由 Agent 选择</strong>，测试期间把 Node 按名称固定到该组：</p>
+<vox-code-block language="plaintext" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>All Nodes                    environment: production
+└─ Branch testing            environment: Chosen by the agent, pinned: dev-01
+</code></vox-code-block>
+<p>在 API 和组列表中，该值为 <code>agent-specified</code>，与 Puppet Enterprise 使用的名称相同。</p>
+<vox-callout variant="warning" heading="警告"><p>此类组中的 Node 会运行任何在其上拥有 root 权限的人所请求的已部署 Environment。请固定你正在测试的 Node，而不是用规则匹配，并在完成后取消固定。</p>
+</vox-callout>
 <h2 id="set-configuration-data">设置配置数据</h2>
 <p><strong>配置数据</strong>是你的代码通过 <code>lookup()</code> 读取的数据：<code>ntp::servers</code>、<code>profile::dns::resolvers</code> 或任何其他 Hiera 键的值。在 Node 组上设置它，就能为组中每个 Node 更改该值，而无需提交代码或进行代码 deploy。</p>
 <ol>
@@ -290,6 +304,20 @@
 
     </div>
 
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">使用本指南的 Tasks</h2>
+      <ul>
+        <li><a href="../tasks/limit-a-team-to-its-nodes.html">为团队提供仅限其 Node 组的访问权限</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/add-a-second-repository.html">添加第二个 control 仓库</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/lay-out-node-group-tree.html">布置你的 Node 组树</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        <li><a href="../tasks/classify-a-new-kind-of-server.html">为新类型的服务器分类</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/pin-a-node.html">按名称将 Node 添加到组</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/test-a-branch-on-one-node.html">在一个 Node 上测试分支</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        </ul>
+    </section>
+
     <vox-series-nav label="使用" previous-text="上一篇" next-text="下一篇" next-href="../guides/deploy-code.html" next-label="Deploy 代码"></vox-series-nav>
   </article>
 
@@ -308,6 +336,8 @@
       </vox-toc-item>
       <vox-toc-item href="#when-groups-overlap"><span>当组相互重叠时</span>
         <vox-toc-item slot="children" href="#when-a-child-overrides-a-higher-priority"><span>当子组覆盖更高的优先级时</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#let-a-node-choose-its-environment"><span>让 Node 自行选择 Environment</span>
       </vox-toc-item>
       <vox-toc-item href="#set-configuration-data"><span>设置配置数据</span>
         <vox-toc-item slot="children" href="#which-value-a-node-gets"><span>Node 获得哪个值</span></vox-toc-item>

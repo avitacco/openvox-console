@@ -219,5 +219,12 @@ func (t *Tree) Classify(certname string, facts map[string]any) Classification {
 		}
 	}
 
+	// agent-specified wins or loses the merge like any environment, and
+	// when it wins the node gets none, so openvoxserver keeps the one
+	// the agent asked for.
+	if result.Environment != nil && *result.Environment == AgentSpecified {
+		result.Environment = nil
+	}
+
 	return result
 }

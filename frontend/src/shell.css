@@ -531,6 +531,13 @@ vox-record-list vox-badge:not(.truncate) {
    have: its real input lives in a shadow root, where a datalist in the
    page cannot be referenced. The values mirror voxblocks' own field
    styles (src/internal/field.ts) so the two sit side by side unnoticed. */
+/* display: flex would otherwise win over the hidden attribute, and a
+   field the page hides (the group page's typed environment name, for
+   one) would stay on screen. */
+.native-field[hidden] {
+  display: none;
+}
+
 .native-field {
   display: flex;
   flex-direction: column;

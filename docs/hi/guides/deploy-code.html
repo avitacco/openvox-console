@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">गाइड</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Node प्रमाणपत्र प्रबंधित करें</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>किसी Node को हटाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node एजेंटों को नवीनतम रखें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>OpenVox एजेंट अपग्रेड करें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Puppet Enterprise से Nodes हटाएँ</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="विस्तार">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Run modes</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">उपयोग</p>
     <h1 class="guide-title vox-ts-xxl">कोड deploy करें</h1>
+    
     <p class="guide-summary">एक या अधिक control रिपॉज़िटरी से Puppet कोड उन Environments में deploy कीजिए जिनसे openvoxserver संकलन करता है।</p>
 
     
@@ -257,7 +261,7 @@ secrets:
 <li><strong>Secret:</strong> उस स्रोत का webhook secret</li>
 <li><strong>Events:</strong> pushes</li>
 </ul>
-<p>कंसोल हर delivery के हस्ताक्षर (<code>X-Hub-Signature-256</code> header) को secret से जाँचता है, और push की गई शाखा को deploy करता है।</p>
+<p>कंसोल हर डिलीवरी के हस्ताक्षर (<code>X-Hub-Signature-256</code> हेडर) को सीक्रेट से जाँचता है, और push की गई ब्रांच deploy करता है। यह कुछ ही सेकंड में उत्तर देता है: deploy पूरा होने पर <code>200</code>, अभी चलने पर <code>202</code>, और फिर git होस्ट के प्रतीक्षा बंद करने के बाद भी चलता रहता है। दोनों ही स्थितियों में परिणाम Deploy इतिहास में होता है।</p>
 <h2 id="read-the-repositories-tab">रिपॉज़िटरी टैब पढ़ें</h2>
 <p>हर रिपॉज़िटरी दो Node गिनतियाँ दिखाती है, और उनके बीच का अंतर ही उपयोगी हिस्सा है:</p>
 <ul>
@@ -270,6 +274,20 @@ secrets:
 </vox-callout>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">इस गाइड का उपयोग करने वाले Tasks</h2>
+      <ul>
+        <li><a href="../tasks/connect-control-repo.html">अपनी control रिपॉज़िटरी जोड़ें और production deploy करें</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        <li><a href="../tasks/deploy-on-push.html">push करने पर अपने आप deploy करें</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        <li><a href="../tasks/add-a-second-repository.html">दूसरी control रिपॉज़िटरी जोड़ें</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/add-or-upgrade-a-module.html">मॉड्यूल जोड़ें या अपग्रेड करें</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/test-a-branch-on-one-node.html">किसी ब्रांच को एक Node पर परखें</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/run-a-task-across-a-group.html">पूरे समूह पर Task चलाएँ</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="उपयोग" previous-text="पिछला" next-text="अगला" previous-href="../guides/classify.html" previous-label="Nodes का वर्गीकरण करें" next-href="../guides/run-jobs.html" next-label="Jobs चलाएँ"></vox-series-nav>
   </article>

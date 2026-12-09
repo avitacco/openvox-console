@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">गाइड</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Node प्रमाणपत्र प्रबंधित करें</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>किसी Node को हटाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html" current="" aria-current="page"><span>Node एजेंटों को नवीनतम रखें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>OpenVox एजेंट अपग्रेड करें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Puppet Enterprise से Nodes हटाएँ</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="विस्तार">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Run modes</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Nodes</p>
     <h1 class="guide-title vox-ts-xxl">Node एजेंटों को नवीनतम रखें</h1>
+    
     <p class="guide-summary">कंसोल आपके Nodes पर Node एजेंट को स्वयं कैसे अपग्रेड करता है, कैसे देखें कि कौन-से Nodes पीछे हैं, और इस सुविधा से पहले इंस्टॉल हुए Nodes के लिए एक बार का क़दम।</p>
 
     
@@ -162,6 +166,40 @@
     <div class="guide-body vox-prose">
 <p>Node एजेंट वह छोटी सेवा है जिसे इंस्टॉल स्क्रिप्ट हर Node पर रखती है। यह कंसोल से Node का कनेक्शन सँभालता है और आपके शुरू किए गए रन और Tasks पूरे करता है। यह कंसोल के साथ build होता है और उसी के भीतर आता है, इसलिए नया कंसोल आमतौर पर नया Node एजेंट लाता है।</p>
 <p>कंसोल आपके Nodes पर Node एजेंट को आपके लिए अपग्रेड करता है। जब कोई Node कनेक्ट होता है, तो कंसोल पूछता है कि वह एजेंट का कौन-सा build चलाता है। यदि वह build कंसोल के साथ आने वाले build से पुराना है, तो कंसोल Node को अपग्रेड करने को कहता है, और Node कंसोल से नया build डाउनलोड करता है, उसे जाँचता है, इंस्टॉल करता है और उस पर पुनः आरंभ होता है। आपको Node पर कुछ नहीं करना पड़ता।</p>
+<h2 id="not-the-puppet-agent">Puppet एजेंट नहीं</h2>
+<p>Node एजेंट कंसोल की अपनी सेवा है। उसके साथ का Puppet एजेंट पैकेज, <code>openvox-agent</code> या Puppet का <code>puppet-agent</code>, अलग चीज़ है, और अलग तरह से अपग्रेड होता है:</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th></th>
+<th>Node एजेंट</th>
+<th>Puppet एजेंट</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>पैकेज</td>
+<td><code>node-agent-client</code>, कंसोल से</td>
+<td><code>openvox-agent</code>, OpenVox रिपॉज़िटरी से</td>
+</tr>
+<tr>
+<td>कौन सा संस्करण</td>
+<td>वह जो कंसोल के साथ आता है</td>
+<td>वह लक्ष्य जो आप <strong>एजेंट संस्करण</strong> पर सेट करते हैं</td>
+</tr>
+<tr>
+<td>अपग्रेड हुआ</td>
+<td>कंसोल द्वारा, अपने आप</td>
+<td>केवल किसी के शुरू किए रन द्वारा</td>
+</tr>
+<tr>
+<td>प्लेटफ़ॉर्म</td>
+<td>Linux, Windows, macOS</td>
+<td>Linux</td>
+</tr>
+</tbody>
+</table></div>
+<p>Puppet एजेंट के लिए, <a href="openvox-agent.html">OpenVox एजेंट अपग्रेड करें</a> देखें।</p>
 <h2 id="what-you-see">आपको क्या दिखता है</h2>
 <ul>
 <li><strong>Nodes पृष्ठ।</strong> जिस Node का agent पीछे है, उसे <strong>क्लाइंट पुराना है</strong> चिह्नित किया जाता है।</li>
@@ -225,12 +263,17 @@
 
     </div>
 
-    <vox-series-nav label="Nodes" previous-text="पिछला" next-text="अगला" previous-href="../guides/remove.html" previous-label="किसी Node को हटाएँ"></vox-series-nav>
+    
+    
+
+    <vox-series-nav label="Nodes" previous-text="पिछला" next-text="अगला" previous-href="../guides/remove.html" previous-label="किसी Node को हटाएँ" next-href="../guides/openvox-agent.html" next-label="OpenVox एजेंट अपग्रेड करें"></vox-series-nav>
   </article>
 
   
   <div class="guide-toc-rail">
     <vox-toc heading="इस पृष्ठ पर">
+      <vox-toc-item href="#not-the-puppet-agent"><span>Puppet एजेंट नहीं</span>
+      </vox-toc-item>
       <vox-toc-item href="#what-you-see"><span>आपको क्या दिखता है</span>
       </vox-toc-item>
       <vox-toc-item href="#nodes-installed-before-automatic-upgrades-existed"><span>स्वचालित अपग्रेड आने से पहले इंस्टॉल हुए Nodes</span>

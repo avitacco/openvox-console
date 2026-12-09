@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">الأدلة</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>إدارة شهادات الـ Nodes</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>إزالة Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>إبقاء وكلاء الـ Nodes محدَّثين</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>ترقية وكيل OpenVox</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>نقل الـ Nodes من Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="التوسّع">
       <vox-sidenav-item href="../guides/run-modes.html"><span>أوضاع التشغيل</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">الاستخدام</p>
     <h1 class="guide-title vox-ts-xxl">تشغيل Tasks على مضيفين بلا وكيل</h1>
+    
     <p class="guide-summary">سجّل المضيفين الذين تصل إليهم وحدة التحكم عبر SSH، وثبّت مفاتيح مضيفيهم، وافحصهم، وشغّل الـ Tasks عليهم مثل أي Node آخر.</p>
 
     
@@ -196,12 +200,25 @@
 <li>يشغّل الهدف <strong>Task واحدة في كل مرة</strong>؛ وتُرفض الثانية لانشغاله. ولا تعمل أكثر من 20 جلسة SSH عبر وحدة التحكم في وقت واحد، وتنتظر البقية.</li>
 <li>تركيب <code>/tmp</code> بالخيار <code>noexec</code> يمنع الـ Task من العمل هناك. ورسالة الفشل تذكر ذلك؛ وفّر مجلدًا أو أعِد التركيب.</li>
 </ul>
+<h2 id="enroll-a-target-as-a-node">سجِّل هدفًا بوصفه Node</h2>
+<p>عندما ينبغي أن يصبح هدف ما Node كاملًا، مع تشغيلات Puppet والترقيع، <strong>سجِّله</strong> بدلًا من تثبيت الوكيل يدويًا. حدّد هدفًا أو أكثر تثق بمفتاح مضيفه، واختر <strong>تسجيل…</strong>، وتحقّق من خادم Puppet الذي يذكره مربع الحوار: <code>CONSOLE_PUPPET_SERVER_PUBLIC_ADDR</code>، الذي يجب أن يكون مضبوطًا. يتطلب التسجيل <code>agentless:manage</code> و<code>nodes:manage</code> على الأهداف.</p>
+<p>لكل هدف، دفعة تلو الأخرى، تقوم وحدة التحكم بما يلي:</p>
+<ol>
+<li>يشغّل سكربت تثبيت Linux على المضيف عبر SSH باسم مستخدم التشغيل الخاص به، الذي يجب أن يكون root أو قادرًا على أن يصبحه عبر <code>sudo</code>. ويحتاج المضيف إلى <code>apt-get</code> أو <code>dnf</code> أو <code>yum</code>. يحصل المضيف الذي لا يملك وكيل Puppet على <code>openvox-agent</code> وطلب شهادة ينتظر السكربت خمس دقائق لتوقّعه، كما في <a href="add.html">إضافة Nodes</a>. أما المضيف الذي لديه وكيل وشهادة بالفعل فيحتفظ بهما ويُوجَّه إلى خادم Puppet الخاص بوحدة التحكم.</li>
+<li>ينتظر حتى عشر دقائق ليتصل وكيل الـ Node على المضيف.</li>
+<li>يستبدل الهدف بالـ Node: تنتقل تثبيتات الهدف في مجموعات Nodes إلى الـ certname الخاص بالـ Node، ويُحذف الهدف وتسجيل الدخول الخاص به. أما بيانات الاعتماد المشتركة فتبقى.</li>
+</ol>
+<p>يُحتفظ بالهدف الذي يفشل سكربته أو لا يتصل الـ Node الخاص به في الوقت المحدد، ويعرض الـ Job السبب مع مخرجات السكربت. وتسرد صفحة الـ Job كل هدف مع الـ certname الذي أصبح عليه.</p>
+<p>يستخدم دليل <a href="migrate-from-pe.html">نقل الـ Nodes من Puppet Enterprise</a> هذا لنقل Nodes الـ PE مع شهاداتها.</p>
 <h2 id="where-it-is-audited">أين يُدقَّق</h2>
 <p>إضافة هدف وتغييره وحذفه وفحصه، والوثوق بمفتاح مضيف أو استبداله، وكل تغيير في بيانات الاعتماد المشتركة، كلها إدخالات تدقيق تذكر من وماذا. وتذكر الأسرار التي ضُبطت، لا قيمها أبدًا. وتُدقَّق الـ Jobs كما هو الحال دائمًا.</p>
 <h2 id="not-covered">ما لا يشمله</h2>
-<p>Windows وWinRM، ومضيفات القفز (jump hosts)، وشهادات SSH، وتشغيلات Puppet، وعمليات مسح التصحيحات وتشغيلاتها، وجمع الـ Facts، والـ Plans المكتوبة بلغة Puppet.</p>
+<p>Windows وWinRM، ومضيفات القفز، وشهادات SSH، وتشغيلات Puppet، وفحوص الترقيع وتشغيلاته، وجمع الحقائق، والخطط المكتوبة بلغة Puppet. لأي من ذلك، سجِّل المضيف بوصفه Node.</p>
 
     </div>
+
+    
+    
 
     <vox-series-nav label="الاستخدام" previous-text="السابق" next-text="التالي" previous-href="../guides/patching.html" previous-label="العثور على التحديثات الناقصة وتطبيقها" next-href="../guides/code-plans.html" next-label="تشغيل Plans من الكود الخاص بك"></vox-series-nav>
   </article>
@@ -214,6 +231,8 @@
       <vox-toc-item href="#trust-its-host-key"><span>ثق بمفتاح مضيفه</span>
       </vox-toc-item>
       <vox-toc-item href="#run-a-task-on-one"><span>شغّل Task على أحدها</span>
+      </vox-toc-item>
+      <vox-toc-item href="#enroll-a-target-as-a-node"><span>سجِّل هدفًا بوصفه Node</span>
       </vox-toc-item>
       <vox-toc-item href="#where-it-is-audited"><span>أين يُدقَّق</span>
       </vox-toc-item>

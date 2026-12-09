@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">Guías</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Gestionar los certificados de los Nodes</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Quitar un Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Mantener al día los agentes de Node</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Actualizar el agente de OpenVox</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Dejar Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Escalar">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Modos de ejecución</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Usar</p>
     <h1 class="guide-title vox-ts-xxl">Desplegar código</h1>
+    
     <p class="guide-summary">Despliegue código de Puppet desde uno o varios repositorios de control en los Environments a partir de los que compila openvoxserver.</p>
 
     
@@ -257,7 +261,7 @@ secrets:
 <li><strong>Secret:</strong> el secreto de webhook de esa fuente</li>
 <li><strong>Events:</strong> pushes</li>
 </ul>
-<p>La consola comprueba la firma de cada entrega (la cabecera <code>X-Hub-Signature-256</code>) con el secreto y despliega la rama a la que se hizo push.</p>
+<p>La consola comprueba la firma de cada entrega (la cabecera <code>X-Hub-Signature-256</code>) con el secreto, y despliega la rama enviada. Responde en pocos segundos: <code>200</code> cuando el deploy ha terminado, <code>202</code> cuando sigue en marcha, y entonces continúa después de que el host git deje de esperar. En cualquier caso, el resultado queda en el historial de deploys.</p>
 <h2 id="read-the-repositories-tab">Leer la pestaña Repositorios</h2>
 <p>Cada repositorio muestra dos recuentos de Nodes, y lo útil es la diferencia entre ellos:</p>
 <ul>
@@ -270,6 +274,20 @@ secrets:
 </vox-callout>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">Tasks que usan esta guía</h2>
+      <ul>
+        <li><a href="../tasks/connect-control-repo.html">Conectar su repositorio de control y desplegar production</a> <vox-badge variant="neutral">Día 0</vox-badge></li>
+        <li><a href="../tasks/deploy-on-push.html">Desplegar automáticamente al hacer push</a> <vox-badge variant="neutral">Día 0</vox-badge></li>
+        <li><a href="../tasks/add-a-second-repository.html">Añadir un segundo repositorio de control</a> <vox-badge variant="neutral">Día 1</vox-badge></li>
+        <li><a href="../tasks/add-or-upgrade-a-module.html">Añadir o actualizar un módulo</a> <vox-badge variant="neutral">Día 1</vox-badge></li>
+        <li><a href="../tasks/test-a-branch-on-one-node.html">Probar una rama en un Node</a> <vox-badge variant="neutral">Día 1</vox-badge></li>
+        <li><a href="../tasks/run-a-task-across-a-group.html">Ejecutar una Task en todo un grupo</a> <vox-badge variant="neutral">Día 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="Usar" previous-text="Anterior" next-text="Siguiente" previous-href="../guides/classify.html" previous-label="Clasificar Nodes" next-href="../guides/run-jobs.html" next-label="Ejecutar Jobs"></vox-series-nav>
   </article>

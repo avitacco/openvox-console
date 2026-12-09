@@ -1,0 +1,313 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="وجّه وحدة التحكم إلى مستودع control لديك، وامنحها الوصول الذي تحتاجه، وانشر الـ Environment ‏production الذي يجمّع منه openvoxserver."/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>اربط مستودع control لديك وانشر production - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="اللغة">
+        <vox-dropdown label="العربية">
+          <a data-lang="en" href="../../tasks/connect-control-repo.html" hreflang="en" lang="en">English</a>
+          <a data-lang="zh" href="../../zh/tasks/connect-control-repo.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/tasks/connect-control-repo.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/tasks/connect-control-repo.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/tasks/connect-control-repo.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/tasks/connect-control-repo.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/tasks/connect-control-repo.html" hreflang="ja" lang="ja">日本語</a>
+          <a aria-current="page" data-lang="ar" href="../../ar/tasks/connect-control-repo.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a href="../guides/index.html" slot="actions">الأدلة</a>
+      <a aria-current="page" href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="الإمكانات" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">التصنيف</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">التنسيق</a>
+      <a href="../features/patching.html">تثبيت التصحيحات</a>
+      <a href="../features/security.html">الأمان</a>
+      <a href="../features/access-control.html">التحكم في الوصول</a>
+      <a href="../features/ai-agents.html">وكلاء الذكاء الاصطناعي</a>
+      <a href="../features/scaling.html">التوسّع</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  
+  <vox-sidenav class="guide-nav" label="Tasks" toggle-label="الـ Tasks في هذه المجموعة">
+    <vox-sidenav-item href="../tasks/index.html"><span>كل الـ Tasks</span></vox-sidenav-item>
+    <vox-sidenav-group heading="Code" open="">
+      <vox-sidenav-item href="../tasks/connect-control-repo.html" current="" aria-current="page"><span>اربط مستودع control لديك وانشر production</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/deploy-on-push.html"><span>انشر تلقائيًا عند كل push</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/add-a-second-repository.html"><span>إضافة مستودع control ثانٍ</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/add-or-upgrade-a-module.html"><span>إضافة وحدة أو ترقيتها</span></vox-sidenav-item>
+      </vox-sidenav-group>
+  </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">Code</p>
+    <h1 class="guide-title vox-ts-xxl">اربط مستودع control لديك وانشر production</h1>
+    <p class="task-day"><vox-badge variant="neutral">اليوم 0</vox-badge></p>
+    <p class="guide-summary">وجّه وحدة التحكم إلى مستودع control لديك، وامنحها الوصول الذي تحتاجه، وانشر الـ Environment ‏production الذي يجمّع منه openvoxserver.</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>تنشر وحدة التحكم شيفرة Puppet باستخدام g10k: تقرأ الـ Puppetfile في مستودع control لديك، وتجلب كل وحدة، وتبدّل الـ Environment المكتمل في الدليل الذي يجمّع منه openvoxserver. تربط هذه الـ Task مستودع control واحدًا وتنشر فرعه <code>production</code>، ليحصل أول Node يعمل على شيفرتك.</p>
+<h2 id="before-you-start">قبل أن تبدأ</h2>
+<ul>
+<li>مستودع control فيه فرع <code>production</code> يحوي Puppetfile، و<code>manifests/site.pp</code> أو وحدات ستذكرها مجموعات Nodes لديك.</li>
+<li><code>code:deploy</code>، لبدء الـ deploy.</li>
+<li>تتشارك وحدة التحكم وopenvoxserver دليل شيفرة واحدًا. تفعل حزمة الحاويات ذلك بوحدة تخزين مشتركة، تُضاف أدناه. ومع الحزم، يعمل الاثنان على مضيف واحد ويستخدمان <code>/etc/puppetlabs/code</code>.</li>
+<li>لمستودع يُوصل إليه عبر SSH: مفتاح deploy له صلاحية القراءة عليه، ومفتاح مضيف SSH لمضيف المستودع. أما المستودع العام عبر HTTPS فلا يحتاج إلى أي منهما.</li>
+</ul>
+<h2 id="describe-the-repository">صِف المستودع</h2>
+<p>اكتب ملف مصادر يذكر المستودع. مع مستودع واحد يكون قصيرًا؛ <code>control</code> هو الاسم الذي تستخدمه وحدة التحكم لمصدرها الافتراضي، والمصدر بلا بادئة ينشر الفرع <code>production</code> بوصفه Environment ‏<code>production</code>:</p>
+<vox-code-block language="yaml" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>sources:
+  control:
+    remote: git@github.com:example/control-repo.git
+    private_key: /etc/openvox-code/keys/control
+</code></vox-code-block>
+<p>لمستودع HTTPS عام، احذف <code>private_key</code>.</p>
+<p><code>private_key</code> هو المسار <strong>داخل بيئة وحدة التحكم</strong>: مسار الحاوية مع حزمة الحاويات، أو مسار على المضيف مع الحزم. عدّله في الخطوة التالية ليطابق المكان الذي تضع فيه المفتاح.</p>
+<h2 id="give-the-console-the-key-and-host-key">امنح وحدة التحكم المفتاح ومفتاح المضيف</h2>
+<p>يشغّل g10k ‏<code>git</code> و<code>ssh</code> بصفة مستخدم وحدة التحكم. ويرفض <code>ssh</code> مضيفًا لم يره من قبل وملف مفتاح يستطيع الآخرون قراءته، لذا يجب أن يكون كلاهما جاهزًا قبل أول deploy.</p>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab1-containers" data-tab-key="containers" selected="">الحاويات</vox-tab><vox-tab-panel name="tab1-containers"><vox-code-block language="sh" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>cd /opt/openvox-console
+mkdir -p code/keys
+cp &lt;deploy key&gt; code/keys/control
+chmod 600 code/keys/control
+ssh-keyscan github.com &gt; code/known_hosts
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab1-packages" data-tab-key="packages">الحزم</vox-tab><vox-tab-panel name="tab1-packages"><vox-code-block language="sh" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>sudo install -d -m 0750 -o root -g openvox-console /etc/openvox-console/code
+sudo install -m 0600 -o openvox-console -g openvox-console &lt;deploy key&gt; /etc/openvox-console/code/control
+ssh-keyscan github.com | sudo tee -a /etc/ssh/ssh_known_hosts
+</code></vox-code-block></vox-tab-panel></vox-tabs><p>استخدم اسم مضيف المستودع لديك بدلًا من <code>github.com</code>، وقارن البصمات التي طبعها <code>ssh-keyscan</code> بتلك التي ينشرها مضيفك قبل الوثوق بها.</p>
+<p>مع الحزم لا يملك مستخدم وحدة التحكم دليلًا منزليًا، لذا تذهب مفاتيح المضيف إلى الملف العام <code>/etc/ssh/ssh_known_hosts</code>، ويصبح <code>private_key</code> في ملف المصادر <code>/etc/openvox-console/code/control</code>.</p>
+<h2 id="turn-code-deployment-on">شغّل deploy الكود</h2>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab2-containers" data-tab-key="containers" selected="">الحاويات</vox-tab><vox-tab-panel name="tab2-containers"><vox-code-block language="yaml" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code># compose.code.yml, beside docker-compose.yml
+services:
+  console:
+    environment:
+      CONSOLE_CODE_SOURCES_PATH: /etc/openvox-code/sources.yml
+      CONSOLE_CODE_DIR_PATH: /etc/puppetlabs/code
+    volumes:
+      - openvoxserver-code:/etc/puppetlabs/code
+      - ./code/sources.yml:/etc/openvox-code/sources.yml:ro
+      - ./code/keys/control:/etc/openvox-code/keys/control:ro
+      - ./code/known_hosts:/root/.ssh/known_hosts:ro
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab2-packages" data-tab-key="packages">الحزم</vox-tab><vox-tab-panel name="tab2-packages"><vox-code-block language="sh" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code># Save the sources file as /etc/openvox-console/code/sources.yml, then
+# let the console&#39;s user create its staging area and swap environments.
+sudo install -d -o openvox-console -g openvox-console /etc/puppetlabs/code/.deploys
+sudo chown openvox-console /etc/puppetlabs/code/environments
+
+# Add to /etc/openvox-console/console.env:
+#   CONSOLE_CODE_SOURCES_PATH=/etc/openvox-console/code/sources.yml
+#   CONSOLE_CODE_DIR_PATH=/etc/puppetlabs/code
+</code></vox-code-block></vox-tab-panel></vox-tabs><p>احفظ ملف المصادر من الخطوة الأولى باسم <code>code/sources.yml</code> للحاويات. ثم أعد تشغيل وحدة التحكم، مع ذكر حزمة الحاويات لملفي compose كليهما، كما في كل أمر من الآن فصاعدًا:</p>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab3-containers" data-tab-key="containers" selected="">الحاويات</vox-tab><vox-tab-panel name="tab3-containers"><vox-code-block language="sh" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>docker compose -f docker-compose.yml -f compose.code.yml up -d console
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab3-packages" data-tab-key="packages">الحزم</vox-tab><vox-tab-panel name="tab3-packages"><vox-code-block language="sh" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>sudo systemctl restart openvox-console
+</code></vox-code-block></vox-tab-panel></vox-tabs><vox-callout variant="warning" heading="تحذير"><p>أبقِ <code>CONSOLE_PUPPET_SERVER_URL</code> مضبوطًا. فبعد كل deploy تستخدمه وحدة التحكم لتطلب من openvoxserver التخلي عن نسخته المخزّنة من الـ Environment. ومن دونه يواصل openvoxserver تجميع الشيفرة التي حمّلها قبل الـ deploy حتى يُعاد تشغيله. يضبطه دليلا التثبيت كلاهما؛ ويضبطه ملف compose لحزمة الحاويات ما لم يفرّغه <code>.env</code>.</p>
+</vox-callout>
+<h2 id="deploy-production">انشر production</h2>
+<ol>
+<li>افتح <strong>Code</strong>. يسرد تبويب <strong>المستودعات</strong> المستودع <code>control</code>.</li>
+<li>اختر <strong>Deploy</strong> عليه. يجري الـ deploy وأنت تنتظر.</li>
+<li>افتح تبويب <strong>سجل Deploy</strong>: يظهر الـ deploy ناجحًا، مع اسمك.</li>
+</ol>
+<p>يجلب أول deploy كل وحدة وهو الأبطأ. وتعيد العمليات اللاحقة استخدام ما جلبته.</p>
+<p>مع الحزم، يستبدل أول deploy دليل <code>production</code> الذي ثبّتته حزمة openvoxserver بالـ Environment المنشور.</p>
+<h2 id="confirm-it-worked">تأكّد من النجاح</h2>
+<ol>
+<li>يُظهر <strong>سجل Deploy</strong> أن الـ deploy نجح، ولا يُظهر <strong>النشاط</strong> بعده أي مدخل <code>deploy.cache_flush_failed</code>.</li>
+<li>افتح أي مجموعة Nodes وأضف صنفًا: تعرض قائمة الأصناف الأصناف التي تعرّفها شيفرتك. تأتي القائمة من openvoxserver، فهذا يثبت أنه يجمّع الشيفرة المنشورة.</li>
+<li>إذا كانت القائمة فارغة أو غير متاحة، فانظر ما لدى openvoxserver على القرص. ينبغي أن تُظهر القائمة ملفات مستودع control لديك:</li>
+</ol>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab4-containers" data-tab-key="containers" selected="">الحاويات</vox-tab><vox-tab-panel name="tab4-containers"><vox-code-block language="sh" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>docker compose -f docker-compose.yml exec openvoxserver \
+  ls /etc/puppetlabs/code/environments/production
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab4-packages" data-tab-key="packages">الحزم</vox-tab><vox-tab-panel name="tab4-packages"><vox-code-block language="sh" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>ls /etc/puppetlabs/code/environments/production
+</code></vox-code-block></vox-tab-panel></vox-tabs><h2 id="if-it-goes-wrong">إن حدث خطأ</h2>
+<ul>
+<li><strong><code>Host key verification failed</code>.</strong> مفتاح المضيف غير موجود في ملف المضيفين المعروفين الذي يقرؤه <code>ssh</code> الخاص بوحدة التحكم: <code>/root/.ssh/known_hosts</code> في الحاوية، و<code>/etc/ssh/ssh_known_hosts</code> مع الحزم.</li>
+<li><strong><code>Permission denied (publickey)</code>، أو تحذير بشأن مفتاح خاص غير محمي.</strong> مفتاح الـ deploy ليس المفتاح الذي يثق به المستودع، أو أن ملفه يمكن لغيرك قراءته: يجب أن تكون صلاحياته <code>0600</code>.</li>
+<li><strong>خطأ صلاحيات عند إنشاء <code>.deploys</code> أو الـ Environment.</strong> لا يستطيع مستخدم وحدة التحكم الكتابة في دليل الشيفرة. مع الحزم، أعد تنفيذ <code>install</code> و<code>chown</code> المذكورين أعلاه.</li>
+<li><strong>نجح الـ deploy لكن الـ Nodes ما زالت تحصل على الشيفرة القديمة.</strong> انظر التحذير أعلاه، وابحث في صفحة <strong>النشاط</strong> عن مدخل <code>deploy.cache_flush_failed</code> يذكر الخادم والسبب.</li>
+<li><strong><code>Trailing comma or invalid setting for module</code>، مع اقتباس سطر يبدأ بـ <code>forge</code>.</strong> لا يقبل g10k في صور وحدة التحكم الحالية تصريح r10k <code>forge &#34;https://forgeapi.puppet.com&#34;</code>. احذف ذلك السطر من Puppetfile: فالوحدات تأتي من Forge العام على أي حال. لاستخدام Forge آخر، اكتب بدلًا منه <code>forge.baseUrl &#39;https://forge.example.com&#39;</code>، وهو ما يقبله g10k.</li>
+<li><strong><code>unTar(): error while Create() file</code>، مع ذكر وحدة من Forge.</strong> يفتقر أرشيف إصدار تلك الوحدة إلى مدخل دليل يحتاجه g10k. خذ الوحدة من مستودع git الخاص بها في الـ Puppetfile بدلًا من ذلك، أو استخدم إصدارًا يُفكّ بشكل سليم.</li>
+</ul>
+
+    </div>
+
+    
+    <section class="guide-related" aria-labelledby="task-background">
+      <h2 id="task-background" class="vox-ts-xl">خلفية</h2>
+      <ul>
+        <li><a href="../guides/deploy-code.html">deploy الكود</a></li>
+        </ul>
+    </section>
+    
+
+    <vox-series-nav label="Code" previous-text="السابق" next-text="التالي" next-href="../tasks/deploy-on-push.html" next-label="انشر تلقائيًا عند كل push"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="في هذه الصفحة">
+      <vox-toc-item href="#before-you-start"><span>قبل أن تبدأ</span>
+      </vox-toc-item>
+      <vox-toc-item href="#describe-the-repository"><span>صِف المستودع</span>
+      </vox-toc-item>
+      <vox-toc-item href="#give-the-console-the-key-and-host-key"><span>امنح وحدة التحكم المفتاح ومفتاح المضيف</span>
+      </vox-toc-item>
+      <vox-toc-item href="#turn-code-deployment-on"><span>شغّل deploy الكود</span>
+      </vox-toc-item>
+      <vox-toc-item href="#deploy-production"><span>انشر production</span>
+      </vox-toc-item>
+      <vox-toc-item href="#confirm-it-worked"><span>تأكّد من النجاح</span>
+      </vox-toc-item>
+      <vox-toc-item href="#if-it-goes-wrong"><span>إن حدث خطأ</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="شغّله بنفسك">
+      <p>يُوزَّع OpenVox Console على هيئة صور حاويات تُبنى لمعماريتَي amd64 وarm64 مع كل push، وعلى هيئة ملف تنفيذي واحد. تأخذك أدلة التثبيت من مضيف فارغ إلى نشر عامل - openvoxserver وopenvoxdb وPostgres ووحدة التحكم - باستخدام الحاويات أو الحزم.</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">أدلة التثبيت</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">الشيفرة المصدرية على GitHub</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">صور الحاويات</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="لقطة الشاشة بالحجم الكامل">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">إغلاق</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">نظرة عامة</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">الشيفرة المصدرية</a>
+        <a href="../guides/index.html#install">أدلة التثبيت</a>
+      </vox-footer-column>
+      <vox-footer-column heading="الإمكانات">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">التصنيف</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">التنسيق</a>
+        <a href="../features/patching.html">تثبيت التصحيحات</a>
+        <a href="../features/security.html">الأمان</a>
+        <a href="../features/access-control.html">التحكم في الوصول</a>
+        <a href="../features/ai-agents.html">وكلاء الذكاء الاصطناعي</a>
+        <a href="../features/scaling.html">التوسّع</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="اللغة">
+        <a href="../../tasks/connect-control-repo.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/tasks/connect-control-repo.html" hreflang="zh" lang="zh">中文</a>
+        <a href="../../hi/tasks/connect-control-repo.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../es/tasks/connect-control-repo.html" hreflang="es" lang="es">Español</a>
+        <a href="../../fr/tasks/connect-control-repo.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/tasks/connect-control-repo.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/tasks/connect-control-repo.html" hreflang="ja" lang="ja">日本語</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>مرخَّص بموجب GPL-3.0</span>
+        <span>لقطات الشاشة لوحدة التحكم وهي تعمل مقابل أسطول تجريبي اصطناعي.</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

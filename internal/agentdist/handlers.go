@@ -1,6 +1,8 @@
 package agentdist
 
 import (
+	"bytes"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -191,17 +193,78 @@ func (h *Handlers) downloadBinary(w http.ResponseWriter, r *http.Request) {
 
 var installTmpl = template.Must(template.New("install.sh").Parse(installScriptTemplate))
 
+// installScriptData is the Linux script's data: the console's
+// configuration and the request's options.
+type installScriptData struct {
+	Config
+	// SwitchServer points a node that already holds a certificate - one
+	// enrolled with another Puppet server, such as PE - at this console's
+	// node-facing server. See add-openvox-agent-migration.
+	SwitchServer bool
+}
+
+// switchServerRequested reads the switch_server option: present with no
+// value, or 1, true or yes.
+func switchServerRequested(r *http.Request) bool {
+	q := r.URL.Query()
+	if !q.Has("switch_server") {
+		return false
+	}
+	switch strings.ToLower(q.Get("switch_server")) {
+	case "", "1", "true", "yes":
+		return true
+	}
+	return false
+}
+
+const switchServerNeedsAddress = "switch_server needs the console's node-facing Puppet server address: set it in the console's configuration first (CONSOLE_PUPPET_SERVER_PUBLIC_ADDR)"
+
 func (h *Handlers) installScript(w http.ResponseWriter, r *http.Request) {
+	data := installScriptData{Config: h.cfg, SwitchServer: switchServerRequested(r)}
+	if data.SwitchServer && h.cfg.PuppetServerAddr == "" {
+		http.Error(w, switchServerNeedsAddress, http.StatusBadRequest)
+		return
+	}
 	w.Header().Set("Content-Type", "text/x-shellscript; charset=utf-8")
-	_ = installTmpl.Execute(w, h.cfg)
+	_ = installTmpl.Execute(w, data)
+}
+
+// SwitchServerScript renders the Linux install script with switch_server,
+// for an enroll job to push over SSH. It is refused, as the route refuses
+// it, when no node-facing Puppet server address is configured.
+func (h *Handlers) SwitchServerScript() ([]byte, error) {
+	if h.cfg.PuppetServerAddr == "" {
+		return nil, errors.New(switchServerNeedsAddress)
+	}
+	var buf bytes.Buffer
+	if err := installTmpl.Execute(&buf, installScriptData{Config: h.cfg, SwitchServer: true}); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
+}
+
+// refuseSwitchServer refuses switch_server on a platform whose script
+// does not offer it, rather than ignoring it.
+func refuseSwitchServer(w http.ResponseWriter, r *http.Request) bool {
+	if !switchServerRequested(r) {
+		return false
+	}
+	http.Error(w, "switch_server is offered by the Linux install script only", http.StatusBadRequest)
+	return true
 }
 
 func (h *Handlers) installScriptWindows(w http.ResponseWriter, r *http.Request) {
+	if refuseSwitchServer(w, r) {
+		return
+	}
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	_ = installTmplWindows.Execute(w, h.cfg)
 }
 
 func (h *Handlers) installScriptMacOS(w http.ResponseWriter, r *http.Request) {
+	if refuseSwitchServer(w, r) {
+		return
+	}
 	w.Header().Set("Content-Type", "text/x-shellscript; charset=utf-8")
 	_ = installTmplMacOS.Execute(w, h.cfg)
 }

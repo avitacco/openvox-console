@@ -200,6 +200,8 @@ export function kindLabel(value) {
     plan: N_('Plan'),
     patch: N_('Patch run'),
     codeplan: N_('Code plan'),
+    puppet_agent_upgrade: N_('Agent upgrade run'),
+    enroll: N_('Enroll job'),
   };
   const source = known[String(value || '').toLowerCase()];
   return source ? t(source) : String(value || '');

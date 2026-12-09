@@ -158,7 +158,10 @@ servers and anything on the database servers.
 - Deleting a user removes them from their groups, and deleting a role
   removes it from the groups that hold it.
 - The console will not delete a group, take a role from it or remove a
-  member if that would leave nobody with `rbac:admin`.
+  member if that would leave nobody with `rbac:admin`. The same goes for
+  deleting a user or a role, unticking a role on the **Users** page, and
+  taking `rbac:admin` out of a role: the change is refused, with a
+  message saying why.
 
 ### When a change takes effect
 

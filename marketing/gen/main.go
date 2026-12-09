@@ -142,18 +142,34 @@ var pages = []page{
 		Title:   N_("Guides - OpenVox Console"),
 		Summary: N_("Step-by-step guides to installing, scaling, using and operating OpenVox Console."),
 	},
+	{
+		Name:    "tasks/index.html",
+		Title:   N_("Tasks - OpenVox Console"),
+		Summary: N_("One administrator job per page, start to finish: setting the console up, bringing nodes and teams on board, and running it day to day."),
+	},
 }
 
-// guidesRoot is where the guide sources live, relative to marketing/.
-const guidesRoot = "guides"
+// guidesRoot and tasksRoot are where the guide and task sources live,
+// relative to marketing/. Tasks include the guides' partials (see
+// guides.PartialsRoot).
+const (
+	guidesRoot = "guides"
+	tasksRoot  = "tasks"
+)
 
 // sitePages is every page in the build: the fixed table above, then one
-// page per guide, in guide order.
-func sitePages(sections []guides.Section) []page {
+// page per guide, in guide order, then one per written task. A listed
+// task has no page: it links to its guide.
+func sitePages(sections, tasks []guides.Section) []page {
 	out := append([]page(nil), pages...)
-	for _, sec := range sections {
-		for _, g := range sec.Guides {
-			out = append(out, page{Name: g.PageName(), Title: g.Title, Summary: g.Summary, Guide: g})
+	for _, set := range [][]guides.Section{sections, tasks} {
+		for _, sec := range set {
+			for _, g := range sec.Guides {
+				if g.Listed() {
+					continue
+				}
+				out = append(out, page{Name: g.PageName(), Title: g.Title, Summary: g.Summary, Guide: g})
+			}
 		}
 	}
 	return out
@@ -212,23 +228,35 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	tasks, err := guides.LoadTasks(tasksRoot, sections)
+	if err != nil {
+		return err
+	}
 	settings, err := loadSettings(settingsSource, composeSource)
 	if err != nil {
 		return err
 	}
-	site := &siteData{sections: sections, all: sitePages(sections), settings: settings}
+	site := &siteData{sections: sections, tasks: tasks, all: sitePages(sections, tasks), settings: settings}
 
 	// Every page is rendered before any is written: the link check needs
 	// the whole locale, and a failure should leave no half-built site.
 	rendered := make([]renderedPage, 0, len(site.all))
-	var guideUnits, guideMissing int
+	// Counted apart, because tasks are published in English first and
+	// translated later as a batch: one combined figure would hide both
+	// a gap in the guides and the tasks' real progress.
+	var guideUnits, guideMissing, taskUnits, taskMissing int
 	for _, p := range site.all {
 		out, stats, err := renderPage(p, site, layoutPath, *locale, cat)
 		if err != nil {
 			return err
 		}
-		guideUnits += stats.units
-		guideMissing += stats.missing
+		if p.Guide != nil && p.Guide.Task {
+			taskUnits += stats.units
+			taskMissing += stats.missing
+		} else {
+			guideUnits += stats.units
+			guideMissing += stats.missing
+		}
 		rendered = append(rendered, renderedPage{page: p, html: out})
 	}
 
@@ -250,6 +278,9 @@ func run() error {
 	if *locale != "en" && guideUnits > 0 {
 		fmt.Printf(" - guides %d/%d passages translated", guideUnits-guideMissing, guideUnits)
 	}
+	if *locale != "en" && taskUnits > 0 {
+		fmt.Printf(", tasks %d/%d", taskUnits-taskMissing, taskUnits)
+	}
 	fmt.Println()
 	return nil
 }
@@ -257,6 +288,7 @@ func run() error {
 // siteData is what every page's rendering can see of the whole build.
 type siteData struct {
 	sections []guides.Section
+	tasks    []guides.Section
 	all      []page
 	settings map[string]bool
 }
@@ -321,6 +353,8 @@ func renderPage(p page, site *siteData, layoutPath, locale string, cat *catalogu
 		LocaleRoot: rootFor(p.Name, "en"),
 		Pages:      pages,
 		Sections:   site.sections,
+		Tasks:      site.tasks,
+		TaskDays:   taskDays(site.tasks),
 		Locale:     locale,
 		Locales:    localeLinks(p.Name, locale),
 		LocaleName: localeName(locale),
@@ -345,6 +379,7 @@ func renderPage(p page, site *siteData, layoutPath, locale string, cat *catalogu
 		}
 		data.DoIt = append(data.DoIt, g)
 	}
+	data.RelatedTasks = tasksUsing(data.DoIt)
 
 	// Rendered into memory, then translated: the translator needs the
 	// whole document, and nothing is written until every page of the
@@ -375,6 +410,14 @@ type pageData struct {
 	GuideView *guideView
 	// DoIt is the guides a feature page links to.
 	DoIt []*guides.Guide
+	// RelatedTasks is every task that relies on one of DoIt's guides,
+	// listed on the feature page after them.
+	RelatedTasks []*guides.Guide
+	// Tasks is the task set, for the Tasks landing page and sidebar.
+	Tasks []guides.Section
+	// TaskDays is the same tasks regrouped by day, for the landing
+	// page's by-day lists.
+	TaskDays []taskDay
 	// Root is the relative prefix back to the site root ("." for a
 	// top-level page, ".." for one in features/).
 	//
@@ -561,4 +604,61 @@ func findGuide(sections []guides.Section, slug string) *guides.Guide {
 		}
 	}
 	return nil
+}
+
+// taskDay is one day's tasks across every group, in group order and
+// then each group's own order.
+type taskDay struct {
+	// ID is the day's anchor on the landing page ("day-0").
+	ID          string
+	Label       string
+	Description string
+	Tasks       []*guides.Guide
+}
+
+// taskDays regroups tasks by day. A day with no tasks is still listed,
+// so the landing page's three lists are always the same three.
+func taskDays(tasks []guides.Section) []taskDay {
+	out := make([]taskDay, len(guides.Days))
+	for i, d := range guides.Days {
+		out[i] = taskDay{ID: fmt.Sprintf("day-%d", i), Label: d.Label, Description: d.Description}
+	}
+	for _, sec := range tasks {
+		for _, t := range sec.Guides {
+			out[t.Day].Tasks = append(out[t.Day].Tasks, t)
+		}
+	}
+	return out
+}
+
+// tasksUsing returns every task whose background includes one of gs,
+// each once, in the order the guides list them.
+func tasksUsing(gs []*guides.Guide) []*guides.Guide {
+	seen := map[*guides.Guide]bool{}
+	var out []*guides.Guide
+	for _, g := range gs {
+		for _, t := range g.UsedBy {
+			if !seen[t] {
+				seen[t] = true
+				out = append(out, t)
+			}
+		}
+	}
+	return out
+}
+
+// sectionOf returns the section or task group holding g.
+func sectionOf(site *siteData, g *guides.Guide) (guides.Section, bool) {
+	set := site.sections
+	if g.Task {
+		set = site.tasks
+	}
+	for _, sec := range set {
+		for _, other := range sec.Guides {
+			if other == g {
+				return sec, true
+			}
+		}
+	}
+	return guides.Section{}, false
 }

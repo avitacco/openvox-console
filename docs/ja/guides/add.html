@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">ガイド</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Node の証明書を管理する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Node を削除する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node エージェントを最新に保つ</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>OpenVox エージェントをアップグレードする</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Puppet Enterprise から Node を移行する</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="スケール">
       <vox-sidenav-item href="../guides/run-modes.html"><span>実行モード</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Nodes</p>
     <h1 class="guide-title vox-ts-xxl">Node を追加する</h1>
+    
     <p class="guide-summary">Linux、macOS、Windows でスクリプト 1 つを使って Node を登録し、その証明書に署名して、接続と実行を確認します。</p>
 
     
@@ -179,6 +183,12 @@
 </code></vox-code-block></vox-tab-panel></vox-tabs><p>Windows では、PowerShell を管理者として実行します。</p>
 <vox-callout variant="info" heading="メモ"><p>macOS と Windows のスクリプトはプロジェクトのテストで検証されていますが、Linux のスクリプトのように実際の macOS や Windows ホストで最初から最後まで実行されたことはまだありません。ここで説明したとおりにいかないことがあれば報告してください。</p>
 </vox-callout>
+<h3 id="a-node-that-already-has-an-agent">すでにエージェントがある Node</h3>
+<p>Puppet Enterprise に登録されたものなど、証明書付きの Puppet エージェントがすでにある Node では、スクリプトはその両方を保ちます。エージェントも新しい証明書もインストールせず、Node エージェントだけをインストールします。Node は元の Puppet サーバーを向いたままです。</p>
+<p>代わりにこのコンソールの Puppet サーバーに向けるには、<code>switch_server</code> を付けます (Linux のみ)。</p>
+<vox-code-block language="sh" copy-label="コードをコピー" copied-label="コピーしました" copied-message="クリップボードにコピーしました"><code>curl -fsSL &#39;https://console.example.com/packages/install.sh?switch_server&#39; | sudo bash
+</code></vox-code-block>
+<p>スクリプトは次に、<code>puppet.conf</code> の <code>[main]</code> セクションの <code>server</code> を <code>CONSOLE_PUPPET_SERVER_PUBLIC_ADDR</code> (設定されている必要があります) に設定し、<code>[agent]</code> から <code>server</code> を、両セクションから <code>server_list</code> と <code>ca_server</code> を削除して、上書きするものがないようにします。証明書はそのまま残るため、openvoxserver はそれを発行した CA を信頼している必要があります。<a href="migrate-from-pe.html">Puppet Enterprise から Node を移行する</a>を参照してください。<a href="agentless.html">エージェントレスターゲット</a>でのコンソールの<strong>登録</strong>操作は、同じことを SSH 経由で多数の Node に一度に行います。</p>
 <h2 id="sign-the-node-s-certificate">Node の証明書に署名する</h2>
 <p>CA が要求を自動的に署名する場合、スクリプトはそのまま完了します。そうでない場合は、15 秒ごとに確認しながら最大 5 分間待機します。待機中に要求に署名すれば、同じ実行がそのまま最後まで進みます:</p>
 <ol>
@@ -224,6 +234,16 @@
 
     </div>
 
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">このガイドを使う Task</h2>
+      <ul>
+        <li><a href="../tasks/approve-a-waiting-node.html">待機中の Node を承認する</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/connect-a-vulnerability-provider.html">脆弱性プロバイダーを接続する</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        </ul>
+    </section>
+
     <vox-series-nav label="Nodes" previous-text="前へ" next-text="次へ" next-href="../guides/certificates.html" next-label="Node の証明書を管理する"></vox-series-nav>
   </article>
 
@@ -233,6 +253,7 @@
       <vox-toc-item href="#before-you-start"><span>始める前に</span>
       </vox-toc-item>
       <vox-toc-item href="#run-the-install-script"><span>インストールスクリプトを実行する</span>
+        <vox-toc-item slot="children" href="#a-node-that-already-has-an-agent"><span>すでにエージェントがある Node</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#sign-the-node-s-certificate"><span>Node の証明書に署名する</span>
       </vox-toc-item>

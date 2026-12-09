@@ -42,7 +42,11 @@ type tocEntry struct {
 // names that the console does not read fails the build here.
 func guideViewFor(g *guides.Guide, site *siteData, funcs template.FuncMap, cat *catalogue) (*guideView, error) {
 	shot := funcs["screenshot"].(func(string) (template.HTML, error))
-	r, err := guides.Render(guidesRoot, g, guides.Options{
+	root := guidesRoot
+	if g.Task {
+		root = tasksRoot
+	}
+	r, err := guides.Render(root, g, guides.Options{
 		Shot: func(name string) (string, error) {
 			h, err := shot(name)
 			return string(h), err
@@ -59,18 +63,29 @@ func guideViewFor(g *guides.Guide, site *siteData, funcs template.FuncMap, cat *
 	}
 
 	view := &guideView{Guide: g, Body: template.HTML(r.HTML)}
-	for _, sec := range site.sections {
-		for i, other := range sec.Guides {
-			if other != g {
-				continue
-			}
-			view.Section = sec
-			if i > 0 {
-				view.Prev = sec.Guides[i-1]
-			}
-			if i+1 < len(sec.Guides) {
-				view.Next = sec.Guides[i+1]
-			}
+	sec, ok := sectionOf(site, g)
+	if !ok {
+		return nil, fmt.Errorf("%s is in no section of this build", g.Path)
+	}
+	view.Section = sec
+	// The series runs through the pages of the section. A listed task
+	// is the guide it names, which has its own place in the guides'
+	// series, so it is not a stop in the tasks'.
+	var series []*guides.Guide
+	for _, other := range sec.Guides {
+		if !other.Listed() {
+			series = append(series, other)
+		}
+	}
+	for i, other := range series {
+		if other != g {
+			continue
+		}
+		if i > 0 {
+			view.Prev = series[i-1]
+		}
+		if i+1 < len(series) {
+			view.Next = series[i+1]
 		}
 	}
 

@@ -118,6 +118,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">Guides</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -150,6 +151,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Manage node certificates</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Remove a node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Keep node agents current</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Upgrade the OpenVox agent</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Move nodes off Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Scale">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Run modes</span></vox-sidenav-item>
@@ -178,6 +181,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Use</p>
     <h1 class="guide-title vox-ts-xxl">Deploy code</h1>
+    
     <p class="guide-summary">Deploy Puppet code from one or more control repositories into the environments openvoxserver compiles from.</p>
 
     
@@ -310,7 +314,11 @@ or, for one source among several,
 <li><strong>Events:</strong> pushes</li>
 </ul>
 <p>The console checks each delivery&#39;s signature (the <code>X-Hub-Signature-256</code>
-header) against the secret, and deploys the branch that was pushed.</p>
+header) against the secret, and deploys the branch that was pushed.
+It answers within a few seconds: <code>200</code> when the deploy has finished,
+<code>202</code> when it is still running, which it then carries on doing after
+the git host stops waiting. Either way the outcome is in the deploy
+history.</p>
 <h2 id="read-the-repositories-tab">Read the Repositories tab</h2>
 <p>Each repository shows two node counts, and the gap between them is the
 useful part:</p>
@@ -331,6 +339,20 @@ them. Delete them yourself if that is what you meant.</p>
 </vox-callout>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">Tasks that use this guide</h2>
+      <ul>
+        <li><a href="../tasks/connect-control-repo.html">Connect your control repository and deploy production</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        <li><a href="../tasks/deploy-on-push.html">Deploy automatically when you push</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        <li><a href="../tasks/add-a-second-repository.html">Add a second control repository</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/add-or-upgrade-a-module.html">Add or upgrade a module</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/test-a-branch-on-one-node.html">Test a branch on one node</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/run-a-task-across-a-group.html">Run a task across a group</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="Use" previous-text="Previous" next-text="Next" previous-href="../guides/classify.html" previous-label="Classify nodes" next-href="../guides/run-jobs.html" next-label="Run jobs"></vox-series-nav>
   </article>

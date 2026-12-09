@@ -1,0 +1,272 @@
+<!DOCTYPE html><html lang="zh" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="确认待处理的证书请求确实来自你正在注册的 Node，然后在控制台中签署它，并看到 Node 连接。"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>批准等待中的 Node - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">跳到内容</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="语言">
+        <vox-dropdown label="中文">
+          <a data-lang="en" href="../../tasks/approve-a-waiting-node.html" hreflang="en" lang="en">English</a>
+          <a aria-current="page" data-lang="zh" href="../../zh/tasks/approve-a-waiting-node.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/tasks/approve-a-waiting-node.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/tasks/approve-a-waiting-node.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/tasks/approve-a-waiting-node.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/tasks/approve-a-waiting-node.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/tasks/approve-a-waiting-node.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/tasks/approve-a-waiting-node.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a href="../guides/index.html" slot="actions">指南</a>
+      <a aria-current="page" href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="功能" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">分类</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">编排</a>
+      <a href="../features/patching.html">补丁管理</a>
+      <a href="../features/security.html">安全</a>
+      <a href="../features/access-control.html">访问控制</a>
+      <a href="../features/ai-agents.html">AI 代理</a>
+      <a href="../features/scaling.html">扩展</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  
+  <vox-sidenav class="guide-nav" label="Tasks" toggle-label="本组中的 Tasks">
+    <vox-sidenav-item href="../tasks/index.html"><span>全部 Tasks</span></vox-sidenav-item>
+    <vox-sidenav-group heading="Nodes" open="">
+      <vox-sidenav-item href="../guides/add.html"><span>注册一个 Node</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/approve-a-waiting-node.html" current="" aria-current="page"><span>批准等待中的 Node</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agentless.html"><span>在无代理主机上运行 Tasks</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>从 Puppet Enterprise 迁出 Node</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agent-upgrades.html"><span>让 Node 代理保持最新</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/remove.html"><span>下线一个 Node</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>升级 OpenVox 代理</span></vox-sidenav-item>
+      </vox-sidenav-group>
+  </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">Nodes</p>
+    <h1 class="guide-title vox-ts-xxl">批准等待中的 Node</h1>
+    <p class="task-day"><vox-badge variant="neutral">Day 1</vox-badge></p>
+    <p class="guide-summary">确认待处理的证书请求确实来自你正在注册的 Node，然后在控制台中签署它，并看到 Node 连接。</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>Node 通过向 CA 请求证书来注册。在有人签署请求之前，Node 什么也做不了。签署后，这台机器从此就能以其请求的名称进行身份验证，因此只签署你预期的请求，并检查每个请求确实来自你以为的那台机器。</p>
+<h2 id="before-you-start">开始之前</h2>
+<ul>
+<li>控制台管理证书：已配置证书管理凭据，且<strong>系统</strong>页面显示 <code>ca-client</code> 健康。请参阅<a href="../guides/certificates.html">管理 Node 证书</a>。</li>
+<li>在该 Node 所属的某个 Node 组上授予的 <code>nodes:certs:manage</code>。等待签名的 Node 还没有 facts，因此对于仅限部分组的角色，只有当该 Node 被固定到其中某个组时才可见。请参阅<a href="pin-a-node.html">按名称将 Node 添加到组</a>。</li>
+<li>Node 上的 shell，或者现场能为你读出一行内容的人。</li>
+</ul>
+<vox-callout variant="warning" heading="警告"><p><code>nodes:certs:manage</code> 让持有者可以签署其能看到的任何请求，还能吊销和清除证书。这等同于管理 CA。只授予可以托付此事的人。</p>
+</vox-callout>
+<h2 id="find-the-request">找到请求</h2>
+<ol>
+<li>开始 Node 的注册：运行其安装脚本，参见<a href="../guides/add.html">添加 Nodes</a>。脚本会等待最多五分钟，直到请求被签署。</li>
+<li>打开 <strong>Nodes</strong> 页面。该 Node 以其 certname 列出，证书状态为 <code>requested</code>。</li>
+</ol>
+<h2 id="check-it-came-from-the-node">确认请求来自该 Node</h2>
+<p>在 Node 上，打印它发送的请求的指纹：</p>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab1-linux-and-macos" data-tab-key="linux-and-macos" selected="">Linux 和 macOS</vox-tab><vox-tab-panel name="tab1-linux-and-macos"><vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>sudo /opt/puppetlabs/bin/puppet agent --fingerprint
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab1-windows" data-tab-key="windows">Windows</vox-tab><vox-tab-panel name="tab1-windows"><vox-code-block language="plaintext" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>&amp; &#39;C:\Program Files\Puppet Labs\Puppet\bin\puppet.exe&#39; agent --fingerprint
+</code></vox-code-block></vox-tab-panel></vox-tabs><p>在 openvoxserver 主机上，列出等待中的请求及其指纹：</p>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab2-containers" data-tab-key="containers" selected="">容器</vox-tab><vox-tab-panel name="tab2-containers"><vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>docker compose -f docker-compose.yml exec openvoxserver puppetserver ca list
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab2-packages" data-tab-key="packages">软件包</vox-tab><vox-tab-panel name="tab2-packages"><vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>sudo /opt/puppetlabs/bin/puppetserver ca list
+</code></vox-code-block></vox-tab-panel></vox-tabs><p>两个指纹必须完全相同。如果不同，CA 上的请求并非来自此 Node：不要签署。请改为在 <strong>Nodes</strong> 页面上清除它，并查明是谁发送的。</p>
+<h2 id="sign-it">签署</h2>
+<p>在 <strong>Nodes</strong> 页面上，对该 Node 选择<strong>签名</strong>。</p>
+<p>如果安装脚本仍在等待，它会自行继续并完成安装。如果它的等待先超时了，请重新运行脚本：请求现在已签署，所以会直接通过。</p>
+<h2 id="confirm-it-worked">确认成功</h2>
+<ul>
+<li>该 Node 的证书显示 <code>signed</code>，且 Node 显示为已连接。</li>
+<li><strong>Jobs</strong> 中列出一次由 <code>system:initial-run</code> 启动的 Puppet 运行：新 Node 一连接，控制台就会在其上运行 Puppet。运行完成后，Node 页面会显示其 facts 和第一份报告。</li>
+<li>每次签名都会以 <code>node.certificate.signed</code> 记录在审计日志中，并注明签名者。</li>
+</ul>
+<h2 id="if-it-goes-wrong">如果出了问题</h2>
+<ul>
+<li><strong>Node 不在 Nodes 页面上。</strong>要么请求从未到达 CA，要么你看不到它。如果安装脚本无法访问 CA，会以连接或 TLS 错误停止。请从 Node 上检查名称解析和 8140 端口。如果请求在 <code>puppetserver ca list</code> 中却不在页面上，说明你的角色不覆盖它；请将该 certname 固定到你的组，或请角色覆盖 <strong>All Nodes</strong> 的人处理。</li>
+<li><strong>签名失败。</strong>CA 拒绝了它，控制台会显示原因，例如该请求已不再等待。什么都没有改变。</li>
+<li><strong>Node 已签名，但始终不连接。</strong>它无法访问 Node 传输地址。请按<a href="check-new-installation.html">端到端检查新安装</a>中的方法，检查 Node 能否访问 <code>CONSOLE_NODE_TRANSPORT_PUBLIC_ADDR</code> 中的地址。</li>
+</ul>
+
+    </div>
+
+    
+    <section class="guide-related" aria-labelledby="task-background">
+      <h2 id="task-background" class="vox-ts-xl">背景</h2>
+      <ul>
+        <li><a href="../guides/add.html">添加 Nodes</a></li>
+        <li><a href="../guides/certificates.html">管理 Node 证书</a></li>
+        </ul>
+    </section>
+    
+
+    <vox-series-nav label="Nodes" previous-text="上一篇" next-text="下一篇"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="本页内容">
+      <vox-toc-item href="#before-you-start"><span>开始之前</span>
+      </vox-toc-item>
+      <vox-toc-item href="#find-the-request"><span>找到请求</span>
+      </vox-toc-item>
+      <vox-toc-item href="#check-it-came-from-the-node"><span>确认请求来自该 Node</span>
+      </vox-toc-item>
+      <vox-toc-item href="#sign-it"><span>签署</span>
+      </vox-toc-item>
+      <vox-toc-item href="#confirm-it-worked"><span>确认成功</span>
+      </vox-toc-item>
+      <vox-toc-item href="#if-it-goes-wrong"><span>如果出了问题</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="自己动手运行">
+      <p>OpenVox Console 以容器镜像形式发布，每次 push 都会构建 amd64 和 arm64 版本，同时也提供单个二进制文件。安装指南将带你从一台空主机走到一套可用的部署——openvoxserver、openvoxdb、Postgres 和控制台——可以用容器，也可以用软件包。</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">安装指南</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">GitHub 上的源码</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">容器镜像</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="全尺寸截图">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">关闭</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">概览</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">源码</a>
+        <a href="../guides/index.html#install">安装指南</a>
+      </vox-footer-column>
+      <vox-footer-column heading="功能">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">分类</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">编排</a>
+        <a href="../features/patching.html">补丁管理</a>
+        <a href="../features/security.html">安全</a>
+        <a href="../features/access-control.html">访问控制</a>
+        <a href="../features/ai-agents.html">AI 代理</a>
+        <a href="../features/scaling.html">扩展</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="语言">
+        <a href="../../tasks/approve-a-waiting-node.html" hreflang="en" lang="en">English</a>
+        <a href="../../hi/tasks/approve-a-waiting-node.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../es/tasks/approve-a-waiting-node.html" hreflang="es" lang="es">Español</a>
+        <a href="../../fr/tasks/approve-a-waiting-node.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/tasks/approve-a-waiting-node.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/tasks/approve-a-waiting-node.html" hreflang="ja" lang="ja">日本語</a>
+        <a href="../../ar/tasks/approve-a-waiting-node.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>依据 GPL-3.0 授权</span>
+        <span>截图取自控制台针对一个合成演示机群的运行画面。</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

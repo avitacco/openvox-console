@@ -63,18 +63,21 @@ CONSOLE_BOOTSTRAP_ADMIN_USERNAME=admin
 CONSOLE_HTTP_PORT=127.0.0.1:8080
 ```
 
-Choose which console image to run. `CONSOLE_IMAGE_TAG` defaults to
-`main`, which follows the latest commit. For a deployment you want to hold
-still, pin the immutable tag of one commit instead:
+Choose which release to run, and set it for both images the project
+publishes: the console and its openvoxserver. Use the newest release on
+the project's
+[releases page](https://github.com/avitacco/openvox-console/releases):
 
 ```sh
-CONSOLE_IMAGE_TAG=sha-a1b2c3d
+CONSOLE_IMAGE_TAG=0.5.0
+OPENVOXSERVER_IMAGE_TAG=0.5.0
 ```
 
-> [!NOTE]
-> Version tags such as `v1.2.3`, and `latest`, are published only once a
-> release is cut. Until then, asking for `latest` fails with
-> `manifest unknown`.
+> [!WARNING]
+> Image tags drop the release's leading `v`: release `v0.5.0` is image tag
+> `0.5.0`, and asking for `v0.5.0` fails with `not found`. Images are
+> published only when a release is cut, so leave neither setting unset:
+> both default to `main`, which is not kept up to date.
 
 ## Write the secrets
 
@@ -198,7 +201,7 @@ docker compose -f docker-compose.yml stop openvoxserver
 docker run --rm --entrypoint "" \
   -v openvox-console_openvoxserver-ssl:/etc/puppetlabs/puppet/ssl \
   -v openvox-console_openvoxserver-ca:/etc/puppetlabs/puppetserver/ca \
-  ghcr.io/avitacco/openvox-console-server:main \
+  ghcr.io/avitacco/openvox-console-server:0.5.0 \
   puppetserver ca generate --ca-client --force --certname console-ca-client
 
 docker compose -f docker-compose.yml start openvoxserver
@@ -392,9 +395,9 @@ docker compose -f docker-compose.yml exec openvoxserver sh -c \
 
 ## Upgrade later
 
-To move to a newer console, change `CONSOLE_IMAGE_TAG` (or pull again if
-you follow `main`) and bring the stack up again. Compose recreates only
-what changed:
+To move to a newer release, set both `CONSOLE_IMAGE_TAG` and
+`OPENVOXSERVER_IMAGE_TAG` in `.env` to it, without the `v`, and bring the
+stack up again. Compose recreates only what changed:
 
 ```sh
 docker compose -f docker-compose.yml pull

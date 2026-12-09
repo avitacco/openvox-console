@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">Guías</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Gestionar los certificados de los Nodes</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Quitar un Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html" current="" aria-current="page"><span>Mantener al día los agentes de Node</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Actualizar el agente de OpenVox</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Dejar Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Escalar">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Modos de ejecución</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Nodes</p>
     <h1 class="guide-title vox-ts-xxl">Mantener al día los agentes de Node</h1>
+    
     <p class="guide-summary">Cómo actualiza la consola por sí sola el agente de Node en sus Nodes, cómo ver qué Nodes están atrasados y el paso único para los Nodes instalados antes de que existiera esta función.</p>
 
     
@@ -162,6 +166,40 @@
     <div class="guide-body vox-prose">
 <p>El agente de Node es el pequeño servicio que el script de instalación pone en cada Node. Mantiene la conexión del Node con la consola y lleva a cabo las ejecuciones y los Tasks que usted inicia. Se compila con la consola y va dentro de ella, así que una consola más reciente suele traer un agente de Node más reciente.</p>
 <p>La consola actualiza por usted el agente de Node en sus Nodes. Cuando un Node se conecta, la consola le pregunta qué compilación del agente ejecuta. Si esa compilación es más antigua que la que distribuye la consola, la consola le indica al Node que se actualice, y el Node descarga la nueva compilación desde la consola, la comprueba, la instala y se reinicia con ella. Usted no hace nada en el Node.</p>
+<h2 id="not-the-puppet-agent">No es el agente de Puppet</h2>
+<p>El agente de Node es el servicio propio de la consola. El paquete de agente de Puppet que tiene al lado, <code>openvox-agent</code> o el <code>puppet-agent</code> de Puppet, es otra cosa y se actualiza de otro modo:</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th></th>
+<th>Agente de Node</th>
+<th>Agente de Puppet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Paquete</td>
+<td><code>node-agent-client</code>, desde la consola</td>
+<td><code>openvox-agent</code>, desde los repositorios de OpenVox</td>
+</tr>
+<tr>
+<td>Qué versión</td>
+<td>La que trae la consola</td>
+<td>El objetivo que fija en <strong>Versiones del agente</strong></td>
+</tr>
+<tr>
+<td>Actualizado</td>
+<td>Por la consola, por sí sola</td>
+<td>Solo con una ejecución que alguien inicia</td>
+</tr>
+<tr>
+<td>Plataformas</td>
+<td>Linux, Windows, macOS</td>
+<td>Linux</td>
+</tr>
+</tbody>
+</table></div>
+<p>Para el agente de Puppet, consulte <a href="openvox-agent.html">Actualizar el agente de OpenVox</a>.</p>
 <h2 id="what-you-see">Qué verá</h2>
 <ul>
 <li><strong>Página Nodes.</strong> Un Node cuyo agente está atrasado se marca como <strong>Cliente desactualizado</strong>.</li>
@@ -225,12 +263,17 @@
 
     </div>
 
-    <vox-series-nav label="Nodes" previous-text="Anterior" next-text="Siguiente" previous-href="../guides/remove.html" previous-label="Quitar un Node"></vox-series-nav>
+    
+    
+
+    <vox-series-nav label="Nodes" previous-text="Anterior" next-text="Siguiente" previous-href="../guides/remove.html" previous-label="Quitar un Node" next-href="../guides/openvox-agent.html" next-label="Actualizar el agente de OpenVox"></vox-series-nav>
   </article>
 
   
   <div class="guide-toc-rail">
     <vox-toc heading="En esta página">
+      <vox-toc-item href="#not-the-puppet-agent"><span>No es el agente de Puppet</span>
+      </vox-toc-item>
       <vox-toc-item href="#what-you-see"><span>Qué verá</span>
       </vox-toc-item>
       <vox-toc-item href="#nodes-installed-before-automatic-upgrades-existed"><span>Nodes instalados antes de que existieran las actualizaciones automáticas</span>

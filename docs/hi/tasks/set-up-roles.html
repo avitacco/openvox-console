@@ -1,0 +1,304 @@
+<!DOCTYPE html><html lang="hi" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="किसी के कंसोल पर निर्भर होना शुरू करने से पहले, अकेले बूटस्ट्रैप एडमिन को हर तरह के काम के लिए एक भूमिका और हर व्यक्ति के लिए एक खाते से बदलें।"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>अपनी टीमों के लिए भूमिकाएँ सेट अप करें - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="भाषा">
+        <vox-dropdown label="हिन्दी">
+          <a data-lang="en" href="../../tasks/set-up-roles.html" hreflang="en" lang="en">English</a>
+          <a data-lang="zh" href="../../zh/tasks/set-up-roles.html" hreflang="zh" lang="zh">中文</a>
+          <a aria-current="page" data-lang="hi" href="../../hi/tasks/set-up-roles.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/tasks/set-up-roles.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/tasks/set-up-roles.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/tasks/set-up-roles.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/tasks/set-up-roles.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/tasks/set-up-roles.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a href="../guides/index.html" slot="actions">गाइड</a>
+      <a aria-current="page" href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="क्षमताएँ" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">वर्गीकरण</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">ऑर्केस्ट्रेशन</a>
+      <a href="../features/patching.html">पैचिंग</a>
+      <a href="../features/security.html">सुरक्षा</a>
+      <a href="../features/access-control.html">पहुँच नियंत्रण</a>
+      <a href="../features/ai-agents.html">AI agents</a>
+      <a href="../features/scaling.html">विस्तार</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  
+  <vox-sidenav class="guide-nav" label="Tasks" toggle-label="इस समूह के Tasks">
+    <vox-sidenav-item href="../tasks/index.html"><span>सभी Tasks</span></vox-sidenav-item>
+    <vox-sidenav-group heading="पहुँच" open="">
+      <vox-sidenav-item href="../tasks/set-up-roles.html" current="" aria-current="page"><span>अपनी टीमों के लिए भूमिकाएँ सेट अप करें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/sign-in-with-sso.html"><span>अपने पहचान प्रदाता से साइन इन करें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/limit-a-team-to-its-nodes.html"><span>किसी टीम को उसके Node समूहों तक सीमित पहुँच दें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/issue-a-service-token.html"><span>स्वचालन के लिए सेवा टोकन जारी करें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/rotate-signing-key.html"><span>टोकन हस्ताक्षर कुंजी बदलें</span></vox-sidenav-item>
+      </vox-sidenav-group>
+  </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">पहुँच</p>
+    <h1 class="guide-title vox-ts-xxl">अपनी टीमों के लिए भूमिकाएँ सेट अप करें</h1>
+    <p class="task-day"><vox-badge variant="neutral">Day 0</vox-badge></p>
+    <p class="guide-summary">किसी के कंसोल पर निर्भर होना शुरू करने से पहले, अकेले बूटस्ट्रैप एडमिन को हर तरह के काम के लिए एक भूमिका और हर व्यक्ति के लिए एक खाते से बदलें।</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>नए कंसोल में एक भूमिका होती है, <strong>admin</strong>, जिसके पास हर अनुमति है, और एक खाता, बूटस्ट्रैप एडमिन, जिसके पास वह भूमिका है। अगर सब उसी खाते से साइन इन करें, तो किसी को भी सब कुछ से कम नहीं दिया जा सकता, और <strong>गतिविधि</strong> पेज नहीं बता सकता कि किसने क्या किया। यह Task हर तरह के काम को अपनी भूमिका और हर व्यक्ति को अपना खाता देता है।</p>
+<h2 id="before-you-start">शुरू करने से पहले</h2>
+<ul>
+<li>बूटस्ट्रैप एडमिन के रूप में, या <code>rbac:admin</code> वाले किसी और के रूप में साइन इन करें।</li>
+<li>तय करें कि हर तरह का व्यक्ति क्या करता है। अगर आपकी अपनी कोई योजना नहीं है, तो यह बँटवारा ज़्यादातर टीमों के लिए काफ़ी है और नीचे के चरणों में इसी का उपयोग होता है:</li>
+</ul>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>भूमिका</th>
+<th>अनुमतियाँ</th>
+<th>किसके लिए</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>दर्शक</td>
+<td><code>nodes:read</code>, <code>classifier:read</code>, <code>code:read</code>, <code>orchestrator:read</code>, <code>activity:read</code>, <code>status:read</code>, <code>vulnerabilities:read</code></td>
+<td>वे लोग जो देखते हैं पर कुछ नहीं बदलते</td>
+</tr>
+<tr>
+<td>ऑपरेटर</td>
+<td>दर्शक की अनुमतियाँ, और <code>orchestrator:run</code></td>
+<td>वे लोग जो Puppet, Tasks और पैच चलाते हैं</td>
+</tr>
+<tr>
+<td>इंजीनियर</td>
+<td>ऑपरेटर की अनुमतियाँ, और <code>classifier:write</code> तथा <code>code:deploy</code></td>
+<td>वे लोग जो बदलते हैं कि Nodes को क्या मिले और कोड जारी करते हैं</td>
+</tr>
+<tr>
+<td>admin</td>
+<td>सभी अनुमतियाँ (पहले से मौजूद)</td>
+<td>वे कुछ लोग जो कंसोल का ही प्रबंधन करते हैं</td>
+</tr>
+</tbody>
+</table></div>
+<vox-callout variant="warning" heading="चेतावनी"><p><code>nodes:certs:manage</code> अपने धारक को किसी भी Node का प्रमाणपत्र साइन, रद्द और साफ़ करने देता है, जो CA का प्रशासन करने जैसा ही है। इसे केवल उन्हीं लोगों को दें जिन्हें आप खुद CA सौंप सकें।</p>
+</vox-callout>
+<h2 id="create-the-roles">भूमिकाएँ बनाएँ</h2>
+<ol>
+<li><strong>प्रशासन</strong> खोलिए, फिर <strong>भूमिकाएँ</strong>।</li>
+<li><strong>नई भूमिका</strong> के नीचे नाम लिखें, उसकी अनुमतियाँ चुनें, और <strong>भूमिका बनाएँ</strong> चुनें।</li>
+<li>अपनी योजना की हर भूमिका के लिए दोहराएँ।</li>
+</ol>
+<p>नई भूमिका सभी Nodes को कवर करती है। अभी इसे ऐसा ही रहने दें: किसी टीम को उसके अपने सर्वरों तक सीमित करने के लिए पहले Node समूह चाहिए, और यह <a href="../guides/access.html#limit-a-role-to-some-of-your-nodes">किसी भूमिका को अपने कुछ Nodes तक सीमित करें</a> में बताया गया है।</p>
+<h2 id="give-each-person-an-account">हर व्यक्ति को एक खाता दें</h2>
+<ol>
+<li><strong>प्रशासन</strong>, फिर <strong>उपयोगकर्ता</strong> खोलें।</li>
+<li><strong>नया उपयोगकर्ता</strong> के नीचे उपयोगकर्ता-नाम और पासवर्ड भरें, और <strong>उपयोगकर्ता बनाएँ</strong> चुनें।</li>
+<li>नए उपयोगकर्ता के <strong>भूमिकाएँ</strong> कॉलम में उसकी भूमिका चुनें। चुनते ही बदलाव सहेज लिया जाता है।</li>
+</ol>
+<p>कम से कम दो लोगों को <strong>admin</strong> दें, ताकि कंसोल कभी भी केवल एक लॉक हुए खाते की वजह से बिना प्रशासक के न रह जाए।</p>
+<p>अगर लोग पासवर्ड के बजाय आपके पहचान प्रदाता से साइन इन करेंगे, तो इसके बाद <a href="sign-in-with-sso.html">अपने पहचान प्रदाता से साइन इन करें</a> करें। उसकी भूमिका मैपिंग लोगों को साइन-इन पर उनकी भूमिकाएँ देती है, इसलिए आप उनके खाते यहाँ नहीं बनाते।</p>
+<h2 id="retire-the-bootstrap-admin">बूटस्ट्रैप एडमिन को हटाएँ</h2>
+<p>अगर इससे किसी के पास <code>rbac:admin</code> न बचे, तो कंसोल किसी उपयोगकर्ता को हटाने, किसी भूमिका को अचयनित करने या भूमिका बदलने से मना करता है, इसलिए दूसरे प्रशासक के होने से पहले वह आपको बूटस्ट्रैप एडमिन हटाने नहीं देगा। फिर भी पहले उस दूसरे प्रशासक के रूप में साइन इन करें: इससे निर्भर होने से पहले साबित होता है कि खाता काम करता है।</p>
+<ol>
+<li>साइन आउट करें, और किसी एक नए प्रशासक के रूप में साइन इन करें। यह साबित करने के लिए कि खाता ऐसा कर सकता है, <strong>प्रशासन</strong>, फिर <strong>भूमिकाएँ</strong> खोलें।</li>
+<li><strong>प्रशासन</strong>, फिर <strong>उपयोगकर्ता</strong> खोलें, और बूटस्ट्रैप एडमिन पर <strong>हटाएँ</strong> चुनें।</li>
+<li>कंसोल के कॉन्फ़िगरेशन से <code>CONSOLE_BOOTSTRAP_ADMIN_USERNAME</code> और <code>CONSOLE_BOOTSTRAP_ADMIN_PASSWORD</code> (या उसका <code>_FILE</code> रूप) हटाएँ। ये केवल तब पढ़े जाते हैं जब कोई उपयोगकर्ता न हो, पर पासवर्ड रखे रहने का कोई कारण नहीं है।</li>
+</ol>
+<h2 id="confirm-it-worked">पुष्टि करें कि यह काम कर गया</h2>
+<ul>
+<li><strong>भूमिकाएँ</strong> पेज आपकी भूमिकाएँ दिखाता है, और हर एक की अनुमतियाँ वही हैं जिनकी आपने योजना बनाई।</li>
+<li>दर्शक के रूप में साइन इन होने पर कंसोल Nodes और समूह दिखाता है, पर जॉब शुरू करने या समूह बदलने का कोई तरीका नहीं।</li>
+<li>इंजीनियर के रूप में कोई छोटा बदलाव करें, जैसे किसी परीक्षण समूह का नाम बदलना, और <strong>गतिविधि</strong> खोलें: प्रविष्टि में उसी व्यक्ति का नाम है, बूटस्ट्रैप एडमिन का नहीं।</li>
+</ul>
+<h2 id="if-it-goes-wrong">अगर कुछ गड़बड़ हो</h2>
+<ul>
+<li><strong>किसी व्यक्ति को वह नहीं दिखता जो दिखना चाहिए।</strong> किसी व्यक्ति की अनुमतियाँ उसकी सभी भूमिकाओं को मिलाकर होती हैं। उसका <strong>भूमिकाएँ</strong> कॉलम जाँचें, और ध्यान दें कि भूमिका में बदलाव पहले से साइन इन व्यक्ति तक 15 मिनट के भीतर पहुँचता है, या तुरंत अगर वह साइन आउट करके फिर से साइन इन करे।</li>
+<li><strong>अपग्रेड से जुड़ी कोई अनुमति गायब है।</strong> नई अनुमतियाँ मौजूदा भूमिकाओं में कभी नहीं जोड़ी जातीं। <strong>भूमिकाएँ</strong> पेज पर उन भूमिकाओं के लिए उन्हें चुनें जिनके पास वे होनी चाहिए।</li>
+</ul>
+
+    </div>
+
+    
+    <section class="guide-related" aria-labelledby="task-background">
+      <h2 id="task-background" class="vox-ts-xl">पृष्ठभूमि</h2>
+      <ul>
+        <li><a href="../guides/access.html">उपयोगकर्ता, भूमिकाएँ और टोकन</a></li>
+        </ul>
+    </section>
+    
+
+    <vox-series-nav label="पहुँच" previous-text="पिछला" next-text="अगला" next-href="../tasks/sign-in-with-sso.html" next-label="अपने पहचान प्रदाता से साइन इन करें"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="इस पृष्ठ पर">
+      <vox-toc-item href="#before-you-start"><span>शुरू करने से पहले</span>
+      </vox-toc-item>
+      <vox-toc-item href="#create-the-roles"><span>भूमिकाएँ बनाएँ</span>
+      </vox-toc-item>
+      <vox-toc-item href="#give-each-person-an-account"><span>हर व्यक्ति को एक खाता दें</span>
+      </vox-toc-item>
+      <vox-toc-item href="#retire-the-bootstrap-admin"><span>बूटस्ट्रैप एडमिन को हटाएँ</span>
+      </vox-toc-item>
+      <vox-toc-item href="#confirm-it-worked"><span>पुष्टि करें कि यह काम कर गया</span>
+      </vox-toc-item>
+      <vox-toc-item href="#if-it-goes-wrong"><span>अगर कुछ गड़बड़ हो</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="स्वयं चलाकर देखिए">
+      <p>OpenVox Console कंटेनर इमेजों के रूप में आता है, जो हर push पर amd64 और arm64 के लिए बनती हैं, और एक अकेली बाइनरी के रूप में भी। इंस्टॉल गाइड आपको खाली होस्ट से एक चालू परिनियोजन तक ले जाते हैं - openvoxserver, openvoxdb, Postgres और कंसोल - कंटेनरों से या पैकेजों से।</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">इंस्टॉल गाइड</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">GitHub पर स्रोत</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">कंटेनर इमेज</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="पूर्ण आकार का स्क्रीनशॉट">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">बंद करें</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">सिंहावलोकन</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">स्रोत</a>
+        <a href="../guides/index.html#install">इंस्टॉल गाइड</a>
+      </vox-footer-column>
+      <vox-footer-column heading="क्षमताएँ">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">वर्गीकरण</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">ऑर्केस्ट्रेशन</a>
+        <a href="../features/patching.html">पैचिंग</a>
+        <a href="../features/security.html">सुरक्षा</a>
+        <a href="../features/access-control.html">पहुँच नियंत्रण</a>
+        <a href="../features/ai-agents.html">AI agents</a>
+        <a href="../features/scaling.html">विस्तार</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="भाषा">
+        <a href="../../tasks/set-up-roles.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/tasks/set-up-roles.html" hreflang="zh" lang="zh">中文</a>
+        <a href="../../es/tasks/set-up-roles.html" hreflang="es" lang="es">Español</a>
+        <a href="../../fr/tasks/set-up-roles.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/tasks/set-up-roles.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/tasks/set-up-roles.html" hreflang="ja" lang="ja">日本語</a>
+        <a href="../../ar/tasks/set-up-roles.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>GPL-3.0 के अंतर्गत लाइसेंस-प्राप्त</span>
+        <span>स्क्रीनशॉट कंसोल के वे दृश्य हैं जो एक कृत्रिम डेमो फ़्लीट के विरुद्ध चल रहा है।</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

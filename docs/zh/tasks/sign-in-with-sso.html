@@ -1,0 +1,330 @@
+<!DOCTYPE html><html lang="zh" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="让人们通过 OpenID Connect 登录，并根据身份提供方已维护的组获得控制台角色。"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>使用你的身份提供方登录 - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">跳到内容</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="语言">
+        <vox-dropdown label="中文">
+          <a data-lang="en" href="../../tasks/sign-in-with-sso.html" hreflang="en" lang="en">English</a>
+          <a aria-current="page" data-lang="zh" href="../../zh/tasks/sign-in-with-sso.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/tasks/sign-in-with-sso.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/tasks/sign-in-with-sso.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/tasks/sign-in-with-sso.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/tasks/sign-in-with-sso.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/tasks/sign-in-with-sso.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/tasks/sign-in-with-sso.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a href="../guides/index.html" slot="actions">指南</a>
+      <a aria-current="page" href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="功能" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">分类</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">编排</a>
+      <a href="../features/patching.html">补丁管理</a>
+      <a href="../features/security.html">安全</a>
+      <a href="../features/access-control.html">访问控制</a>
+      <a href="../features/ai-agents.html">AI 代理</a>
+      <a href="../features/scaling.html">扩展</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  
+  <vox-sidenav class="guide-nav" label="Tasks" toggle-label="本组中的 Tasks">
+    <vox-sidenav-item href="../tasks/index.html"><span>全部 Tasks</span></vox-sidenav-item>
+    <vox-sidenav-group heading="访问" open="">
+      <vox-sidenav-item href="../tasks/set-up-roles.html"><span>为你的团队设置角色</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/sign-in-with-sso.html" current="" aria-current="page"><span>使用你的身份提供方登录</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/limit-a-team-to-its-nodes.html"><span>为团队提供仅限其 Node 组的访问权限</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/issue-a-service-token.html"><span>为自动化签发服务令牌</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/rotate-signing-key.html"><span>轮换令牌签名密钥</span></vox-sidenav-item>
+      </vox-sidenav-group>
+  </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">访问</p>
+    <h1 class="guide-title vox-ts-xxl">使用你的身份提供方登录</h1>
+    <p class="task-day"><vox-badge variant="neutral">Day 0</vox-badge></p>
+    <p class="guide-summary">让人们通过 OpenID Connect 登录，并根据身份提供方已维护的组获得控制台角色。</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>使用单点登录时，人们用已有的账号登录，控制台根据身份提供方将他们放入的组为其分配角色。当有人在提供方中加入或离开某个团队时，其控制台角色会在下次登录时随之变化。本地登录和服务令牌仍可同时使用。</p>
+<h2 id="before-you-start">开始之前</h2>
+<ul>
+<li>人们将被映射到的角色已存在。请参阅<a href="set-up-roles.html">为你的团队设置角色</a>。</li>
+<li>你可以在身份提供方中注册一个 OpenID Connect 客户端，并能编辑控制台配置和重启控制台。</li>
+<li>控制台的基础 URL，例如 <code>https://console.example.com</code>。它必须是人们浏览器使用的地址，因为提供方会把他们送回这里。</li>
+</ul>
+<h2 id="register-the-console-with-your-provider">在提供方处注册控制台</h2>
+<p>在你的身份提供方中创建一个 OpenID Connect 客户端（通常称为应用）：</p>
+<ul>
+<li><strong>Redirect URL:</strong> <code>https://console.example.com/api/v1/auth/oidc/callback</code>。路径是固定的；只有主机由你决定。</li>
+<li><strong>Grant type:</strong> authorization code。</li>
+<li><strong>Scopes:</strong> <code>openid</code>、<code>profile</code>、<code>email</code>，以及提供组成员关系的 scope，通常为 <code>groups</code>。</li>
+</ul>
+<vox-callout variant="warning" heading="警告"><p>用户名和组的声明必须位于 ID 令牌本身中。有些提供方默认只在 userinfo 端点提供它们，此时控制台看不到任何组。请查找类似 “include groups in ID token” 或 “always include user claims in ID token” 的设置。</p>
+</vox-callout>
+<p>记下提供方的 issuer URL、客户端 ID 和客户端密钥。</p>
+<h2 id="configure-the-console">配置控制台</h2>
+<p>设置以下内容，然后重启控制台：</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>设置</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CONSOLE_OIDC_ISSUER</code></td>
+<td>提供方的 issuer URL</td>
+</tr>
+<tr>
+<td><code>CONSOLE_OIDC_CLIENT_ID</code></td>
+<td>客户端 ID</td>
+</tr>
+<tr>
+<td><code>CONSOLE_OIDC_CLIENT_SECRET</code></td>
+<td>客户端密钥，或将其放入文件并设置 <code>CONSOLE_OIDC_CLIENT_SECRET_FILE</code></td>
+</tr>
+<tr>
+<td><code>CONSOLE_OIDC_REDIRECT_URL</code></td>
+<td>你注册的重定向 URL</td>
+</tr>
+<tr>
+<td><code>CONSOLE_OIDC_SCOPES</code></td>
+<td>要请求的 scopes，以空格分隔；未设置时为 <code>openid profile email groups</code>。如果你的提供方对组 scope 的命名不同，请修改它</td>
+</tr>
+<tr>
+<td><code>CONSOLE_OIDC_USERNAME_CLAIM</code></td>
+<td>用于命名新用户的声明；未设置时为 <code>email</code>。常用 <code>preferred_username</code></td>
+</tr>
+<tr>
+<td><code>CONSOLE_OIDC_ROLE_CLAIM</code></td>
+<td>列出组的声明；未设置时为 <code>groups</code></td>
+</tr>
+<tr>
+<td><code>CONSOLE_OIDC_ROLE_MAPPING</code></td>
+<td>将组名映射到角色名的 JSON</td>
+</tr>
+</tbody>
+</table></div>
+<p>角色映射列出每个提供方组及其授予的控制台角色。列出的每个角色都必须已存在，没有条目的组会被忽略：</p>
+<vox-code-block language="json" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>{&#34;platform-admins&#34;: &#34;admin&#34;, &#34;platform-engineers&#34;: &#34;Engineer&#34;, &#34;service-desk&#34;: &#34;Viewer&#34;}
+</code></vox-code-block>
+<p>使用容器栈时，compose 文件已经会从 <code>.env</code> 传入所有这些设置，所以把它们写在那里：</p>
+<vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>CONSOLE_OIDC_ISSUER=https://id.example.com
+CONSOLE_OIDC_CLIENT_ID=&lt;client id&gt;
+CONSOLE_OIDC_CLIENT_SECRET=&lt;client secret&gt;
+CONSOLE_OIDC_REDIRECT_URL=https://console.example.com/api/v1/auth/oidc/callback
+CONSOLE_OIDC_USERNAME_CLAIM=preferred_username
+CONSOLE_OIDC_ROLE_MAPPING={&#34;platform-admins&#34;:&#34;admin&#34;,&#34;platform-engineers&#34;:&#34;Engineer&#34;}
+</code></vox-code-block>
+<vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>docker compose -f docker-compose.yml up -d console
+</code></vox-code-block>
+<h2 id="sign-in">登录</h2>
+<ol>
+<li>打开控制台的基础 URL。登录页面现在提供<strong>使用 SSO 登录</strong>。</li>
+<li>以某个映射组中的成员身份登录。</li>
+<li>回到控制台，以管理员身份打开<strong>管理</strong>，再打开<strong>用户</strong>：此人有一个以用户名声明命名的账号，且已勾选映射的角色。</li>
+</ol>
+<h2 id="confirm-it-worked">确认成功</h2>
+<ul>
+<li>映射组中的某人登录后，能看到其角色允许的内容。</li>
+<li>在提供方中将其移出该组，让其退出并重新登录，该角色就没有了。</li>
+<li>你在<strong>用户</strong>页面手动勾选的角色，在其下次登录后仍会保留：映射只添加和移除它所指定的角色。</li>
+</ul>
+<h2 id="if-it-goes-wrong">如果出了问题</h2>
+<ul>
+<li><span><strong>没有 SSO 登录按钮。</strong>单点登录已关闭，控制台启动日志会说明原因。在以下情况下它保持关闭，控制台其余部分照常工作：</span><ul>
+<li><code>CONSOLE_OIDC_ISSUER</code> 未传到控制台；</li>
+<li>启动时无法访问提供方：<code>OIDC provider discovery failed; OIDC login is inactive</code>。控制台只在启动时查找提供方，因此在提供方能响应后重启它；</li>
+<li>角色映射不是有效的 JSON：<code>invalid CONSOLE_OIDC_ROLE_MAPPING (must be a JSON object); OIDC login is inactive</code>。</li>
+</ul>
+</li>
+<li><strong>提供方提示重定向 URL 不被允许。</strong>在提供方注册的 URL 与 <code>CONSOLE_OIDC_REDIRECT_URL</code> 必须完全一致，包括 <code>https</code> 和任何端口。</li>
+<li><strong>已登录，但没有任何角色。</strong>ID 令牌中缺少组声明（见上方警告），或映射中的组名与声明的值不完全一致。组名区分大小写。</li>
+<li><strong>已登录，但缺少一个映射的角色。</strong>映射中指定的角色不存在。控制台会跳过它，并记录 <code>OIDC role mapping references a role that does not exist</code> 及其名称。请创建该角色，或在映射中更正其名称。</li>
+</ul>
+
+    </div>
+
+    
+    <section class="guide-related" aria-labelledby="task-background">
+      <h2 id="task-background" class="vox-ts-xl">背景</h2>
+      <ul>
+        <li><a href="../guides/access.html">用户、角色与令牌</a></li>
+        </ul>
+    </section>
+    
+
+    <vox-series-nav label="访问" previous-text="上一篇" next-text="下一篇" previous-href="../tasks/set-up-roles.html" previous-label="为你的团队设置角色" next-href="../tasks/limit-a-team-to-its-nodes.html" next-label="为团队提供仅限其 Node 组的访问权限"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="本页内容">
+      <vox-toc-item href="#before-you-start"><span>开始之前</span>
+      </vox-toc-item>
+      <vox-toc-item href="#register-the-console-with-your-provider"><span>在提供方处注册控制台</span>
+      </vox-toc-item>
+      <vox-toc-item href="#configure-the-console"><span>配置控制台</span>
+      </vox-toc-item>
+      <vox-toc-item href="#sign-in"><span>登录</span>
+      </vox-toc-item>
+      <vox-toc-item href="#confirm-it-worked"><span>确认成功</span>
+      </vox-toc-item>
+      <vox-toc-item href="#if-it-goes-wrong"><span>如果出了问题</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="自己动手运行">
+      <p>OpenVox Console 以容器镜像形式发布，每次 push 都会构建 amd64 和 arm64 版本，同时也提供单个二进制文件。安装指南将带你从一台空主机走到一套可用的部署——openvoxserver、openvoxdb、Postgres 和控制台——可以用容器，也可以用软件包。</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">安装指南</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">GitHub 上的源码</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">容器镜像</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="全尺寸截图">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">关闭</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">概览</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">源码</a>
+        <a href="../guides/index.html#install">安装指南</a>
+      </vox-footer-column>
+      <vox-footer-column heading="功能">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">分类</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">编排</a>
+        <a href="../features/patching.html">补丁管理</a>
+        <a href="../features/security.html">安全</a>
+        <a href="../features/access-control.html">访问控制</a>
+        <a href="../features/ai-agents.html">AI 代理</a>
+        <a href="../features/scaling.html">扩展</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="语言">
+        <a href="../../tasks/sign-in-with-sso.html" hreflang="en" lang="en">English</a>
+        <a href="../../hi/tasks/sign-in-with-sso.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../es/tasks/sign-in-with-sso.html" hreflang="es" lang="es">Español</a>
+        <a href="../../fr/tasks/sign-in-with-sso.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/tasks/sign-in-with-sso.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/tasks/sign-in-with-sso.html" hreflang="ja" lang="ja">日本語</a>
+        <a href="../../ar/tasks/sign-in-with-sso.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>依据 GPL-3.0 授权</span>
+        <span>截图取自控制台针对一个合成演示机群的运行画面。</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

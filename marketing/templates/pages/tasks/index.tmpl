@@ -1,0 +1,48 @@
+{{define "content"}}
+{{- $lr := .LocaleRoot -}}
+<vox-hero eyebrow="Tasks" heading="One job per page, start to finish" data-i18n-attr="heading,eyebrow">
+  <p data-i18n>
+    Step-by-step procedures for administrators, each ending in a check
+    that it worked. Find a task by the kind of work, or by where your
+    deployment is: setting it up, bringing things on board, or running
+    it. The guides explain each feature in depth; every task links to the
+    ones it relies on.
+  </p>
+</vox-hero>
+
+{{/* By day first: someone who has just installed the console wants every
+     Day 0 task, whatever its group. Static lists rather than a filter,
+     so the page works without JavaScript. */}}
+<section class="site-section" aria-labelledby="by-day">
+  <h2 id="by-day" class="vox-ts-xxl" data-i18n>By day</h2>
+  <vox-grid min="18rem">
+    {{range .TaskDays -}}
+    <div class="task-day-list" id="{{.ID}}">
+      <h3 class="vox-ts-xl" data-i18n>{{.Label}}</h3>
+      <p data-i18n>{{.Description}}</p>
+      {{if .Tasks -}}
+      <ul>
+        {{range .Tasks -}}
+        <li><a href="{{$lr}}/{{.PageName}}" data-i18n>{{.Title}}</a></li>
+        {{end -}}
+      </ul>
+      {{- end}}
+    </div>
+    {{end -}}
+  </vox-grid>
+</section>
+
+{{range .Tasks -}}
+<section class="site-section" id="{{.Name}}" aria-labelledby="{{.Name}}-heading">
+  <h2 id="{{.Name}}-heading" class="vox-ts-xxl" data-i18n>{{.Title}}</h2>
+  <vox-grid min="16rem">
+    {{range .Guides -}}
+    <vox-card heading="{{.Title}}" href="{{$lr}}/{{.PageName}}" data-i18n-attr="heading">
+      <p><vox-badge variant="neutral" data-i18n>{{.DayLabel}}</vox-badge></p>
+      <p data-i18n>{{.Summary}}</p>
+    </vox-card>
+    {{end -}}
+  </vox-grid>
+</section>
+{{end -}}
+{{end}}

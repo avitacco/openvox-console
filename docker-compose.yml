@@ -13,14 +13,13 @@
 
 services:
   console:
-    # Published by .github/workflows/ci.yml on every push to main, for
-    # linux/amd64 and linux/arm64. Note the default is :main, not
-    # :latest - CI only publishes :latest (and semver tags) when a v*
-    # git tag is pushed, so :latest does not exist until the first
-    # release is cut. Pin a release or an exact commit once you have
-    # one:
-    #   CONSOLE_IMAGE_TAG=v1.2.3
-    #   CONSOLE_IMAGE_TAG=sha-a1b2c3d
+    # Published by .github/workflows/release.yml when a v* git tag is
+    # pushed, for linux/amd64 and linux/arm64 - and only then: pushes to
+    # main publish no image, so the :main default below is not kept
+    # current. Set CONSOLE_IMAGE_TAG (and OPENVOXSERVER_IMAGE_TAG, below)
+    # in .env to a release. Image tags drop the git tag's "v": release
+    # v1.2.3 publishes 1.2.3, 1.2, latest and sha-<commit>.
+    #   CONSOLE_IMAGE_TAG=1.2.3
     # The dev override builds this from source instead.
     image: ${CONSOLE_IMAGE:-ghcr.io/avitacco/openvox-console}:${CONSOLE_IMAGE_TAG:-main}
     hostname: console
@@ -159,6 +158,9 @@ services:
     # server's External Node Classifier (see Dockerfile.openvoxserver).
     # On the stock image everything still starts and looks healthy, but
     # node groups silently classify nothing.
+    #
+    # Released with the console, under the same tags: set
+    # OPENVOXSERVER_IMAGE_TAG to the same release as CONSOLE_IMAGE_TAG.
     image: ${OPENVOXSERVER_IMAGE:-ghcr.io/avitacco/openvox-console-server}:${OPENVOXSERVER_IMAGE_TAG:-main}
     hostname: openvoxserver
     restart: unless-stopped

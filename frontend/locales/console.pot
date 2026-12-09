@@ -3,7 +3,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "MIME-Version: 1.0\n"
-"POT-Creation-Date: 2026-11-19 01:50+0000\n"
+"POT-Creation-Date: 2026-12-06 20:47+0000\n"
 "Project-Id-Version: openvox-console\n"
 
 #: src/app.js:574
@@ -13,7 +13,8 @@ msgid_plural ", +{count} more"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/run-patch.js:190
+#: src/puppet-agent.js:48
+#: src/run-patch.js:191
 #: src/run-puppet.js:93
 msgid ", and {count} more"
 msgid_plural ", and {count} more"
@@ -37,7 +38,7 @@ msgstr ""
 msgid "A locked account cannot log in with its password until the time has passed, or until an administrator unlocks it on the Users page. Sessions that are already open carry on. The login page never says whether an account is locked, so that it does not reveal which usernames exist."
 msgstr ""
 
-#: src/agentless.js:287
+#: src/agentless.js:318
 msgid "A login of its own"
 msgstr ""
 
@@ -46,15 +47,19 @@ msgstr ""
 msgid "A lowercase letter"
 msgstr ""
 
-#: templates/pages/group.tmpl:43
+#: templates/pages/group.tmpl:50
 msgid "A node can match several groups at once. Their classes and parameters are combined. When two groups set the <em>same</em> class parameter, top-scope parameter, or environment, a group always wins over the groups above it in the tree; between unrelated groups the one with the higher priority wins. Priorities must be unique."
 msgstr ""
 
-#: templates/pages/group.tmpl:99
-msgid "A node joins this group when it is in the parent group and its facts satisfy the conditions below. Fact path is a dotted path into the node's facts, like <code>os.family</code> or <code>networking.fqdn</code> — open a node's page to see the facts it reports. With no conditions and no pinned nodes, the group matches nothing."
+#: templates/pages/group.tmpl:38
+msgid "A node in this group runs whatever environment it asks for: the one in its puppet.conf, the one given with --environment, or a console run's Environment option. Anyone who can run Puppet as root on the node can choose any deployed environment."
 msgstr ""
 
 #: templates/pages/group.tmpl:106
+msgid "A node joins this group when it is in the parent group and its facts satisfy the conditions below. Fact path is a dotted path into the node's facts, like <code>os.family</code> or <code>networking.fqdn</code> — open a node's page to see the facts it reports. With no conditions and no pinned nodes, the group matches nothing."
+msgstr ""
+
+#: templates/pages/group.tmpl:113
 msgid "A node must satisfy"
 msgstr ""
 
@@ -102,7 +107,7 @@ msgstr ""
 msgid "A sensitive value: it is sent to the nodes and never shown again."
 msgstr ""
 
-#: src/agentless.js:288
+#: src/agentless.js:319
 msgid "A shared credential"
 msgstr ""
 
@@ -123,7 +128,7 @@ msgstr ""
 msgid "AI agent"
 msgstr ""
 
-#: templates/pages/jobs.tmpl:38
+#: templates/pages/jobs.tmpl:40
 msgid "AI agents (approved)"
 msgstr ""
 
@@ -165,7 +170,7 @@ msgstr ""
 msgid "Active"
 msgstr ""
 
-#: templates/layout.html.tmpl:94
+#: templates/layout.html.tmpl:98
 #: templates/pages/activity.tmpl:3
 msgid "Activity"
 msgstr ""
@@ -179,15 +184,15 @@ msgstr ""
 msgid "Add a Puppet run step"
 msgstr ""
 
-#: templates/pages/group.tmpl:69
+#: templates/pages/group.tmpl:76
 msgid "Add a class"
 msgstr ""
 
-#: src/agentless.js:78
+#: src/agentless.js:85
 msgid "Add a host to run tasks on it over SSH."
 msgstr ""
 
-#: src/agentless.js:363
+#: src/agentless.js:394
 msgid "Add a shared credential"
 msgstr ""
 
@@ -195,7 +200,7 @@ msgstr ""
 msgid "Add a task step"
 msgstr ""
 
-#: src/agentless.js:274
+#: src/agentless.js:305
 msgid "Add an agentless target"
 msgstr ""
 
@@ -203,11 +208,11 @@ msgstr ""
 msgid "Add at least one step."
 msgstr ""
 
-#: templates/pages/group.tmpl:74
+#: templates/pages/group.tmpl:81
 msgid "Add class"
 msgstr ""
 
-#: templates/pages/group.tmpl:109
+#: templates/pages/group.tmpl:116
 msgid "Add condition"
 msgstr ""
 
@@ -223,23 +228,23 @@ msgstr ""
 msgid "Add provider"
 msgstr ""
 
-#: src/agentless.js:378
-#: templates/pages/agentless.tmpl:23
+#: src/agentless.js:409
+#: templates/pages/agentless.tmpl:27
 msgid "Add shared credential"
 msgstr ""
 
-#: src/agentless.js:308
-#: templates/pages/agentless.tmpl:9
+#: src/agentless.js:339
+#: templates/pages/agentless.tmpl:12
 msgid "Add target"
 msgstr ""
 
-#: src/agentless.js:282
-#: src/agentless.js:95
+#: src/agentless.js:111
+#: src/agentless.js:313
 #: src/status.js:133
 msgid "Address"
 msgstr ""
 
-#: templates/layout.html.tmpl:107
+#: templates/layout.html.tmpl:111
 #: templates/pages/account-policy.tmpl:3
 #: templates/pages/agent-tokens.tmpl:3
 #: templates/pages/roles.tmpl:3
@@ -252,6 +257,10 @@ msgstr ""
 #: src/vulnerabilities.js:95
 #: templates/pages/vulnerability.tmpl:12
 msgid "Affected nodes"
+msgstr ""
+
+#: src/puppet-agent.js:273
+msgid "After"
 msgstr ""
 
 #: src/approvals.js:49
@@ -270,6 +279,17 @@ msgstr ""
 #: templates/pages/user-groups.tmpl:8
 #: templates/pages/users.tmpl:8
 msgid "Agent tokens"
+msgstr ""
+
+#: src/i18n.js:203
+#: templates/pages/jobs.tmpl:28
+msgid "Agent upgrade run"
+msgstr ""
+
+#: src/node.js:667
+#: templates/layout.html.tmpl:77
+#: templates/pages/agent-versions.tmpl:3
+msgid "Agent versions"
 msgstr ""
 
 #: src/approvals.js:65
@@ -294,6 +314,7 @@ msgstr ""
 #: templates/pages/activity.tmpl:6
 #: templates/pages/activity.tmpl:7
 #: templates/pages/activity.tmpl:9
+#: templates/pages/agent-versions.tmpl:30
 #: templates/pages/approvals.tmpl:18
 #: templates/pages/code.tmpl:44
 #: templates/pages/code.tmpl:45
@@ -301,8 +322,8 @@ msgstr ""
 #: templates/pages/code.tmpl:48
 #: templates/pages/code.tmpl:52
 #: templates/pages/jobs.tmpl:22
-#: templates/pages/jobs.tmpl:30
-#: templates/pages/node.tmpl:67
+#: templates/pages/jobs.tmpl:32
+#: templates/pages/node.tmpl:70
 #: templates/pages/nodes.tmpl:17
 #: templates/pages/nodes.tmpl:22
 #: templates/pages/packages.tmpl:11
@@ -330,7 +351,7 @@ msgstr ""
 msgid "All groups"
 msgstr ""
 
-#: src/run-patch.js:149
+#: src/run-patch.js:150
 msgid "All pending updates"
 msgstr ""
 
@@ -354,6 +375,10 @@ msgstr ""
 msgid "All {count} nodes"
 msgstr ""
 
+#: src/puppet-agent.js:146
+msgid "Already in a patch run or an upgrade run, so the run would be refused: {nodes}"
+msgstr ""
+
 #: templates/pages/agent-tokens.tmpl:13
 msgid "An agent token lets an AI agent use the console through its MCP endpoint (/mcp). The agent can read what the token allows. Anything it asks to change waits on the Approvals page until a person approves it. A token expires, and works only at /mcp."
 msgstr ""
@@ -363,7 +388,7 @@ msgstr ""
 msgid "An uppercase letter"
 msgstr ""
 
-#: templates/pages/jobs.tmpl:37
+#: templates/pages/jobs.tmpl:39
 msgid "Anyone"
 msgstr ""
 
@@ -371,7 +396,6 @@ msgstr ""
 msgid "Applies to this browser only. Without a choice here, the console follows your browser's language."
 msgstr ""
 
-#: src/app.js:678
 #: templates/pages/approvals.tmpl:3
 #: templates/pages/approvals.tmpl:8
 #: templates/pages/jobs.tmpl:16
@@ -389,7 +413,7 @@ msgstr ""
 msgid "Approved"
 msgstr ""
 
-#: src/job.js:46
+#: src/job.js:47
 msgid "Approved by:"
 msgstr ""
 
@@ -406,7 +430,7 @@ msgid "Asked:"
 msgstr ""
 
 #: src/run-puppet.js:32
-msgid "Asks the node to run against this environment. A node whose node groups set an environment runs in that one instead; the job shows which was used."
+msgid "Asks the node to run against this environment. A node whose node groups set an environment runs in that one instead, unless the winning group leaves the choice to the agent; the job shows which was used."
 msgstr ""
 
 #: src/code-repositories.js:94
@@ -419,7 +443,12 @@ msgid_plural "At least {count} characters"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/node.js:577
+#: src/puppet-agent.js:15
+#: templates/pages/agent-versions.tmpl:33
+msgid "At the target"
+msgstr ""
+
+#: src/node.js:578
 msgid "Attempt {attempts} of {max}. Next automatic attempt: {time}."
 msgstr ""
 
@@ -427,7 +456,7 @@ msgstr ""
 msgid "Automatic"
 msgstr ""
 
-#: src/node.js:575
+#: src/node.js:576
 msgid "Automatic attempts stopped after {attempts} failures."
 msgstr ""
 
@@ -443,14 +472,24 @@ msgstr ""
 msgid "Automatic upgrades are on."
 msgstr ""
 
-#: src/node.js:695
+#: src/node.js:722
 #: src/patches.js:130
 #: src/vulnerabilities.js:87
 msgid "Available"
 msgstr ""
 
-#: src/run-patch.js:123
+#: src/puppet-agent.js:244
+msgid "Backup: {path}"
+msgstr ""
+
+#: src/puppet-agent.js:273
+#: src/puppet-agent.js:304
+#: src/run-patch.js:124
 msgid "Batch"
+msgstr ""
+
+#: src/puppet-agent.js:273
+msgid "Before"
 msgstr ""
 
 #: templates/pages/account-policy.tmpl:51
@@ -469,13 +508,14 @@ msgstr ""
 msgid "Between 8 and 72 characters."
 msgstr ""
 
-#: src/agentless.js:307
-#: src/agentless.js:377
+#: src/agentless.js:338
+#: src/agentless.js:408
 #: src/app.js:458
 #: src/code-plans.js:159
+#: src/puppet-agent.js:76
 #: src/roles.js:117
 #: src/roles.js:132
-#: src/run-patch.js:174
+#: src/run-patch.js:175
 #: src/run-plan.js:34
 #: src/run-puppet.js:110
 #: src/run-task.js:43
@@ -505,7 +545,7 @@ msgstr ""
 msgid "Cert status"
 msgstr ""
 
-#: templates/pages/group.tmpl:115
+#: templates/pages/group.tmpl:122
 msgid "Certnames listed here are in this group whether or not the match rule matches them, as long as they are also in the parent group."
 msgstr ""
 
@@ -521,20 +561,25 @@ msgid "Change password"
 msgstr ""
 
 #: src/i18n.js:167
-#: templates/pages/node.tmpl:68
+#: templates/pages/node.tmpl:71
 msgid "Changed"
 msgstr ""
 
-#: src/agentless.js:63
+#: src/puppet-agent.js:261
+#: src/puppet-agent.js:33
+msgid "Changes collection"
+msgstr ""
+
+#: src/agentless.js:70
 msgid "Check"
 msgstr ""
 
-#: src/agentless.js:58
+#: src/agentless.js:65
 #: src/nodes.js:141
 msgid "Check failed"
 msgstr ""
 
-#: src/agentless.js:166
+#: src/agentless.js:197
 msgid "Checking {name}…"
 msgstr ""
 
@@ -590,7 +635,12 @@ msgstr ""
 msgid "Choosing from the classes in the {environment} environment, as read at {time}."
 msgstr ""
 
-#: src/groups.js:28
+#: src/group.js:86
+#: src/groups.js:49
+msgid "Chosen by the agent"
+msgstr ""
+
+#: src/groups.js:29
 msgid "Class mismatch"
 msgstr ""
 
@@ -602,8 +652,8 @@ msgstr ""
 msgid "Class {class} already sets parameter {parameter}."
 msgstr ""
 
-#: src/groups.js:60
-#: templates/pages/group.tmpl:55
+#: src/groups.js:61
+#: templates/pages/group.tmpl:62
 msgid "Classes"
 msgstr ""
 
@@ -611,7 +661,7 @@ msgstr ""
 msgid "Classes must be a JSON list of objects, each with a \"name\" and optional \"parameters\"."
 msgstr ""
 
-#: templates/pages/group.tmpl:52
+#: templates/pages/group.tmpl:59
 msgid "Classification"
 msgstr ""
 
@@ -637,7 +687,7 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: templates/layout.html.tmpl:90
+#: templates/layout.html.tmpl:94
 #: templates/pages/code.tmpl:3
 msgid "Code"
 msgstr ""
@@ -651,11 +701,15 @@ msgstr ""
 msgid "Code plans are not available on this console instance: it does not hold the deployed code. Use an instance that does."
 msgstr ""
 
-#: templates/pages/group.tmpl:85
+#: templates/pages/agent-versions.tmpl:16
+msgid "Collection"
+msgstr ""
+
+#: templates/pages/group.tmpl:92
 msgid "Configuration data (JSON)"
 msgstr ""
 
-#: src/group.js:233
+#: src/group.js:242
 msgid "Configuration data must be a JSON object: key/value pairs inside { }."
 msgstr ""
 
@@ -684,7 +738,7 @@ msgstr ""
 msgid "Create a group above, then add members and grant it roles."
 msgstr ""
 
-#: src/groups.js:35
+#: src/groups.js:36
 msgid "Create a group to start classifying nodes."
 msgstr ""
 
@@ -716,12 +770,12 @@ msgstr ""
 msgid "Created"
 msgstr ""
 
-#: src/app.js:729
+#: src/app.js:731
 #: templates/pages/vulnerabilities.tmpl:13
 msgid "Critical"
 msgstr ""
 
-#: src/node.js:556
+#: src/node.js:557
 msgid "Current"
 msgstr ""
 
@@ -742,7 +796,7 @@ msgstr ""
 msgid "Dashboard"
 msgstr ""
 
-#: templates/pages/group.tmpl:86
+#: templates/pages/group.tmpl:93
 msgid "Data that code reads with lookup(), consulted before the Hiera data in your control repo, so a key set here wins. An object of key/value pairs; a value can be any JSON. It is shown to everyone who can see node groups, so do not put secrets here."
 msgstr ""
 
@@ -771,10 +825,10 @@ msgstr ""
 msgid "Degraded"
 msgstr ""
 
-#: src/agentless.js:125
-#: src/agentless.js:212
-#: src/agentless.js:227
-#: src/agentless.js:68
+#: src/agentless.js:156
+#: src/agentless.js:243
+#: src/agentless.js:258
+#: src/agentless.js:75
 #: src/nodes.js:96
 #: src/plan.js:61
 #: src/roles.js:136
@@ -784,7 +838,7 @@ msgstr ""
 #: src/user-groups.js:156
 #: src/users.js:130
 #: src/vulnerability-providers.js:67
-#: templates/pages/group.tmpl:124
+#: templates/pages/group.tmpl:131
 #: templates/pages/plan.tmpl:14
 #: templates/pages/schedule.tmpl:15
 msgid "Delete"
@@ -798,11 +852,11 @@ msgstr ""
 msgid "Delete this schedule?"
 msgstr ""
 
-#: src/agentless.js:225
+#: src/agentless.js:256
 msgid "Delete this shared credential?"
 msgstr ""
 
-#: src/agentless.js:210
+#: src/agentless.js:241
 msgid "Delete this target?"
 msgstr ""
 
@@ -849,7 +903,8 @@ msgstr ""
 msgid "Details"
 msgstr ""
 
-#: src/run-patch.js:102
+#: src/puppet-agent.js:267
+#: src/run-patch.js:103
 msgid "Details for {node}"
 msgstr ""
 
@@ -869,11 +924,16 @@ msgstr ""
 msgid "Done"
 msgstr ""
 
+#: src/puppet-agent.js:229
 #: src/run-patch.js:31
 msgid "Dry run"
 msgstr ""
 
-#: src/run-patch.js:157
+#: src/puppet-agent.js:119
+msgid "Dry run: download the new package and report what would change, and change nothing"
+msgstr ""
+
+#: src/run-patch.js:158
 msgid "Dry run: report what would be upgraded, and change nothing"
 msgstr ""
 
@@ -886,20 +946,24 @@ msgstr ""
 msgid "Each step runs on every node, in this order. If a step fails on any node, the plan stops and the steps after it are not run."
 msgstr ""
 
+#: src/puppet-agent.js:188
+msgid "Each target runs the install script over SSH as its run-as user. A host enrolled with another Puppet server keeps its certificate. When its node connects, the target is replaced by it: its node group pins move to the node, and the target and its own login are deleted."
+msgstr ""
+
 #: src/schedule.js:75
 msgid "Each time it starts, it runs on the nodes its owner's role can act on at that moment. If the owner can no longer run jobs, nothing is started."
 msgstr ""
 
-#: src/agentless.js:124
-#: src/agentless.js:67
+#: src/agentless.js:155
+#: src/agentless.js:74
 #: src/vulnerability-providers.js:66
 #: templates/pages/plan.tmpl:13
 #: templates/pages/schedule.tmpl:14
 msgid "Edit"
 msgstr ""
 
-#: templates/pages/group.tmpl:56
-#: templates/pages/group.tmpl:97
+#: templates/pages/group.tmpl:104
+#: templates/pages/group.tmpl:63
 msgid "Edit as JSON"
 msgstr ""
 
@@ -913,8 +977,8 @@ msgstr ""
 msgid "Edit schedule"
 msgstr ""
 
-#: src/agentless.js:274
-#: src/agentless.js:363
+#: src/agentless.js:305
+#: src/agentless.js:394
 msgid "Edit {name}"
 msgstr ""
 
@@ -933,8 +997,40 @@ msgstr ""
 msgid "Enabled"
 msgstr ""
 
-#: src/node.js:473
+#: src/node.js:474
 msgid "Ended"
+msgstr ""
+
+#: src/agentless.js:110
+#: src/puppet-agent.js:189
+msgid "Enroll"
+msgstr ""
+
+#: src/puppet-agent.js:185
+msgid "Enroll agentless targets"
+msgstr ""
+
+#: src/i18n.js:204
+#: templates/pages/jobs.tmpl:29
+msgid "Enroll job"
+msgstr ""
+
+#: src/puppet-agent.js:184
+msgid "Enroll {count} target?"
+msgid_plural "Enroll {count} targets?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/puppet-agent.js:183
+msgid "Enroll {target}?"
+msgstr ""
+
+#: src/puppet-agent.js:216
+msgid "Enrolled"
+msgstr ""
+
+#: templates/pages/agentless.tmpl:11
+msgid "Enroll…"
 msgstr ""
 
 #: src/class-editor.js:186
@@ -942,7 +1038,7 @@ msgid "Entered as JSON"
 msgstr ""
 
 #: src/deploys.js:57
-#: src/groups.js:60
+#: src/groups.js:61
 #: src/task-form.js:108
 #: templates/pages/group.tmpl:35
 #: templates/pages/plans.tmpl:27
@@ -953,12 +1049,12 @@ msgstr ""
 msgid "Environment (optional)"
 msgstr ""
 
-#: templates/pages/group.tmpl:38
+#: templates/pages/group.tmpl:45
 msgid "Environment name"
 msgstr ""
 
 #: src/approvals.js:70
-#: src/job.js:61
+#: src/job.js:62
 msgid "Environment:"
 msgstr ""
 
@@ -967,8 +1063,10 @@ msgid "Environment: {environment}"
 msgstr ""
 
 #: src/deploys.js:57
-#: src/job.js:150
-#: src/run-patch.js:123
+#: src/job.js:151
+#: src/puppet-agent.js:273
+#: src/puppet-agent.js:304
+#: src/run-patch.js:124
 msgid "Error"
 msgstr ""
 
@@ -1004,8 +1102,9 @@ msgid_plural "Every {count} weeks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/job.js:150
-#: src/run-patch.js:123
+#: src/job.js:151
+#: src/puppet-agent.js:304
+#: src/run-patch.js:124
 msgid "Exit code"
 msgstr ""
 
@@ -1032,7 +1131,7 @@ msgstr ""
 msgid "Fact name"
 msgstr ""
 
-#: src/group.js:283
+#: src/group.js:292
 msgid "Fact path"
 msgstr ""
 
@@ -1040,7 +1139,7 @@ msgstr ""
 msgid "Fact value"
 msgstr ""
 
-#: templates/pages/node.tmpl:23
+#: templates/pages/node.tmpl:26
 msgid "Facts"
 msgstr ""
 
@@ -1048,10 +1147,11 @@ msgstr ""
 #: src/i18n.js:164
 #: src/index.js:23
 #: src/plan-common.js:72
+#: src/puppet-agent.js:215
 #: templates/pages/approvals.tmpl:22
 #: templates/pages/code.tmpl:55
-#: templates/pages/jobs.tmpl:33
-#: templates/pages/node.tmpl:70
+#: templates/pages/jobs.tmpl:35
+#: templates/pages/node.tmpl:73
 msgid "Failed"
 msgstr ""
 
@@ -1073,10 +1173,11 @@ msgstr ""
 
 #: templates/pages/activity.tmpl:12
 #: templates/pages/code.tmpl:50
-#: templates/pages/jobs.tmpl:35
+#: templates/pages/jobs.tmpl:37
 msgid "Filter by actor"
 msgstr ""
 
+#: templates/pages/agent-versions.tmpl:36
 #: templates/pages/index.tmpl:26
 #: templates/pages/packages.tmpl:8
 msgid "Filter by name"
@@ -1098,7 +1199,7 @@ msgstr ""
 msgid "Filter by version"
 msgstr ""
 
-#: src/run-patch.js:199
+#: src/run-patch.js:200
 msgid "Finding the nodes in {group}…"
 msgstr ""
 
@@ -1108,7 +1209,7 @@ msgstr ""
 msgid "Finished"
 msgstr ""
 
-#: src/job.js:172
+#: src/job.js:173
 msgid "Finished {when}"
 msgstr ""
 
@@ -1120,12 +1221,12 @@ msgstr ""
 msgid "First name (optional)"
 msgstr ""
 
-#: src/node.js:825
+#: src/node.js:852
 #: src/vulnerability.js:54
 msgid "First seen"
 msgstr ""
 
-#: src/node.js:825
+#: src/node.js:852
 #: src/vulnerabilities.js:95
 #: templates/pages/vulnerabilities.tmpl:19
 msgid "Fix"
@@ -1147,7 +1248,7 @@ msgstr ""
 msgid "Fleet status"
 msgstr ""
 
-#: src/run-patch.js:72
+#: src/run-patch.js:73
 msgid "From"
 msgstr ""
 
@@ -1186,11 +1287,11 @@ msgstr ""
 msgid "Group {id} (deleted)"
 msgstr ""
 
-#: templates/layout.html.tmpl:81
+#: templates/layout.html.tmpl:85
 msgid "Groups"
 msgstr ""
 
-#: src/group.js:220
+#: src/group.js:229
 msgid "Groups beneath this one override it despite their lower priority."
 msgstr ""
 
@@ -1204,7 +1305,7 @@ msgstr ""
 msgid "Healthy"
 msgstr ""
 
-#: src/app.js:730
+#: src/app.js:732
 #: templates/pages/vulnerabilities.tmpl:14
 msgid "High"
 msgstr ""
@@ -1217,20 +1318,24 @@ msgstr ""
 msgid "Host"
 msgstr ""
 
-#: src/agentless.js:96
+#: src/agentless.js:112
 msgid "Host key"
 msgstr ""
 
-#: src/agentless.js:42
+#: src/agentless.js:49
 msgid "Host key changed"
 msgstr ""
 
-#: templates/pages/agentless.tmpl:11
+#: templates/pages/agentless.tmpl:15
 msgid "Hosts the console reaches over SSH instead of a node agent. Tasks can run on them; Puppet runs and patch runs need the agent. Logins are stored sealed and are never shown again."
 msgstr ""
 
-#: src/agentless.js:279
+#: src/agentless.js:310
 msgid "How the target is named in jobs and node groups. It cannot be the name of a node that exists."
+msgstr ""
+
+#: src/puppet-agent.js:154
+msgid "I understand: move these nodes to collection {collection}"
 msgstr ""
 
 #: src/jobs.js:86
@@ -1261,7 +1366,7 @@ msgstr ""
 msgid "Infrastructure"
 msgstr ""
 
-#: src/node.js:695
+#: src/node.js:722
 #: src/patches.js:130
 #: src/vulnerability.js:54
 msgid "Installed"
@@ -1303,7 +1408,7 @@ msgstr ""
 msgid "It will not start again. The jobs it has already started stay in the job history."
 msgstr ""
 
-#: src/group.js:210
+#: src/group.js:219
 msgid "Its value is the one used, because a group always wins over the groups above it. Priority alone would have chosen the parent's. This group sets:"
 msgstr ""
 
@@ -1322,8 +1427,8 @@ msgstr ""
 
 #: src/approvals.js:92
 #: src/code-plans.js:267
-#: src/job.js:74
-#: src/node.js:738
+#: src/job.js:75
+#: src/node.js:765
 #: src/patches.js:227
 #: src/schedule.js:98
 #: src/schedules.js:15
@@ -1341,7 +1446,7 @@ msgstr ""
 msgid "Job:"
 msgstr ""
 
-#: templates/layout.html.tmpl:85
+#: templates/layout.html.tmpl:89
 #: templates/pages/approvals.tmpl:4
 #: templates/pages/job.tmpl:4
 #: templates/pages/jobs.tmpl:12
@@ -1365,11 +1470,11 @@ msgstr ""
 msgid "Keep the steps shown below"
 msgstr ""
 
-#: src/agentless.js:192
+#: src/agentless.js:223
 msgid "Key it presents now"
 msgstr ""
 
-#: src/agentless.js:248
+#: src/agentless.js:279
 msgid "Key passphrase (if it has one)"
 msgstr ""
 
@@ -1396,7 +1501,7 @@ msgstr ""
 msgid "Last changed by {user} on {when}."
 msgstr ""
 
-#: src/agentless.js:96
+#: src/agentless.js:112
 msgid "Last check"
 msgstr ""
 
@@ -1420,7 +1525,7 @@ msgstr ""
 msgid "Last name (optional)"
 msgstr ""
 
-#: src/node.js:734
+#: src/node.js:761
 msgid "Last patch run"
 msgstr ""
 
@@ -1432,7 +1537,7 @@ msgstr ""
 msgid "Last scanned"
 msgstr ""
 
-#: src/node.js:661
+#: src/node.js:688
 msgid "Last scanned {when} with {manager}."
 msgstr ""
 
@@ -1448,11 +1553,15 @@ msgstr ""
 msgid "Last time"
 msgstr ""
 
-#: src/agentless.js:243
+#: templates/pages/agent-versions.tmpl:20
+msgid "Latest in the collection"
+msgstr ""
+
+#: src/agentless.js:274
 msgid "Leave blank to keep the stored one."
 msgstr ""
 
-#: templates/layout.html.tmpl:122
+#: templates/layout.html.tmpl:126
 msgid "License (GPL-3.0)"
 msgstr ""
 
@@ -1488,9 +1597,9 @@ msgstr ""
 msgid "Log out"
 msgstr ""
 
-#: src/agentless.js:131
-#: src/agentless.js:286
-#: src/agentless.js:95
+#: src/agentless.js:111
+#: src/agentless.js:162
+#: src/agentless.js:317
 msgid "Login"
 msgstr ""
 
@@ -1498,7 +1607,7 @@ msgstr ""
 msgid "Login lockout"
 msgstr ""
 
-#: src/app.js:732
+#: src/app.js:734
 #: templates/pages/vulnerabilities.tmpl:16
 msgid "Low"
 msgstr ""
@@ -1511,7 +1620,7 @@ msgstr ""
 msgid "Manage providers"
 msgstr ""
 
-#: templates/pages/group.tmpl:96
+#: templates/pages/group.tmpl:103
 msgid "Match rule"
 msgstr ""
 
@@ -1519,16 +1628,16 @@ msgstr ""
 msgid "Matched by"
 msgstr ""
 
-#: templates/pages/group.tmpl:94
+#: templates/pages/group.tmpl:101
 msgid "Matching"
 msgstr ""
 
-#: src/groups.js:60
-#: templates/pages/group.tmpl:130
+#: src/groups.js:61
+#: templates/pages/group.tmpl:137
 msgid "Matching nodes"
 msgstr ""
 
-#: src/app.js:731
+#: src/app.js:733
 #: templates/pages/vulnerabilities.tmpl:15
 msgid "Medium"
 msgstr ""
@@ -1570,11 +1679,11 @@ msgid "Move up"
 msgstr ""
 
 #: src/agent-tokens.js:77
-#: src/agentless.js:131
-#: src/agentless.js:278
-#: src/agentless.js:367
-#: src/agentless.js:95
-#: src/groups.js:60
+#: src/agentless.js:111
+#: src/agentless.js:162
+#: src/agentless.js:309
+#: src/agentless.js:398
+#: src/groups.js:61
 #: src/jobs.js:86
 #: src/plans.js:36
 #: src/roles.js:145
@@ -1599,7 +1708,7 @@ msgstr ""
 msgid "Name is required."
 msgstr ""
 
-#: src/run-patch.js:150
+#: src/run-patch.js:151
 msgid "Named packages"
 msgstr ""
 
@@ -1651,9 +1760,13 @@ msgstr ""
 msgid "New user"
 msgstr ""
 
+#: src/puppet-agent.js:32
+msgid "Newer than the target"
+msgstr ""
+
 #: templates/pages/activity.tmpl:14
 #: templates/pages/code.tmpl:58
-#: templates/pages/jobs.tmpl:41
+#: templates/pages/jobs.tmpl:43
 msgid "Newest first"
 msgstr ""
 
@@ -1682,7 +1795,7 @@ msgstr ""
 msgid "No agent tokens yet"
 msgstr ""
 
-#: src/agentless.js:76
+#: src/agentless.js:83
 msgid "No agentless targets"
 msgstr ""
 
@@ -1714,7 +1827,7 @@ msgstr ""
 msgid "No events for this report"
 msgstr ""
 
-#: src/node.js:343
+#: src/node.js:344
 msgid "No facts reported"
 msgstr ""
 
@@ -1730,7 +1843,7 @@ msgstr ""
 msgid "No instances reported"
 msgstr ""
 
-#: src/job.js:243
+#: src/job.js:245
 msgid "No job specified."
 msgstr ""
 
@@ -1751,6 +1864,10 @@ msgstr ""
 msgid "No members"
 msgstr ""
 
+#: src/puppet-agent.js:35
+msgid "No node agent has reported a package for this node yet."
+msgstr ""
+
 #: src/roles.js:64
 msgid "No node groups"
 msgstr ""
@@ -1759,12 +1876,16 @@ msgstr ""
 msgid "No node has that update pending"
 msgstr ""
 
-#: src/run-patch.js:203
+#: src/run-patch.js:204
 msgid "No node is in this group, so there is nothing to patch."
 msgstr ""
 
-#: src/node.js:843
+#: src/node.js:870
 msgid "No node specified."
+msgstr ""
+
+#: src/puppet-agent.js:196
+msgid "No node-facing Puppet server address is configured, so targets cannot be pointed at this console. Set CONSOLE_PUPPET_SERVER_PUBLIC_ADDR first."
 msgstr ""
 
 #: src/agent-tokens.js:41
@@ -1775,7 +1896,7 @@ msgstr ""
 msgid "No nodes assigned or reporting"
 msgstr ""
 
-#: src/group.js:478
+#: src/group.js:487
 msgid "No nodes currently match this group"
 msgstr ""
 
@@ -1792,19 +1913,23 @@ msgstr ""
 msgid "No nodes match at the moment."
 msgstr ""
 
+#: src/agent-versions.js:65
+msgid "No nodes to show"
+msgstr ""
+
 #: src/index.js:81
 msgid "No nodes yet"
 msgstr ""
 
-#: src/node.js:802
+#: src/node.js:829
 msgid "No open vulnerabilities"
 msgstr ""
 
-#: src/node.js:402
+#: src/node.js:403
 msgid "No package data reported"
 msgstr ""
 
-#: src/run-patch.js:60
+#: src/run-patch.js:61
 msgid "No package was selected."
 msgstr ""
 
@@ -1836,7 +1961,7 @@ msgstr ""
 msgid "No report specified."
 msgstr ""
 
-#: src/node.js:452
+#: src/node.js:453
 msgid "No reports yet"
 msgstr ""
 
@@ -1869,11 +1994,11 @@ msgstr ""
 msgid "No service tokens yet"
 msgstr ""
 
-#: src/agentless.js:115
+#: src/agentless.js:146
 msgid "No shared credentials."
 msgstr ""
 
-#: src/job.js:180
+#: src/job.js:181
 msgid "No steps to show"
 msgstr ""
 
@@ -1885,8 +2010,14 @@ msgstr ""
 msgid "No steps yet. Add the first one below."
 msgstr ""
 
-#: src/job.js:127
-#: src/run-patch.js:96
+#: src/agent-versions.js:38
+msgid "No target version is set. Set one to upgrade nodes."
+msgstr ""
+
+#: src/job.js:128
+#: src/puppet-agent.js:252
+#: src/puppet-agent.js:282
+#: src/run-patch.js:97
 msgid "No targets"
 msgstr ""
 
@@ -1911,20 +2042,24 @@ msgstr ""
 msgid "No-op: report what would change, and change nothing"
 msgstr ""
 
+#: src/agent-versions.js:83
 #: src/index.js:233
 #: src/index.js:286
-#: src/job.js:150
+#: src/job.js:151
 #: src/nodes.js:293
 #: src/packages.js:146
 #: src/patches.js:129
 #: src/patches.js:92
-#: src/run-patch.js:123
+#: src/puppet-agent.js:273
+#: src/puppet-agent.js:304
+#: src/run-patch.js:124
 #: src/vulnerability.js:54
+#: templates/pages/agent-versions.tmpl:36
 msgid "Node"
 msgstr ""
 
-#: src/node.js:593
-#: src/node.js:611
+#: src/node.js:594
+#: src/node.js:612
 msgid "Node agent"
 msgstr ""
 
@@ -1939,7 +2074,7 @@ msgstr ""
 msgid "Node group"
 msgstr ""
 
-#: src/job.js:30
+#: src/job.js:31
 msgid "Node group:"
 msgstr ""
 
@@ -1994,19 +2129,24 @@ msgstr ""
 msgid "Nodes ({count}):"
 msgstr ""
 
-#: src/run-patch.js:170
+#: src/run-patch.js:171
 msgid "Nodes are patched a batch at a time. When this many nodes have failed, no further batch is started. 0 never stops."
+msgstr ""
+
+#: src/puppet-agent.js:121
+msgid "Nodes are upgraded a batch at a time. When this many nodes have failed, no further batch is started. 0 never stops."
 msgstr ""
 
 #: src/vulnerabilities.js:47
 msgid "Nodes assessed"
 msgstr ""
 
-#: src/run-patch.js:162
+#: src/puppet-agent.js:56
+#: src/run-patch.js:163
 msgid "Nodes at a time"
 msgstr ""
 
-#: src/job.js:30
+#: src/job.js:31
 msgid "Nodes matched by:"
 msgstr ""
 
@@ -2023,7 +2163,7 @@ msgid "None released"
 msgstr ""
 
 #: src/i18n.js:169
-#: templates/pages/node.tmpl:71
+#: templates/pages/node.tmpl:74
 #: templates/pages/report.tmpl:15
 msgid "Noop"
 msgstr ""
@@ -2036,7 +2176,7 @@ msgstr ""
 msgid "Not all nodes have run"
 msgstr ""
 
-#: src/agentless.js:55
+#: src/agentless.js:62
 #: src/nodes.js:138
 msgid "Not checked"
 msgstr ""
@@ -2064,7 +2204,7 @@ msgstr ""
 msgid "Not run"
 msgstr ""
 
-#: src/job.js:164
+#: src/job.js:165
 msgid "Not run, because an earlier step failed. Nothing was sent to any node for this step."
 msgstr ""
 
@@ -2077,18 +2217,18 @@ msgstr ""
 msgid "Not scanned"
 msgstr ""
 
-#: src/agentless.js:50
+#: src/agentless.js:57
 msgid "Not seen yet"
 msgstr ""
 
 #: src/code-plans.js:118
 #: src/code-plans.js:120
-#: src/group.js:75
+#: src/group.js:83
 #: src/task-form.js:37
 msgid "Not set"
 msgstr ""
 
-#: src/group.js:75
+#: src/group.js:83
 msgid "Not set (inherits {env})"
 msgstr ""
 
@@ -2100,7 +2240,7 @@ msgstr ""
 msgid "Not the same as the username"
 msgstr ""
 
-#: src/i18n.js:466
+#: src/i18n.js:468
 msgid "Not upgraded"
 msgstr ""
 
@@ -2120,15 +2260,15 @@ msgstr ""
 msgid "Nothing further: it does not repeat, and its time has passed."
 msgstr ""
 
-#: src/node.js:682
+#: src/node.js:709
 msgid "Nothing is pending"
 msgstr ""
 
-#: src/i18n.js:467
+#: src/i18n.js:469
 msgid "Nothing to apply"
 msgstr ""
 
-#: src/node.js:370
+#: src/node.js:371
 msgid "Nothing to summarise"
 msgstr ""
 
@@ -2144,7 +2284,7 @@ msgstr ""
 
 #: templates/pages/activity.tmpl:15
 #: templates/pages/code.tmpl:59
-#: templates/pages/jobs.tmpl:42
+#: templates/pages/jobs.tmpl:44
 msgid "Oldest first"
 msgstr ""
 
@@ -2166,7 +2306,7 @@ msgstr ""
 msgid "One certname per line. If any is outside your node groups, nothing is run on any of them."
 msgstr ""
 
-#: templates/pages/agentless.tmpl:25
+#: templates/pages/agentless.tmpl:29
 msgid "One login several targets can use. Replacing its key or password changes it for all of them."
 msgstr ""
 
@@ -2180,17 +2320,17 @@ msgstr ""
 msgid "One per line: a task name such as package::install, a module such as patch::*, or * for every task. Leave it empty to allow every task. This limits orchestrator:run; the role's node groups still decide which nodes."
 msgstr ""
 
-#: src/job.js:65
+#: src/job.js:66
 msgid "Only the nodes in your node groups are shown. This job also ran on other nodes, and its status covers all of them."
 msgstr ""
 
-#: templates/layout.html.tmpl:117
+#: templates/layout.html.tmpl:121
 #: templates/layout.html.tmpl:38
 #: templates/pages/login.tmpl:3
 msgid "OpenVox Console"
 msgstr ""
 
-#: templates/layout.html.tmpl:118
+#: templates/layout.html.tmpl:122
 msgid "OpenVox project"
 msgstr ""
 
@@ -2199,7 +2339,7 @@ msgstr ""
 msgid "Operating system"
 msgstr ""
 
-#: src/group.js:286
+#: src/group.js:295
 msgid "Operator"
 msgstr ""
 
@@ -2209,12 +2349,17 @@ msgstr ""
 
 #: templates/pages/activity.tmpl:13
 #: templates/pages/code.tmpl:57
-#: templates/pages/jobs.tmpl:40
+#: templates/pages/jobs.tmpl:42
 msgid "Order"
 msgstr ""
 
-#: src/node.js:557
+#: src/puppet-agent.js:14
+#: templates/pages/agent-versions.tmpl:32
+msgid "Other openvox-agent"
+msgstr ""
+
 #: src/node.js:558
+#: src/node.js:559
 #: src/patches.js:61
 msgid "Out of date"
 msgstr ""
@@ -2235,15 +2380,16 @@ msgstr ""
 msgid "Output"
 msgstr ""
 
-#: src/job.js:86
+#: src/job.js:87
+#: src/puppet-agent.js:298
 msgid "Output from {node}"
 msgstr ""
 
-#: src/groups.js:14
+#: src/groups.js:15
 msgid "Overrides priority"
 msgstr ""
 
-#: src/groups.js:8
+#: src/groups.js:9
 msgid "Overrides {count} value set by a parent with a higher priority"
 msgid_plural "Overrides {count} values set by a parent with a higher priority"
 msgstr[0] ""
@@ -2253,11 +2399,12 @@ msgstr[1] ""
 msgid "PQL query"
 msgstr ""
 
-#: src/node.js:422
-#: src/node.js:695
+#: src/agent-versions.js:83
+#: src/node.js:423
+#: src/node.js:722
 #: src/packages.js:79
 #: src/patches.js:129
-#: src/run-patch.js:72
+#: src/run-patch.js:73
 #: src/vulnerability.js:54
 #: templates/pages/vulnerabilities.tmpl:27
 msgid "Package"
@@ -2267,12 +2414,12 @@ msgstr ""
 msgid "Package name"
 msgstr ""
 
-#: src/node.js:825
-#: src/run-patch.js:123
-#: src/run-patch.js:153
+#: src/node.js:852
+#: src/run-patch.js:124
+#: src/run-patch.js:154
 #: src/vulnerabilities.js:95
 #: templates/layout.html.tmpl:69
-#: templates/pages/node.tmpl:24
+#: templates/pages/node.tmpl:27
 #: templates/pages/packages.tmpl:3
 msgid "Packages"
 msgstr ""
@@ -2300,7 +2447,7 @@ msgstr ""
 #: src/approvals.js:112
 #: src/code-plans.js:282
 #: src/code-plans.js:57
-#: src/job.js:107
+#: src/job.js:108
 #: src/plan-common.js:137
 #: src/schedule.js:23
 #: src/task-form.js:185
@@ -2311,7 +2458,7 @@ msgstr ""
 msgid "Parent group"
 msgstr ""
 
-#: src/agentless.js:250
+#: src/agentless.js:281
 #: templates/pages/login.tmpl:11
 #: templates/pages/users.tmpl:21
 msgid "Password"
@@ -2329,19 +2476,19 @@ msgstr ""
 msgid "Passwords"
 msgstr ""
 
-#: src/agentless.js:246
+#: src/agentless.js:277
 msgid "Paste a PEM or OpenSSH private key."
 msgstr ""
 
-#: src/run-patch.js:175
+#: src/run-patch.js:176
 msgid "Patch"
 msgstr ""
 
-#: src/run-patch.js:142
+#: src/run-patch.js:143
 msgid "Patch nodes"
 msgstr ""
 
-#: templates/pages/node.tmpl:49
+#: templates/pages/node.tmpl:52
 msgid "Patch now…"
 msgstr ""
 
@@ -2354,17 +2501,17 @@ msgstr ""
 msgid "Patch this group…"
 msgstr ""
 
-#: src/run-patch.js:193
+#: src/run-patch.js:194
 msgid "Patch {count} node?"
 msgid_plural "Patch {count} nodes?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/run-patch.js:192
+#: src/run-patch.js:193
 msgid "Patch {node}?"
 msgstr ""
 
-#: templates/pages/node.tmpl:25
+#: templates/pages/node.tmpl:28
 msgid "Patches"
 msgstr ""
 
@@ -2401,15 +2548,15 @@ msgstr ""
 msgid "Permissions"
 msgstr ""
 
-#: src/agentless.js:192
+#: src/agentless.js:223
 msgid "Pinned key"
 msgstr ""
 
-#: templates/pages/group.tmpl:114
+#: templates/pages/group.tmpl:121
 msgid "Pinned node certnames (JSON array)"
 msgstr ""
 
-#: src/groups.js:60
+#: src/groups.js:61
 msgid "Pinned nodes"
 msgstr ""
 
@@ -2441,7 +2588,7 @@ msgstr ""
 msgid "Plans in code"
 msgstr ""
 
-#: src/agentless.js:283
+#: src/agentless.js:314
 msgid "Port"
 msgstr ""
 
@@ -2454,12 +2601,12 @@ msgstr ""
 msgid "Preview nodes"
 msgstr ""
 
-#: src/groups.js:60
+#: src/groups.js:61
 #: templates/pages/group.tmpl:32
 msgid "Priority"
 msgstr ""
 
-#: src/agentless.js:245
+#: src/agentless.js:276
 msgid "Private key"
 msgstr ""
 
@@ -2476,7 +2623,7 @@ msgstr ""
 msgid "Property"
 msgstr ""
 
-#: src/node.js:422
+#: src/node.js:423
 #: src/packages.js:146
 #: src/vulnerability.js:54
 #: templates/pages/packages.tmpl:10
@@ -2484,7 +2631,7 @@ msgstr ""
 msgid "Provider"
 msgstr ""
 
-#: src/node.js:825
+#: src/node.js:852
 #: src/packages.js:79
 #: src/vulnerabilities.js:95
 #: templates/pages/vulnerability-providers.tmpl:5
@@ -2495,7 +2642,11 @@ msgstr ""
 msgid "Providers enabled"
 msgstr ""
 
-#: templates/pages/group.tmpl:58
+#: src/node.js:664
+msgid "Puppet agent"
+msgstr ""
+
+#: templates/pages/group.tmpl:65
 msgid "Puppet classes applied to every node in this group. A parameter left unset keeps the value the code or Hiera gives it. A class or parameter that the environment's code does not define can still be saved, and is marked."
 msgstr ""
 
@@ -2513,19 +2664,27 @@ msgstr ""
 msgid "Puppet runs need the node agent, and a selected node is agentless. Run a task instead."
 msgstr ""
 
+#: src/puppet-agent.js:199
+msgid "Puppet server: {server}"
+msgstr ""
+
+#: src/puppet-agent.js:241
+msgid "Puppet service: {before} before, {after} after"
+msgstr ""
+
 #: src/target-picker.js:48
 msgid "Query"
 msgstr ""
 
-#: src/job.js:97
+#: src/job.js:98
 msgid "Ran in {used}, not {requested}"
 msgstr ""
 
-#: templates/pages/node.tmpl:31
+#: templates/pages/node.tmpl:34
 msgid "Raw JSON"
 msgstr ""
 
-#: src/agentless.js:57
+#: src/agentless.js:64
 #: src/nodes.js:140
 msgid "Reachable"
 msgstr ""
@@ -2534,7 +2693,7 @@ msgstr ""
 msgid "Reason"
 msgstr ""
 
-#: src/run-patch.js:158
+#: src/run-patch.js:159
 msgid "Reboot a node that needs it once it is patched"
 msgstr ""
 
@@ -2578,7 +2737,7 @@ msgstr ""
 
 #: src/class-editor.js:232
 #: src/class-editor.js:245
-#: src/group.js:291
+#: src/group.js:300
 #: src/plan-edit.js:68
 msgid "Remove"
 msgstr ""
@@ -2609,20 +2768,20 @@ msgstr ""
 msgid "Repeats"
 msgstr ""
 
-#: src/agentless.js:197
+#: src/agentless.js:228
 msgid "Replace pinned key"
 msgstr ""
 
-#: src/agentless.js:196
+#: src/agentless.js:227
 msgid "Replace the pinned host key?"
 msgstr ""
 
-#: src/job.js:150
+#: src/job.js:151
 #: templates/pages/report.tmpl:6
 msgid "Report"
 msgstr ""
 
-#: templates/pages/node.tmpl:39
+#: templates/pages/node.tmpl:42
 msgid "Report installed packages"
 msgstr ""
 
@@ -2639,8 +2798,8 @@ msgid "Request"
 msgstr ""
 
 #: src/approvals.js:107
-#: src/job.js:43
 #: src/job.js:44
+#: src/job.js:45
 msgid "Request #{id}"
 msgstr ""
 
@@ -2649,7 +2808,7 @@ msgstr ""
 msgid "Requested"
 msgstr ""
 
-#: src/job.js:45
+#: src/job.js:46
 msgid "Requested by AI agent:"
 msgstr ""
 
@@ -2661,11 +2820,15 @@ msgstr ""
 msgid "Resource events"
 msgstr ""
 
-#: src/run-patch.js:72
+#: src/puppet-agent.js:243
+msgid "Restored from the backup: {files}"
+msgstr ""
+
+#: src/run-patch.js:73
 msgid "Result"
 msgstr ""
 
-#: src/job.js:118
+#: src/job.js:119
 msgid "Result from {node}"
 msgstr ""
 
@@ -2681,8 +2844,8 @@ msgstr ""
 msgid "Review"
 msgstr ""
 
-#: src/agentless.js:65
-#: src/agentless.js:66
+#: src/agentless.js:72
+#: src/agentless.js:73
 msgid "Review host key"
 msgstr ""
 
@@ -2753,7 +2916,7 @@ msgstr ""
 msgid "Run a task"
 msgstr ""
 
-#: templates/pages/group.tmpl:133
+#: templates/pages/group.tmpl:140
 #: templates/pages/node.tmpl:11
 msgid "Run now"
 msgstr ""
@@ -2767,15 +2930,15 @@ msgid "Run plan: {name}"
 msgstr ""
 
 #: src/run-task.js:44
-#: templates/pages/group.tmpl:132
+#: templates/pages/group.tmpl:139
 #: templates/pages/jobs.tmpl:7
 #: templates/pages/node.tmpl:10
 #: templates/pages/nodes.tmpl:38
 msgid "Run task"
 msgstr ""
 
-#: src/agentless.js:299
-#: src/agentless.js:371
+#: src/agentless.js:330
+#: src/agentless.js:402
 msgid "Run tasks as (optional)"
 msgstr ""
 
@@ -2786,11 +2949,11 @@ msgstr ""
 #: src/i18n.js:165
 #: src/plan-common.js:70
 #: templates/pages/code.tmpl:53
-#: templates/pages/jobs.tmpl:31
+#: templates/pages/jobs.tmpl:33
 msgid "Running"
 msgstr ""
 
-#: templates/pages/node.tmpl:27
+#: templates/pages/node.tmpl:30
 msgid "Runs"
 msgstr ""
 
@@ -2799,10 +2962,16 @@ msgstr ""
 msgid "Runs as"
 msgstr ""
 
-#: src/agentless.js:308
-#: src/agentless.js:378
+#: src/puppet-agent.js:13
+#: templates/pages/agent-versions.tmpl:31
+msgid "Runs puppet-agent"
+msgstr ""
+
+#: src/agentless.js:339
+#: src/agentless.js:409
 #: src/vulnerability-providers.js:156
-#: templates/pages/group.tmpl:123
+#: templates/pages/agent-versions.tmpl:21
+#: templates/pages/group.tmpl:130
 #: templates/pages/patches.tmpl:44
 msgid "Save"
 msgstr ""
@@ -2835,7 +3004,7 @@ msgstr ""
 msgid "Save tasks"
 msgstr ""
 
-#: src/agentless.js:352
+#: src/agentless.js:383
 msgid "Saved {name}. Check it to see its host key and confirm the login works."
 msgstr ""
 
@@ -2851,7 +3020,7 @@ msgstr ""
 msgid "Scan failed"
 msgstr ""
 
-#: templates/pages/node.tmpl:48
+#: templates/pages/node.tmpl:51
 msgid "Scan now"
 msgstr ""
 
@@ -2859,7 +3028,7 @@ msgstr ""
 msgid "Scan this group now"
 msgstr ""
 
-#: src/node.js:749
+#: src/node.js:776
 #: src/patches.js:197
 msgid "Scanning. Refreshing package lists can take a while on a slow mirror."
 msgstr ""
@@ -2892,20 +3061,20 @@ msgstr ""
 msgid "Scheduled jobs"
 msgstr ""
 
-#: src/agentless.js:131
+#: src/agentless.js:162
 msgid "Secret"
 msgstr ""
 
-#: src/node.js:690
-#: src/node.js:695
+#: src/node.js:717
+#: src/node.js:722
 #: src/patches.js:123
 #: src/patches.js:130
 #: src/patches.js:93
-#: src/run-patch.js:64
+#: src/run-patch.js:65
 msgid "Security"
 msgstr ""
 
-#: src/node.js:699
+#: src/node.js:726
 #: src/patches.js:99
 msgid "Security is what the node's package manager marks as a security update. A system without that information shows none."
 msgstr ""
@@ -2914,8 +3083,12 @@ msgstr ""
 msgid "Security updates"
 msgstr ""
 
-#: src/run-patch.js:148
+#: src/run-patch.js:149
 msgid "Security updates only"
+msgstr ""
+
+#: src/agent-versions.js:82
+msgid "Select all shown"
 msgstr ""
 
 #: src/agent-tokens.js:129
@@ -2926,7 +3099,7 @@ msgstr ""
 msgid "Sensitive values are never shown. Approving runs exactly this, as the agent's token, on the nodes above."
 msgstr ""
 
-#: src/run-patch.js:155
+#: src/run-patch.js:156
 msgid "Separate package names with spaces or commas. Only those with an update pending are upgraded."
 msgstr ""
 
@@ -2960,35 +3133,40 @@ msgstr ""
 msgid "Set a password for {user}"
 msgstr ""
 
+#: src/agent-versions.js:59
+msgid "Set a target version first."
+msgstr ""
+
 #: src/users.js:129
 #: src/users.js:41
 msgid "Set password"
 msgstr ""
 
-#: src/node.js:825
+#: src/node.js:852
 #: src/vulnerabilities.js:95
 #: src/vulnerability.js:54
 #: templates/pages/vulnerabilities.tmpl:11
 msgid "Severity"
 msgstr ""
 
-#: src/agentless.js:291
+#: src/agentless.js:322
 msgid "Shared credential"
 msgstr ""
 
-#: src/agentless.js:32
+#: src/agentless.js:39
 msgid "Shared credential: {name}"
 msgstr ""
 
-#: templates/pages/agentless.tmpl:22
+#: templates/pages/agentless.tmpl:26
 msgid "Shared credentials"
 msgstr ""
 
+#: templates/pages/agent-versions.tmpl:29
 #: templates/pages/approvals.tmpl:16
 msgid "Show"
 msgstr ""
 
-#: templates/pages/node.tmpl:58
+#: templates/pages/node.tmpl:61
 msgid "Show closed"
 msgstr ""
 
@@ -3014,6 +3192,7 @@ msgid "Signing in…"
 msgstr ""
 
 #: src/i18n.js:170
+#: src/puppet-agent.js:214
 #: src/schedule-common.js:99
 #: templates/pages/report.tmpl:16
 msgid "Skipped"
@@ -3048,21 +3227,21 @@ msgstr ""
 
 #: src/deploys.js:57
 #: src/jobs.js:86
-#: src/node.js:473
+#: src/node.js:474
 #: src/patches.js:236
 #: src/schedule-common.js:98
 msgid "Started"
 msgstr ""
 
-#: templates/pages/jobs.tmpl:36
+#: templates/pages/jobs.tmpl:38
 msgid "Started by"
 msgstr ""
 
-#: src/job.js:38
+#: src/job.js:39
 msgid "Started by schedule:"
 msgstr ""
 
-#: src/job.js:171
+#: src/job.js:172
 msgid "Started {when}"
 msgstr ""
 
@@ -3070,10 +3249,11 @@ msgstr ""
 msgid "Starting"
 msgstr ""
 
-#: src/job.js:161
+#: src/job.js:162
 msgid "Starts when the step before it has finished on every node."
 msgstr ""
 
+#: src/agent-versions.js:83
 #: src/schedule.js:64
 #: src/schedules.js:49
 msgid "State"
@@ -3083,17 +3263,19 @@ msgstr ""
 #: src/code-plans.js:273
 #: src/deploys.js:57
 #: src/index.js:286
-#: src/job.js:150
+#: src/job.js:151
 #: src/jobs.js:86
-#: src/node.js:473
-#: src/node.js:825
+#: src/node.js:474
+#: src/node.js:852
 #: src/patches.js:236
+#: src/puppet-agent.js:273
+#: src/puppet-agent.js:304
 #: src/report.js:48
-#: src/run-patch.js:123
+#: src/run-patch.js:124
 #: src/vulnerability-providers.js:75
 #: templates/pages/code.tmpl:51
-#: templates/pages/jobs.tmpl:29
-#: templates/pages/node.tmpl:66
+#: templates/pages/jobs.tmpl:31
+#: templates/pages/node.tmpl:69
 #: templates/pages/report.tmpl:11
 msgid "Status"
 msgstr ""
@@ -3106,13 +3288,13 @@ msgstr ""
 msgid "Step {number}"
 msgstr ""
 
-#: src/job.js:73
+#: src/job.js:74
 msgid "Step {number} of {count} in the plan"
 msgstr ""
 
 #: src/approvals.js:114
-#: src/job.js:207
-#: src/job.js:210
+#: src/job.js:208
+#: src/job.js:211
 #: src/plans.js:36
 #: src/run-plan.js:25
 #: src/schedule.js:42
@@ -3125,7 +3307,8 @@ msgstr ""
 msgid "Steps run in this order, each on every node the plan is run on. If a step fails on any node, the plan stops there. A sensitive task value is never kept in a plan: it is asked for each time the plan is run."
 msgstr ""
 
-#: src/run-patch.js:166
+#: src/puppet-agent.js:60
+#: src/run-patch.js:167
 msgid "Stop after failed nodes"
 msgstr ""
 
@@ -3136,7 +3319,7 @@ msgstr ""
 #: src/i18n.js:163
 #: src/plan-common.js:71
 #: templates/pages/code.tmpl:54
-#: templates/pages/jobs.tmpl:32
+#: templates/pages/jobs.tmpl:34
 msgid "Succeeded"
 msgstr ""
 
@@ -3160,14 +3343,23 @@ msgstr ""
 msgid "Syncing"
 msgstr ""
 
-#: templates/layout.html.tmpl:103
+#: templates/layout.html.tmpl:107
 #: templates/pages/status.tmpl:3
 msgid "System"
 msgstr ""
 
+#: src/puppet-agent.js:304
 #: src/status.js:183
 #: templates/pages/jobs.tmpl:20
 msgid "Target"
+msgstr ""
+
+#: templates/pages/agent-versions.tmpl:13
+msgid "Target version"
+msgstr ""
+
+#: src/puppet-agent.js:135
+msgid "Target: openvox-agent {target}"
 msgstr ""
 
 #: src/jobs.js:86
@@ -3208,7 +3400,7 @@ msgstr ""
 msgid "Tasks it may run"
 msgstr ""
 
-#: src/agentless.js:300
+#: src/agentless.js:331
 msgid "Tasks run through sudo as this user. sudo must not ask for a password."
 msgstr ""
 
@@ -3219,6 +3411,10 @@ msgstr ""
 #: src/preferences.js:78
 #: src/users.js:251
 msgid "That password does not meet the rules shown under it."
+msgstr ""
+
+#: templates/pages/agent-versions.tmpl:4
+msgid "The Puppet agent package each node runs, as its client reports it, against the version the console upgrades nodes to. An upgrade run replaces puppet-agent with openvox-agent, or upgrades openvox-agent, in batches, keeping each node's certificate and configuration."
 msgstr ""
 
 #: src/class-editor.js:361
@@ -3241,19 +3437,19 @@ msgstr ""
 msgid "The console scans every connected node on this interval. A node that is offline is scanned once it reconnects."
 msgstr ""
 
-#: src/job.js:66
-msgid "The environment is a request. A node whose node groups set an environment runs in that one instead, and is marked below once its report arrives."
+#: src/job.js:67
+msgid "The environment is a request. A node whose node groups set an environment runs in that one instead, unless the winning group leaves the choice to the agent, and is marked below once its report arrives."
 msgstr ""
 
-#: src/node.js:667
+#: src/node.js:694
 msgid "The last attempt to scan failed: {error}"
 msgstr ""
 
-#: src/node.js:573
+#: src/node.js:574
 msgid "The last client upgrade failed: {error}"
 msgstr ""
 
-#: src/node.js:682
+#: src/node.js:709
 msgid "The last scan found no updates waiting for this node."
 msgstr ""
 
@@ -3269,7 +3465,15 @@ msgstr ""
 msgid "The list of classes is unavailable: this console has no connection to the Puppet server. An administrator sets CONSOLE_PUPPET_SERVER_URL to enable it. Classes and parameters can still be entered by name."
 msgstr ""
 
-#: src/node.js:571
+#: src/puppet-agent.js:240
+msgid "The new package could not be downloaded."
+msgstr ""
+
+#: src/puppet-agent.js:240
+msgid "The new package downloaded."
+msgstr ""
+
+#: src/node.js:572
 msgid "The node has been told to upgrade its client. It restarts onto the new build when the upgrade completes."
 msgstr ""
 
@@ -3289,7 +3493,7 @@ msgstr ""
 msgid "The task {task} is no longer in the {environment} environment. Choose another."
 msgstr ""
 
-#: src/node.js:667
+#: src/node.js:694
 msgid "The updates below are from the last scan that worked."
 msgstr ""
 
@@ -3297,7 +3501,7 @@ msgstr ""
 msgid "The updates each node is missing, as its own package manager reports them. Scanning only looks. A patch run, started for a node group, installs the updates in batches."
 msgstr ""
 
-#: src/group.js:221
+#: src/group.js:230
 msgid "Their values are the ones used for their nodes:"
 msgstr ""
 
@@ -3317,15 +3521,15 @@ msgstr ""
 msgid "These manifests could not be parsed, so their classes are not in the list, and no class is marked as undefined:"
 msgstr ""
 
-#: src/group.js:512
+#: src/group.js:521
 msgid "These pinned nodes are not currently in this group, because they are not in its parent group (or are not known to the console):"
 msgstr ""
 
-#: src/node.js:562
+#: src/node.js:563
 msgid "This client is too old to upgrade itself. Re-run the install script on this node once; after that it keeps itself current."
 msgstr ""
 
-#: src/node.js:564
+#: src/node.js:565
 msgid "This console has no client package for the platform of this node."
 msgstr ""
 
@@ -3337,31 +3541,31 @@ msgstr ""
 msgid "This group can only contain nodes that are also in its parent, and it inherits the parent's classes and parameters."
 msgstr ""
 
-#: src/group.js:632
+#: src/group.js:641
 msgid "This group is granted to one or more roles. Remove it from those roles on the Roles page before deleting it."
 msgstr ""
 
-#: src/group.js:209
+#: src/group.js:218
 msgid "This group overrides a parent with a higher priority."
 msgstr ""
 
-#: src/node.js:670
+#: src/node.js:697
 msgid "This node already needs a reboot."
 msgstr ""
 
-#: src/node.js:654
+#: src/node.js:681
 msgid "This node has not been scanned yet, so it is not known whether it is missing updates."
 msgstr ""
 
-#: src/node.js:593
+#: src/node.js:594
 msgid "This node has not reported its client build yet. It does so the next time it connects."
 msgstr ""
 
-#: src/node.js:755
+#: src/node.js:782
 msgid "This node is offline, so it could not be scanned. It will be scanned when it reconnects."
 msgstr ""
 
-#: src/job.js:98
+#: src/job.js:99
 msgid "This node's node groups set its environment, which takes precedence over the one a run asks for."
 msgstr ""
 
@@ -3385,7 +3589,7 @@ msgstr ""
 msgid "This plan takes no parameters."
 msgstr ""
 
-#: src/node.js:664
+#: src/node.js:691
 msgid "This scan is out of date. Scan again to see what is pending now."
 msgstr ""
 
@@ -3424,11 +3628,11 @@ msgstr[1] ""
 msgid "Times are shown in your time zone, {zone}."
 msgstr ""
 
-#: src/run-patch.js:72
+#: src/run-patch.js:73
 msgid "To"
 msgstr ""
 
-#: templates/pages/group.tmpl:80
+#: templates/pages/group.tmpl:87
 msgid "Top-scope parameters (JSON)"
 msgstr ""
 
@@ -3436,19 +3640,23 @@ msgstr ""
 #: src/jobs.js:86
 #: src/patches.js:236
 #: templates/pages/code.tmpl:50
-#: templates/pages/jobs.tmpl:35
+#: templates/pages/jobs.tmpl:37
 msgid "Triggered by"
 msgstr ""
 
-#: src/agentless.js:196
+#: src/agentless.js:93
+msgid "Trust its host key before enrolling it."
+msgstr ""
+
+#: src/agentless.js:227
 msgid "Trust this host key?"
 msgstr ""
 
-#: src/agentless.js:197
+#: src/agentless.js:228
 msgid "Trust this key"
 msgstr ""
 
-#: src/agentless.js:45
+#: src/agentless.js:52
 msgid "Trusted"
 msgstr ""
 
@@ -3472,7 +3680,8 @@ msgstr ""
 
 #: src/i18n.js:168
 #: src/index.js:26
-#: templates/pages/node.tmpl:69
+#: src/puppet-agent.js:213
+#: templates/pages/node.tmpl:72
 msgid "Unchanged"
 msgstr ""
 
@@ -3484,14 +3693,16 @@ msgstr ""
 msgid "Unit"
 msgstr ""
 
-#: src/app.js:733
+#: src/app.js:735
 #: src/i18n.js:177
+#: src/puppet-agent.js:16
+#: templates/pages/agent-versions.tmpl:34
 #: templates/pages/nodes.tmpl:26
 #: templates/pages/vulnerabilities.tmpl:17
 msgid "Unknown"
 msgstr ""
 
-#: src/node.js:599
+#: src/node.js:600
 msgid "Unknown build"
 msgstr ""
 
@@ -3511,19 +3722,46 @@ msgstr ""
 msgid "Updates"
 msgstr ""
 
-#: src/run-patch.js:147
+#: src/run-patch.js:148
 msgid "Updates to apply"
 msgstr ""
 
-#: src/node.js:614
+#: src/puppet-agent.js:121
+msgid "Upgrade"
+msgstr ""
+
+#: src/node.js:668
+msgid "Upgrade agent…"
+msgstr ""
+
+#: src/node.js:615
 msgid "Upgrade client"
 msgstr ""
 
-#: src/i18n.js:464
+#: templates/pages/agent-versions.tmpl:38
+msgid "Upgrade selected…"
+msgstr ""
+
+#: src/puppet-agent.js:116
+msgid "Upgrade the Puppet agent"
+msgstr ""
+
+#: src/puppet-agent.js:126
+msgid "Upgrade the Puppet agent on {count} node?"
+msgid_plural "Upgrade the Puppet agent on {count} nodes?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/puppet-agent.js:125
+msgid "Upgrade the Puppet agent on {node}?"
+msgstr ""
+
+#: src/i18n.js:466
+#: src/puppet-agent.js:211
 msgid "Upgraded"
 msgstr ""
 
-#: src/node.js:563
+#: src/node.js:564
 msgid "Upgrades are declined in the configuration of this node."
 msgstr ""
 
@@ -3531,12 +3769,12 @@ msgstr ""
 msgid "Uptime"
 msgstr ""
 
-#: src/agentless.js:251
+#: src/agentless.js:282
 msgid "Used when there is no key, or as well."
 msgstr ""
 
-#: src/agentless.js:297
-#: src/agentless.js:369
+#: src/agentless.js:328
+#: src/agentless.js:400
 #: src/index.js:188
 msgid "User"
 msgstr ""
@@ -3571,23 +3809,25 @@ msgstr ""
 msgid "Users"
 msgstr ""
 
-#: src/group.js:289
+#: src/group.js:298
 msgid "Value"
 msgstr ""
 
-#: templates/pages/group.tmpl:81
+#: templates/pages/group.tmpl:88
 msgid "Variables set for every manifest compiled for these nodes, available as $variable. An object of name/value pairs."
 msgstr ""
 
-#: src/node.js:422
+#: src/agent-versions.js:83
+#: src/node.js:423
 #: src/packages.js:146
 #: src/status.js:136
-#: templates/layout.html.tmpl:123
+#: templates/layout.html.tmpl:127
+#: templates/pages/agent-versions.tmpl:20
 #: templates/pages/packages.tmpl:9
 msgid "Version"
 msgstr ""
 
-#: src/node.js:600
+#: src/node.js:601
 msgid "Version {version}, built {time}"
 msgstr ""
 
@@ -3599,19 +3839,19 @@ msgstr ""
 msgid "View"
 msgstr ""
 
-#: src/job.js:133
+#: src/job.js:134
 msgid "View report"
 msgstr ""
 
-#: templates/layout.html.tmpl:77
-#: templates/pages/node.tmpl:26
+#: templates/layout.html.tmpl:81
+#: templates/pages/node.tmpl:29
 #: templates/pages/vulnerabilities.tmpl:4
 #: templates/pages/vulnerability-providers.tmpl:4
 #: templates/pages/vulnerability.tmpl:4
 msgid "Vulnerabilities"
 msgstr ""
 
-#: src/node.js:825
+#: src/node.js:852
 #: src/vulnerabilities.js:95
 msgid "Vulnerability"
 msgstr ""
@@ -3629,7 +3869,7 @@ msgstr ""
 msgid "Waiting for a decision"
 msgstr ""
 
-#: src/agentless.js:48
+#: src/agentless.js:55
 msgid "Waiting to be trusted"
 msgstr ""
 
@@ -3650,7 +3890,7 @@ msgstr ""
 msgid "When an AI agent asks to run something, its request appears here."
 msgstr ""
 
-#: src/group.js:495
+#: src/group.js:504
 msgid "Whether each pinned node is currently in this group is unavailable."
 msgstr ""
 
@@ -3670,7 +3910,12 @@ msgstr ""
 msgid "Workers"
 msgstr ""
 
-#: src/i18n.js:465
+#: src/puppet-agent.js:239
+msgid "Would install: {package}"
+msgstr ""
+
+#: src/i18n.js:467
+#: src/puppet-agent.js:212
 msgid "Would upgrade"
 msgstr ""
 
@@ -3700,7 +3945,7 @@ msgstr ""
 msgid "Your roles do not allow the task {task}, so you cannot run this step."
 msgstr ""
 
-#: src/group.js:194
+#: src/group.js:203
 msgid "a different environment from {ancestor}"
 msgstr ""
 
@@ -3708,11 +3953,11 @@ msgstr ""
 msgid "a query"
 msgstr ""
 
-#: src/group.js:133
+#: src/group.js:142
 msgid "all of the conditions"
 msgstr ""
 
-#: src/agentless.js:170
+#: src/agentless.js:201
 msgid "and as {user}"
 msgstr ""
 
@@ -3722,7 +3967,7 @@ msgid_plural "and {count} more"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/group.js:134
+#: src/group.js:143
 msgid "any one of the conditions"
 msgstr ""
 
@@ -3739,7 +3984,7 @@ msgstr ""
 msgid "clock skew"
 msgstr ""
 
-#: src/run-patch.js:153
+#: src/run-patch.js:154
 msgid "curl openssl"
 msgstr ""
 
@@ -3773,7 +4018,7 @@ msgstr[1] ""
 msgid "hours"
 msgstr ""
 
-#: src/run-patch.js:47
+#: src/run-patch.js:48
 msgid "in {count} batch of up to {size}"
 msgid_plural "in {count} batches of up to {size}"
 msgstr[0] ""
@@ -3783,9 +4028,13 @@ msgstr[1] ""
 msgid "is not valid JSON"
 msgstr ""
 
-#: src/agentless.js:122
-#: src/agentless.js:34
+#: src/agentless.js:153
+#: src/agentless.js:41
 msgid "key"
+msgstr ""
+
+#: src/puppet-agent.js:25
+msgid "latest in collection {collection}"
 msgstr ""
 
 #: src/code-plans.js:148
@@ -3801,7 +4050,7 @@ msgstr ""
 msgid "must be a JSON object"
 msgstr ""
 
-#: src/run-patch.js:86
+#: src/run-patch.js:87
 msgid "needs a reboot"
 msgstr ""
 
@@ -3810,7 +4059,7 @@ msgstr ""
 msgid "never"
 msgstr ""
 
-#: src/run-patch.js:51
+#: src/run-patch.js:52
 msgid "never stops for failures"
 msgstr ""
 
@@ -3834,16 +4083,20 @@ msgstr ""
 msgid "orchestrator:run only lets the agent ask: a person still approves each request."
 msgstr ""
 
-#: src/group.js:196
+#: src/group.js:205
 msgid "parameter {key} of class {class}, which {ancestor} sets differently"
 msgstr ""
 
-#: src/agentless.js:122
-#: src/agentless.js:34
+#: src/agentless.js:153
+#: src/agentless.js:41
 msgid "password"
 msgstr ""
 
-#: src/run-patch.js:85
+#: src/puppet-agent.js:242
+msgid "puppet --version: {version}"
+msgstr ""
+
+#: src/run-patch.js:86
 msgid "rebooted"
 msgstr ""
 
@@ -3852,8 +4105,8 @@ msgstr ""
 msgid "required"
 msgstr ""
 
-#: src/agentless.js:121
-#: src/agentless.js:35
+#: src/agentless.js:152
+#: src/agentless.js:42
 msgid "runs as {user}"
 msgstr ""
 
@@ -3861,25 +4114,29 @@ msgstr ""
 msgid "service token"
 msgstr ""
 
-#: src/job.js:37
+#: src/agent-versions.js:37
+msgid "set by {user}, {time}"
+msgstr ""
+
+#: src/job.js:38
 msgid "since deleted"
 msgstr ""
 
-#: src/run-patch.js:50
+#: src/run-patch.js:51
 msgid "stops after {count} failed node"
 msgid_plural "stops after {count} failed nodes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/group.js:195
+#: src/group.js:204
 msgid "top-scope parameter {key}, which {ancestor} sets differently"
 msgstr ""
 
-#: src/node.js:602
+#: src/node.js:603
 msgid "unknown"
 msgstr ""
 
-#: src/node.js:601
+#: src/node.js:602
 msgid "unversioned"
 msgstr ""
 
@@ -3905,7 +4162,7 @@ msgid_plural "{count} classes or parameters below do not match the code in the {
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/groups.js:22
+#: src/groups.js:23
 msgid "{count} class or parameter does not match the code in {environment}"
 msgid_plural "{count} classes or parameters do not match the code in {environment}"
 msgstr[0] ""
@@ -3930,7 +4187,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/patches.js:229
-#: src/run-patch.js:46
+#: src/run-patch.js:47
 #: src/target-picker.js:144
 msgid "{count} node"
 msgid_plural "{count} nodes"
@@ -3941,12 +4198,37 @@ msgstr[1] ""
 msgid "{count} node groups"
 msgstr ""
 
+#: src/puppet-agent.js:143
+msgid "{count} node has not reported its package; it is asked anyway"
+msgid_plural "{count} nodes have not reported their package; they are asked anyway"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/puppet-agent.js:139
+msgid "{count} node is already at the target and is left alone"
+msgid_plural "{count} nodes are already at the target and are left alone"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/puppet-agent.js:150
+msgid "{count} node moves to collection {collection}, a major upgrade. Puppet code written for the old collection may need changes."
+msgid_plural "{count} nodes move to collection {collection}, a major upgrade. Puppet code written for the old collection may need changes."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/puppet-agent.js:141
+msgid "{count} node runs a newer version and is skipped"
+msgid_plural "{count} nodes run a newer version and are skipped"
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/patches.js:181
 msgid "{count} node scanned"
 msgid_plural "{count} nodes scanned"
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/agent-versions.js:57
 #: src/nodes.js:340
 msgid "{count} node selected"
 msgid_plural "{count} nodes selected"
@@ -3959,7 +4241,13 @@ msgid_plural "{count} nodes using an environment no repository here has deployed
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/run-patch.js:84
+#: src/puppet-agent.js:136
+msgid "{count} node will be upgraded or moved to openvox-agent"
+msgid_plural "{count} nodes will be upgraded or moved to openvox-agent"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/run-patch.js:85
 msgid "{count} not upgraded"
 msgid_plural "{count} not upgraded"
 msgstr[0] ""
@@ -3984,19 +4272,25 @@ msgid_plural "{count} steps"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/run-patch.js:82
+#: src/agentless.js:134
+msgid "{count} target selected"
+msgid_plural "{count} targets selected"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/run-patch.js:83
 msgid "{count} upgraded"
 msgid_plural "{count} upgraded"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/run-patch.js:83
+#: src/run-patch.js:84
 msgid "{count} would be upgraded"
 msgid_plural "{count} would be upgraded"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/run-patch.js:48
+#: src/run-patch.js:49
 msgid "{done} finished"
 msgstr ""
 
@@ -4004,7 +4298,7 @@ msgstr ""
 msgid "{minutes} min"
 msgstr ""
 
-#: src/agentless.js:173
+#: src/agentless.js:204
 msgid "{name} failed at {stage}: {reason}"
 msgstr ""
 
@@ -4012,23 +4306,23 @@ msgstr ""
 msgid "{name} is not valid JSON."
 msgstr ""
 
-#: src/agentless.js:191
+#: src/agentless.js:222
 msgid "{name} is presenting a different host key from the one pinned. Nothing was sent to it. Replace the pin only if you know the host was rebuilt or its key rotated."
 msgstr ""
 
-#: src/agentless.js:171
+#: src/agentless.js:202
 msgid "{name} is reachable. Logged in as {user}{as}."
 msgstr ""
 
-#: src/agentless.js:193
+#: src/agentless.js:224
 msgid "{name} presented this host key. Compare it with the host's own (ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub) before trusting it."
 msgstr ""
 
-#: src/agentless.js:226
+#: src/agentless.js:257
 msgid "{name} will be deleted. A credential still used by a target cannot be deleted."
 msgstr ""
 
-#: src/agentless.js:211
+#: src/agentless.js:242
 msgid "{name} will no longer be reachable from the console. Its stored login is deleted."
 msgstr ""
 

@@ -7,6 +7,19 @@
      carrying its translation markers; the page is translated whole after
      it renders, so nothing here translates anything itself. */}}
 <div class="guide-layout">
+  {{if $g.Task -}}
+  {{/* A task page lists only its own group: forty-odd tasks in one
+       sidebar would bury the one being read. The landing page is a
+       click away for the rest. A listed task opens the guide it names. */}}
+  <vox-sidenav class="guide-nav" label="Tasks" toggle-label="Tasks in this group" data-i18n-attr="label,toggle-label">
+    <vox-sidenav-item href="{{$lr}}/tasks/index.html"><span data-i18n>All tasks</span></vox-sidenav-item>
+    <vox-sidenav-group heading="{{$g.Section.Title}}" data-i18n-attr="heading" open>
+      {{range $g.Section.Guides -}}
+      <vox-sidenav-item href="{{$lr}}/{{.PageName}}"{{if eq .Slug $g.Slug}} current aria-current="page"{{end}}><span data-i18n>{{.Title}}</span></vox-sidenav-item>
+      {{end -}}
+    </vox-sidenav-group>
+  </vox-sidenav>
+  {{- else -}}
   <vox-sidenav class="guide-nav" label="Guides" toggle-label="All guides" data-i18n-attr="label,toggle-label">
     {{range .Sections -}}
     <vox-sidenav-group heading="{{.Title}}" data-i18n-attr="heading"{{if eq .Name $g.Section.Name}} open{{end}}>
@@ -16,21 +29,54 @@
     </vox-sidenav-group>
     {{end -}}
   </vox-sidenav>
+  {{- end}}
 
   <article class="guide">
     <p class="guide-eyebrow" data-i18n>{{$g.Section.Title}}</p>
     <h1 class="guide-title vox-ts-xxl" data-i18n>{{$g.Title}}</h1>
+    {{if $g.Task}}<p class="task-day"><vox-badge variant="neutral" data-i18n>{{$g.DayLabel}}</vox-badge></p>{{end}}
     <p class="guide-summary" data-i18n>{{$g.Summary}}</p>
 
     {{/* Kept by the translator only on a translated page with passages
-         still in English - see translateHTML. */}}
+         still in English - see translateHTML. Tasks are published in
+         English first, so theirs is the usual case, and says so. */}}
     <vox-callout variant="info" heading="Not fully translated yet" data-i18n-attr="heading" data-partial-notice>
+      {{if $g.Task -}}
+      <p data-i18n>This task has not been fully translated into this language yet. The parts still in English are shown as written.</p>
+      {{- else -}}
       <p data-i18n>Parts of this guide have not been translated into this language yet, and are shown in English.</p>
+      {{- end}}
     </vox-callout>
 
     <div class="guide-body vox-prose" data-guide-body>
 {{$g.Body}}
     </div>
+
+    {{if $g.Background -}}
+    {{/* The guides that explain what the steps above rely on: the task
+         links to them instead of repeating them. From the task's own
+         front matter (guides:), checked by the build. */}}
+    <section class="guide-related" aria-labelledby="task-background">
+      <h2 id="task-background" class="vox-ts-xl" data-i18n>Background</h2>
+      <ul>
+        {{range $g.Background -}}
+        <li><a href="{{$lr}}/{{.PageName}}" data-i18n>{{.Title}}</a></li>
+        {{end -}}
+      </ul>
+    </section>
+    {{- end}}
+    {{if $g.UsedBy -}}
+    {{/* Derived from the tasks, so adding or removing a task changes
+         this list without this guide being edited. */}}
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl" data-i18n>Tasks that use this guide</h2>
+      <ul>
+        {{range $g.UsedBy -}}
+        <li><a href="{{$lr}}/{{.PageName}}" data-i18n>{{.Title}}</a> <vox-badge variant="neutral" data-i18n>{{.DayLabel}}</vox-badge></li>
+        {{end -}}
+      </ul>
+    </section>
+    {{- end}}
 
     <vox-series-nav label="{{$g.Section.Title}}" previous-text="Previous" next-text="Next"
       {{- with $g.Prev}} previous-href="{{$lr}}/{{.PageName}}" previous-label="{{.Title}}"{{end}}

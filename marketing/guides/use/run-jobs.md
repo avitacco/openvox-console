@@ -53,8 +53,10 @@ ordinary one.
 > [!WARNING]
 > The environment is a request, not an override. When a node's node
 > groups set an environment, Puppet uses that one whatever the run asks
-> for. The job marks each node that ran in a different environment from
-> the one requested, once the node's report arrives.
+> for, unless the group that wins sets it to **Chosen by the agent**; see
+> [Let a node choose its environment](classify.html#let-a-node-choose-its-environment).
+> The job marks each node that ran in a different environment from the
+> one requested, once the node's report arrives.
 
 A run with options records what Puppet printed. Open **Output** under a
 node's line on the job to read it. Long output is cut off at 256 KB,

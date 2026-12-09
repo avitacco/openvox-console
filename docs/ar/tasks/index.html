@@ -1,0 +1,379 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="عمل إداري واحد في كل صفحة، من البداية إلى النهاية: إعداد وحدة التحكم، وإدخال الـ Nodes والفرق، وتشغيلها يومًا بيوم."/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>Tasks - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="اللغة">
+        <vox-dropdown label="العربية">
+          <a data-lang="en" href="../../tasks/index.html" hreflang="en" lang="en">English</a>
+          <a data-lang="zh" href="../../zh/tasks/index.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/tasks/index.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/tasks/index.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/tasks/index.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/tasks/index.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/tasks/index.html" hreflang="ja" lang="ja">日本語</a>
+          <a aria-current="page" data-lang="ar" href="../../ar/tasks/index.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a href="../guides/index.html" slot="actions">الأدلة</a>
+      <a aria-current="page" href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="الإمكانات" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">التصنيف</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">التنسيق</a>
+      <a href="../features/patching.html">تثبيت التصحيحات</a>
+      <a href="../features/security.html">الأمان</a>
+      <a href="../features/access-control.html">التحكم في الوصول</a>
+      <a href="../features/ai-agents.html">وكلاء الذكاء الاصطناعي</a>
+      <a href="../features/scaling.html">التوسّع</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container"><vox-hero eyebrow="Tasks" heading="عمل واحد في كل صفحة، من البداية إلى النهاية">
+  <p>إجراءات خطوة بخطوة للمسؤولين، ينتهي كل منها بفحص يؤكد نجاحه. ابحث عن Task حسب نوع العمل، أو حسب المرحلة التي بلغها نشرك: الإعداد، أو الإدخال، أو التشغيل. تشرح الأدلة كل ميزة بالتفصيل؛ وتحيل كل Task إلى الأدلة التي تعتمد عليها.</p>
+</vox-hero>
+
+
+<section class="site-section" aria-labelledby="by-day">
+  <h2 id="by-day" class="vox-ts-xxl">حسب اليوم</h2>
+  <vox-grid min="18rem">
+    <div class="task-day-list" id="day-0">
+      <h3 class="vox-ts-xl">اليوم 0</h3>
+      <p>أعدّ وحدة التحكم بعد تثبيتها، قبل أن تعتمد عليها Nodes أو أشخاص.</p>
+      <ul>
+        <li><a href="../tasks/set-up-roles.html">أعدّ أدوارًا لفرقك</a></li>
+        <li><a href="../tasks/sign-in-with-sso.html">سجّل الدخول عبر موفّر الهوية لديك</a></li>
+        <li><a href="../tasks/connect-control-repo.html">اربط مستودع control لديك وانشر production</a></li>
+        <li><a href="../tasks/deploy-on-push.html">انشر تلقائيًا عند كل push</a></li>
+        <li><a href="../tasks/lay-out-node-group-tree.html">صمّم شجرة مجموعات الـ Nodes</a></li>
+        <li><a href="../tasks/check-new-installation.html">فحص تثبيت جديد من طرف إلى طرف</a></li>
+        <li><a href="../tasks/back-up-the-console.html">النسخ الاحتياطي لوحدة التحكم</a></li>
+        </ul>
+    </div>
+    <div class="task-day-list" id="day-1">
+      <h3 class="vox-ts-xl">اليوم 1</h3>
+      <p>إدخال الـ Nodes والشيفرة والفرق.</p>
+      <ul>
+        <li><a href="../tasks/limit-a-team-to-its-nodes.html">منح فريق وصولًا مقصورًا على مجموعات Nodes الخاصة به</a></li>
+        <li><a href="../tasks/issue-a-service-token.html">إصدار رمز خدمة للأتمتة</a></li>
+        <li><a href="../tasks/add-a-second-repository.html">إضافة مستودع control ثانٍ</a></li>
+        <li><a href="../tasks/add-or-upgrade-a-module.html">إضافة وحدة أو ترقيتها</a></li>
+        <li><a href="../tasks/classify-a-new-kind-of-server.html">تصنيف نوع جديد من الخوادم</a></li>
+        <li><a href="../tasks/pin-a-node.html">إضافة Node إلى مجموعة باسمه</a></li>
+        <li><a href="../tasks/test-a-branch-on-one-node.html">اختبار فرع على Node واحد</a></li>
+        <li><a href="../guides/add.html">تسجيل Node</a></li>
+        <li><a href="../tasks/approve-a-waiting-node.html">الموافقة على Node منتظر</a></li>
+        <li><a href="../guides/agentless.html">تشغيل Tasks على مضيف بلا وكيل</a></li>
+        <li><a href="../guides/migrate-from-pe.html">نقل الـ Nodes من Puppet Enterprise</a></li>
+        <li><a href="../tasks/run-puppet-no-op-first.html">تشغيل Puppet بوضع No-op أولًا، ثم فعليًا</a></li>
+        <li><a href="../tasks/run-a-task-across-a-group.html">تشغيل Task على مجموعة كاملة</a></li>
+        <li><a href="../tasks/connect-a-vulnerability-provider.html">ربط مزوّد ثغرات</a></li>
+        </ul>
+    </div>
+    <div class="task-day-list" id="day-2">
+      <h3 class="vox-ts-xl">اليوم 2</h3>
+      <p>التشغيل: التغييرات الروتينية واستكشاف الأخطاء والتعافي والترقيات.</p>
+      <ul>
+        <li><a href="../guides/rotate-signing-key.html">تدوير مفتاح توقيع الرموز</a></li>
+        <li><a href="../guides/agent-upgrades.html">تحديث وكلاء الـ Nodes</a></li>
+        <li><a href="../guides/remove.html">إخراج Node من الخدمة</a></li>
+        <li><a href="../guides/openvox-agent.html">ترقية وكيل OpenVox</a></li>
+        <li><a href="../guides/cluster.html">إضافة نسخة أخرى من وحدة التحكم</a></li>
+        <li><a href="../guides/postgres-failover.html">الانتقال إلى قاعدة بيانات احتياطية عند الفشل</a></li>
+        <li><a href="../guides/upgrade-postgres.html">ترقية قواعد بيانات الحاويات إلى Postgres 18</a></li>
+        </ul>
+    </div>
+    </vox-grid>
+</section>
+
+<section class="site-section" id="access" aria-labelledby="access-heading">
+  <h2 id="access-heading" class="vox-ts-xxl">الوصول</h2>
+  <vox-grid min="16rem">
+    <vox-card heading="أعدّ أدوارًا لفرقك" href="../tasks/set-up-roles.html">
+      <p><vox-badge variant="neutral">اليوم 0</vox-badge></p>
+      <p>استبدل المسؤول الأولي الوحيد بدور لكل نوع من العمل وحساب لكل شخص، قبل أن يبدأ أحد بالاعتماد على وحدة التحكم.</p>
+    </vox-card>
+    <vox-card heading="سجّل الدخول عبر موفّر الهوية لديك" href="../tasks/sign-in-with-sso.html">
+      <p><vox-badge variant="neutral">اليوم 0</vox-badge></p>
+      <p>دع الأشخاص يسجّلون الدخول عبر OpenID Connect ويحصلون على أدوارهم في وحدة التحكم من المجموعات التي يحتفظ بها موفّر الهوية لديك بالفعل.</p>
+    </vox-card>
+    <vox-card heading="منح فريق وصولًا مقصورًا على مجموعات Nodes الخاصة به" href="../tasks/limit-a-team-to-its-nodes.html">
+      <p><vox-badge variant="neutral">اليوم 1</vox-badge></p>
+      <p>دع فريقًا يرى خوادمه ويتصرف فيها، ولا شيء غيرها، عبر مجموعة Nodes، ودور ممنوح عليها، ومجموعة مستخدمين تحمل ذلك الدور.</p>
+    </vox-card>
+    <vox-card heading="إصدار رمز خدمة للأتمتة" href="../tasks/issue-a-service-token.html">
+      <p><vox-badge variant="neutral">اليوم 1</vox-badge></p>
+      <p>منح سكربت أو خط عمل رمزًا خاصًا به بالأذونات التي يحتاجها فقط، واستخدامه، ومعرفة كيفية إلغائه.</p>
+    </vox-card>
+    <vox-card heading="تدوير مفتاح توقيع الرموز" href="../guides/rotate-signing-key.html">
+      <p><vox-badge variant="neutral">اليوم 2</vox-badge></p>
+      <p>استبدل المفتاح الذي توقّع به وحدة التحكم رموز تسجيل الدخول، دون إخراج أي أحد.</p>
+    </vox-card>
+    </vox-grid>
+</section>
+<section class="site-section" id="code" aria-labelledby="code-heading">
+  <h2 id="code-heading" class="vox-ts-xxl">Code</h2>
+  <vox-grid min="16rem">
+    <vox-card heading="اربط مستودع control لديك وانشر production" href="../tasks/connect-control-repo.html">
+      <p><vox-badge variant="neutral">اليوم 0</vox-badge></p>
+      <p>وجّه وحدة التحكم إلى مستودع control لديك، وامنحها الوصول الذي تحتاجه، وانشر الـ Environment ‏production الذي يجمّع منه openvoxserver.</p>
+    </vox-card>
+    <vox-card heading="انشر تلقائيًا عند كل push" href="../tasks/deploy-on-push.html">
+      <p><vox-badge variant="neutral">اليوم 0</vox-badge></p>
+      <p>أضف webhook لكي ينشر كل push إلى فرع في مستودع control لديك الـ Environment الخاص بذلك الفرع، دون أن يفتح أحد وحدة التحكم.</p>
+    </vox-card>
+    <vox-card heading="إضافة مستودع control ثانٍ" href="../tasks/add-a-second-repository.html">
+      <p><vox-badge variant="neutral">اليوم 1</vox-badge></p>
+      <p>نفّذ deploy لمستودع control الخاص بفريق ثانٍ بجانب الأول، في Environments خاصة به، وانقل Nodes ذلك الفريق إليها.</p>
+    </vox-card>
+    <vox-card heading="إضافة وحدة أو ترقيتها" href="../tasks/add-or-upgrade-a-module.html">
+      <p><vox-badge variant="neutral">اليوم 1</vox-badge></p>
+      <p>غيّر Puppetfile على فرع، وجرّب التغيير على Node دون تطبيقه، ثم ادمجه في production.</p>
+    </vox-card>
+    </vox-grid>
+</section>
+<section class="site-section" id="classification" aria-labelledby="classification-heading">
+  <h2 id="classification-heading" class="vox-ts-xxl">التصنيف</h2>
+  <vox-grid min="16rem">
+    <vox-card heading="صمّم شجرة مجموعات الـ Nodes" href="../tasks/lay-out-node-group-tree.html">
+      <p><vox-badge variant="neutral">اليوم 0</vox-badge></p>
+      <p>اضبط القيم الافتراضية للأسطول كله على All Nodes وابنِ المستوى الأول من المجموعات، لكي يستقر كل Node يُسجَّل في مكان معقول.</p>
+    </vox-card>
+    <vox-card heading="تصنيف نوع جديد من الخوادم" href="../tasks/classify-a-new-kind-of-server.html">
+      <p><vox-badge variant="neutral">اليوم 1</vox-badge></p>
+      <p>منح نوع جديد من الخوادم، كخوادم الويب، مجموعة Nodes خاصة به بالأصناف والمعاملات التي يحتاجها، والتحقق من أن كل Node يتلقاها.</p>
+    </vox-card>
+    <vox-card heading="إضافة Node إلى مجموعة باسمه" href="../tasks/pin-a-node.html">
+      <p><vox-badge variant="neutral">اليوم 1</vox-badge></p>
+      <p>ضع Node في مجموعة أيًّا كان ما تقوله الـ facts الخاصة به، بتثبيت الـ certname الخاص به، لخادم فريد أو Node لم يُبلغ بعد.</p>
+    </vox-card>
+    <vox-card heading="اختبار فرع على Node واحد" href="../tasks/test-a-branch-on-one-node.html">
+      <p><vox-badge variant="neutral">اليوم 1</vox-badge></p>
+      <p>دع Node واحدًا يشغّل كودًا من فرع ميزة، رغم أن مجموعات Nodes الخاصة به تمنحه production، ثم أعده كما كان.</p>
+    </vox-card>
+    </vox-grid>
+</section>
+<section class="site-section" id="nodes" aria-labelledby="nodes-heading">
+  <h2 id="nodes-heading" class="vox-ts-xxl">Nodes</h2>
+  <vox-grid min="16rem">
+    <vox-card heading="تسجيل Node" href="../guides/add.html">
+      <p><vox-badge variant="neutral">اليوم 1</vox-badge></p>
+      <p>ثبّت الوكيل على Node يعمل بنظام Linux أو macOS أو Windows بسكربت واحد، ووقّعه، وشاهده يعمل.</p>
+    </vox-card>
+    <vox-card heading="الموافقة على Node منتظر" href="../tasks/approve-a-waiting-node.html">
+      <p><vox-badge variant="neutral">اليوم 1</vox-badge></p>
+      <p>تحقق من أن طلب شهادة معلّقًا آتٍ فعلًا من الـ Node الذي تسجّله، ثم وقّعه من وحدة التحكم وشاهد الـ Node يتصل.</p>
+    </vox-card>
+    <vox-card heading="تشغيل Tasks على مضيف بلا وكيل" href="../guides/agentless.html">
+      <p><vox-badge variant="neutral">اليوم 1</vox-badge></p>
+      <p>سجّل مضيفًا تصل إليه وحدة التحكم عبر SSH وشغّل عليه Tasks كأي Node آخر.</p>
+    </vox-card>
+    <vox-card heading="نقل الـ Nodes من Puppet Enterprise" href="../guides/migrate-from-pe.html">
+      <p><vox-badge variant="neutral">اليوم 1</vox-badge></p>
+      <p>احتفظ بشهادات PE، وانقل Nodes إلى إدارة وحدة التحكم عبر SSH، ثم استبدل puppet-agent بـ openvox-agent على دفعات صغيرة.</p>
+    </vox-card>
+    <vox-card heading="تحديث وكلاء الـ Nodes" href="../guides/agent-upgrades.html">
+      <p><vox-badge variant="neutral">اليوم 2</vox-badge></p>
+      <p>اعرف أي الـ Nodes تشغّل وكيل Node قديمًا، ودع وحدة التحكم ترقّيها.</p>
+    </vox-card>
+    <vox-card heading="إخراج Node من الخدمة" href="../guides/remove.html">
+      <p><vox-badge variant="neutral">اليوم 2</vox-badge></p>
+      <p>أزل Node متقاعدًا من وحدة التحكم وopenvoxdb وهيئة الشهادات.</p>
+    </vox-card>
+    <vox-card heading="ترقية وكيل OpenVox" href="../guides/openvox-agent.html">
+      <p><vox-badge variant="neutral">اليوم 2</vox-badge></p>
+      <p>اعرف أي وكيل Puppet يشغّله كل Node، واضبط الإصدار الذي ينبغي أن يشغّله الأسطول، ورقِّ الـ Nodes إليه على دفعات.</p>
+    </vox-card>
+    </vox-grid>
+</section>
+<section class="site-section" id="jobs" aria-labelledby="jobs-heading">
+  <h2 id="jobs-heading" class="vox-ts-xxl">Jobs</h2>
+  <vox-grid min="16rem">
+    <vox-card heading="تشغيل Puppet بوضع No-op أولًا، ثم فعليًا" href="../tasks/run-puppet-no-op-first.html">
+      <p><vox-badge variant="neutral">اليوم 1</vox-badge></p>
+      <p>اعرف بالضبط ما سيغيّره تشغيل Puppet على مجموعة من الـ Nodes، وتحقق منه، ثم طبّقه، بدلًا من انتظار تشغيلها المجدول التالي.</p>
+    </vox-card>
+    <vox-card heading="تشغيل Task على مجموعة كاملة" href="../tasks/run-a-task-across-a-group.html">
+      <p><vox-badge variant="neutral">اليوم 1</vox-badge></p>
+      <p>شغّل Task لـ Puppet، كإعادة تشغيل خدمة، على كل Node تطابقه مجموعة، واقرأ نتيجة كل Node.</p>
+    </vox-card>
+    </vox-grid>
+</section>
+<section class="site-section" id="security" aria-labelledby="security-heading">
+  <h2 id="security-heading" class="vox-ts-xxl">الترقيع والأمان</h2>
+  <vox-grid min="16rem">
+    <vox-card heading="ربط مزوّد ثغرات" href="../tasks/connect-a-vulnerability-provider.html">
+      <p><vox-badge variant="neutral">اليوم 1</vox-badge></p>
+      <p>شغّل الإبلاغ عن الحزم لـ Nodes الخاصة بك وفعّل مزوّد OSV، لتعرض وحدة التحكم أي Nodes تتأثر بأي ثغرات معروفة.</p>
+    </vox-card>
+    </vox-grid>
+</section>
+<section class="site-section" id="platform" aria-labelledby="platform-heading">
+  <h2 id="platform-heading" class="vox-ts-xxl">المنصة</h2>
+  <vox-grid min="16rem">
+    <vox-card heading="فحص تثبيت جديد من طرف إلى طرف" href="../tasks/check-new-installation.html">
+      <p><vox-badge variant="neutral">اليوم 0</vox-badge></p>
+      <p>أثبت أن كل اتصال تعتمد عليه وحدة التحكم يعمل، من قاعدة البيانات إلى ناقل الـ Nodes، قبل أن يعتمد عليها أول Node أو أول شخص.</p>
+    </vox-card>
+    <vox-card heading="النسخ الاحتياطي لوحدة التحكم" href="../tasks/back-up-the-console.html">
+      <p><vox-badge variant="neutral">اليوم 0</vox-badge></p>
+      <p>خذ نسخة احتياطية من كل ما لا تستطيع وحدة التحكم إعادة بنائه، قاعدة بياناتها ومفاتيحها وشهاداتها وإعداداتها، مع هيئة الشهادات التي تعتمد عليها.</p>
+    </vox-card>
+    <vox-card heading="إضافة نسخة أخرى من وحدة التحكم" href="../guides/cluster.html">
+      <p><vox-badge variant="neutral">اليوم 2</vox-badge></p>
+      <p>ضمّ نسخة ثانية من وحدة التحكم في عنقود وتوزيع العمل بين النسخ حسب وضع التشغيل.</p>
+    </vox-card>
+    <vox-card heading="الانتقال إلى قاعدة بيانات احتياطية عند الفشل" href="../guides/postgres-failover.html">
+      <p><vox-badge variant="neutral">اليوم 2</vox-badge></p>
+      <p>التعافي من فقدان قاعدة بيانات وحدة التحكم بترقية النسخة الاحتياطية.</p>
+    </vox-card>
+    <vox-card heading="ترقية قواعد بيانات الحاويات إلى Postgres 18" href="../guides/upgrade-postgres.html">
+      <p><vox-badge variant="neutral">اليوم 2</vox-badge></p>
+      <p>نقل قاعدتي بيانات نشر بالحاويات من Postgres 17 إلى 18.</p>
+    </vox-card>
+    </vox-grid>
+</section>
+
+      </div>
+
+      
+      <vox-cta-band heading="شغّله بنفسك">
+      <p>يُوزَّع OpenVox Console على هيئة صور حاويات تُبنى لمعماريتَي amd64 وarm64 مع كل push، وعلى هيئة ملف تنفيذي واحد. تأخذك أدلة التثبيت من مضيف فارغ إلى نشر عامل - openvoxserver وopenvoxdb وPostgres ووحدة التحكم - باستخدام الحاويات أو الحزم.</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">أدلة التثبيت</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">الشيفرة المصدرية على GitHub</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">صور الحاويات</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="لقطة الشاشة بالحجم الكامل">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">إغلاق</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">نظرة عامة</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">الشيفرة المصدرية</a>
+        <a href="../guides/index.html#install">أدلة التثبيت</a>
+      </vox-footer-column>
+      <vox-footer-column heading="الإمكانات">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">التصنيف</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">التنسيق</a>
+        <a href="../features/patching.html">تثبيت التصحيحات</a>
+        <a href="../features/security.html">الأمان</a>
+        <a href="../features/access-control.html">التحكم في الوصول</a>
+        <a href="../features/ai-agents.html">وكلاء الذكاء الاصطناعي</a>
+        <a href="../features/scaling.html">التوسّع</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="اللغة">
+        <a href="../../tasks/index.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/tasks/index.html" hreflang="zh" lang="zh">中文</a>
+        <a href="../../hi/tasks/index.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../es/tasks/index.html" hreflang="es" lang="es">Español</a>
+        <a href="../../fr/tasks/index.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/tasks/index.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/tasks/index.html" hreflang="ja" lang="ja">日本語</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>مرخَّص بموجب GPL-3.0</span>
+        <span>لقطات الشاشة لوحدة التحكم وهي تعمل مقابل أسطول تجريبي اصطناعي.</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

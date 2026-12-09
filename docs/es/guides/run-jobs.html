@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">Guías</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Gestionar los certificados de los Nodes</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Quitar un Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Mantener al día los agentes de Node</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Actualizar el agente de OpenVox</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Dejar Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Escalar">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Modos de ejecución</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Usar</p>
     <h1 class="guide-title vox-ts-xxl">Ejecutar Jobs</h1>
+    
     <p class="guide-summary">Ejecute Puppet o un Task de Puppet bajo demanda en un Node, una selección, los Nodes con los que coincide una consulta o un grupo de Nodes, y vea qué hizo cada Node.</p>
 
     
@@ -180,7 +184,7 @@
 <li><strong>Salida de depuración</strong> registra en el Job el log de depuración de Puppet de cada Node.</li>
 <li><strong>Environment</strong> pide al Node que se ejecute contra ese Environment, para probar un Node con una rama.</li>
 </ul>
-<vox-callout variant="warning" heading="Advertencia"><p>El Environment es una petición, no una imposición. Cuando los grupos de Nodes de un Node definen un Environment, Puppet usa ese, pida lo que pida la ejecución. El Job marca cada Node que se ejecutó en un Environment distinto del solicitado, una vez que llega el Report del Node.</p>
+<vox-callout variant="warning" heading="Advertencia"><p>El Environment es una petición, no una imposición. Cuando los grupos de Nodes de un Node definen un Environment, Puppet usa ese, pida lo que pida la ejecución, salvo que el grupo que prevalece lo defina como <strong>Lo elige el agente</strong>; consulte <a href="classify.html#let-a-node-choose-its-environment">Dejar que un Node elija su Environment</a>. El Job marca cada Node que se ejecutó en un Environment distinto del solicitado, cuando llega su Report.</p>
 </vox-callout>
 <p>Una ejecución con opciones registra lo que imprimió Puppet. Abra <strong>Salida</strong> bajo la línea de un Node en el Job para leerlo. La salida larga se corta a los 256 KB, y lo indica.</p>
 <p>Las opciones de ejecución necesitan un cliente del agente de Node de esta versión de la consola o posterior. Un cliente más antiguo rechaza la petición, y la línea del Node falla indicando que el cliente es demasiado antiguo. En ese Node no se ejecuta Puppet en absoluto, así que una petición no-op nunca se lleva a cabo como una ejecución real. Actualice el cliente (consulte <a href="agent-upgrades.html">Mantener al día los agentes de Node</a>) y vuelva a ejecutar. Una ejecución sin opciones funciona con cualquier versión del cliente.</p>
@@ -272,6 +276,18 @@
 <p>La instancia de la consola que inicia un Job lo sigue hasta el final. Si esa instancia se detiene antes de que terminen sus destinos, el Job aparecería en ejecución para siempre; en su lugar, se marca como fallido cuando lleva en ejecución mucho más tiempo del que podría durar cualquier ejecución.</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">Tasks que usan esta guía</h2>
+      <ul>
+        <li><a href="../tasks/add-or-upgrade-a-module.html">Añadir o actualizar un módulo</a> <vox-badge variant="neutral">Día 1</vox-badge></li>
+        <li><a href="../tasks/test-a-branch-on-one-node.html">Probar una rama en un Node</a> <vox-badge variant="neutral">Día 1</vox-badge></li>
+        <li><a href="../tasks/run-puppet-no-op-first.html">Ejecutar Puppet primero en No-op, y luego de verdad</a> <vox-badge variant="neutral">Día 1</vox-badge></li>
+        <li><a href="../tasks/run-a-task-across-a-group.html">Ejecutar una Task en todo un grupo</a> <vox-badge variant="neutral">Día 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="Usar" previous-text="Anterior" next-text="Siguiente" previous-href="../guides/deploy-code.html" previous-label="Desplegar código" next-href="../guides/run-plans.html" next-label="Ejecutar Plans"></vox-series-nav>
   </article>

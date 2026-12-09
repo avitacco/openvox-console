@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">Guías</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Gestionar los certificados de los Nodes</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Quitar un Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Mantener al día los agentes de Node</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Actualizar el agente de OpenVox</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Dejar Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Escalar">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Modos de ejecución</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Usar</p>
     <h1 class="guide-title vox-ts-xxl">Ejecutar Tasks en hosts sin agente</h1>
+    
     <p class="guide-summary">Registre hosts a los que la consola llega por SSH, fije sus claves de host, compruébelos y ejecute Tasks en ellos como en cualquier otro Node.</p>
 
     
@@ -196,12 +200,25 @@
 <li>Un destino ejecuta <strong>un Task cada vez</strong>; un segundo se rechaza por estar ocupado. Como mucho hay 20 sesiones SSH a la vez en toda la consola, y el resto esperan.</li>
 <li>Un <code>/tmp</code> montado con <code>noexec</code> impide que un Task se ejecute allí. El fallo lo indica; habilite un directorio o vuelva a montarlo.</li>
 </ul>
+<h2 id="enroll-a-target-as-a-node">Inscribir un destino como Node</h2>
+<p>Cuando un destino deba convertirse en un Node completo, con ejecuciones de Puppet y parches, <strong>inscríbalo</strong> en lugar de instalar el agente a mano. Seleccione uno o varios destinos cuya clave de host sea de confianza, elija <strong>Inscribir…</strong> y compruebe el servidor Puppet que indica el diálogo: <code>CONSOLE_PUPPET_SERVER_PUBLIC_ADDR</code>, que debe estar definido. Inscribir requiere <code>agentless:manage</code> y <code>nodes:manage</code> para los destinos.</p>
+<p>Para cada destino, un lote a la vez, la consola:</p>
+<ol>
+<li>Ejecuta el script de instalación de Linux en el host por SSH como su usuario de ejecución, que debe ser root o poder convertirse en él con <code>sudo</code>. El host necesita <code>apt-get</code>, <code>dnf</code> o <code>yum</code>. Un host sin agente de Puppet recibe <code>openvox-agent</code> y una solicitud de certificado, que el script espera cinco minutos a que firme, como en <a href="add.html">Añadir Nodes</a>. Un host que ya tiene agente y certificado conserva ambos y se apunta al servidor Puppet de la consola.</li>
+<li>Espera hasta diez minutos a que se conecte el agente de Node del host.</li>
+<li>Sustituye el destino por el Node: las fijaciones del destino en grupos de Nodes pasan al certname del Node, y se eliminan el destino y su propio inicio de sesión. Una credencial compartida se conserva.</li>
+</ol>
+<p>Un destino cuyo script falla, o cuyo Node no se conecta a tiempo, se conserva, y el job muestra el motivo con la salida del script. La página del job lista cada destino con el certname en que se convirtió.</p>
+<p><a href="migrate-from-pe.html">Dejar Puppet Enterprise</a> lo usa para traer los Nodes de PE con sus certificados.</p>
 <h2 id="where-it-is-audited">Dónde se audita</h2>
 <p>Añadir, cambiar, eliminar y comprobar un destino, confiar en una clave de host o sustituirla, y cada cambio de una credencial compartida generan entradas de auditoría que indican quién y qué. Indican qué secretos se definieron, nunca sus valores. Los Jobs se auditan como siempre.</p>
 <h2 id="not-covered">No cubierto</h2>
-<p>Windows y WinRM, hosts de salto, certificados SSH, ejecuciones de Puppet, análisis y ejecuciones de parches, recopilación de Facts y Plans en lenguaje Puppet.</p>
+<p>Windows y WinRM, hosts de salto, certificados SSH, ejecuciones de Puppet, análisis y ejecuciones de parches, recopilación de facts y planes en el lenguaje de Puppet. Para todo eso, inscriba el host como Node.</p>
 
     </div>
+
+    
+    
 
     <vox-series-nav label="Usar" previous-text="Anterior" next-text="Siguiente" previous-href="../guides/patching.html" previous-label="Encontrar y aplicar las actualizaciones que faltan" next-href="../guides/code-plans.html" next-label="Ejecutar Plans de su código"></vox-series-nav>
   </article>
@@ -214,6 +231,8 @@
       <vox-toc-item href="#trust-its-host-key"><span>Confiar en su clave de host</span>
       </vox-toc-item>
       <vox-toc-item href="#run-a-task-on-one"><span>Ejecutar un Task en uno</span>
+      </vox-toc-item>
+      <vox-toc-item href="#enroll-a-target-as-a-node"><span>Inscribir un destino como Node</span>
       </vox-toc-item>
       <vox-toc-item href="#where-it-is-audited"><span>Dónde se audita</span>
       </vox-toc-item>

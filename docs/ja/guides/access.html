@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">ガイド</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Node の証明書を管理する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Node を削除する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node エージェントを最新に保つ</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>OpenVox エージェントをアップグレードする</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Puppet Enterprise から Node を移行する</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="スケール">
       <vox-sidenav-item href="../guides/run-modes.html"><span>実行モード</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">使う</p>
     <h1 class="guide-title vox-ts-xxl">ユーザー、ロール、トークン</h1>
+    
     <p class="guide-summary">ロールと権限で利用者にアクセスを与え、ID プロバイダーでサインインし、プログラム用のトークンを発行します。</p>
 
     
@@ -314,7 +318,7 @@
 <ul>
 <li>グループを削除すると、そのメンバーからグループのロールが取り除かれます。メンバーがいる場合、コンソールは削除する前に何人が影響を受けるかを示します。</li>
 <li>ユーザーを削除するとそのユーザーはグループから外され、ロールを削除するとそのロールを持つグループからも取り除かれます。</li>
-<li><code>rbac:admin</code> を持つ人が誰もいなくなる場合、コンソールはグループの削除、グループからのロールの取り除き、メンバーの除外を行いません。</li>
+<li>コンソールは、<code>rbac:admin</code> を持つ人がいなくなる場合、グループの削除、グループからのロールの取り外し、メンバーの削除を行いません。ユーザーやロールの削除、<strong>ユーザー</strong>ページでのロールのチェック解除、ロールからの <code>rbac:admin</code> の削除も同様で、変更は理由を示すメッセージとともに拒否されます。</li>
 </ul>
 <h3 id="when-a-change-takes-effect">変更が反映されるタイミング</h3>
 <p>グループへの参加・離脱や、グループのロールの付与・取り消しは、他のロールの変更と同様に、次にその人のセッションが更新されたとき (15 分以内) に反映されます。<a href="schedule-jobs.html">スケジュールされた Job</a> は、発火のたびに所有者のグループに照らして確認されます。</p>
@@ -551,6 +555,18 @@
 <p>それぞれ <code>off</code>、<code>writes</code> (既定値: 変更とサインイン)、<code>full</code> (すべての閲覧も含む) のいずれかです。監査イベントは、<code>CONSOLE_AUDIT_LOG_PATH</code> でファイルを指定しない限り、コンソール自身のログ出力に送られます。</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">このガイドを使う Task</h2>
+      <ul>
+        <li><a href="../tasks/set-up-roles.html">チームのロールを設定する</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        <li><a href="../tasks/sign-in-with-sso.html">ID プロバイダーでサインインする</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        <li><a href="../tasks/limit-a-team-to-its-nodes.html">チームのアクセスをその Node グループに限定する</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/issue-a-service-token.html">自動化用のサービストークンを発行する</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="使う" previous-text="前へ" next-text="次へ" previous-href="../guides/schedule-jobs.html" previous-label="Jobs をスケジュールする" next-href="../guides/vulnerabilities.html" next-label="脆弱性を追跡する"></vox-series-nav>
   </article>

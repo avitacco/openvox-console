@@ -15,6 +15,21 @@ build is older than the one the console ships, the console tells the
 node to upgrade, and the node downloads the new build from the console,
 checks it, installs it and restarts onto it. You do nothing on the node.
 
+## Not the Puppet agent
+
+The node agent is the console's own service. The Puppet agent package
+beside it, `openvox-agent` or Puppet's `puppet-agent`, is a different
+thing, upgraded differently:
+
+| | Node agent | Puppet agent |
+| --- | --- | --- |
+| Package | `node-agent-client`, from the console | `openvox-agent`, from the OpenVox repositories |
+| Which version | The one the console ships | The target you set on **Agent versions** |
+| Upgraded | By the console, by itself | Only by a run someone starts |
+| Platforms | Linux, Windows, macOS | Linux |
+
+For the Puppet agent, see [Upgrade the OpenVox agent](openvox-agent.html).
+
 ## What you see
 
 - **Nodes page.** A node whose agent is behind is marked

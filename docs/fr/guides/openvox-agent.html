@@ -1,0 +1,335 @@
+<!DOCTYPE html><html lang="fr" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="Voir quel paquet d&#39;agent Puppet chaque Node utilise, fixer la version que la flotte doit utiliser, et y mettre les Nodes à niveau par lots, en remplaçant le puppet-agent de Puppet par openvox-agent là où il le faut."/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>Mettre à niveau l&#39;agent OpenVox - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">Aller au contenu</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="Langue">
+        <vox-dropdown label="Français">
+          <a data-lang="en" href="../../guides/openvox-agent.html" hreflang="en" lang="en">English</a>
+          <a data-lang="zh" href="../../zh/guides/openvox-agent.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/guides/openvox-agent.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/guides/openvox-agent.html" hreflang="es" lang="es">Español</a>
+          <a aria-current="page" data-lang="fr" href="../../fr/guides/openvox-agent.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/guides/openvox-agent.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/guides/openvox-agent.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/guides/openvox-agent.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a aria-current="page" href="../guides/index.html" slot="actions">Guides</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="Fonctionnalités" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">Classification</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">Orchestration</a>
+      <a href="../features/patching.html">Mise à jour corrective</a>
+      <a href="../features/security.html">Sécurité</a>
+      <a href="../features/access-control.html">Contrôle d&#39;accès</a>
+      <a href="../features/ai-agents.html">Agents d&#39;IA</a>
+      <a href="../features/scaling.html">Montée en charge</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  <vox-sidenav class="guide-nav" label="Guides" toggle-label="Tous les guides">
+    <vox-sidenav-group heading="Installer">
+      <vox-sidenav-item href="../guides/plan.html"><span>Planifier un déploiement</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/containers.html"><span>Installer avec des conteneurs</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/packages.html"><span>Installer à partir de paquets et de binaires</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="Nodes" open="">
+      <vox-sidenav-item href="../guides/add.html"><span>Ajouter des Nodes</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/certificates.html"><span>Gérer les certificats des Nodes</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/remove.html"><span>Retirer un Node</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Tenir les agents de Node à jour</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html" current="" aria-current="page"><span>Mettre à niveau l&#39;agent OpenVox</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Quitter Puppet Enterprise</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="Passer à l&#39;échelle">
+      <vox-sidenav-item href="../guides/run-modes.html"><span>Modes d&#39;exécution</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/cluster.html"><span>Faire tourner plus d&#39;instances</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="Utiliser">
+      <vox-sidenav-item href="../guides/classify.html"><span>Classifier les Nodes</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/deploy-code.html"><span>Déployer du code</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/run-jobs.html"><span>Lancer des Jobs</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/run-plans.html"><span>Exécuter des Plans</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/schedule-jobs.html"><span>Planifier des Jobs</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/access.html"><span>Utilisateurs, rôles et jetons</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/vulnerabilities.html"><span>Suivre les vulnérabilités</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/patching.html"><span>Trouver et appliquer les mises à jour manquantes</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agentless.html"><span>Exécuter des Tasks sur des hôtes sans agent</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/code-plans.html"><span>Exécuter des Plans issus de votre code</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agents.html"><span>Laisser des agents d&#39;IA utiliser la console</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="Exploiter">
+      <vox-sidenav-item href="../guides/postgres-failover.html"><span>Basculer vers une base de données de secours</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/rotate-signing-key.html"><span>Renouveler la clé de signature des jetons</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/upgrade-postgres.html"><span>Mettre à niveau les bases de données en conteneurs vers Postgres 18</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">Nodes</p>
+    <h1 class="guide-title vox-ts-xxl">Mettre à niveau l&#39;agent OpenVox</h1>
+    
+    <p class="guide-summary">Voir quel paquet d&#39;agent Puppet chaque Node utilise, fixer la version que la flotte doit utiliser, et y mettre les Nodes à niveau par lots, en remplaçant le puppet-agent de Puppet par openvox-agent là où il le faut.</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>Chaque Node utilise un paquet d&#39;agent Puppet : le <code>puppet-agent</code> de Puppet, tel que l&#39;installent Puppet Enterprise et les dépôts open source de Puppet, ou <code>openvox-agent</code>. La console montre lequel chaque Node utilise, par rapport à une version que vous choisissez pour toute la flotte, et met les Nodes à niveau vers elle par lots, comme une exécution de correctifs les corrige.</p>
+<p>Une mise à niveau conserve tout ce qui fait le Node : son certificat et sa clé privée, <code>puppet.conf</code>, et l&#39;état du service de l&#39;agent Puppet. Remplacer <code>puppet-agent</code> par <code>openvox-agent</code> est une mise à niveau comme une autre.</p>
+<p>Il ne s&#39;agit pas de l&#39;<a href="agent-upgrades.html">agent de Node</a>, le service propre à la console sur chaque Node, qui se tient à jour sans vous. Changer Puppet lui-même est toujours quelque chose que vous lancez.</p>
+<vox-callout variant="info" heading="Remarque"><p>Ceci concerne les Nodes Linux qui utilisent <code>apt</code>, <code>dnf</code> ou <code>yum</code>. Un Node Windows ou macOS apparaît comme <strong>Inconnu</strong>. Laissez-le hors d&#39;une exécution : il y échouerait, en disant pourquoi.</p>
+</vox-callout>
+<h2 id="see-where-the-fleet-stands">Voir où en est la flotte</h2>
+<p>Ouvrez <strong>Versions de l&#39;agent</strong>. Cela nécessite <code>nodes:read</code>, et montre les Nodes qu&#39;incluent les groupes de Nodes de vos rôles.</p>
+<ul>
+<li><strong>Version cible</strong> est l&#39;<code>openvox-agent</code> que la flotte doit utiliser : le plus récent d&#39;une collection (7 ou 8), ou une version exacte comme <code>8.24.1</code>.</li>
+<li><span>Chaque Node est compté et listé dans l&#39;un de quatre états :</span><ul>
+<li><strong>Utilise puppet-agent</strong> : le paquet de Puppet, qu&#39;une mise à niveau remplace.</li>
+<li><strong>Autre openvox-agent</strong> : <code>openvox-agent</code>, mais pas la cible.</li>
+<li><strong>À la version cible</strong> : rien à faire.</li>
+<li><strong>Inconnu</strong> : l&#39;agent de Node n&#39;a pas encore signalé de paquet, ou le Node n&#39;est pas sous Linux.</li>
+</ul>
+</li>
+<li><strong>Change de collection</strong> signale un Node qu&#39;une mise à niveau ferait passer de la collection 7 à 8. <strong>Plus récente que la cible</strong> signale un Node déjà au-delà d&#39;une version cible exacte, qu&#39;une mise à niveau laisse tel quel : elle ne rétrograde jamais.</li>
+</ul>
+<p>La page d&#39;un Node affiche la même ligne sous son nom, avec <strong>Mettre à niveau l&#39;agent…</strong> lorsque vous pouvez le mettre à niveau.</p>
+<p>L&#39;agent de Node signale le paquet à sa connexion et après chaque mise à niveau. Un Node dont l&#39;agent de Node est antérieur à cette fonction apparaît comme <strong>Inconnu</strong> jusqu&#39;à ce que son agent de Node <a href="agent-upgrades.html">se soit mis à jour lui-même</a>.</p>
+<h2 id="set-the-target">Fixer la cible</h2>
+<p>Avec <code>nodes:manage</code>, choisissez la collection, et laissez la version vide pour la plus récente ou saisissez-en une, puis <strong>Enregistrer</strong>. La cible est un seul réglage pour toute la console. Une exécution retient la cible avec laquelle elle a démarré ; la changer ensuite ne change donc pas une exécution en cours.</p>
+<p>Préférez une version exacte dès que vous en avez testé une : « la plus récente » signifie ce que le dépôt propose le jour où chaque Node est mis à niveau.</p>
+<h2 id="upgrade-nodes">Mettre des Nodes à niveau</h2>
+<ol>
+<li>Dans <strong>Versions de l&#39;agent</strong>, sélectionnez les Nodes, ou filtrez la liste sur <strong>Utilise puppet-agent</strong> et sélectionnez tout ce qui est affiché, puis choisissez <strong>Mettre à niveau la sélection…</strong>. Pour un seul Node, choisissez <strong>Mettre à niveau l&#39;agent…</strong> sur sa page.</li>
+<li>La boîte de dialogue montre à l&#39;avance ce que fera l&#39;exécution : combien de Nodes seront mis à niveau, combien sont déjà à la cible ou plus récents et laissés tels quels, combien n&#39;ont pas signalé de paquet (ils sont sollicités quand même, et échouent s&#39;ils ne peuvent pas être mis à niveau), et tout Node déjà pris dans une autre exécution de correctifs ou de mise à niveau, ce qui empêche l&#39;exécution de démarrer.</li>
+<li>Si un Node devait changer de collection, la boîte de dialogue le signale et vous demande de le confirmer. Puppet 8 est une version majeure : du code écrit pour Puppet 7 peut nécessiter des changements, essayez donc d&#39;abord sur quelques Nodes.</li>
+<li>Choisissez combien de Nodes mettre à niveau à la fois et après combien d&#39;échecs s&#39;arrêter, puis <strong>Mettre à niveau</strong>.</li>
+</ol>
+<p>Lancer une exécution nécessite <code>nodes:manage</code> sur chacun de ses Nodes. La page du job la suit lot par lot.</p>
+<h3 id="try-it-first-with-a-dry-run">Essayer d&#39;abord avec un essai à blanc</h3>
+<p>Cochez <strong>Essai à blanc</strong> pour que chaque Node télécharge le nouveau paquet et indique ce qu&#39;il supprimerait et installerait, sans rien changer : ni paquet, ni dépôt, ni service. Le job montre le résultat par Node comme <strong>Serait mis à jour</strong>, avec la version qu&#39;il installerait et si le téléchargement a réussi.</p>
+<h2 id="what-happens-on-a-node">Ce qui se passe sur un Node</h2>
+<ol>
+<li>Le Node copie son répertoire SSL Puppet et <code>puppet.conf</code> dans <code>/var/lib/node-agent-client/agent-upgrade/&lt;time&gt;/</code>, et note si le service Puppet était activé et en marche.</li>
+<li>Il ajoute le dépôt <code>openvoxN-release</code> de la collection cible et désactive celui d&#39;où vient l&#39;ancien paquet, en renommant son fichier avec le suffixe <code>.disabled-by-openvox-console</code>.</li>
+<li>Il télécharge d&#39;abord le paquet. En cas d&#39;échec, il remet les dépôts en place et s&#39;arrête, sans rien changer d&#39;autre.</li>
+<li>Il installe <code>openvox-agent</code>, qui remplace <code>puppet-agent</code> dans la même transaction de paquets.</li>
+<li>Il remet en place tout fichier copié qui manque ou diffère, restaure l&#39;état du service, et vérifie que <code>puppet --version</code> fonctionne et que le certificat est toujours là.</li>
+</ol>
+<p>La copie est gardée sept jours, puis supprimée.</p>
+<h2 id="read-the-results">Lire les résultats</h2>
+<p>La page du job liste chaque Node avec son lot, le paquet avant et après, et un résultat :</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>Résultat</th>
+<th>Signification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Mis à jour</strong></td>
+<td>Le Node utilise la cible, avec son certificat en place.</td>
+</tr>
+<tr>
+<td><strong>Serait mis à jour</strong></td>
+<td>Un essai à blanc : ce qu&#39;une mise à niveau installerait.</td>
+</tr>
+<tr>
+<td><strong>Inchangé</strong></td>
+<td>Déjà à la version cible. Rien n&#39;a été envoyé.</td>
+</tr>
+<tr>
+<td><strong>Ignoré</strong></td>
+<td>Plus récente qu&#39;une version cible exacte : jamais rétrogradé.</td>
+</tr>
+<tr>
+<td><strong>Échoué</strong></td>
+<td>Voir l&#39;erreur et <strong>Détails</strong>, qui contiennent la sortie du gestionnaire de paquets lui-même.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Détails</strong> indique aussi si le service tournait avant et après, la version que donne <code>puppet --version</code>, et tout fichier remis en place depuis la copie.</p>
+<p>Un Node en échec continue de fonctionner avec ce qu&#39;il avait si l&#39;échec est survenu avant l&#39;installation. Un échec après, comme un certificat manquant ensuite, est corrigé depuis la copie quand c&#39;est possible, et le job indique quels fichiers ont été restaurés.</p>
+<h2 id="ask-for-an-upgrade-from-an-ai-agent">Demander une mise à niveau depuis un agent IA</h2>
+<p>Un <a href="agents.html">agent IA</a> disposant de <code>orchestrator:run</code> peut demander une exécution de mise à niveau avec <code>request_puppet_agent_upgrade</code>. Comme toute demande d&#39;agent, elle attend dans <strong>Approbations</strong>, et seule une personne ayant <code>nodes:manage</code> sur chacun de ses Nodes peut l&#39;approuver. <code>get_puppet_agent_versions</code> lit la même vue que la page.</p>
+<h2 id="not-covered">Non couvert</h2>
+<p>Les Nodes Windows et macOS, le retour d&#39;un Node à <code>puppet-agent</code> (voir <a href="migrate-from-pe.html">Quitter Puppet Enterprise</a> pour les étapes manuelles), et la mise à niveau de Puppet selon un calendrier : changer Puppet est toujours quelque chose que quelqu&#39;un lance.</p>
+
+    </div>
+
+    
+    
+
+    <vox-series-nav label="Nodes" previous-text="Précédent" next-text="Suivant" previous-href="../guides/agent-upgrades.html" previous-label="Tenir les agents de Node à jour" next-href="../guides/migrate-from-pe.html" next-label="Quitter Puppet Enterprise"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="Sur cette page">
+      <vox-toc-item href="#see-where-the-fleet-stands"><span>Voir où en est la flotte</span>
+      </vox-toc-item>
+      <vox-toc-item href="#set-the-target"><span>Fixer la cible</span>
+      </vox-toc-item>
+      <vox-toc-item href="#upgrade-nodes"><span>Mettre des Nodes à niveau</span>
+        <vox-toc-item slot="children" href="#try-it-first-with-a-dry-run"><span>Essayer d&#39;abord avec un essai à blanc</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#what-happens-on-a-node"><span>Ce qui se passe sur un Node</span>
+      </vox-toc-item>
+      <vox-toc-item href="#read-the-results"><span>Lire les résultats</span>
+      </vox-toc-item>
+      <vox-toc-item href="#ask-for-an-upgrade-from-an-ai-agent"><span>Demander une mise à niveau depuis un agent IA</span>
+      </vox-toc-item>
+      <vox-toc-item href="#not-covered"><span>Non couvert</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="Faites-le tourner vous-même">
+      <p>OpenVox Console est distribué sous forme d&#39;images de conteneur, construites pour amd64 et arm64 à chaque push, et d&#39;un binaire unique. Les guides d&#39;installation vous mènent d&#39;un hôte vide à un déploiement fonctionnel - openvoxserver, openvoxdb, Postgres et la console - avec des conteneurs ou avec des paquets.</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">Guides d&#39;installation</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">Source sur GitHub</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">Images de conteneur</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="Capture d&#39;écran en taille réelle">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">Fermer</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">Aperçu</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">Source</a>
+        <a href="../guides/index.html#install">Guides d&#39;installation</a>
+      </vox-footer-column>
+      <vox-footer-column heading="Fonctionnalités">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">Classification</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">Orchestration</a>
+        <a href="../features/patching.html">Mise à jour corrective</a>
+        <a href="../features/security.html">Sécurité</a>
+        <a href="../features/access-control.html">Contrôle d&#39;accès</a>
+        <a href="../features/ai-agents.html">Agents d&#39;IA</a>
+        <a href="../features/scaling.html">Montée en charge</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="Langue">
+        <a href="../../guides/openvox-agent.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guides/openvox-agent.html" hreflang="zh" lang="zh">中文</a>
+        <a href="../../hi/guides/openvox-agent.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../es/guides/openvox-agent.html" hreflang="es" lang="es">Español</a>
+        <a href="../../de/guides/openvox-agent.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/guides/openvox-agent.html" hreflang="ja" lang="ja">日本語</a>
+        <a href="../../ar/guides/openvox-agent.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>Sous licence GPL-3.0</span>
+        <span>Les captures montrent la console en fonctionnement face à un parc de démonstration synthétique.</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

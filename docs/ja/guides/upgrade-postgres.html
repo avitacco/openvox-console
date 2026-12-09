@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">ガイド</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Node の証明書を管理する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Node を削除する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node エージェントを最新に保つ</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>OpenVox エージェントをアップグレードする</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Puppet Enterprise から Node を移行する</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="スケール">
       <vox-sidenav-item href="../guides/run-modes.html"><span>実行モード</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">運用</p>
     <h1 class="guide-title vox-ts-xxl">コンテナのデータベースを Postgres 18 にアップグレードする</h1>
+    
     <p class="guide-summary">コンテナデプロイの 2 つのデータベースを、ダンプとリストアによって Postgres 17 から 18 へ移行します。</p>
 
     
@@ -203,6 +207,9 @@ docker compose -f docker-compose.yml exec -T console-postgres \
 <p>17 に留まるには、変更が 1 つではなく 2 つ必要です: <code>OPENVOXDB_POSTGRES_VERSION=17-alpine</code> (およびコンソール側の同等の設定 <code>CONSOLE_POSTGRES_VERSION</code>) を設定すること、<strong>そして</strong>各ボリュームのマウント先を <code>/var/lib/postgresql/data</code> に戻すことです。バージョンだけを変更すると、上記のエラーが発生します。</p>
 
     </div>
+
+    
+    
 
     <vox-series-nav label="運用" previous-text="前へ" next-text="次へ" previous-href="../guides/rotate-signing-key.html" previous-label="トークン署名鍵をローテーションする"></vox-series-nav>
   </article>

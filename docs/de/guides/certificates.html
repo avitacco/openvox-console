@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">Anleitungen</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html" current="" aria-current="page"><span>Node-Zertifikate verwalten</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Einen Node entfernen</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node-Agenten aktuell halten</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Den OpenVox-Agent aktualisieren</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Nodes von Puppet Enterprise umziehen</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Skalierung">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Betriebsmodi</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Nodes</p>
     <h1 class="guide-title vox-ts-xxl">Node-Zertifikate verwalten</h1>
+    
     <p class="guide-summary">Node-Zertifikate aus der Konsole signieren, widerrufen und bereinigen, und was jede Aktion mit einem verbundenen Node macht.</p>
 
     
@@ -217,7 +221,7 @@
 <p>Eine Rolle, die auf bestimmten Node-Gruppen gewährt ist, kann nur auf Zertifikate von Nodes in diesen Gruppen wirken – siehe <a href="access.html">Benutzer, Rollen und Tokens</a>. Ein neuer Node, der auf Signierung wartet, hat noch nie Puppet ausgeführt, hat also keine Facts und fällt unter keine Gruppenregel. Damit ein Team ihn signieren kann, weisen Sie seinen Namen zuerst fest der Gruppe des Teams zu:</p>
 <ol>
 <li>Öffnen Sie <strong>Gruppen</strong> und die Gruppe des Teams. Die Gruppe muss direkt unter <strong>All Nodes</strong> stehen; eine feste Zuweisung in einer tieferen Gruppe zählt nur, wenn der Node auch jeder Gruppe darüber fest zugewiesen ist.</li>
-<li>Fügen Sie unter <strong>Fest zugewiesene Nodes</strong> den Namen des Nodes genau so hinzu, wie er sich registrieren wird, und speichern Sie. Das erfordert <code>classifier:write</code>.</li>
+<li>Fügen Sie unter <strong>Fest zugewiesene Node-Certnames (JSON-Array)</strong> den Namen des Nodes genau so hinzu, wie er sich registrieren wird, etwa <code>[&#34;web-01.example.com&#34;]</code>, und speichern Sie. Dafür ist <code>classifier:write</code> nötig.</li>
 <li>Die Inhaber von <code>nodes:certs:manage</code> im Team sehen die Anfrage nun auf der Seite <strong>Nodes</strong> und können sie signieren.</li>
 </ol>
 <p>Sobald der Node Puppet ausgeführt hat, ordnen seine Facts ihn wie gewohnt Gruppen zu, und die feste Zuweisung kann entfernt werden. Jeder, dessen Rolle auf <strong>All Nodes</strong> gewährt ist, signiert wie bisher jede Anfrage.</p>
@@ -269,6 +273,16 @@
 <p>Entfernen Sie dann die vier <code>CONSOLE_CA_CLIENT_*</code>-Einstellungen aus jeder Konsole, die noch damit konfiguriert ist. Eine Konsole, die noch die bereinigte Berechtigung hält, meldet einfach jedes Zertifikat als <code>unknown</code>; sonst funktioniert alles weiter.</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">Tasks, die diese Anleitung verwenden</h2>
+      <ul>
+        <li><a href="../tasks/pin-a-node.html">Einen Node per Name einer Gruppe hinzufügen</a> <vox-badge variant="neutral">Tag 1</vox-badge></li>
+        <li><a href="../tasks/approve-a-waiting-node.html">Einen wartenden Node freigeben</a> <vox-badge variant="neutral">Tag 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="Nodes" previous-text="Zurück" next-text="Weiter" previous-href="../guides/add.html" previous-label="Nodes hinzufügen" next-href="../guides/remove.html" next-label="Einen Node entfernen"></vox-series-nav>
   </article>

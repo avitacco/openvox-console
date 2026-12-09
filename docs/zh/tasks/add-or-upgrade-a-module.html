@@ -1,0 +1,288 @@
+<!DOCTYPE html><html lang="zh" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="在分支上修改 Puppetfile，在一个 Node 上试用该更改而不应用，然后将其合并到 production。"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>添加或升级模块 - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">跳到内容</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="语言">
+        <vox-dropdown label="中文">
+          <a data-lang="en" href="../../tasks/add-or-upgrade-a-module.html" hreflang="en" lang="en">English</a>
+          <a aria-current="page" data-lang="zh" href="../../zh/tasks/add-or-upgrade-a-module.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/tasks/add-or-upgrade-a-module.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/tasks/add-or-upgrade-a-module.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/tasks/add-or-upgrade-a-module.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/tasks/add-or-upgrade-a-module.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/tasks/add-or-upgrade-a-module.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/tasks/add-or-upgrade-a-module.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a href="../guides/index.html" slot="actions">指南</a>
+      <a aria-current="page" href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="功能" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">分类</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">编排</a>
+      <a href="../features/patching.html">补丁管理</a>
+      <a href="../features/security.html">安全</a>
+      <a href="../features/access-control.html">访问控制</a>
+      <a href="../features/ai-agents.html">AI 代理</a>
+      <a href="../features/scaling.html">扩展</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  
+  <vox-sidenav class="guide-nav" label="Tasks" toggle-label="本组中的 Tasks">
+    <vox-sidenav-item href="../tasks/index.html"><span>全部 Tasks</span></vox-sidenav-item>
+    <vox-sidenav-group heading="Code" open="">
+      <vox-sidenav-item href="../tasks/connect-control-repo.html"><span>连接你的 control 仓库并 deploy production</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/deploy-on-push.html"><span>push 时自动 deploy</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/add-a-second-repository.html"><span>添加第二个 control 仓库</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/add-or-upgrade-a-module.html" current="" aria-current="page"><span>添加或升级模块</span></vox-sidenav-item>
+      </vox-sidenav-group>
+  </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">Code</p>
+    <h1 class="guide-title vox-ts-xxl">添加或升级模块</h1>
+    <p class="task-day"><vox-badge variant="neutral">Day 1</vox-badge></p>
+    <p class="guide-summary">在分支上修改 Puppetfile，在一个 Node 上试用该更改而不应用，然后将其合并到 production。</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>添加模块或将其升级到新版本，会改变 Environment 中每个 Node 编译的代码。先在分支上进行，可以让你在任何 Node 应用之前，确切地看到该更改在真实 Node 上会做什么。control 仓库的每个分支都会 deploy 为同名的 Environment，No-op 运行可以让 Node 基于它进行编译。</p>
+<h2 id="before-you-start">开始之前</h2>
+<ul>
+<li>已设置代码 deploy。请参阅<a href="connect-control-repo.html">连接你的 control 仓库并 deploy production</a>。</li>
+<li><code>code:deploy</code> 和 <code>orchestrator:run</code>。</li>
+<li>一个使用或将要使用该模块的 Node，用于试用。它必须已连接到控制台。</li>
+<li>要针对其他 Environment 进行 No-op 运行，该 Node 不能位于设置了其 Environment 的 Node 组中。组的 Environment 优先于运行时的请求。</li>
+</ul>
+<h2 id="change-the-puppetfile-on-a-branch">在分支上修改 Puppetfile</h2>
+<p>在你的 control 仓库中：</p>
+<vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>git switch -c upgrade_stdlib production
+</code></vox-code-block>
+<p>添加模块，或更改其版本：</p>
+<vox-code-block language="ruby" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>mod &#39;puppetlabs/stdlib&#39;, &#39;9.7.0&#39;
+</code></vox-code-block>
+<vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>git commit -am &#34;Upgrade stdlib to 9.7.0&#34;
+git push -u origin upgrade_stdlib
+</code></vox-code-block>
+<p>分支名称只能使用小写字母、数字和 <code>_</code>：它会成为 Environment 的名称，而 Puppet 在那里不接受其他字符。</p>
+<h2 id="deploy-the-branch">Deploy 分支</h2>
+<p>如果已设置 push webhook，push 就会将其 deploy。否则，请通过 API deploy，API 可以 deploy 任意分支。<strong>Code</strong> 页面只能 deploy <code>production</code>：</p>
+<vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>curl -fsS -X POST https://console.example.com/api/v1/code-deploys \
+  -H &#34;Authorization: Bearer &lt;access token&gt;&#34; \
+  -H &#39;Content-Type: application/json&#39; \
+  -d &#39;{&#34;source&#34;:&#34;control&#34;,&#34;environment&#34;:&#34;upgrade_stdlib&#34;}&#39;
+</code></vox-code-block>
+<p>依次打开 <strong>Code</strong> 和 <strong>Deploy 历史</strong>，该 deploy 显示为成功。</p>
+<h2 id="try-it-on-one-node">在一个 Node 上试用</h2>
+<ol>
+<li>在 Node 页面上运行 Puppet。</li>
+<li>在对话框中勾选 <strong>No-op</strong>，并将 <strong>Environment</strong> 设为 <code>upgrade_stdlib</code>。</li>
+<li>确认。Job 打开。</li>
+<li>Node 的行完成后，打开<strong>输出</strong>：它列出新代码会做的每项更改，且该 Node 没有做任何更改。</li>
+</ol>
+<p>如果 Job 标记该 Node 在另一个 Environment 中运行，说明有 Node 组设置了它的 Environment。请换一个 Node，或参阅<a href="../guides/run-jobs.html#run-options">运行 Jobs</a> 中的警告。</p>
+<h2 id="merge-it">合并</h2>
+<p>当 No-op 只显示你预期的更改时：</p>
+<vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>git switch production
+git merge upgrade_stdlib
+git push
+git push origin --delete upgrade_stdlib
+</code></vox-code-block>
+<p>push 到 <code>production</code> 会通过 webhook 或 <strong>Code</strong> 页面上的 <strong>Deploy</strong> 将其 deploy，Nodes 会在下次运行时获取。删除分支会停止其新的 deploy，但其 Environment 会留在磁盘上，直到你删除它。</p>
+<h2 id="confirm-it-worked">确认成功</h2>
+<ul>
+<li><strong>Deploy 历史</strong>显示 <code>production</code> 的 deploy 成功，且其后<strong>活动</strong>中没有 <code>deploy.cache_flush_failed</code> 条目。</li>
+<li>在你试用的 Node 上不带选项运行 Puppet：其报告显示 No-op 预测的更改，没有其他更改。</li>
+</ul>
+<h2 id="if-it-goes-wrong">如果出了问题</h2>
+<ul>
+<li><strong>deploy 失败并指出某个模块。</strong>该版本在 Forge 上不存在，或模块名称拼写错误。Deploy 历史会显示 g10k 的消息。</li>
+<li><strong>No-op 编译失败。</strong>新版本需要 Puppetfile 中没有的其他模块或更新的模块。在分支上添加它，push，然后重试。</li>
+<li><strong>合并后 production 的 deploy 失败。</strong>任何 Node 上都没有发生变化：在 deploy 成功之前，之前的代码仍然生效。修复分支或撤销合并，然后再次 push。</li>
+</ul>
+
+    </div>
+
+    
+    <section class="guide-related" aria-labelledby="task-background">
+      <h2 id="task-background" class="vox-ts-xl">背景</h2>
+      <ul>
+        <li><a href="../guides/deploy-code.html">Deploy 代码</a></li>
+        <li><a href="../guides/run-jobs.html">运行 Jobs</a></li>
+        </ul>
+    </section>
+    
+
+    <vox-series-nav label="Code" previous-text="上一篇" next-text="下一篇" previous-href="../tasks/add-a-second-repository.html" previous-label="添加第二个 control 仓库"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="本页内容">
+      <vox-toc-item href="#before-you-start"><span>开始之前</span>
+      </vox-toc-item>
+      <vox-toc-item href="#change-the-puppetfile-on-a-branch"><span>在分支上修改 Puppetfile</span>
+      </vox-toc-item>
+      <vox-toc-item href="#deploy-the-branch"><span>Deploy 分支</span>
+      </vox-toc-item>
+      <vox-toc-item href="#try-it-on-one-node"><span>在一个 Node 上试用</span>
+      </vox-toc-item>
+      <vox-toc-item href="#merge-it"><span>合并</span>
+      </vox-toc-item>
+      <vox-toc-item href="#confirm-it-worked"><span>确认成功</span>
+      </vox-toc-item>
+      <vox-toc-item href="#if-it-goes-wrong"><span>如果出了问题</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="自己动手运行">
+      <p>OpenVox Console 以容器镜像形式发布，每次 push 都会构建 amd64 和 arm64 版本，同时也提供单个二进制文件。安装指南将带你从一台空主机走到一套可用的部署——openvoxserver、openvoxdb、Postgres 和控制台——可以用容器，也可以用软件包。</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">安装指南</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">GitHub 上的源码</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">容器镜像</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="全尺寸截图">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">关闭</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">概览</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">源码</a>
+        <a href="../guides/index.html#install">安装指南</a>
+      </vox-footer-column>
+      <vox-footer-column heading="功能">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">分类</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">编排</a>
+        <a href="../features/patching.html">补丁管理</a>
+        <a href="../features/security.html">安全</a>
+        <a href="../features/access-control.html">访问控制</a>
+        <a href="../features/ai-agents.html">AI 代理</a>
+        <a href="../features/scaling.html">扩展</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="语言">
+        <a href="../../tasks/add-or-upgrade-a-module.html" hreflang="en" lang="en">English</a>
+        <a href="../../hi/tasks/add-or-upgrade-a-module.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../es/tasks/add-or-upgrade-a-module.html" hreflang="es" lang="es">Español</a>
+        <a href="../../fr/tasks/add-or-upgrade-a-module.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/tasks/add-or-upgrade-a-module.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/tasks/add-or-upgrade-a-module.html" hreflang="ja" lang="ja">日本語</a>
+        <a href="../../ar/tasks/add-or-upgrade-a-module.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>依据 GPL-3.0 授权</span>
+        <span>截图取自控制台针对一个合成演示机群的运行画面。</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

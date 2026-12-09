@@ -1,0 +1,304 @@
+<!DOCTYPE html><html lang="fr" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="Remplacer l&#39;unique administrateur initial par un rôle pour chaque type de travail et un compte pour chaque personne, avant que quiconque ne commence à dépendre de la console."/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>Mettre en place des rôles pour vos équipes - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">Aller au contenu</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="Langue">
+        <vox-dropdown label="Français">
+          <a data-lang="en" href="../../tasks/set-up-roles.html" hreflang="en" lang="en">English</a>
+          <a data-lang="zh" href="../../zh/tasks/set-up-roles.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/tasks/set-up-roles.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/tasks/set-up-roles.html" hreflang="es" lang="es">Español</a>
+          <a aria-current="page" data-lang="fr" href="../../fr/tasks/set-up-roles.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/tasks/set-up-roles.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/tasks/set-up-roles.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/tasks/set-up-roles.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a href="../guides/index.html" slot="actions">Guides</a>
+      <a aria-current="page" href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="Fonctionnalités" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">Classification</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">Orchestration</a>
+      <a href="../features/patching.html">Mise à jour corrective</a>
+      <a href="../features/security.html">Sécurité</a>
+      <a href="../features/access-control.html">Contrôle d&#39;accès</a>
+      <a href="../features/ai-agents.html">Agents d&#39;IA</a>
+      <a href="../features/scaling.html">Montée en charge</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  
+  <vox-sidenav class="guide-nav" label="Tasks" toggle-label="Tasks de ce groupe">
+    <vox-sidenav-item href="../tasks/index.html"><span>Toutes les Tasks</span></vox-sidenav-item>
+    <vox-sidenav-group heading="Accès" open="">
+      <vox-sidenav-item href="../tasks/set-up-roles.html" current="" aria-current="page"><span>Mettre en place des rôles pour vos équipes</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/sign-in-with-sso.html"><span>Se connecter avec votre fournisseur d&#39;identité</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/limit-a-team-to-its-nodes.html"><span>Donner à une équipe un accès limité à ses groupes de Nodes</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/issue-a-service-token.html"><span>Émettre un jeton de service pour l&#39;automatisation</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/rotate-signing-key.html"><span>Renouveler la clé de signature des jetons</span></vox-sidenav-item>
+      </vox-sidenav-group>
+  </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">Accès</p>
+    <h1 class="guide-title vox-ts-xxl">Mettre en place des rôles pour vos équipes</h1>
+    <p class="task-day"><vox-badge variant="neutral">Jour 0</vox-badge></p>
+    <p class="guide-summary">Remplacer l&#39;unique administrateur initial par un rôle pour chaque type de travail et un compte pour chaque personne, avant que quiconque ne commence à dépendre de la console.</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>Une nouvelle console a un rôle, <strong>admin</strong>, qui détient toutes les permissions, et un compte, l&#39;administrateur initial, qui détient ce rôle. Si tout le monde se connecte avec ce compte, personne ne peut recevoir moins que tout, et la page <strong>Activité</strong> ne peut pas dire qui a fait quoi. Cette Task donne à chaque type de travail son propre rôle et à chaque personne son propre compte.</p>
+<h2 id="before-you-start">Avant de commencer</h2>
+<ul>
+<li>Connectez-vous en tant qu&#39;administrateur initial, ou toute autre personne ayant <code>rbac:admin</code>.</li>
+<li>Décidez de ce que fait chaque type de personne. Si vous n&#39;avez pas votre propre plan, cette répartition convient à la plupart des équipes et sert dans les étapes ci-dessous :</li>
+</ul>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>Rôle</th>
+<th>Permissions</th>
+<th>Pour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Observateur</td>
+<td><code>nodes:read</code>, <code>classifier:read</code>, <code>code:read</code>, <code>orchestrator:read</code>, <code>activity:read</code>, <code>status:read</code>, <code>vulnerabilities:read</code></td>
+<td>les personnes qui consultent mais ne changent rien</td>
+</tr>
+<tr>
+<td>Opérateur</td>
+<td>Celles de l&#39;Observateur, plus <code>orchestrator:run</code></td>
+<td>les personnes qui exécutent Puppet, des Tasks et des correctifs</td>
+</tr>
+<tr>
+<td>Ingénieur</td>
+<td>Celles de l&#39;Opérateur, plus <code>classifier:write</code> et <code>code:deploy</code></td>
+<td>les personnes qui changent ce que reçoivent les Nodes et livrent du code</td>
+</tr>
+<tr>
+<td>admin</td>
+<td>toutes les permissions (existe déjà)</td>
+<td>les quelques personnes qui gèrent la console elle-même</td>
+</tr>
+</tbody>
+</table></div>
+<vox-callout variant="warning" heading="Avertissement"><p><code>nodes:certs:manage</code> permet à son détenteur de signer, révoquer et nettoyer le certificat de n&#39;importe quel Node, ce qui revient à administrer l&#39;AC. Ne l&#39;accordez qu&#39;aux personnes à qui l&#39;on confierait l&#39;AC elle-même.</p>
+</vox-callout>
+<h2 id="create-the-roles">Créer les rôles</h2>
+<ol>
+<li>Ouvrez <strong>Administration</strong>, puis <strong>Rôles</strong>.</li>
+<li>Sous <strong>Nouveau rôle</strong>, saisissez le nom, cochez ses permissions, et choisissez <strong>Créer un rôle</strong>.</li>
+<li>Répétez pour chaque rôle de votre plan.</li>
+</ol>
+<p>Un nouveau rôle couvre tous les Nodes. Laissez-le ainsi pour l&#39;instant : limiter une équipe à ses propres serveurs nécessite d&#39;abord des groupes de Nodes, et est traité dans <a href="../guides/access.html#limit-a-role-to-some-of-your-nodes">Limiter un rôle à certains de vos Nodes</a>.</p>
+<h2 id="give-each-person-an-account">Donner un compte à chaque personne</h2>
+<ol>
+<li>Ouvrez <strong>Administration</strong>, puis <strong>Utilisateurs</strong>.</li>
+<li>Sous <strong>Nouvel utilisateur</strong>, renseignez le nom d&#39;utilisateur et un mot de passe, et choisissez <strong>Créer un utilisateur</strong>.</li>
+<li>Dans la colonne <strong>Rôles</strong> du nouvel utilisateur, cochez son rôle. La modification est enregistrée dès que vous cochez.</li>
+</ol>
+<p>Donnez <strong>admin</strong> à au moins deux personnes, pour que la console ne soit jamais à un compte verrouillé de n&#39;avoir plus aucun administrateur.</p>
+<p>Si les personnes se connecteront via votre fournisseur d&#39;identité plutôt qu&#39;avec un mot de passe, faites ensuite <a href="sign-in-with-sso.html">Se connecter avec votre fournisseur d&#39;identité</a>. Son association de rôles donne aux personnes leurs rôles à la connexion, vous ne créez donc pas leurs comptes ici.</p>
+<h2 id="retire-the-bootstrap-admin">Retirer l&#39;administrateur initial</h2>
+<p>La console refuse de supprimer un utilisateur, de décocher un rôle ou de modifier un rôle si plus personne n&#39;avait alors <code>rbac:admin</code> : elle ne vous laissera donc pas supprimer l&#39;administrateur initial avant qu&#39;un autre administrateur existe. Connectez-vous quand même d&#39;abord en tant que cet autre administrateur : cela prouve que le compte fonctionne avant que vous en dépendiez.</p>
+<ol>
+<li>Déconnectez-vous, et connectez-vous en tant que l&#39;un des nouveaux administrateurs. Ouvrez <strong>Administration</strong>, puis <strong>Rôles</strong>, pour prouver que le compte le peut.</li>
+<li>Ouvrez <strong>Administration</strong>, puis <strong>Utilisateurs</strong>, et choisissez <strong>Supprimer</strong> sur l&#39;administrateur initial.</li>
+<li>Retirez <code>CONSOLE_BOOTSTRAP_ADMIN_USERNAME</code> et <code>CONSOLE_BOOTSTRAP_ADMIN_PASSWORD</code> (ou sa forme <code>_FILE</code>) de la configuration de la console. Ils ne sont lus que tant qu&#39;il n&#39;y a aucun utilisateur, mais il n&#39;y a aucune raison de garder le mot de passe.</li>
+</ol>
+<h2 id="confirm-it-worked">Vérifier que cela a fonctionné</h2>
+<ul>
+<li>La page <strong>Rôles</strong> liste vos rôles, et les permissions de chacun sont celles que vous aviez prévues.</li>
+<li>Connecté en tant qu&#39;Observateur, la console affiche les Nodes et les groupes mais aucun moyen de lancer un job ou de modifier un groupe.</li>
+<li>Faites un petit changement en tant qu&#39;Ingénieur, comme renommer un groupe de test, et ouvrez <strong>Activité</strong> : l&#39;entrée nomme cette personne, pas l&#39;administrateur initial.</li>
+</ul>
+<h2 id="if-it-goes-wrong">En cas de problème</h2>
+<ul>
+<li><strong>Une personne ne voit pas quelque chose qu&#39;elle devrait voir.</strong> Les permissions d&#39;une personne sont la réunion de tous ses rôles. Vérifiez sa colonne <strong>Rôles</strong>, et notez qu&#39;un changement de rôle atteint une personne déjà connectée en 15 minutes, ou immédiatement si elle se déconnecte et se reconnecte.</li>
+<li><strong>Une permission ajoutée par une mise à niveau manque.</strong> Les nouvelles permissions ne sont jamais ajoutées aux rôles existants. Cochez-les sur la page <strong>Rôles</strong> pour les rôles qui doivent les avoir.</li>
+</ul>
+
+    </div>
+
+    
+    <section class="guide-related" aria-labelledby="task-background">
+      <h2 id="task-background" class="vox-ts-xl">Contexte</h2>
+      <ul>
+        <li><a href="../guides/access.html">Utilisateurs, rôles et jetons</a></li>
+        </ul>
+    </section>
+    
+
+    <vox-series-nav label="Accès" previous-text="Précédent" next-text="Suivant" next-href="../tasks/sign-in-with-sso.html" next-label="Se connecter avec votre fournisseur d&#39;identité"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="Sur cette page">
+      <vox-toc-item href="#before-you-start"><span>Avant de commencer</span>
+      </vox-toc-item>
+      <vox-toc-item href="#create-the-roles"><span>Créer les rôles</span>
+      </vox-toc-item>
+      <vox-toc-item href="#give-each-person-an-account"><span>Donner un compte à chaque personne</span>
+      </vox-toc-item>
+      <vox-toc-item href="#retire-the-bootstrap-admin"><span>Retirer l&#39;administrateur initial</span>
+      </vox-toc-item>
+      <vox-toc-item href="#confirm-it-worked"><span>Vérifier que cela a fonctionné</span>
+      </vox-toc-item>
+      <vox-toc-item href="#if-it-goes-wrong"><span>En cas de problème</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="Faites-le tourner vous-même">
+      <p>OpenVox Console est distribué sous forme d&#39;images de conteneur, construites pour amd64 et arm64 à chaque push, et d&#39;un binaire unique. Les guides d&#39;installation vous mènent d&#39;un hôte vide à un déploiement fonctionnel - openvoxserver, openvoxdb, Postgres et la console - avec des conteneurs ou avec des paquets.</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">Guides d&#39;installation</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">Source sur GitHub</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">Images de conteneur</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="Capture d&#39;écran en taille réelle">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">Fermer</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">Aperçu</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">Source</a>
+        <a href="../guides/index.html#install">Guides d&#39;installation</a>
+      </vox-footer-column>
+      <vox-footer-column heading="Fonctionnalités">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">Classification</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">Orchestration</a>
+        <a href="../features/patching.html">Mise à jour corrective</a>
+        <a href="../features/security.html">Sécurité</a>
+        <a href="../features/access-control.html">Contrôle d&#39;accès</a>
+        <a href="../features/ai-agents.html">Agents d&#39;IA</a>
+        <a href="../features/scaling.html">Montée en charge</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="Langue">
+        <a href="../../tasks/set-up-roles.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/tasks/set-up-roles.html" hreflang="zh" lang="zh">中文</a>
+        <a href="../../hi/tasks/set-up-roles.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../es/tasks/set-up-roles.html" hreflang="es" lang="es">Español</a>
+        <a href="../../de/tasks/set-up-roles.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/tasks/set-up-roles.html" hreflang="ja" lang="ja">日本語</a>
+        <a href="../../ar/tasks/set-up-roles.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>Sous licence GPL-3.0</span>
+        <span>Les captures montrent la console en fonctionnement face à un parc de démonstration synthétique.</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

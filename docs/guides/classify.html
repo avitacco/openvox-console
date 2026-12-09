@@ -118,6 +118,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">Guides</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -150,6 +151,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Manage node certificates</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Remove a node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Keep node agents current</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Upgrade the OpenVox agent</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Move nodes off Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Scale">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Run modes</span></vox-sidenav-item>
@@ -178,6 +181,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Use</p>
     <h1 class="guide-title vox-ts-xxl">Classify nodes</h1>
+    
     <p class="guide-summary">Decide which classes, parameters and environment each node gets, with a tree of node groups matched by facts or pinned by name.</p>
 
     
@@ -257,10 +261,13 @@ group&#39;s page lists such pins so that one with no effect is not silent.</p>
 <li>Name it, choose its <strong>parent group</strong>, and choose its <strong>environment</strong>
 if it should set one. The environment is a dropdown. <strong>Not set</strong>
 (which says what the group then inherits from its parent) leaves the
-choice to the parent. The environments openvoxserver reports are
-listed below it. <strong>Other...</strong> opens a text field for a name that is
-not listed yet, such as a branch you have just pushed, or when the
-list could not be loaded.</li>
+choice to the parent. <strong>Chosen by the agent</strong> lets each node run the
+environment it asks for; see
+<a href="#let-a-node-choose-its-environment">Let a node choose its environment</a>.
+The environments openvoxserver reports are listed below it.
+<strong>Other...</strong> opens a text field for a name that is not listed yet,
+such as a branch you have just pushed, or when the list could not be
+loaded.</li>
 <li>Add <strong>classes</strong>, each with any parameters it needs, and any
 <strong>top-scope parameters</strong>. See <a href="#choose-classes">Choose classes</a>
 below.</li>
@@ -270,7 +277,7 @@ conditions</strong> or <strong>any one</strong> of them. The editor refuses to s
 condition with no fact path, or a regular expression that does not
 compile, and shows which row is wrong.</li>
 <li>Pin any nodes by certname that should belong whatever their facts.</li>
-<li>Give it a <strong>priority</strong>, then save.</li>
+<li>Give it a <strong>priority</strong>, a number no other group has, then save.</li>
 </ol>
 <figure class="shot">
   <a class="shot-link" href="../assets/screenshots/group-editor-light.png">
@@ -306,7 +313,8 @@ entered as JSON, so text needs double quotes: <code>&#34;value&#34;</code>,
 Remove a parameter to go back to that.</li>
 </ol>
 <p>The classes come from the group&#39;s <strong>environment</strong>: its own, or else the
-nearest parent&#39;s that sets one, or else <code>production</code>. The page says
+nearest parent&#39;s that sets one, or else <code>production</code>. A group whose
+environment is <strong>Chosen by the agent</strong> takes its parent&#39;s here too. The page says
 which, and when the list was read. A node that also matches another
 group that sets a different environment compiles against that one, which
 the group cannot know.</p>
@@ -380,6 +388,33 @@ give the child the higher priority or remove the value from one of the
 two groups.</p>
 <p>Values set on All Nodes never raise it: every group is expected to
 override those.</p>
+<h2 id="let-a-node-choose-its-environment">Let a node choose its environment</h2>
+<p>Once a group a node is in sets an environment, openvoxserver uses that
+one for the node, whatever the node asks for. Even
+<code>puppet agent -t --environment=my_branch</code>, or a console run&#39;s
+<strong>Environment</strong> option, is ignored. That is usually what you want, but
+it stops you trying a branch on a real node.</p>
+<p>Set a group&#39;s environment to <strong>Chosen by the agent</strong> to hand the choice
+back. It takes part in the rules in
+<a href="#when-groups-overlap">When groups overlap</a> like any environment: it
+beats the groups above it, a group below it that names an environment
+beats it, and priority decides against unrelated groups. When it wins
+for a node, the console gives openvoxserver no environment for that
+node, so the node runs in the environment it asks for: the one given
+with <code>--environment</code>, a console run&#39;s <strong>Environment</strong> option, or else
+the one in its <code>puppet.conf</code>, which is <code>production</code> unless changed.</p>
+<p>The usual way to use it is a group directly under <strong>All Nodes</strong>, set to
+<strong>Chosen by the agent</strong>, with nodes pinned to it by name while you test
+on them:</p>
+<vox-code-block language="plaintext" copy-label="Copy code" copied-label="Copied" copied-message="Copied to clipboard"><code>All Nodes                    environment: production
+└─ Branch testing            environment: Chosen by the agent, pinned: dev-01
+</code></vox-code-block>
+<p>In the API, and in the groups list, the value is <code>agent-specified</code>, the
+same name Puppet Enterprise uses.</p>
+<vox-callout variant="warning" heading="Warning"><p>A node in such a group runs any deployed environment that someone with
+root on it asks for. Pin the nodes you are testing on rather than
+matching by a rule, and unpin them when you are done.</p>
+</vox-callout>
 <h2 id="set-configuration-data">Set configuration data</h2>
 <p><strong>Configuration data</strong> is data your code reads with <code>lookup()</code>: a value
 for <code>ntp::servers</code>, <code>profile::dns::resolvers</code> or any other Hiera key.
@@ -450,6 +485,20 @@ version ignores parents and would classify by priority alone. See
 
     </div>
 
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">Tasks that use this guide</h2>
+      <ul>
+        <li><a href="../tasks/limit-a-team-to-its-nodes.html">Give a team access limited to its node groups</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/add-a-second-repository.html">Add a second control repository</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/lay-out-node-group-tree.html">Lay out your node group tree</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        <li><a href="../tasks/classify-a-new-kind-of-server.html">Classify a new kind of server</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/pin-a-node.html">Add one node to a group by name</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/test-a-branch-on-one-node.html">Test a branch on one node</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        </ul>
+    </section>
+
     <vox-series-nav label="Use" previous-text="Previous" next-text="Next" next-href="../guides/deploy-code.html" next-label="Deploy code"></vox-series-nav>
   </article>
 
@@ -468,6 +517,8 @@ version ignores parents and would classify by priority alone. See
       </vox-toc-item>
       <vox-toc-item href="#when-groups-overlap"><span>When groups overlap</span>
         <vox-toc-item slot="children" href="#when-a-child-overrides-a-higher-priority"><span>When a child overrides a higher priority</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#let-a-node-choose-its-environment"><span>Let a node choose its environment</span>
       </vox-toc-item>
       <vox-toc-item href="#set-configuration-data"><span>Set configuration data</span>
         <vox-toc-item slot="children" href="#which-value-a-node-gets"><span>Which value a node gets</span></vox-toc-item>

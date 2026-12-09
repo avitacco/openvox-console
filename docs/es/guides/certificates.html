@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">Guías</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html" current="" aria-current="page"><span>Gestionar los certificados de los Nodes</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Quitar un Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Mantener al día los agentes de Node</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Actualizar el agente de OpenVox</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Dejar Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Escalar">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Modos de ejecución</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Nodes</p>
     <h1 class="guide-title vox-ts-xxl">Gestionar los certificados de los Nodes</h1>
+    
     <p class="guide-summary">Firme, revoque y limpie certificados de Nodes desde la consola, y vea qué le hace cada acción a un Node conectado.</p>
 
     
@@ -217,7 +221,7 @@
 <p>Un rol concedido sobre grupos de Nodes concretos solo puede actuar sobre certificados de Nodes de esos grupos; consulte <a href="access.html">Usuarios, roles y tokens</a>. Un Node nuevo pendiente de firma nunca ha ejecutado Puppet, así que no tiene Facts y no entra en la regla de ningún grupo. Para que un equipo pueda firmarlo, fije antes su nombre en el grupo del equipo:</p>
 <ol>
 <li>Abra <strong>Grupos</strong> y el grupo del equipo. El grupo debe estar directamente bajo <strong>All Nodes</strong>; una fijación en un grupo más profundo solo cuenta si el Node también está fijado en cada grupo por encima de él.</li>
-<li>En <strong>Nodes fijados</strong>, añada el nombre del Node exactamente como se incorporará, y guarde. Esto requiere <code>classifier:write</code>.</li>
+<li>En <strong>Certnames de Nodes fijados (array JSON)</strong>, añada el nombre del Node exactamente como se inscribirá, como <code>[&#34;web-01.example.com&#34;]</code>, y guarde. Esto necesita <code>classifier:write</code>.</li>
 <li>Los miembros del equipo con <code>nodes:certs:manage</code> ven ahora la solicitud en la página <strong>Nodes</strong> y pueden firmarla.</li>
 </ol>
 <p>Una vez que el Node ha ejecutado Puppet, sus Facts lo sitúan en grupos como de costumbre y la fijación puede quitarse. Cualquiera cuyo rol esté concedido sobre <strong>All Nodes</strong> puede firmar cualquier solicitud, como antes.</p>
@@ -269,6 +273,16 @@
 <p>Después quite los cuatro ajustes <code>CONSOLE_CA_CLIENT_*</code> de cada consola que aún la tenga configurada. Una consola que conserve la credencial limpiada simplemente muestra todos los certificados como <code>unknown</code>; nada más deja de funcionar.</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">Tasks que usan esta guía</h2>
+      <ul>
+        <li><a href="../tasks/pin-a-node.html">Añadir un Node a un grupo por su nombre</a> <vox-badge variant="neutral">Día 1</vox-badge></li>
+        <li><a href="../tasks/approve-a-waiting-node.html">Aprobar un Node en espera</a> <vox-badge variant="neutral">Día 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="Nodes" previous-text="Anterior" next-text="Siguiente" previous-href="../guides/add.html" previous-label="Añadir Nodes" next-href="../guides/remove.html" next-label="Quitar un Node"></vox-series-nav>
   </article>

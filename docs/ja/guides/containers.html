@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">ガイド</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Node の証明書を管理する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Node を削除する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node エージェントを最新に保つ</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>OpenVox エージェントをアップグレードする</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Puppet Enterprise から Node を移行する</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="スケール">
       <vox-sidenav-item href="../guides/run-modes.html"><span>実行モード</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">インストール</p>
     <h1 class="guide-title vox-ts-xxl">コンテナでインストールする</h1>
+    
     <p class="guide-summary">openvoxserver、openvoxdb、2 つのデータベース、コンソールを Docker Compose で動かし、空のホストから Node を迎える準備ができたコンソールまでを構築します。</p>
 
     
@@ -196,10 +200,11 @@ CONSOLE_BOOTSTRAP_ADMIN_USERNAME=admin
 # the console&#34; below.
 CONSOLE_HTTP_PORT=127.0.0.1:8080
 </code></vox-code-block>
-<p>実行するコンソールイメージを選びます。<code>CONSOLE_IMAGE_TAG</code> の既定値は <code>main</code> で、最新のコミットに追従します。固定しておきたいデプロイでは、代わりに特定のコミットの不変タグを指定してください:</p>
-<vox-code-block language="sh" copy-label="コードをコピー" copied-label="コピーしました" copied-message="クリップボードにコピーしました"><code>CONSOLE_IMAGE_TAG=sha-a1b2c3d
+<p>実行するリリースを選び、プロジェクトが公開する 2 つのイメージ、つまりコンソールとその openvoxserver の両方に設定します。プロジェクトの<a href="https://github.com/avitacco/openvox-console/releases">リリースページ</a>にある最新リリースを使ってください。</p>
+<vox-code-block language="sh" copy-label="コードをコピー" copied-label="コピーしました" copied-message="クリップボードにコピーしました"><code>CONSOLE_IMAGE_TAG=0.5.0
+OPENVOXSERVER_IMAGE_TAG=0.5.0
 </code></vox-code-block>
-<vox-callout variant="info" heading="メモ"><p><code>v1.2.3</code> のようなバージョンタグと <code>latest</code> は、リリースが作成されて初めて公開されます。それまでは、<code>latest</code> を指定すると <code>manifest unknown</code> で失敗します。</p>
+<vox-callout variant="warning" heading="警告"><p>イメージタグにはリリースの先頭の <code>v</code> が付きません。リリース <code>v0.5.0</code> のイメージタグは <code>0.5.0</code> で、<code>v0.5.0</code> を指定すると <code>not found</code> で失敗します。イメージはリリースが作られたときにしか公開されないため、どちらの設定も未設定のままにしないでください。どちらも既定値は <code>main</code> で、これは最新に保たれていません。</p>
 </vox-callout>
 <h2 id="write-the-secrets">シークレットを書き込む</h2>
 <p>シークレットは環境変数ではなく <code>secrets/</code> 内のファイル (1 ファイルにつき 1 つの値) として置くため、<code>docker inspect</code> に表示されることはありません:</p>
@@ -274,7 +279,7 @@ docker compose -f docker-compose.yml cp \
 docker run --rm --entrypoint &#34;&#34; \
   -v openvox-console_openvoxserver-ssl:/etc/puppetlabs/puppet/ssl \
   -v openvox-console_openvoxserver-ca:/etc/puppetlabs/puppetserver/ca \
-  ghcr.io/avitacco/openvox-console-server:main \
+  ghcr.io/avitacco/openvox-console-server:0.5.0 \
   puppetserver ca generate --ca-client --force --certname console-ca-client
 
 docker compose -f docker-compose.yml start openvoxserver
@@ -410,7 +415,7 @@ environment: production
 <p>ここで見逃してはならないのがエラーです。<code>permission denied</code> は openvoxserver の実行ユーザーがトークンを読めないことを意味し、401 はトークンが誤っているか <code>enc:read</code> を持っていないことを意味します。</p>
 <vox-callout variant="tip" heading="ヒント"><p>Node の次の Puppet run が <code>Could not find class &lt;name&gt;</code> で失敗する場合、分類は機能しています: コンソールが openvoxserver に、Puppet コードでまだ定義されていないクラスを含めるよう指示したということです。</p>
 </vox-callout>
-<p>openvoxserver は Environments をキャッシュするため、Puppet コードを追加した後はキャッシュを破棄してください。そうしないと同じエラーが続きます:</p>
+<p>openvoxserver は Environments をキャッシュします。コンソールから deploy したコードは、このキャッシュを自動的にフラッシュします。手作業やスクリプトなど、それ以外の方法でサーバーに置いたコードは手動でフラッシュする必要があり、そうしないと同じエラーが続きます。</p>
 <vox-code-block language="sh" copy-label="コードをコピー" copied-label="コピーしました" copied-message="クリップボードにコピーしました"><code>docker compose -f docker-compose.yml exec openvoxserver sh -c \
   &#39;curl -ksS -X DELETE \
      --cert /etc/puppetlabs/puppet/ssl/certs/openvoxserver.pem \
@@ -418,7 +423,7 @@ environment: production
      https://127.0.0.1:8140/puppet-admin-api/v1/environment-cache&#39;
 </code></vox-code-block>
 <h2 id="upgrade-later">後でアップグレードする</h2>
-<p>新しいコンソールに移行するには、<code>CONSOLE_IMAGE_TAG</code> を変更し (<code>main</code> に追従している場合は再度 pull し)、スタックをもう一度起動します。Compose は変更されたものだけを再作成します:</p>
+<p>新しいリリースに移るには、<code>.env</code> の <code>CONSOLE_IMAGE_TAG</code> と <code>OPENVOXSERVER_IMAGE_TAG</code> の両方を <code>v</code> なしでそのリリースに設定し、スタックを起動し直します。Compose は変更されたものだけを作り直します。</p>
 <vox-code-block language="sh" copy-label="コードをコピー" copied-label="コピーしました" copied-message="クリップボードにコピーしました"><code>docker compose -f docker-compose.yml pull
 docker compose -f docker-compose.yml up -d
 </code></vox-code-block>
@@ -461,6 +466,16 @@ docker compose -f docker-compose.yml up -d
 <p>コンソールは Node を迎える準備ができました。<a href="add.html">Node を追加する</a>に進み、最初の Node を登録してください。</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">このガイドを使う Task</h2>
+      <ul>
+        <li><a href="../tasks/check-new-installation.html">新しいインストールを端から端まで確認する</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        <li><a href="../tasks/back-up-the-console.html">コンソールをバックアップする</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="インストール" previous-text="前へ" next-text="次へ" previous-href="../guides/plan.html" previous-label="デプロイを計画する" next-href="../guides/packages.html" next-label="パッケージとバイナリからインストールする"></vox-series-nav>
   </article>

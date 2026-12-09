@@ -142,6 +142,8 @@ type fakeNode struct {
 	upgradeError string
 	adopts       bool
 	silent       bool // never answers agent_upgrade
+	// puppetAgent, when set, is reported with the build.
+	puppetAgent map[string]any
 }
 
 type fakeTransport struct {
@@ -181,10 +183,14 @@ func (f *fakeTransport) Dispatch(_ context.Context, certname string, payload []b
 	switch req.Action {
 	case actionAgentStatus:
 		f.asked[certname]++
-		out, _ := json.Marshal(map[string]any{"result": map[string]any{"agent": map[string]any{
+		agent := map[string]any{
 			"digest": n.digest, "buildTime": n.built, "version": "v1", "os": n.os, "arch": "amd64",
 			"installMethod": n.method, "acceptsUpgrades": !n.declines,
-		}}})
+		}
+		if n.puppetAgent != nil {
+			agent["puppetAgent"] = n.puppetAgent
+		}
+		out, _ := json.Marshal(map[string]any{"result": map[string]any{"agent": agent}})
 		return out, nil
 	case actionAgentUpgrade:
 		var p upgradeParams
@@ -847,5 +853,31 @@ func TestStart_AsksNodesThatWereAlreadyConnected(t *testing.T) {
 	rec, _ := h.store.Get(context.Background(), "n1")
 	if rec == nil || rec.Digest != "changed-while-console-was-down" {
 		t.Errorf("record = %+v, want the build the node runs now", rec)
+	}
+}
+
+// Every recorded status reaches OnStatus, with the Puppet agent package
+// when the client reports one and nil for a client that cannot report.
+func TestConnect_TellsOnStatus(t *testing.T) {
+	reporting := oldNode()
+	reporting.puppetAgent = map[string]any{"name": "puppet-agent", "version": "7.34.0", "collection": 7}
+	silent := oldNode()
+	old := oldNode()
+	old.old = true
+	h := newHarness(false, map[string]*fakeNode{"n1": reporting, "n2": silent, "n3": old})
+	got := map[string]*Status{}
+	h.onStatus = func(_ context.Context, certname string, status *Status) { got[certname] = status }
+
+	for _, n := range []string{"n1", "n2", "n3"} {
+		h.connect(n)
+	}
+	if s := got["n1"]; s == nil || s.PuppetAgent == nil || *s.PuppetAgent != (PuppetAgent{Name: "puppet-agent", Version: "7.34.0", Collection: 7}) {
+		t.Errorf("n1: %+v", s)
+	}
+	if s, ok := got["n2"]; !ok || s == nil || s.PuppetAgent != nil {
+		t.Errorf("n2 (reports no Puppet agent): %+v, told %v", s, ok)
+	}
+	if s, ok := got["n3"]; !ok || s != nil {
+		t.Errorf("n3 (predates build reporting): %+v, told %v", s, ok)
 	}
 }

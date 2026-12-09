@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">Anleitungen</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Node-Zertifikate verwalten</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Einen Node entfernen</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node-Agenten aktuell halten</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Den OpenVox-Agent aktualisieren</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Nodes von Puppet Enterprise umziehen</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Skalierung">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Betriebsmodi</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Installation</p>
     <h1 class="guide-title vox-ts-xxl">Installation mit Containern</h1>
+    
     <p class="guide-summary">Betreiben Sie openvoxserver, openvoxdb, beide Datenbanken und die Konsole mit Docker Compose – vom leeren Host bis zu einer Konsole, die bereit für Nodes ist.</p>
 
     
@@ -196,10 +200,11 @@ CONSOLE_BOOTSTRAP_ADMIN_USERNAME=admin
 # the console&#34; below.
 CONSOLE_HTTP_PORT=127.0.0.1:8080
 </code></vox-code-block>
-<p>Wählen Sie, welches Konsolen-Image Sie betreiben. <code>CONSOLE_IMAGE_TAG</code> ist standardmäßig <code>main</code>, das dem neuesten Commit folgt. Für eine Installation, die stillhalten soll, legen Sie stattdessen das unveränderliche Tag eines einzelnen Commits fest:</p>
-<vox-code-block language="sh" copy-label="Code kopieren" copied-label="Kopiert" copied-message="In die Zwischenablage kopiert"><code>CONSOLE_IMAGE_TAG=sha-a1b2c3d
+<p>Wählen Sie das Release, das Sie betreiben wollen, und setzen Sie es für beide Images, die das Projekt veröffentlicht: die Console und ihren openvoxserver. Verwenden Sie das neueste Release auf der <a href="https://github.com/avitacco/openvox-console/releases">Release-Seite</a> des Projekts:</p>
+<vox-code-block language="sh" copy-label="Code kopieren" copied-label="Kopiert" copied-message="In die Zwischenablage kopiert"><code>CONSOLE_IMAGE_TAG=0.5.0
+OPENVOXSERVER_IMAGE_TAG=0.5.0
 </code></vox-code-block>
-<vox-callout variant="info" heading="Hinweis"><p>Versions-Tags wie <code>v1.2.3</code> sowie <code>latest</code> werden erst veröffentlicht, wenn ein Release erstellt wird. Bis dahin schlägt eine Anfrage nach <code>latest</code> mit <code>manifest unknown</code> fehl.</p>
+<vox-callout variant="warning" heading="Warnung"><p>Image-Tags lassen das führende <code>v</code> des Releases weg: Release <code>v0.5.0</code> ist das Image-Tag <code>0.5.0</code>, und eine Anfrage nach <code>v0.5.0</code> scheitert mit <code>not found</code>. Images werden nur veröffentlicht, wenn ein Release erstellt wird, lassen Sie also keine der beiden Einstellungen leer: Beide stehen standardmäßig auf <code>main</code>, das nicht aktuell gehalten wird.</p>
 </vox-callout>
 <h2 id="write-the-secrets">Die Secrets schreiben</h2>
 <p>Secrets sind Dateien in <code>secrets/</code>, ein Wert pro Datei, statt Umgebungsvariablen, sodass sie nie in <code>docker inspect</code> erscheinen:</p>
@@ -274,7 +279,7 @@ docker compose -f docker-compose.yml cp \
 docker run --rm --entrypoint &#34;&#34; \
   -v openvox-console_openvoxserver-ssl:/etc/puppetlabs/puppet/ssl \
   -v openvox-console_openvoxserver-ca:/etc/puppetlabs/puppetserver/ca \
-  ghcr.io/avitacco/openvox-console-server:main \
+  ghcr.io/avitacco/openvox-console-server:0.5.0 \
   puppetserver ca generate --ca-client --force --certname console-ca-client
 
 docker compose -f docker-compose.yml start openvoxserver
@@ -410,7 +415,7 @@ environment: production
 <p>Ein Fehler an dieser Stelle ist genau das, was Sie abfangen wollen. <code>permission denied</code> bedeutet, dass das Token für den Benutzer, unter dem openvoxserver läuft, nicht lesbar ist, und ein 401 bedeutet, dass das Token falsch ist oder ihm <code>enc:read</code> fehlt.</p>
 <vox-callout variant="tip" heading="Tipp"><p>Wenn der nächste Puppet-Lauf eines Nodes mit <code>Could not find class &lt;name&gt;</code> fehlschlägt, funktioniert die Klassifizierung: Die Konsole hat openvoxserver angewiesen, eine Klasse einzubinden, die Ihr Puppet-Code noch nicht definiert.</p>
 </vox-callout>
-<p>openvoxserver speichert Environments zwischen. Leeren Sie daher nach dem Hinzufügen von Puppet-Code seinen Cache, sonst bleibt derselbe Fehler bestehen:</p>
+<p>openvoxserver speichert Environments im Cache. Aus der Console deployter Code leert diesen Cache automatisch. Code, der auf anderem Weg auf den Server gelangt, etwa von Hand oder per Skript, braucht ein manuelles Leeren, sonst bleibt derselbe Fehler bestehen:</p>
 <vox-code-block language="sh" copy-label="Code kopieren" copied-label="Kopiert" copied-message="In die Zwischenablage kopiert"><code>docker compose -f docker-compose.yml exec openvoxserver sh -c \
   &#39;curl -ksS -X DELETE \
      --cert /etc/puppetlabs/puppet/ssl/certs/openvoxserver.pem \
@@ -418,7 +423,7 @@ environment: production
      https://127.0.0.1:8140/puppet-admin-api/v1/environment-cache&#39;
 </code></vox-code-block>
 <h2 id="upgrade-later">Später aktualisieren</h2>
-<p>Um auf eine neuere Konsole zu wechseln, ändern Sie <code>CONSOLE_IMAGE_TAG</code> (oder ziehen Sie erneut, wenn Sie <code>main</code> folgen) und fahren Sie den Stack wieder hoch. Compose erstellt nur neu, was sich geändert hat:</p>
+<p>Um auf ein neueres Release zu wechseln, setzen Sie <code>CONSOLE_IMAGE_TAG</code> und <code>OPENVOXSERVER_IMAGE_TAG</code> in <code>.env</code> darauf, ohne das <code>v</code>, und starten Sie den Stack erneut. Compose erstellt nur neu, was sich geändert hat:</p>
 <vox-code-block language="sh" copy-label="Code kopieren" copied-label="Kopiert" copied-message="In die Zwischenablage kopiert"><code>docker compose -f docker-compose.yml pull
 docker compose -f docker-compose.yml up -d
 </code></vox-code-block>
@@ -461,6 +466,16 @@ docker compose -f docker-compose.yml up -d
 <p>Ihre Konsole ist bereit für Nodes. Fahren Sie mit <a href="add.html">Nodes hinzufügen</a> fort, um den ersten zu registrieren.</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">Tasks, die diese Anleitung verwenden</h2>
+      <ul>
+        <li><a href="../tasks/check-new-installation.html">Eine neue Installation von Ende zu Ende prüfen</a> <vox-badge variant="neutral">Tag 0</vox-badge></li>
+        <li><a href="../tasks/back-up-the-console.html">Die Console sichern</a> <vox-badge variant="neutral">Tag 0</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="Installation" previous-text="Zurück" next-text="Weiter" previous-href="../guides/plan.html" previous-label="Eine Installation planen" next-href="../guides/packages.html" next-label="Installation aus Paketen und Binaries"></vox-series-nav>
   </article>

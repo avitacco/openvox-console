@@ -19,7 +19,7 @@ type page struct {
 	Title      string
 	Script     string // page JS entry, without the .js extension
 	ShowHeader bool
-	ActiveNav  string // "nodes" | "node-connectivity" | "packages" | "patches" | "vulnerabilities" | "groups" | "admin" | "activity" | "system" | "code" | "jobs" | "" (preferences.html deliberately has none - it's reached from the header's user menu, not the sidenav)
+	ActiveNav  string // "nodes" | "node-connectivity" | "packages" | "patches" | "agent-versions" | "vulnerabilities" | "groups" | "admin" | "activity" | "system" | "code" | "jobs" | "" (preferences.html deliberately has none - it's reached from the header's user menu, not the sidenav)
 }
 
 var pages = []page{
@@ -30,6 +30,7 @@ var pages = []page{
 	{Name: "packages.html", Title: "Packages - OpenVox Console", Script: "packages", ShowHeader: true, ActiveNav: "packages"},
 	{Name: "agentless.html", Title: "Agentless targets - OpenVox Console", Script: "agentless", ShowHeader: true, ActiveNav: "node-connectivity"},
 	{Name: "patches.html", Title: "Patching - OpenVox Console", Script: "patches", ShowHeader: true, ActiveNav: "patches"},
+	{Name: "agent-versions.html", Title: "Agent versions - OpenVox Console", Script: "agent-versions", ShowHeader: true, ActiveNav: "agent-versions"},
 	{Name: "vulnerabilities.html", Title: "Vulnerabilities - OpenVox Console", Script: "vulnerabilities", ShowHeader: true, ActiveNav: "vulnerabilities"},
 	{Name: "vulnerability.html", Title: "Vulnerability - OpenVox Console", Script: "vulnerability", ShowHeader: true, ActiveNav: "vulnerabilities"},
 	{Name: "vulnerability-providers.html", Title: "Vulnerability Providers - OpenVox Console", Script: "vulnerability-providers", ShowHeader: true, ActiveNav: "vulnerabilities"},

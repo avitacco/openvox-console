@@ -1,0 +1,353 @@
+<!DOCTYPE html><html lang="zh" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="在第一个 Node 或第一个人依赖控制台之前，证明它所依赖的每条连接都正常，从数据库到 Node 传输。"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>端到端检查新安装 - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">跳到内容</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="语言">
+        <vox-dropdown label="中文">
+          <a data-lang="en" href="../../tasks/check-new-installation.html" hreflang="en" lang="en">English</a>
+          <a aria-current="page" data-lang="zh" href="../../zh/tasks/check-new-installation.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/tasks/check-new-installation.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/tasks/check-new-installation.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/tasks/check-new-installation.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/tasks/check-new-installation.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/tasks/check-new-installation.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/tasks/check-new-installation.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a href="../guides/index.html" slot="actions">指南</a>
+      <a aria-current="page" href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="功能" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">分类</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">编排</a>
+      <a href="../features/patching.html">补丁管理</a>
+      <a href="../features/security.html">安全</a>
+      <a href="../features/access-control.html">访问控制</a>
+      <a href="../features/ai-agents.html">AI 代理</a>
+      <a href="../features/scaling.html">扩展</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  
+  <vox-sidenav class="guide-nav" label="Tasks" toggle-label="本组中的 Tasks">
+    <vox-sidenav-item href="../tasks/index.html"><span>全部 Tasks</span></vox-sidenav-item>
+    <vox-sidenav-group heading="平台" open="">
+      <vox-sidenav-item href="../tasks/check-new-installation.html" current="" aria-current="page"><span>端到端检查新安装</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/back-up-the-console.html"><span>备份控制台</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/cluster.html"><span>添加另一个控制台实例</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/postgres-failover.html"><span>故障切换到备用数据库</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/upgrade-postgres.html"><span>将容器数据库升级到 Postgres 18</span></vox-sidenav-item>
+      </vox-sidenav-group>
+  </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">平台</p>
+    <h1 class="guide-title vox-ts-xxl">端到端检查新安装</h1>
+    <p class="task-day"><vox-badge variant="neutral">Day 0</vox-badge></p>
+    <p class="guide-summary">在第一个 Node 或第一个人依赖控制台之前，证明它所依赖的每条连接都正常，从数据库到 Node 传输。</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>安装可能看起来一切正常，却悄悄缺了一条连接：分类从未到达 openvoxserver，控制台无法向 CA 查询待处理的 Nodes，没有 Node 能访问 Node 传输地址。每一种都会在很久以后以别的面目出现。此 Task 按依赖顺序将每条连接检查一遍，以便在故障还只有一个时就发现它。</p>
+<h2 id="before-you-start">开始之前</h2>
+<ul>
+<li>按<a href="../guides/containers.html">使用容器安装</a>或<a href="../guides/packages.html">从软件包和二进制文件安装</a>安装的控制台。</li>
+<li>控制台主机和 openvoxserver 主机上的 shell，以及一个拥有 <code>status:read</code> 的账号，例如你创建的管理员。</li>
+<li>用于最后一项检查的一台将成为 Node 的机器，或同一网络中的一台机器。</li>
+</ul>
+<h2 id="check-the-console-itself">检查控制台本身</h2>
+<vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>curl -fsS http://127.0.0.1:8080/health
+curl -fsS https://console.example.com/health
+</code></vox-code-block>
+<p>在控制台主机上运行第一个，在任意位置运行第二个。两者都会返回每个依赖项为 <code>ok</code>。如果只有第二个失败，说明控制台没问题，而它前面的 TLS 代理有问题。</p>
+<h2 id="check-the-system-page">检查系统页面</h2>
+<p>登录并打开<strong>系统</strong>。<strong>堆栈状态</strong>页面列出此控制台实例所依赖的各项及其状态：</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>依赖项</th>
+<th>预期结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>postgres</code></td>
+<td>正常</td>
+</tr>
+<tr>
+<td><code>nats</code></td>
+<td>正常</td>
+</tr>
+<tr>
+<td><code>openvoxdb</code></td>
+<td>正常</td>
+</tr>
+<tr>
+<td><code>ca-client</code></td>
+<td>正常，或者如果你选择不从控制台管理证书，则为<strong>未配置</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>ca-client</code> 显示<strong>未配置</strong>，意味着等待证书签名的 Node 永远不会出现在 <strong>Nodes</strong> 页面上，因为只有 CA 知道它。除非你打算在 CA 主机上签署每个证书，否则请在注册 Nodes 之前按安装指南进行设置。</p>
+<h2 id="check-openvoxserver-and-openvoxdb">检查 openvoxserver 和 openvoxdb</h2>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab1-containers" data-tab-key="containers" selected="">容器</vox-tab><vox-tab-panel name="tab1-containers"><vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>docker compose -f docker-compose.yml exec openvoxserver \
+  curl -ksS https://127.0.0.1:8140/status/v1/simple
+docker compose -f docker-compose.yml exec openvoxdb \
+  curl -ksS https://127.0.0.1:8081/status/v1/simple
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab1-packages" data-tab-key="packages">软件包</vox-tab><vox-tab-panel name="tab1-packages"><vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>curl -ksS https://puppet.example.com:8140/status/v1/simple
+H=$(hostname -f)
+sudo curl -sS --cert /etc/puppetlabs/puppet/ssl/certs/$H.pem \
+  --key /etc/puppetlabs/puppet/ssl/private_keys/$H.pem \
+  --cacert /etc/puppetlabs/puppet/ssl/certs/ca.pem \
+  https://$H:8081/status/v1/simple
+</code></vox-code-block></vox-tab-panel></vox-tabs><p>每个都返回 <code>running</code>。请在 openvoxdb 主机上运行 openvoxdb 检查：其端口要求客户端证书。</p>
+<h2 id="check-classification">检查分类</h2>
+<p>在 openvoxserver 主机上，完全按 openvoxserver 的方式询问 enc-bridge。任何 certname 都可以，尚未成为 Node 的也可以：</p>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab2-containers" data-tab-key="containers" selected="">容器</vox-tab><vox-tab-panel name="tab2-containers"><vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>docker compose -f docker-compose.yml exec -u puppet:0 openvoxserver \
+  /usr/local/bin/enc-bridge test.example.com
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab2-packages" data-tab-key="packages">软件包</vox-tab><vox-tab-panel name="tab2-packages"><vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>sudo -u puppet env ENC_BRIDGE_URL=https://console.example.com \
+  ENC_BRIDGE_TOKEN_FILE=/etc/puppetlabs/enc-bridge-token \
+  /usr/local/bin/enc-bridge test.example.com
+</code></vox-code-block></vox-tab-panel></vox-tabs><p>它会输出将告诉 openvoxserver 的内容，例如对于没有任何组匹配的 certname 输出 <code>{}</code>，或者你的组给每个 Node 的 Environment 和类。要捕捉的是错误：<code>permission denied</code> 表示 openvoxserver 的用户无法读取令牌，<code>401</code> 表示令牌错误或缺少 <code>enc:read</code>。</p>
+<h2 id="check-the-console-reaches-openvoxserver">检查控制台能否访问 openvoxserver</h2>
+<p>控制台会向 openvoxserver 询问你的代码定义了哪些类和 Tasks，并在每次 deploy 后通知它重新加载代码。在<strong>组</strong>中打开任意 Node 组并添加一个类：</p>
+<ul>
+<li>代码已 deploy 后，类列表会提供你的类。</li>
+<li>尚无代码时，它提供的类很少或没有，或者提示 Puppet 服务器没有该名称的 Environment。无论哪种情况，控制台都已访问到 openvoxserver，这正是这一步要检查的。</li>
+<li>如果它显示列表不可用，会说明原因：控制台没有到 Puppet 服务器的连接（未设置 <code>CONSOLE_PUPPET_SERVER_URL</code>），openvoxserver 拒绝了它（缺少针对控制台证书的 <code>auth.conf</code> 规则），或者根本无法访问。</li>
+</ul>
+<h2 id="check-nodes-can-reach-the-node-transport">检查 Nodes 能否访问 Node 传输地址</h2>
+<p>Nodes 会在 8142 端口与控制台保持连接，控制台通过它运行 Puppet、Tasks 和补丁。在将成为 Node 的机器上：</p>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab3-linux-and-macos" data-tab-key="linux-and-macos" selected="">Linux 和 macOS</vox-tab><vox-tab-panel name="tab3-linux-and-macos"><vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>curl -s --max-time 3 telnet://console.example.com:8142 &lt;/dev/null
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab3-windows" data-tab-key="windows">Windows</vox-tab><vox-tab-panel name="tab3-windows"><vox-code-block language="plaintext" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>Test-NetConnection console.example.com -Port 8142
+</code></vox-code-block></vox-tab-panel></vox-tabs><p>在 Linux 和 macOS 上，控制台会返回以 <code>INFO {&#34;server_id&#34;:</code> 开头的一行，随后 <code>curl</code> 会等到 3 秒结束；这是正常的。在 Windows 上，<code>TcpTestSucceeded</code> 为 <code>True</code>。请使用 <code>CONSOLE_NODE_TRANSPORT_PUBLIC_ADDR</code> 中的地址：这是安装脚本提供给 Nodes 的地址，其主机名必须在 Node 传输证书中。</p>
+<h2 id="confirm-it-worked">确认成功</h2>
+<p>以上每项检查都已通过：</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>检查项</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/health</code>，直接访问和经由代理访问</td>
+<td>每个依赖项均为 <code>ok</code></td>
+</tr>
+<tr>
+<td><strong>系统</strong></td>
+<td>每个依赖项正常，<code>ca-client</code> 正常或有意未配置</td>
+</tr>
+<tr>
+<td>openvoxserver 和 openvoxdb 状态</td>
+<td><code>running</code></td>
+</tr>
+<tr>
+<td>enc-bridge</td>
+<td>是响应，不是错误</td>
+</tr>
+<tr>
+<td>组上的类列表</td>
+<td>你的类，或提示该 Environment 尚不存在</td>
+</tr>
+<tr>
+<td>从 Node 所在网络访问 8142 端口</td>
+<td>控制台作出响应</td>
+</tr>
+</tbody>
+</table></div>
+<p>控制台已经可以进行<a href="set-up-roles.html">为你的团队设置角色</a>，也可以接入 Nodes 了。</p>
+<h2 id="if-it-goes-wrong">如果出了问题</h2>
+<p>先修复第一个失败的检查，再看后面的：每项检查都依赖于前面的检查。你所遵循的安装指南在每个服务之后都有验证步骤，并说明其失败的含义。</p>
+
+    </div>
+
+    
+    <section class="guide-related" aria-labelledby="task-background">
+      <h2 id="task-background" class="vox-ts-xl">背景</h2>
+      <ul>
+        <li><a href="../guides/plan.html">规划部署</a></li>
+        <li><a href="../guides/containers.html">使用容器安装</a></li>
+        <li><a href="../guides/packages.html">从软件包和二进制文件安装</a></li>
+        <li><a href="../guides/run-modes.html">运行模式</a></li>
+        </ul>
+    </section>
+    
+
+    <vox-series-nav label="平台" previous-text="上一篇" next-text="下一篇" next-href="../tasks/back-up-the-console.html" next-label="备份控制台"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="本页内容">
+      <vox-toc-item href="#before-you-start"><span>开始之前</span>
+      </vox-toc-item>
+      <vox-toc-item href="#check-the-console-itself"><span>检查控制台本身</span>
+      </vox-toc-item>
+      <vox-toc-item href="#check-the-system-page"><span>检查系统页面</span>
+      </vox-toc-item>
+      <vox-toc-item href="#check-openvoxserver-and-openvoxdb"><span>检查 openvoxserver 和 openvoxdb</span>
+      </vox-toc-item>
+      <vox-toc-item href="#check-classification"><span>检查分类</span>
+      </vox-toc-item>
+      <vox-toc-item href="#check-the-console-reaches-openvoxserver"><span>检查控制台能否访问 openvoxserver</span>
+      </vox-toc-item>
+      <vox-toc-item href="#check-nodes-can-reach-the-node-transport"><span>检查 Nodes 能否访问 Node 传输地址</span>
+      </vox-toc-item>
+      <vox-toc-item href="#confirm-it-worked"><span>确认成功</span>
+      </vox-toc-item>
+      <vox-toc-item href="#if-it-goes-wrong"><span>如果出了问题</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="自己动手运行">
+      <p>OpenVox Console 以容器镜像形式发布，每次 push 都会构建 amd64 和 arm64 版本，同时也提供单个二进制文件。安装指南将带你从一台空主机走到一套可用的部署——openvoxserver、openvoxdb、Postgres 和控制台——可以用容器，也可以用软件包。</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">安装指南</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">GitHub 上的源码</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">容器镜像</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="全尺寸截图">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">关闭</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">概览</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">源码</a>
+        <a href="../guides/index.html#install">安装指南</a>
+      </vox-footer-column>
+      <vox-footer-column heading="功能">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">分类</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">编排</a>
+        <a href="../features/patching.html">补丁管理</a>
+        <a href="../features/security.html">安全</a>
+        <a href="../features/access-control.html">访问控制</a>
+        <a href="../features/ai-agents.html">AI 代理</a>
+        <a href="../features/scaling.html">扩展</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="语言">
+        <a href="../../tasks/check-new-installation.html" hreflang="en" lang="en">English</a>
+        <a href="../../hi/tasks/check-new-installation.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../es/tasks/check-new-installation.html" hreflang="es" lang="es">Español</a>
+        <a href="../../fr/tasks/check-new-installation.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/tasks/check-new-installation.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/tasks/check-new-installation.html" hreflang="ja" lang="ja">日本語</a>
+        <a href="../../ar/tasks/check-new-installation.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>依据 GPL-3.0 授权</span>
+        <span>截图取自控制台针对一个合成演示机群的运行画面。</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

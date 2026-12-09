@@ -33,6 +33,19 @@ type Status struct {
 	Arch            string
 	InstallMethod   string
 	AcceptsUpgrades bool
+	// PuppetAgent is the package providing the node's Puppet agent; nil
+	// from a client that predates reporting it. Not stored here - see
+	// internal/agentpackage.
+	PuppetAgent *PuppetAgent
+}
+
+// PuppetAgent is a client's report of the node's Puppet agent package.
+// Name is empty when no package provides it, and Reason says why.
+type PuppetAgent struct {
+	Name       string
+	Version    string
+	Collection int
+	Reason     string
 }
 
 // Record is everything stored about one node's client.

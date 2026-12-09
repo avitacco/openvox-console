@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">الأدلة</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>إدارة شهادات الـ Nodes</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>إزالة Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>إبقاء وكلاء الـ Nodes محدَّثين</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>ترقية وكيل OpenVox</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>نقل الـ Nodes من Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="التوسّع">
       <vox-sidenav-item href="../guides/run-modes.html"><span>أوضاع التشغيل</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">الاستخدام</p>
     <h1 class="guide-title vox-ts-xxl">deploy الكود</h1>
+    
     <p class="guide-summary">انشر كود Puppet من مستودع تحكم واحد أو أكثر إلى الـ Environments التي يُجمِّع منها openvoxserver.</p>
 
     
@@ -257,7 +261,7 @@ secrets:
 <li><strong>السر:</strong> سر الـ webhook الخاص بذلك المصدر</li>
 <li><strong>الأحداث:</strong> pushes</li>
 </ul>
-<p>تتحقق وحدة التحكم من توقيع كل تسليم (الترويسة <code>X-Hub-Signature-256</code>) مقابل السر، وتنفّذ deploy للفرع الذي جرى له push.</p>
+<p>تتحقق وحدة التحكم من توقيع كل تسليم (الترويسة <code>X-Hub-Signature-256</code>) مقابل السر، وتنفّذ deploy للفرع الذي تم دفعه. وتردّ خلال ثوانٍ قليلة: <code>200</code> عند انتهاء الـ deploy، و<code>202</code> إن كان لا يزال قيد التشغيل، ثم يستمر بعد أن يتوقف مضيف git عن الانتظار. وفي الحالتين تُسجَّل النتيجة في سجل Deploy.</p>
 <h2 id="read-the-repositories-tab">اقرأ تبويب المستودعات</h2>
 <p>يعرض كل مستودع عددين للـ Nodes، والفارق بينهما هو الجزء المفيد:</p>
 <ul>
@@ -270,6 +274,20 @@ secrets:
 </vox-callout>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">الـ Tasks التي تستخدم هذا الدليل</h2>
+      <ul>
+        <li><a href="../tasks/connect-control-repo.html">اربط مستودع control لديك وانشر production</a> <vox-badge variant="neutral">اليوم 0</vox-badge></li>
+        <li><a href="../tasks/deploy-on-push.html">انشر تلقائيًا عند كل push</a> <vox-badge variant="neutral">اليوم 0</vox-badge></li>
+        <li><a href="../tasks/add-a-second-repository.html">إضافة مستودع control ثانٍ</a> <vox-badge variant="neutral">اليوم 1</vox-badge></li>
+        <li><a href="../tasks/add-or-upgrade-a-module.html">إضافة وحدة أو ترقيتها</a> <vox-badge variant="neutral">اليوم 1</vox-badge></li>
+        <li><a href="../tasks/test-a-branch-on-one-node.html">اختبار فرع على Node واحد</a> <vox-badge variant="neutral">اليوم 1</vox-badge></li>
+        <li><a href="../tasks/run-a-task-across-a-group.html">تشغيل Task على مجموعة كاملة</a> <vox-badge variant="neutral">اليوم 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="الاستخدام" previous-text="السابق" next-text="التالي" previous-href="../guides/classify.html" previous-label="تصنيف الـ Nodes" next-href="../guides/run-jobs.html" next-label="تشغيل الـ Jobs"></vox-series-nav>
   </article>

@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">指南</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>管理 Node 证书</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>移除 Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>保持 Node 代理为最新</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>升级 OpenVox 代理</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>从 Puppet Enterprise 迁出 Node</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="扩展">
       <vox-sidenav-item href="../guides/run-modes.html"><span>运行模式</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">使用</p>
     <h1 class="guide-title vox-ts-xxl">用户、角色与令牌</h1>
+    
     <p class="guide-summary">通过角色和权限授予人员访问权限，使用你的身份提供方登录，并为程序签发令牌。</p>
 
     
@@ -314,7 +318,7 @@
 <ul>
 <li>删除组会收回其成员通过该组获得的角色。如果该组有成员，控制台会在删除之前说明有多少人受到影响。</li>
 <li>删除用户会将其从所属的组中移除；删除角色会将其从持有它的组中移除。</li>
-<li>如果删除某个组、从组中收回某个角色或移除某个成员会导致没有任何人拥有 <code>rbac:admin</code>，控制台就会拒绝执行。</li>
+<li>如果会导致没有人拥有 <code>rbac:admin</code>，控制台不会删除组、从组中撤下角色或移除成员。删除用户或角色、在<strong>用户</strong>页面取消勾选角色、从角色中去掉 <code>rbac:admin</code> 也是如此：更改会被拒绝，并显示原因。</li>
 </ul>
 <h3 id="when-a-change-takes-effect">变更何时生效</h3>
 <p>加入或离开组，以及授予或吊销组的角色，都会像任何角色变更一样，在该人员的会话下次刷新时（15 分钟内）生效。<a href="schedule-jobs.html">计划的 Job</a> 每次触发时都会依据其所有者的组进行检查。</p>
@@ -551,6 +555,18 @@
 <p>每一项可以是 <code>off</code>、<code>writes</code>（默认：变更和登录）或 <code>full</code>（还包括每次查看）。除非 <code>CONSOLE_AUDIT_LOG_PATH</code> 指定了文件，否则审计事件会写入控制台自身的日志输出。</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">使用本指南的 Tasks</h2>
+      <ul>
+        <li><a href="../tasks/set-up-roles.html">为你的团队设置角色</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        <li><a href="../tasks/sign-in-with-sso.html">使用你的身份提供方登录</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        <li><a href="../tasks/limit-a-team-to-its-nodes.html">为团队提供仅限其 Node 组的访问权限</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/issue-a-service-token.html">为自动化签发服务令牌</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="使用" previous-text="上一篇" next-text="下一篇" previous-href="../guides/schedule-jobs.html" previous-label="计划 Jobs" next-href="../guides/vulnerabilities.html" next-label="跟踪漏洞"></vox-series-nav>
   </article>

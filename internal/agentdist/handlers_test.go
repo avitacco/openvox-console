@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os/exec"
 	"strings"
 	"testing"
 )
@@ -597,5 +598,93 @@ func TestInstallScripts_EnrollmentIsGuardedByExistingCertificate(t *testing.T) {
 				t.Error("enrollment is not guarded by the existing-certificate check")
 			}
 		})
+	}
+}
+
+func fetchLinuxScript(t *testing.T, cfg Config, query string) *httptest.ResponseRecorder {
+	t.Helper()
+	rec := httptest.NewRecorder()
+	NewHandlers(cfg).installScript(rec, httptest.NewRequest(http.MethodGet, "/packages/install.sh"+query, nil))
+	return rec
+}
+
+// With switch_server, an enrolled node is pointed at the node-facing
+// server with its certificate kept; without it, its server is left
+// alone. See add-openvox-agent-migration's agent-distribution delta.
+func TestInstallScript_SwitchServer(t *testing.T) {
+	for _, query := range []string{"?switch_server", "?switch_server=1", "?switch_server=true"} {
+		rec := fetchLinuxScript(t, enrollmentConfig("puppet.example.com"), query)
+		body := rec.Body.String()
+		if rec.Code != http.StatusOK || !strings.Contains(body, "SWITCH_SERVER=1") {
+			t.Fatalf("%s: %d, switch off", query, rec.Code)
+		}
+		for _, want := range []string{"config set server \"$PUPPET_SERVER\" --section main", "config delete server_list", "config delete ca_server", "config delete server --section agent"} {
+			if !strings.Contains(body, want) {
+				t.Errorf("%s: script lacks %q", query, want)
+			}
+		}
+		// The switch is for a node that already holds a certificate, and
+		// never removes it.
+		switchAt := strings.Index(body, `if [ -f "$CERT_FILE" ] && [ "$SWITCH_SERVER" = "1" ]`)
+		if switchAt < 0 || switchAt > strings.Index(body, "ssl bootstrap") {
+			t.Errorf("%s: the switch is not guarded by an existing certificate", query)
+		}
+		if strings.Contains(body, "rm -rf \"$SSL_DIR") || strings.Contains(body, "puppet ssl clean") {
+			t.Errorf("%s: the script removes certificates", query)
+		}
+	}
+	for _, query := range []string{"", "?switch_server=0", "?switch_server=no"} {
+		body := fetchLinuxScript(t, enrollmentConfig("puppet.example.com"), query).Body.String()
+		if !strings.Contains(body, "SWITCH_SERVER=0") {
+			t.Errorf("%q: switch on", query)
+		}
+	}
+}
+
+func TestInstallScript_SwitchServerNeedsANodeFacingAddress(t *testing.T) {
+	rec := fetchLinuxScript(t, enrollmentConfig(""), "?switch_server=1")
+	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "node-facing Puppet server address") || strings.Contains(rec.Body.String(), "#!/") {
+		t.Errorf("%d %s", rec.Code, rec.Body)
+	}
+	if rec := fetchLinuxScript(t, enrollmentConfig(""), ""); rec.Code != http.StatusOK {
+		t.Errorf("without the option: %d", rec.Code)
+	}
+}
+
+func TestInstallScript_SwitchServerIsLinuxOnly(t *testing.T) {
+	h := NewHandlers(enrollmentConfig("puppet.example.com"))
+	for name, fn := range map[string]http.HandlerFunc{"windows": h.installScriptWindows, "macos": h.installScriptMacOS} {
+		rec := httptest.NewRecorder()
+		fn(rec, httptest.NewRequest(http.MethodGet, "/x?switch_server=1", nil))
+		if rec.Code != http.StatusBadRequest {
+			t.Errorf("%s: %d", name, rec.Code)
+		}
+	}
+}
+
+// The rendered script, both ways, passes shellcheck when it is installed.
+func TestInstallScript_Shellcheck(t *testing.T) {
+	bin, err := exec.LookPath("shellcheck")
+	if err != nil {
+		t.Skip("shellcheck is not installed")
+	}
+	for _, query := range []string{"", "?switch_server=1"} {
+		body := fetchLinuxScript(t, enrollmentConfig("puppet.example.com"), query).Body.String()
+		// SC1091: /etc/os-release is the node's, not here to follow.
+		cmd := exec.Command(bin, "-s", "bash", "-e", "SC1091", "-")
+		cmd.Stdin = strings.NewReader(body)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Errorf("%q: shellcheck: %v\n%s", query, err, out)
+		}
+	}
+}
+
+func TestSwitchServerScript(t *testing.T) {
+	script, err := NewHandlers(enrollmentConfig("puppet.example.com")).SwitchServerScript()
+	if err != nil || !strings.Contains(string(script), "SWITCH_SERVER=1") || !strings.Contains(string(script), `PUPPET_SERVER="puppet.example.com"`) {
+		t.Errorf("%v %.200s", err, script)
+	}
+	if _, err := NewHandlers(enrollmentConfig("")).SwitchServerScript(); err == nil || !strings.Contains(err.Error(), "node-facing") {
+		t.Errorf("without an address: %v", err)
 	}
 }

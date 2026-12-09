@@ -101,6 +101,9 @@ type responseData struct {
 	// PatchRun is a patch_apply acceptance or a patch_status answer.
 	PatchRun *patchRunStatus  `json:"patch_run,omitempty"`
 	Upgrade  *upgradeResponse `json:"upgrade,omitempty"`
+	// PuppetAgentUpgrade is a puppet_agent_upgrade acceptance or a
+	// puppet_agent_upgrade_status answer.
+	PuppetAgentUpgrade *puppetAgentUpgradeStatus `json:"puppet_agent_upgrade,omitempty"`
 }
 
 // packageInventoryResponse mirrors internal/orchestrator's own copy -
@@ -176,6 +179,20 @@ func NewHandlerWithUpgrades(runner CommandRunner, puppetBin, factsDir string, fi
 // requests answered by patches. Without one they are unsupported,
 // exactly as on a client that predates them.
 func NewHandlerWithPatches(runner CommandRunner, puppetBin, factsDir string, fileExists func(string) bool, tasks TaskExecutor, agent AgentActions, patches PatchActions) Handler {
+	return NewHandlerWithPuppetAgentUpgrades(runner, puppetBin, factsDir, fileExists, tasks, agent, patches, nil)
+}
+
+// PuppetAgentActions answers the Puppet agent upgrade requests - see
+// PuppetAgentUpgrader.
+type PuppetAgentActions interface {
+	Upgrade(ctx context.Context, params json.RawMessage) []byte
+	Status(ctx context.Context) []byte
+}
+
+// NewHandlerWithPuppetAgentUpgrades is NewHandlerWithPatches with the
+// Puppet agent upgrade requests answered by puppetAgent. Without one
+// they are unsupported, exactly as on a client that predates them.
+func NewHandlerWithPuppetAgentUpgrades(runner CommandRunner, puppetBin, factsDir string, fileExists func(string) bool, tasks TaskExecutor, agent AgentActions, patches PatchActions, puppetAgent PuppetAgentActions) Handler {
 	return func(ctx context.Context, payload []byte) []byte {
 		var data requestData
 		if err := json.Unmarshal(payload, &data); err != nil {
@@ -208,6 +225,16 @@ func NewHandlerWithPatches(runner CommandRunner, puppetBin, factsDir string, fil
 				return errorResponse(fmt.Sprintf("unsupported action %q", data.Action))
 			}
 			return patches.Status(ctx)
+		case actionPuppetAgentUpgrade:
+			if puppetAgent == nil {
+				return errorResponse(fmt.Sprintf("unsupported action %q", data.Action))
+			}
+			return puppetAgent.Upgrade(ctx, data.Params)
+		case actionPuppetAgentUpgradeStatus:
+			if puppetAgent == nil {
+				return errorResponse(fmt.Sprintf("unsupported action %q", data.Action))
+			}
+			return puppetAgent.Status(ctx)
 		case actionAgentStatus:
 			if agent == nil {
 				return errorResponse(fmt.Sprintf("unsupported action %q", data.Action))

@@ -250,6 +250,12 @@ func TestStatus(t *testing.T) {
 		t.Fatalf("no agent status in %+v", resp)
 	}
 	got := *resp.Result.Agent
+	// The Puppet agent package is covered by puppetagent_test.go; here it
+	// only has to be present.
+	if got.PuppetAgent == nil {
+		t.Error("status carries no Puppet agent package")
+	}
+	got.PuppetAgent = nil
 	want := agentStatus{
 		Digest: digestOf([]byte("old client")), BuildTime: "2026-01-01T00:00:00Z", Version: "v1",
 		OS: "linux", Arch: "amd64", InstallMethod: "deb", AcceptsUpgrades: true,

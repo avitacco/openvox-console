@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"net/http"
 	"slices"
 
 	"github.com/voxpupuli/enterprise-console/internal/nodescope"
@@ -13,6 +14,26 @@ import (
 
 // runPermission is what starting a job needs, on demand or scheduled.
 const runPermission = "orchestrator:run"
+
+// managePermission governs changing what is installed on a node.
+const managePermission = "nodes:manage"
+
+// agentlessManagePermission governs agentless targets and credentials.
+const agentlessManagePermission = "agentless:manage"
+
+// scopeFor is a caller's node scope for permission, whichever permission
+// the route itself was authorized with: for a request that needs two.
+// A caller without permission reaches no node.
+func scopeFor(nodeScope nodescope.Func, permission string) nodescope.Func {
+	return func(r *http.Request) (nodescope.Scope, error) {
+		claims, ok := rbac.ClaimsFromContext(r.Context())
+		if !ok || !claims.HasPermission(permission) {
+			return nodescope.Scope{}, nil
+		}
+		groups, fleetWide := claims.NodeGroupsFor(permission)
+		return nodeScope(r.WithContext(nodescope.WithGrant(r.Context(), groups, fleetWide)))
+	}
+}
 
 // scheduleOwners is the part of *rbac.Store a schedule's owner is
 // looked up with.

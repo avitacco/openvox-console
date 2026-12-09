@@ -2,6 +2,7 @@ import { fetchJSON, escapeHtml, requirePermission, statusVariant, statusLabel, k
 import { runOptionBadges } from './run-puppet.js';
 import { patchOptionBadges, patchProgressHTML, patchTargetsHTML } from './run-patch.js';
 import { codePlanTraceHTML } from './code-plans.js';
+import { upgradeOptionBadges, upgradeTargetsHTML, enrollTargetsHTML } from './puppet-agent.js';
 import { targetSourceHTML } from './target-picker.js';
 import { stepLabel, stepActionHTML, stepStateBadge } from './plan-common.js';
 
@@ -53,7 +54,7 @@ if (requirePermission('orchestrator:read')) {
     summaryEl.innerHTML = `
       ${planHTML(job)}
       <div class="vox-display-flex vox-gap-lg vox-flex-wrap">
-        <div><strong>Kind:</strong> ${escapeHtml(job.kind === 'patch' || job.kind === 'codeplan' ? kindLabel(job.kind) : job.kind)}${escapeHtml(jobName(job))} ${runOptionBadges(job.runOptions)} ${patchOptionBadges(job.patchOptions)}</div>
+        <div><strong>Kind:</strong> ${escapeHtml(['patch', 'codeplan', 'puppet_agent_upgrade', 'enroll'].includes(job.kind) ? kindLabel(job.kind) : job.kind)}${escapeHtml(jobName(job))} ${runOptionBadges(job.runOptions)} ${patchOptionBadges(job.patchOptions)} ${upgradeOptionBadges(job.puppetAgentUpgradeOptions)}</div>
         <div><strong>Status:</strong> <vox-badge variant="${statusVariant(job.status)}">${escapeHtml(job.status)}</vox-badge></div>
         <div><strong>Triggered by:</strong> ${escapeHtml(job.triggeredBy)}</div>
         <div><strong>Started:</strong> ${escapeHtml(formatDateTime(job.startedAt))}</div>
@@ -63,8 +64,8 @@ if (requirePermission('orchestrator:read')) {
       ${originHTML(job)}
       ${patchProgressHTML(job)}
       ${job.targetsHidden ? `<vox-alert variant="info" class="vox-m-top-md">${t('Only the nodes in your node groups are shown. This job also ran on other nodes, and its status covers all of them.')}</vox-alert>` : ''}
-      ${job.runOptions?.environment ? `<p class="vox-ts-sm vox-color-text-2 vox-m-top-md vox-m-bottom-none">${t('The environment is a request. A node whose node groups set an environment runs in that one instead, and is marked below once its report arrives.')}</p>` : ''}
-      ${job.runOptions || job.patchOptions || job.kind === 'codeplan' ? '' : paramsHTML(job.params)}`;
+      ${job.runOptions?.environment ? `<p class="vox-ts-sm vox-color-text-2 vox-m-top-md vox-m-bottom-none">${t('The environment is a request. A node whose node groups set an environment runs in that one instead, unless the winning group leaves the choice to the agent, and is marked below once its report arrives.')}</p>` : ''}
+      ${job.runOptions || job.patchOptions || job.puppetAgentUpgradeOptions || job.enrollOptions || job.kind === 'codeplan' ? '' : paramsHTML(job.params)}`;
   }
 
   // A step read by itself says which plan it is part of.
@@ -210,7 +211,8 @@ if (requirePermission('orchestrator:read')) {
       targetsHeading.textContent = t('Steps');
       targetsEl.innerHTML = stepsHTML(job.steps);
     } else {
-      targetsEl.innerHTML = job.kind === 'patch' ? patchTargetsHTML(job) : targetsHTML(job.targets, job.runOptions?.environment);
+      const byKind = { patch: patchTargetsHTML, puppet_agent_upgrade: upgradeTargetsHTML, enroll: enrollTargetsHTML };
+      targetsEl.innerHTML = byKind[job.kind] ? byKind[job.kind](job) : targetsHTML(job.targets, job.runOptions?.environment);
     }
   }
 

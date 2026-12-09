@@ -1,0 +1,274 @@
+<!DOCTYPE html><html lang="es" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="Ver exactamente qué cambiaría una ejecución de Puppet en un grupo de Nodes, revisarlo y aplicarlo, en vez de esperar a su siguiente ejecución programada."/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>Ejecutar Puppet primero en No-op, y luego de verdad - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="Idioma">
+        <vox-dropdown label="Español">
+          <a data-lang="en" href="../../tasks/run-puppet-no-op-first.html" hreflang="en" lang="en">English</a>
+          <a data-lang="zh" href="../../zh/tasks/run-puppet-no-op-first.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/tasks/run-puppet-no-op-first.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a aria-current="page" data-lang="es" href="../../es/tasks/run-puppet-no-op-first.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/tasks/run-puppet-no-op-first.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/tasks/run-puppet-no-op-first.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/tasks/run-puppet-no-op-first.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/tasks/run-puppet-no-op-first.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a href="../guides/index.html" slot="actions">Guías</a>
+      <a aria-current="page" href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="Capacidades" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">Clasificación</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">Orquestación</a>
+      <a href="../features/patching.html">Aplicación de parches</a>
+      <a href="../features/security.html">Seguridad</a>
+      <a href="../features/access-control.html">Control de acceso</a>
+      <a href="../features/ai-agents.html">Agentes de IA</a>
+      <a href="../features/scaling.html">Escalado</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  
+  <vox-sidenav class="guide-nav" label="Tasks" toggle-label="Tasks de este grupo">
+    <vox-sidenav-item href="../tasks/index.html"><span>Todas las Tasks</span></vox-sidenav-item>
+    <vox-sidenav-group heading="Jobs" open="">
+      <vox-sidenav-item href="../tasks/run-puppet-no-op-first.html" current="" aria-current="page"><span>Ejecutar Puppet primero en No-op, y luego de verdad</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/run-a-task-across-a-group.html"><span>Ejecutar una Task en todo un grupo</span></vox-sidenav-item>
+      </vox-sidenav-group>
+  </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">Jobs</p>
+    <h1 class="guide-title vox-ts-xxl">Ejecutar Puppet primero en No-op, y luego de verdad</h1>
+    <p class="task-day"><vox-badge variant="neutral">Día 1</vox-badge></p>
+    <p class="guide-summary">Ver exactamente qué cambiaría una ejecución de Puppet en un grupo de Nodes, revisarlo y aplicarlo, en vez de esperar a su siguiente ejecución programada.</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>Los Nodes aplican los cambios en su siguiente ejecución programada, sin que nadie los vea. Si acaba de cambiar la clasificación o el código de un grupo de Nodes, es más seguro preguntarles primero qué cambiarían, leer la respuesta y solo entonces dejar que lo cambien. Una ejecución No-op hace la primera mitad: cada Node compila y compara, informa de cada cambio que haría y no hace ninguno.</p>
+<h2 id="before-you-start">Antes de empezar</h2>
+<ul>
+<li><code>orchestrator:run</code>, concedido sobre un grupo que contenga los Nodes.</li>
+<li>Los Nodes están conectados: la página <strong>Nodes</strong> los muestra conectados.</li>
+<li>Sus agentes de Node son de esta versión de la consola o posterior. Un agente más antiguo rechaza una ejecución con opciones, y su línea falla diciendo que el cliente es demasiado antiguo. No se ejecuta nada en él, así que un No-op nunca se lleva a cabo de verdad.</li>
+</ul>
+<h2 id="run-it-in-no-op">Ejecutarlo en No-op</h2>
+<ol>
+<li>Abra <strong>Grupos</strong> y el grupo, y ejecute Puppet en sus Nodes coincidentes. Para un solo Node, use la página del Node; para un conjunto elegido a mano, selecciónelos en la página <strong>Nodes</strong>.</li>
+<li>En el cuadro de diálogo, marque <strong>No-op</strong>. Deje <strong>Environment</strong> vacío, para que cada Node use el Environment que le dan sus grupos.</li>
+<li>Confirme. Se abre el job, con una línea por Node.</li>
+</ol>
+<h2 id="read-what-it-would-change">Leer lo que cambiaría</h2>
+<p>Cuando termine la línea de cada Node, abra <strong>Salida</strong> debajo. Lista cada recurso que Puppet cambiaría y cómo, e indica que no cambió nada.</p>
+<figure class="shot">
+  <a class="shot-link" href="../../assets/screenshots/job-result-light-es.png">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshots/job-result-dark-es.png" data-theme-dark="../../assets/screenshots/job-result-dark-es.png" data-theme-light="../../assets/screenshots/job-result-light-es.png"/>
+      <img src="../../assets/screenshots/job-result-light-es.png" alt="La página de un Job terminado, con lo que se ejecutó, quién lo inició y cuándo, y el resultado en cada Node al que se dirigió" width="1440"/>
+    </picture>
+    <span class="vox-sr-only">Open full size</span>
+  </a>
+</figure>
+<p>Busque:</p>
+<ul>
+<li>cambios que no esperaba, como un servicio que se reiniciaría o un archivo que se sustituiría;</li>
+<li>Nodes cuya línea falló: su catálogo no compila con la nueva clasificación o el nuevo código, y una ejecución real fallaría igual;</li>
+<li>Nodes sin nada que cambiar, cuando esperaba cambios. Puede que no estén en el grupo que cree.</li>
+</ul>
+<h2 id="run-it-for-real">Ejecutarlo de verdad</h2>
+<p>Cuando el No-op muestre solo lo que espera, ejecute Puppet de nuevo en el mismo grupo, sin <strong>No-op</strong>. Las líneas del job enlazan entonces al informe de cada Node, que lista lo que cambió.</p>
+<p>Para aplicarlo a unos pocos Nodes antes que al resto, lance primero la ejecución real en uno o dos de ellos desde sus propias páginas, y luego en el grupo.</p>
+<h2 id="confirm-it-worked">Confirmar que funcionó</h2>
+<ul>
+<li>El job de la ejecución real muestra que cada Node tuvo éxito.</li>
+<li>El informe de cada Node lista los cambios que predijo el No-op, y ningún otro.</li>
+<li>Un segundo No-op en el grupo no muestra nada más por cambiar.</li>
+</ul>
+<h2 id="if-it-goes-wrong">Si algo sale mal</h2>
+<ul>
+<li><strong>Un Node falla con «agent not connected».</strong> No estaba conectado cuando empezó el job. Compruebe su conectividad en la página <strong>Nodes</strong>, y ejecute de nuevo cuando vuelva.</li>
+<li><strong>La línea de un Node dice que su cliente es demasiado antiguo.</strong> Actualice su agente de Node; consulte <a href="../guides/agent-upgrades.html">Mantener al día los agentes de Node</a>. Una ejecución sin opciones funciona con cualquier versión.</li>
+<li><strong>La ejecución real cambió algo que el No-op no mostró.</strong> Algo cambió entre las dos ejecuciones: facts nuevos, un deploy u otro job. Compare las horas de los dos jobs con <strong>Historial de deploys</strong> y la página <strong>Actividad</strong>.</li>
+</ul>
+
+    </div>
+
+    
+    <section class="guide-related" aria-labelledby="task-background">
+      <h2 id="task-background" class="vox-ts-xl">Contexto</h2>
+      <ul>
+        <li><a href="../guides/run-jobs.html">Ejecutar Jobs</a></li>
+        </ul>
+    </section>
+    
+
+    <vox-series-nav label="Jobs" previous-text="Anterior" next-text="Siguiente" next-href="../tasks/run-a-task-across-a-group.html" next-label="Ejecutar una Task en todo un grupo"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="En esta página">
+      <vox-toc-item href="#before-you-start"><span>Antes de empezar</span>
+      </vox-toc-item>
+      <vox-toc-item href="#run-it-in-no-op"><span>Ejecutarlo en No-op</span>
+      </vox-toc-item>
+      <vox-toc-item href="#read-what-it-would-change"><span>Leer lo que cambiaría</span>
+      </vox-toc-item>
+      <vox-toc-item href="#run-it-for-real"><span>Ejecutarlo de verdad</span>
+      </vox-toc-item>
+      <vox-toc-item href="#confirm-it-worked"><span>Confirmar que funcionó</span>
+      </vox-toc-item>
+      <vox-toc-item href="#if-it-goes-wrong"><span>Si algo sale mal</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="Ejecútelo usted mismo">
+      <p>OpenVox Console se distribuye como imágenes de contenedor, compiladas para amd64 y arm64 en cada push, y como un único binario. Las guías de instalación le llevan de un host vacío a un despliegue funcional (openvoxserver, openvoxdb, Postgres y la consola) con contenedores o con paquetes.</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">Guías de instalación</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">Código fuente en GitHub</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">Imágenes de contenedor</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="Captura a tamaño completo">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">Cerrar</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">Resumen</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">Código fuente</a>
+        <a href="../guides/index.html#install">Guías de instalación</a>
+      </vox-footer-column>
+      <vox-footer-column heading="Capacidades">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">Clasificación</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">Orquestación</a>
+        <a href="../features/patching.html">Aplicación de parches</a>
+        <a href="../features/security.html">Seguridad</a>
+        <a href="../features/access-control.html">Control de acceso</a>
+        <a href="../features/ai-agents.html">Agentes de IA</a>
+        <a href="../features/scaling.html">Escalado</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="Idioma">
+        <a href="../../tasks/run-puppet-no-op-first.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/tasks/run-puppet-no-op-first.html" hreflang="zh" lang="zh">中文</a>
+        <a href="../../hi/tasks/run-puppet-no-op-first.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../fr/tasks/run-puppet-no-op-first.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/tasks/run-puppet-no-op-first.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/tasks/run-puppet-no-op-first.html" hreflang="ja" lang="ja">日本語</a>
+        <a href="../../ar/tasks/run-puppet-no-op-first.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>Licencia GPL-3.0</span>
+        <span>Las capturas muestran la consola funcionando contra una flota de demostración sintética.</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

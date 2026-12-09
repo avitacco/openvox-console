@@ -197,6 +197,48 @@ func TestClassify_DescendantWinsOverDistantAncestor(t *testing.T) {
 	}
 }
 
+func TestClassify_AgentSpecifiedChildHandsTheChoiceBack(t *testing.T) {
+	root := rootGroup()
+	root.Environment = strPtr("production")
+	groups := []Group{
+		root,
+		{ID: 2, Name: "branch testing", ParentID: int64Ptr(1), Priority: 10, Pins: []string{"n1"}, Environment: strPtr(AgentSpecified)},
+	}
+	if env := Classify(groups, "n1", nil).Environment; env != nil {
+		t.Errorf("Environment = %q, want none so the agent's own choice applies", *env)
+	}
+	if env := Classify(groups, "n2", nil).Environment; env == nil || *env != "production" {
+		t.Errorf("unpinned node's Environment = %v, want production from All Nodes", env)
+	}
+}
+
+func TestClassify_DescendantOverridesAgentSpecified(t *testing.T) {
+	groups := []Group{
+		rootGroup(),
+		{ID: 2, Name: "branch testing", ParentID: int64Ptr(1), Priority: 90, Pins: []string{"n1"}, Environment: strPtr(AgentSpecified)},
+		{ID: 3, Name: "staging", ParentID: int64Ptr(2), Priority: 10, Pins: []string{"n1"}, Environment: strPtr("staging")},
+	}
+	if env := Classify(groups, "n1", nil).Environment; env == nil || *env != "staging" {
+		t.Errorf("Environment = %v, want the descendant's (staging)", env)
+	}
+}
+
+func TestClassify_PriorityDecidesBetweenAgentSpecifiedAndUnrelatedGroup(t *testing.T) {
+	groups := []Group{
+		rootGroup(),
+		{ID: 2, Name: "branch testing", ParentID: int64Ptr(1), Priority: 10, Pins: []string{"n1"}, Environment: strPtr(AgentSpecified)},
+		{ID: 3, Name: "production", ParentID: int64Ptr(1), Priority: 20, Pins: []string{"n1"}, Environment: strPtr("production")},
+	}
+	if env := Classify(groups, "n1", nil).Environment; env == nil || *env != "production" {
+		t.Errorf("Environment = %v, want production from the higher-ranked group", env)
+	}
+
+	groups[1].Priority, groups[2].Priority = 20, 10
+	if env := Classify(groups, "n1", nil).Environment; env != nil {
+		t.Errorf("Environment = %q, want none once agent-specified ranks higher", *env)
+	}
+}
+
 // Parent 10, its child 1, an unrelated group 5: the child ranks no lower
 // than its parent, so it beats the unrelated group too.
 func TestClassify_ChildCarriesParentRankAgainstUnrelatedGroup(t *testing.T) {

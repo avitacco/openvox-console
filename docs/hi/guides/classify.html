@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">गाइड</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Node प्रमाणपत्र प्रबंधित करें</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>किसी Node को हटाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node एजेंटों को नवीनतम रखें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>OpenVox एजेंट अपग्रेड करें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Puppet Enterprise से Nodes हटाएँ</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="विस्तार">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Run modes</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">उपयोग</p>
     <h1 class="guide-title vox-ts-xxl">Nodes का वर्गीकरण करें</h1>
+    
     <p class="guide-summary">Facts से मेल खाने वाले या नाम से पिन किए गए Node समूहों के एक वृक्ष से तय कीजिए कि हर Node को कौन-सी क्लासें, पैरामीटर और Environment मिलें।</p>
 
     
@@ -206,11 +210,11 @@
 <h2 id="create-a-group">समूह बनाएँ</h2>
 <ol>
 <li><strong>समूह</strong> खोलिए और एक समूह बनाइए।</li>
-<li>इसे नाम दीजिए, इसका <strong>पैरेंट समूह</strong> चुनिए, और यदि इसे Environment सेट करना है तो इसका <strong>Environment</strong> चुनिए। Environment एक dropdown है। <strong>सेट नहीं</strong> (जो बताता है कि तब समूह अपने parent से क्या विरासत में पाता है) चुनाव parent पर छोड़ देता है। openvoxserver द्वारा बताए गए Environments इसके नीचे सूचीबद्ध होते हैं। <strong>Other...</strong> ऐसे नाम के लिए text field खोलता है जो अभी सूची में नहीं है, जैसे कोई शाखा जिसे आपने अभी push किया है, या जब सूची लोड नहीं हो सकी।</li>
+<li>इसे नाम दें, इसका <strong>पैरेंट समूह</strong> चुनें, और यदि इसे कोई Environment सेट करना है तो उसका <strong>Environment</strong> चुनें। Environment एक ड्रॉपडाउन है। <strong>सेट नहीं</strong> (जो बताता है कि तब समूह अपने पैरेंट से क्या विरासत में लेता है) चुनाव पैरेंट पर छोड़ देता है। <strong>Agent द्वारा चुना गया</strong> हर Node को वही Environment चलाने देता है जो वह माँगता है; देखें <a href="#let-a-node-choose-its-environment">Node को अपना Environment चुनने दें</a>। उसके नीचे वे Environment सूचीबद्ध हैं जिनकी openvoxserver रिपोर्ट करता है। <strong>अन्य...</strong> ऐसे नाम के लिए टेक्स्ट फ़ील्ड खोलता है जो अभी सूची में नहीं है, जैसे अभी-अभी पुश की गई branch, या जब सूची लोड न हो सकी हो।</li>
 <li><strong>क्लासें</strong> जोड़िए, हर एक उसके ज़रूरी पैरामीटरों के साथ, और कोई भी <strong>top-scope पैरामीटर</strong>। नीचे <a href="#choose-classes">क्लासें चुनें</a> देखें।</li>
 <li>इसका <strong>मिलान नियम</strong> बनाइए, हर पंक्ति में एक शर्त: एक Fact पथ, एक ऑपरेटर और एक मान। चुनिए कि Node को <strong>सभी शर्तें</strong> पूरी करनी हैं या उनमें से <strong>कोई एक</strong>। संपादक बिना Fact पथ वाली शर्त, या compile न होने वाले regular expression को सहेजने से मना करता है, और दिखाता है कि कौन-सी पंक्ति गलत है।</li>
 <li>जिन Nodes को उनके Facts चाहे जो हों, समूह में होना चाहिए, उन्हें certname से पिन कीजिए।</li>
-<li>इसे एक <strong>प्राथमिकता</strong> दीजिए, फिर सहेजिए।</li>
+<li>इसे एक <strong>प्राथमिकता</strong> दें, ऐसी संख्या जो किसी दूसरे समूह की न हो, फिर सहेजें।</li>
 </ol>
 <figure class="shot">
   <a class="shot-link" href="../../assets/screenshots/group-editor-light-hi.png">
@@ -231,7 +235,7 @@
 <li>इसका कोई पैरामीटर सेट करने के लिए उसे <strong>पैरामीटर सेट करें</strong> के अंतर्गत चुनिए। दिखने वाला फ़ील्ड पैरामीटर के type के अनुरूप होता है: Boolean या Enum के लिए विकल्प, Integer या Float के लिए संख्या, String के लिए पाठ। उसकी टिप्पणी type और कोड का default दिखाती है। कोई भी अन्य type JSON के रूप में दर्ज होता है, इसलिए पाठ को double quotes चाहिए: <code>&#34;value&#34;</code>, <code>[&#34;a&#34;, &#34;b&#34;]</code>।</li>
 <li>किसी पैरामीटर को छोड़ दीजिए ताकि कोड या Hiera द्वारा दिया गया मान बना रहे। उसी पर लौटने के लिए पैरामीटर हटा दीजिए।</li>
 </ol>
-<p>क्लासें समूह के <strong>Environment</strong> से आती हैं: उसका अपना, या फिर Environment सेट करने वाले सबसे नज़दीकी parent का, या फिर <code>production</code>। पृष्ठ बताता है कि कौन-सा, और सूची कब पढ़ी गई। जो Node किसी दूसरे समूह से भी मेल खाता है जो अलग Environment सेट करता है, वह उसी के विरुद्ध compile होता है, जिसे यह समूह नहीं जान सकता।</p>
+<p>क्लासें समूह के <strong>Environment</strong> से आती हैं: उसका अपना, नहीं तो निकटतम पैरेंट का जो कोई सेट करता हो, नहीं तो <code>production</code>। जिस समूह का Environment <strong>Agent द्वारा चुना गया</strong> है, वह भी यहाँ अपने पैरेंट का लेता है। पेज बताता है कि कौन-सा, और सूची कब पढ़ी गई। जो Node किसी दूसरे समूह से भी मेल खाता है जो अलग Environment सेट करता है, वह उसी के विरुद्ध कंपाइल होता है, जिसे समूह नहीं जान सकता।</p>
 <p>सूची पाँच मिनट तक दोबारा उपयोग होती है और कोड deploy के बाद फिर से पढ़ी जाती है। <strong>क्लासेज़ रीफ़्रेश करें</strong> इसे तुरंत पढ़ता है, और इसके लिए <code>classifier:write</code> चाहिए।</p>
 <vox-callout variant="info" heading="नोट"><p>openvoxserver हर Environment का अपना कैश रखता है। यदि वह Environments को अनिश्चित काल तक रखने के लिए सेट है, जैसा कंटेनर इमेज में है, तो नए कोड से जोड़ी गई क्लास तब तक नहीं दिखती जब तक वह कैश साफ़ न हो - वही सफ़ाई जो catalog को नया कोड देखने के लिए चाहिए। देखें <a href="containers.html">कंटेनरों से इंस्टॉल करें</a>।</p>
 </vox-callout>
@@ -263,6 +267,16 @@
 <h3 id="when-a-child-overrides-a-higher-priority">जब child ऊँची प्राथमिकता को ओवरराइड करता है</h3>
 <p>यदि कोई समूह अपने ऊपर के <strong>ऊँची</strong> प्राथमिकता वाले समूह से अलग कुछ सेट करता है, तो फिर भी child का मान ही उपयोग होता है, जबकि केवल प्राथमिकताएँ कुछ और कहतीं। कंसोल आपको बताता है: समूह का पृष्ठ खोलने या सहेजने पर वह parent और संबंधित मानों के नाम बताता है, समूह सूची उस समूह को <strong>प्राथमिकता को ओवरराइड करता है</strong> चिह्नित करती है, और बदलाव <strong>गतिविधि</strong> पृष्ठ पर दर्ज होता है। यह चेतावनी है, त्रुटि नहीं। कुछ भी अस्वीकार नहीं होता, और Nodes सामान्य रूप से वर्गीकृत होते हैं। इसे हटाने के लिए child को ऊँची प्राथमिकता दीजिए या दोनों में से किसी एक समूह से वह मान हटा दीजिए।</p>
 <p>All Nodes पर सेट किए गए मान कभी इसे उत्पन्न नहीं करते: हर समूह से उन्हें ओवरराइड करने की अपेक्षा है।</p>
+<h2 id="let-a-node-choose-its-environment">Node को अपना Environment चुनने दें</h2>
+<p>जैसे ही किसी Node का कोई समूह Environment सेट करता है, openvoxserver उस Node के लिए वही उपयोग करता है, Node चाहे जो माँगे। <code>puppet agent -t --environment=my_branch</code>, या console से चलाए गए run का <strong>Environment</strong> विकल्प भी अनदेखा हो जाता है। आमतौर पर यही चाहिए, पर इससे किसी असली Node पर branch आज़माना संभव नहीं रहता।</p>
+<p>चुनाव वापस सौंपने के लिए समूह का Environment <strong>Agent द्वारा चुना गया</strong> पर सेट करें। यह किसी भी Environment की तरह <a href="#when-groups-overlap">जब समूह एक-दूसरे पर चढ़ते हैं</a> के नियमों में भाग लेता है: यह अपने ऊपर के समूहों से जीतता है, इसके नीचे का समूह जो कोई Environment बताता है इससे जीतता है, और असंबंधित समूहों के बीच प्राथमिकता तय करती है। जब यह किसी Node के लिए जीतता है, तो console उस Node के लिए openvoxserver को कोई Environment नहीं देता, इसलिए Node उसी Environment में चलता है जो वह माँगता है: <code>--environment</code> से दिया गया, console run का <strong>Environment</strong> विकल्प, या फिर उसकी <code>puppet.conf</code> वाला, जो बदला न गया हो तो <code>production</code> है।</p>
+<p>सामान्य तरीका है <strong>All Nodes</strong> के ठीक नीचे एक समूह, <strong>Agent द्वारा चुना गया</strong> पर सेट, जिसमें परीक्षण के दौरान Nodes को नाम से पिन किया जाता है:</p>
+<vox-code-block language="plaintext" copy-label="कोड कॉपी करें" copied-label="कॉपी हो गया" copied-message="क्लिपबोर्ड पर कॉपी हो गया"><code>All Nodes                    environment: production
+└─ Branch testing            environment: Chosen by the agent, pinned: dev-01
+</code></vox-code-block>
+<p>API में और समूह सूची में, मान <code>agent-specified</code> है, वही नाम जो Puppet Enterprise उपयोग करता है।</p>
+<vox-callout variant="warning" heading="चेतावनी"><p>ऐसे समूह का Node कोई भी डिप्लॉय किया गया Environment चलाता है जिसे उस पर root वाला कोई व्यक्ति माँगे। नियम से मिलाने के बजाय जिन Nodes पर आप परीक्षण कर रहे हैं उन्हें पिन करें, और काम पूरा होने पर अनपिन करें।</p>
+</vox-callout>
 <h2 id="set-configuration-data">कॉन्फ़िगरेशन डेटा सेट करें</h2>
 <p><strong>कॉन्फ़िगरेशन डेटा</strong> वह डेटा है जिसे आपका कोड <code>lookup()</code> से पढ़ता है: <code>ntp::servers</code>, <code>profile::dns::resolvers</code> या किसी भी अन्य Hiera कुंजी का मान। इसे किसी Node समूह पर सेट करने से यह समूह के हर Node के लिए बदल जाता है, बिना किसी commit या कोड deploy के।</p>
 <ol>
@@ -290,6 +304,20 @@
 
     </div>
 
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">इस गाइड का उपयोग करने वाले Tasks</h2>
+      <ul>
+        <li><a href="../tasks/limit-a-team-to-its-nodes.html">किसी टीम को उसके Node समूहों तक सीमित पहुँच दें</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/add-a-second-repository.html">दूसरी control रिपॉज़िटरी जोड़ें</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/lay-out-node-group-tree.html">अपना Node समूह पेड़ बनाएँ</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        <li><a href="../tasks/classify-a-new-kind-of-server.html">नई तरह के सर्वर का वर्गीकरण करें</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/pin-a-node.html">नाम से किसी Node को समूह में जोड़ें</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/test-a-branch-on-one-node.html">किसी ब्रांच को एक Node पर परखें</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        </ul>
+    </section>
+
     <vox-series-nav label="उपयोग" previous-text="पिछला" next-text="अगला" next-href="../guides/deploy-code.html" next-label="कोड deploy करें"></vox-series-nav>
   </article>
 
@@ -308,6 +336,8 @@
       </vox-toc-item>
       <vox-toc-item href="#when-groups-overlap"><span>जब समूह एक-दूसरे पर चढ़ते हैं</span>
         <vox-toc-item slot="children" href="#when-a-child-overrides-a-higher-priority"><span>जब child ऊँची प्राथमिकता को ओवरराइड करता है</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#let-a-node-choose-its-environment"><span>Node को अपना Environment चुनने दें</span>
       </vox-toc-item>
       <vox-toc-item href="#set-configuration-data"><span>कॉन्फ़िगरेशन डेटा सेट करें</span>
         <vox-toc-item slot="children" href="#which-value-a-node-gets"><span>Node को कौन-सा मान मिलता है</span></vox-toc-item>

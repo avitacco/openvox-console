@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">指南</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>管理 Node 证书</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>移除 Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>保持 Node 代理为最新</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>升级 OpenVox 代理</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>从 Puppet Enterprise 迁出 Node</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="扩展">
       <vox-sidenav-item href="../guides/run-modes.html"><span>运行模式</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">运维</p>
     <h1 class="guide-title vox-ts-xxl">将容器数据库升级到 Postgres 18</h1>
+    
     <p class="guide-summary">通过导出和恢复，把容器部署中的两个数据库从 Postgres 17 迁移到 18。</p>
 
     
@@ -203,6 +207,9 @@ docker compose -f docker-compose.yml exec -T console-postgres \
 <p>继续使用 17 需要两处更改，而不是一处：设置 <code>OPENVOXDB_POSTGRES_VERSION=17-alpine</code>（以及控制台对应的 <code>CONSOLE_POSTGRES_VERSION</code>），<strong>并且</strong>把每个卷的挂载点改回 <code>/var/lib/postgresql/data</code>。只修改版本会导致上述错误。</p>
 
     </div>
+
+    
+    
 
     <vox-series-nav label="运维" previous-text="上一篇" next-text="下一篇" previous-href="../guides/rotate-signing-key.html" previous-label="轮换令牌签名密钥"></vox-series-nav>
   </article>

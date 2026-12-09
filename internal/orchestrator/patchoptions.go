@@ -144,6 +144,8 @@ func (o PatchOptions) describe() string {
 
 // setPatchOptions derives PatchOptions from a patch job's stored params.
 func (j *Job) setPatchOptions() {
+	j.setPuppetAgentUpgradeOptions()
+	j.setEnrollOptions()
 	if j.Kind != JobKindPatch || len(j.Params) == 0 {
 		return
 	}
@@ -153,10 +155,25 @@ func (j *Job) setPatchOptions() {
 	}
 }
 
-// NodesBeingPatchedError is a patch request refused because some of its
-// nodes are already being patched.
-type NodesBeingPatchedError struct{ Nodes []string }
+// NodesBeingPatchedError is a patch or Puppet agent upgrade request
+// refused because some of its nodes are already in one: Nodes in a patch
+// run, Upgrading in a Puppet agent upgrade run.
+type NodesBeingPatchedError struct{ Nodes, Upgrading []string }
 
 func (e *NodesBeingPatchedError) Error() string {
-	return "already being patched by another run: " + strings.Join(e.Nodes, ", ")
+	var parts []string
+	if len(e.Nodes) > 0 {
+		parts = append(parts, "already being patched by another run: "+strings.Join(e.Nodes, ", "))
+	}
+	if len(e.Upgrading) > 0 {
+		parts = append(parts, "already having the Puppet agent upgraded by another run: "+strings.Join(e.Upgrading, ", "))
+	}
+	return strings.Join(parts, "; ")
+}
+
+// AllNodes is every node the refusal names.
+func (e *NodesBeingPatchedError) AllNodes() []string {
+	all := append(append([]string(nil), e.Nodes...), e.Upgrading...)
+	sort.Strings(all)
+	return all
 }

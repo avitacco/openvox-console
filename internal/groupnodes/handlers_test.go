@@ -278,6 +278,41 @@ func TestAssignedEnvironments_HighestPriorityGroupWins(t *testing.T) {
 	}
 }
 
+// A node whose environment resolves from agent-specified has none
+// assigned, so the repository overview counts it as unknown rather than
+// against an environment called "agent-specified".
+func TestAssignedEnvironments_AgentSpecifiedMeansNone(t *testing.T) {
+	prod, agent := "production", classifier.AgentSpecified
+	groups := []classifier.Group{
+		{ID: 1, Name: "All Nodes", IsRoot: true, Environment: &prod},
+		{ID: 2, Name: "branch testing", ParentID: idPtr(1), Priority: 10, Environment: &agent, Pins: []string{"dev01"}},
+	}
+	resolver := NewResolver(
+		&fakeGroups{all: groups},
+		&fakeInventory{fleetFacts: []openvoxdb.NodeAllFacts{
+			{Certname: "dev01", Facts: map[string]any{"kernel": "Linux"}},
+			{Certname: "web01", Facts: map[string]any{"kernel": "Linux"}},
+		}},
+	)
+
+	assigned, err := resolver.AssignedEnvironments(context.Background())
+	if err != nil {
+		t.Fatalf("AssignedEnvironments() error: %v", err)
+	}
+	for _, node := range assigned {
+		switch node.Certname {
+		case "dev01":
+			if node.Environment != nil {
+				t.Errorf("dev01 assigned %q, want none", *node.Environment)
+			}
+		case "web01":
+			if node.Environment == nil || *node.Environment != prod {
+				t.Errorf("web01 assigned %v, want production", node.Environment)
+			}
+		}
+	}
+}
+
 func TestAssignedEnvironments_NoGroupsMeansNoEnvironments(t *testing.T) {
 	resolver := NewResolver(
 		&fakeGroups{},

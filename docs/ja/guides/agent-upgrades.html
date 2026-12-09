@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">ガイド</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Node の証明書を管理する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Node を削除する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html" current="" aria-current="page"><span>Node エージェントを最新に保つ</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>OpenVox エージェントをアップグレードする</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Puppet Enterprise から Node を移行する</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="スケール">
       <vox-sidenav-item href="../guides/run-modes.html"><span>実行モード</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Nodes</p>
     <h1 class="guide-title vox-ts-xxl">Node エージェントを最新に保つ</h1>
+    
     <p class="guide-summary">コンソールが Node 上の Node エージェントを自動でアップグレードする仕組み、遅れている Node の確認方法、この機能より前にインストールされた Node 向けの一度限りの手順。</p>
 
     
@@ -162,6 +166,40 @@
     <div class="guide-body vox-prose">
 <p>Node エージェントは、インストールスクリプトが各 Node に置く小さなサービスです。Node のコンソールへの接続を保持し、開始された実行や Task を実行します。コンソールとともにビルドされ、コンソールに同梱されているため、新しいコンソールには通常、新しい Node エージェントが含まれています。</p>
 <p>コンソールは、Node 上の Node エージェントを代わりにアップグレードします。Node が接続すると、コンソールはどのビルドのエージェントを実行しているかを尋ねます。そのビルドがコンソールが同梱しているものより古ければ、コンソールは Node にアップグレードを指示し、Node はコンソールから新しいビルドをダウンロードして検証し、インストールして、それで再起動します。Node 上で行う作業はありません。</p>
+<h2 id="not-the-puppet-agent">Puppet エージェントとは別物</h2>
+<p>Node エージェントはコンソール自身のサービスです。その横にある Puppet エージェントのパッケージ (<code>openvox-agent</code> または Puppet の <code>puppet-agent</code>) は別物で、アップグレードの仕方も異なります。</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th></th>
+<th>Node エージェント</th>
+<th>Puppet エージェント</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>パッケージ</td>
+<td><code>node-agent-client</code>、コンソールから</td>
+<td><code>openvox-agent</code>、OpenVox のリポジトリから</td>
+</tr>
+<tr>
+<td>どのバージョンか</td>
+<td>コンソールに同梱のもの</td>
+<td><strong>エージェントのバージョン</strong>で設定する目標</td>
+</tr>
+<tr>
+<td>更新済み</td>
+<td>コンソールが自動で</td>
+<td>誰かが開始した実行のみ</td>
+</tr>
+<tr>
+<td>プラットフォーム</td>
+<td>Linux、Windows、macOS</td>
+<td>Linux</td>
+</tr>
+</tbody>
+</table></div>
+<p>Puppet エージェントについては、<a href="openvox-agent.html">OpenVox エージェントをアップグレードする</a>を参照してください。</p>
 <h2 id="what-you-see">表示されるもの</h2>
 <ul>
 <li><strong>Nodes ページ。</strong>エージェントが遅れている Node には<strong>クライアントが古い</strong>と表示されます。</li>
@@ -225,12 +263,17 @@
 
     </div>
 
-    <vox-series-nav label="Nodes" previous-text="前へ" next-text="次へ" previous-href="../guides/remove.html" previous-label="Node を削除する"></vox-series-nav>
+    
+    
+
+    <vox-series-nav label="Nodes" previous-text="前へ" next-text="次へ" previous-href="../guides/remove.html" previous-label="Node を削除する" next-href="../guides/openvox-agent.html" next-label="OpenVox エージェントをアップグレードする"></vox-series-nav>
   </article>
 
   
   <div class="guide-toc-rail">
     <vox-toc heading="このページの内容">
+      <vox-toc-item href="#not-the-puppet-agent"><span>Puppet エージェントとは別物</span>
+      </vox-toc-item>
       <vox-toc-item href="#what-you-see"><span>表示されるもの</span>
       </vox-toc-item>
       <vox-toc-item href="#nodes-installed-before-automatic-upgrades-existed"><span>自動アップグレードが存在する前にインストールされた Node</span>

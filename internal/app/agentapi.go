@@ -101,6 +101,14 @@ func approverFor(scopes scopeForGroups, name func(r *http.Request) string) func(
 			return agentrequests.Approver{}, err
 		}
 		approver.Tasks = tasks
+		if claims.HasPermission(managePermission) {
+			groups, fleetWide := claims.NodeGroupsFor(managePermission)
+			if fleetWide {
+				approver.Manage = nodescope.Everything()
+			} else if approver.Manage, err = scopes.For(r.Context(), groups); err != nil {
+				return agentrequests.Approver{}, err
+			}
+		}
 		return approver, nil
 	}
 }

@@ -185,6 +185,29 @@ var All = withDefaults([]Shot{
 		LiveClock: true,
 	},
 
+	// --- Puppet agent versions ---
+	{
+		Name:        "agent-versions",
+		Path:        "/agent-versions.html",
+		Caption:     N_("The Agent versions page during a move off Puppet Enterprise: counts of nodes still on puppet-agent, on another openvox-agent, at the target and unknown, the target version, and each node's package with its state"),
+		ReadyWhen:   "#nodes tbody tr",
+		MustContain: "db-01.prod.example.com",
+	},
+	{
+		Name:      "agent-upgrade-dialog",
+		Path:      "/agent-versions.html",
+		Caption:   N_("Starting a Puppet agent upgrade run on four nodes: a preview of what will change on them, the warning that they move from collection 7 to 8 with the confirmation it needs, a dry-run option, and the batch size and stop threshold"),
+		ReadyWhen: "#nodes tbody tr",
+		Interactions: []Interaction{
+			{Click: `vox-checkbox[data-select="app-win-01.prod.example.com"]`},
+			{Click: `vox-checkbox[data-select="db-01.prod.example.com"]`},
+			{Click: `vox-checkbox[data-select="db-02.prod.example.com"]`},
+			{Click: `vox-checkbox[data-select="db-03.prod.example.com"]`},
+			{Click: "#upgrade-selected", WaitFor: "vox-dialog [data-preview] ul"},
+		},
+		MustContain: "db-01.prod.example.com",
+	},
+
 	// --- AI agents ---
 	{
 		Name:      "approvals",

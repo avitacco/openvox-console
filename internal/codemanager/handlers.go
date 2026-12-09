@@ -10,6 +10,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/voxpupuli/enterprise-console/internal/auditlog"
 	"github.com/voxpupuli/enterprise-console/internal/pagination"
@@ -48,6 +49,9 @@ type Handlers struct {
 	// cacheFlush makes the Puppet servers reload an environment after
 	// a deploy. Nil skips the flush - see SetEnvironmentCacheFlush.
 	cacheFlush *EnvironmentCacheFlush
+	// webhookWait overrides defaultWebhookWait; zero uses the default.
+	// Set by tests.
+	webhookWait time.Duration
 }
 
 // SetUsageResolver wires the node-count source for the repository
@@ -198,17 +202,65 @@ func (h *Handlers) webhookDeploy(w http.ResponseWriter, r *http.Request) {
 		ref = branch
 	}
 
-	deploy, err := h.runDeploy(r.Context(), source, branch, ref, "webhook", r)
-	if err != nil {
-		if errors.Is(err, ErrDeployInProgress) {
-			writeError(w, http.StatusConflict, err)
+	// The git host waits for an answer, and gives up long before a large
+	// deploy finishes (GitHub: 10 seconds). Run on the request's context,
+	// the deploy would be killed the moment it hung up, mid-way through
+	// g10k. So it runs detached from the request: one that finishes
+	// within webhookWait is answered exactly as before (200, 409, 502),
+	// and a longer one is answered 202 and carries on, its outcome
+	// recorded in deploy history and on the Activity page like any
+	// deploy's. The request is cloned onto the detached context because
+	// recording reads it after this handler has returned.
+	detached := r.Clone(context.WithoutCancel(r.Context()))
+	done := make(chan webhookOutcome, 1)
+	go func() {
+		ctx, cancel := context.WithTimeout(detached.Context(), webhookDeployTimeout)
+		defer cancel()
+		deploy, err := h.runDeploy(ctx, source, branch, ref, "webhook", detached)
+		done <- webhookOutcome{deploy: deploy, err: err}
+	}()
+
+	wait := h.webhookWait
+	if wait == 0 {
+		wait = defaultWebhookWait
+	}
+	select {
+	case out := <-done:
+		if out.err != nil {
+			if errors.Is(out.err, ErrDeployInProgress) {
+				writeError(w, http.StatusConflict, out.err)
+				return
+			}
+			writeError(w, http.StatusBadGateway, out.err)
 			return
 		}
-		writeError(w, http.StatusBadGateway, err)
-		return
+		writeJSON(w, http.StatusOK, out.deploy)
+	case <-time.After(wait):
+		writeJSON(w, http.StatusAccepted, map[string]string{
+			"status":      "running",
+			"environment": source.EnvironmentFor(branch),
+		})
 	}
-	writeJSON(w, http.StatusOK, deploy)
 }
+
+// webhookOutcome is a detached webhook deploy's result, handed back to
+// the handler if it is still waiting.
+type webhookOutcome struct {
+	deploy Deploy
+	err    error
+}
+
+const (
+	// defaultWebhookWait is how long a webhook delivery waits for its
+	// deploy before being answered 202. Under GitHub's 10-second limit,
+	// with room for the network either side.
+	defaultWebhookWait = 5 * time.Second
+	// webhookDeployTimeout bounds a detached deploy. With nobody waiting
+	// on it, a g10k stuck on an unresponsive git remote would otherwise
+	// hold the environment's deploy lease, and block every later deploy
+	// of it, indefinitely.
+	webhookDeployTimeout = 30 * time.Minute
+)
 
 // secretFor returns the webhook secret to verify a push to source
 // against: the source's own if it declares one, otherwise the global

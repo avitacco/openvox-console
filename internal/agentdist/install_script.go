@@ -29,6 +29,11 @@ TRANSPORT_ADDR={{printf "%q" .TransportAddr}}
 # server setting alone rather than guessing one (see design.md in
 # add-install-script-auto-enrollment).
 PUPPET_SERVER={{printf "%q" .PuppetServerAddr}}
+# 1 when the script was fetched with switch_server: a node that already
+# holds a certificate (one enrolled with another server, such as PE) is
+# pointed at PUPPET_SERVER, keeping its certificate. 0 leaves an enrolled
+# node's server alone. See add-openvox-agent-migration.
+SWITCH_SERVER={{if .SwitchServer}}1{{else}}0{{end}}
 # Waiting for someone to sign this node's certificate request when the
 # CA doesn't autosign. These are puppet's own two settings and they mean
 # different things (confirmed in the agent's defaults.rb, not assumed):
@@ -109,6 +114,22 @@ CERTNAME=$("$PUPPET_BIN" config print certname)
 SSL_DIR=$("$PUPPET_BIN" config print ssldir)
 CERT_FILE="${SSL_DIR}/certs/${CERTNAME}.pem"
 
+if [ -f "$CERT_FILE" ] && [ "$SWITCH_SERVER" = "1" ] && [ -n "$PUPPET_SERVER" ]; then
+  # Moving an enrolled node to this console's server. The certificate
+  # stays: the console's CA is the one that signed it (its CA was
+  # copied from the old server). Puppet edits its own puppet.conf: the
+  # server is set in [main], and anything that would override it or
+  # point elsewhere - server in [agent], server_list, ca_server - is
+  # removed, since the new server is also the CA.
+  echo "Pointing this node at Puppet server ${PUPPET_SERVER} (its certificate is kept)..."
+  "$PUPPET_BIN" config set server "$PUPPET_SERVER" --section main
+  "$PUPPET_BIN" config delete server --section agent >/dev/null 2>&1 || true
+  for SECTION in main agent; do
+    "$PUPPET_BIN" config delete server_list --section "$SECTION" >/dev/null 2>&1 || true
+    "$PUPPET_BIN" config delete ca_server --section "$SECTION" >/dev/null 2>&1 || true
+  done
+fi
+
 if [ ! -f "$CERT_FILE" ]; then
   # This node has never enrolled. Do it here rather than making the
   # operator run puppet themselves and start the install over - see
@@ -134,7 +155,7 @@ if [ ! -f "$CERT_FILE" ]; then
   printf '%s\n' "$ENROLL_OUTPUT"
 
   if [ ! -f "$CERT_FILE" ]; then
-    if printf '%s' "$ENROLL_OUTPUT" | grep -qE 'No more routes to ca|Failed to open TCP connection|certificate verify failed|Connection refused'; then
+    if grep -qE 'No more routes to ca|Failed to open TCP connection|certificate verify failed|Connection refused' <<<"$ENROLL_OUTPUT"; then
       echo "" >&2
       echo "Could not reach the Puppet CA at ${ENROLL_SERVER} - see the error above." >&2
       echo "This is a connectivity or TLS problem, not a certificate waiting to be signed." >&2

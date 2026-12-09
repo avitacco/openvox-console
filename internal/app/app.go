@@ -25,6 +25,7 @@ import (
 	"github.com/voxpupuli/enterprise-console/internal/agentapi"
 	"github.com/voxpupuli/enterprise-console/internal/agentdist"
 	"github.com/voxpupuli/enterprise-console/internal/agentless"
+	"github.com/voxpupuli/enterprise-console/internal/agentpackage"
 	"github.com/voxpupuli/enterprise-console/internal/agentrequests"
 	"github.com/voxpupuli/enterprise-console/internal/agentupgrade"
 	"github.com/voxpupuli/enterprise-console/internal/auditlog"
@@ -547,7 +548,11 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 			return connected
 		}
 	}
+	// Which Puppet agent package each node runs is read from the same
+	// status the client upgrades read on connect (add-openvox-agent-migration).
+	agentPackages := agentpackage.NewStore(db.Pool)
 	agentUpgrades := agentupgrade.NewCoordinator(agentupgrade.Config{
+		OnStatus:    agentpackage.StatusRecorder(agentPackages, logger),
 		Store:       agentupgrade.NewStore(db.Pool),
 		Transport:   dispatcherTransport,
 		Catalog:     agentCatalog,
@@ -557,6 +562,24 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 		Logger:      logger,
 	})
 	agentUpgradeHandlers := agentupgrade.NewHandlers(agentUpgrades, auditWrite(auditlog.CategoryNodes), logger)
+	puppetAgentHandlers := agentpackage.NewHandlers(agentpackage.Config{
+		Store: agentPackages,
+		KnownNodes: func(ctx context.Context) ([]string, error) {
+			nodes, err := openvoxdbClient.Nodes(ctx)
+			if err != nil {
+				return nil, err
+			}
+			names := make([]string, 0, len(nodes))
+			for _, n := range nodes {
+				names = append(names, n.Certname)
+			}
+			return names, nil
+		},
+		Audit:    auditWrite(auditlog.CategoryNodes),
+		Activity: recordActivity(orchestratorActivityPublisher),
+		Actor:    actorFromRequest,
+		Logger:   logger,
+	})
 	// Its table comes from migrations; without them every connect would
 	// only log a failure.
 	runAgentUpgrades := nodeListener != nil && migrationsOK && surface.HasWorker(workerAgentUpgrade)
@@ -749,6 +772,35 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 	agentlessHandlers.SetNodeKnown(agentless.NodeKnown(openvoxdbClient, caStatuses))
 	patchCoordinator.SetInventory(patchRunInventory{store: patchStore, scanner: patchScanner, now: time.Now})
 	orchestratorHandlers.SetPatches(patchCoordinator)
+	// Puppet agent upgrade runs share the patch runs' batch runner and
+	// busy check; they upgrade to the target agentpackage keeps.
+	puppetAgentUpgrades := orchestrator.NewPuppetAgentUpgradeCoordinator(orchestratorStore, transport, agentPackages, logger)
+	puppetAgentUpgrades.SetActivityRecorder(func(action, actor, summary string) {
+		orchestratorActivityPublisher.Publish(action, actor, summary)
+	})
+	puppetAgentUpgrades.SetAuditRecorder(auditWriteNoRequest(auditlog.CategoryNodes))
+	orchestratorHandlers.SetPuppetAgentUpgrades(puppetAgentUpgrades)
+	// Enroll jobs push the install script, with switch_server, to
+	// agentless targets over SSH and replace each with its node once it
+	// connects (add-openvox-agent-migration).
+	var enrollConnected func(string) bool
+	if connRegistry != nil {
+		enrollConnected = connRegistry.Lookup
+	}
+	enrollCoordinator := orchestrator.NewEnrollCoordinator(orchestratorStore, agentless.NewEnroller(agentless.EnrollerConfig{
+		Store: agentlessStore, Executor: agentlessExecutor, Script: agentDistHandlers.SwitchServerScript,
+		Connected: enrollConnected,
+		Audit:     auditWriteNoRequest(auditlog.CategoryNodes),
+		Activity: func(action, actor, summary string) {
+			orchestratorActivityPublisher.Publish(action, actor, summary)
+		},
+		Changed: agentlessDirectory.Invalidate,
+	}), logger)
+	enrollCoordinator.SetActivityRecorder(func(action, actor, summary string) {
+		orchestratorActivityPublisher.Publish(action, actor, summary)
+	})
+	enrollCoordinator.SetAuditRecorder(auditWriteNoRequest(auditlog.CategoryNodes))
+	orchestratorHandlers.SetEnrollments(enrollCoordinator, scopeFor(nodeScope, agentlessManagePermission), cfg.PuppetServerPublicAddr)
 	orchestratorHandlers.SetScope(nodeScope)
 	// Which tasks a caller may run is a second limit on the same
 	// permission: orchestrator:run on a set of nodes, for a set of tasks.
@@ -787,6 +839,7 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 		return group.Name, certnames, err
 	})
 	agentUpgradeHandlers.SetScope(nodeScope)
+	puppetAgentHandlers.SetScope(nodeScope)
 	nodeConnectivityHandlers.SetScope(nodeScope)
 	codemanagerHandlers.SetScope(nodeScope)
 	// Scheduled jobs (add-pql-targeting-and-scheduled-jobs). A schedule
@@ -978,6 +1031,7 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 		routeNodeConnect: func(mux *http.ServeMux) {
 			nodeConnectivityHandlers.Register(mux, authorize)
 			agentUpgradeHandlers.Register(mux, authorize)
+			puppetAgentHandlers.Register(mux, authorize)
 		},
 		routePackages: func(mux *http.ServeMux) {
 			packageHandlers.Register(mux, authorize)
@@ -1077,6 +1131,8 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 	if surface.HasWorker(workerDispatcher) {
 		go dispatcher.Run(ctx)
 		go patchCoordinator.Run(ctx)
+		go puppetAgentUpgrades.Run(ctx)
+		go enrollCoordinator.Run(ctx)
 		go codePlanCoordinator.Run(ctx)
 	}
 

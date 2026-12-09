@@ -118,6 +118,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">Guides</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -150,6 +151,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Manage node certificates</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Remove a node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Keep node agents current</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Upgrade the OpenVox agent</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Move nodes off Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Scale">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Run modes</span></vox-sidenav-item>
@@ -178,6 +181,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Use</p>
     <h1 class="guide-title vox-ts-xxl">Run tasks on hosts without an agent</h1>
+    
     <p class="guide-summary">Register hosts the console reaches over SSH, pin their host keys, check them, and run tasks on them like any other node.</p>
 
     
@@ -267,6 +271,31 @@ and the target fails with that reason. Connecting is limited to 15 seconds.</li>
 <li>A <code>/tmp</code> mounted <code>noexec</code> stops a task from running there. The failure says
 so; make a directory available or remount.</li>
 </ul>
+<h2 id="enroll-a-target-as-a-node">Enroll a target as a node</h2>
+<p>When a target should become a full node, with Puppet runs and patching,
+<strong>Enroll</strong> it rather than installing the agent by hand. Select one or
+more targets whose host key you trust, choose <strong>Enroll…</strong>, and check the
+Puppet server the dialog names: <code>CONSOLE_PUPPET_SERVER_PUBLIC_ADDR</code>,
+which must be set. Enrolling needs <code>agentless:manage</code> and <code>nodes:manage</code>
+for the targets.</p>
+<p>For each target, a batch at a time, the console:</p>
+<ol>
+<li>Runs the Linux install script on the host over SSH as its run-as
+user, which must be root, or able to become it with <code>sudo</code>. The host
+needs <code>apt-get</code>, <code>dnf</code> or <code>yum</code>. A host without a Puppet agent gets
+<code>openvox-agent</code> and a certificate request, which the script waits
+five minutes for you to sign, as in <a href="add.html">Add nodes</a>. A host that already has an agent and
+certificate keeps both and is pointed at the console&#39;s Puppet server.</li>
+<li>Waits up to ten minutes for the host&#39;s node agent to connect.</li>
+<li>Replaces the target with the node: the target&#39;s node group pins move
+to the node&#39;s certname, and the target and its own login are deleted.
+A shared credential is kept.</li>
+</ol>
+<p>A target whose script fails, or whose node does not connect in time, is
+kept, and the job shows why with the script&#39;s output. The job page
+lists each target with the certname it became.</p>
+<p><a href="migrate-from-pe.html">Move nodes off Puppet Enterprise</a> uses this to
+bring PE nodes over with their certificates.</p>
 <h2 id="where-it-is-audited">Where it is audited</h2>
 <p>Adding, changing, deleting and checking a target, trusting or replacing a
 host key, and every shared credential change are audit entries naming who
@@ -274,9 +303,13 @@ and what. They name which secrets were set, never their values. Jobs are
 audited as always.</p>
 <h2 id="not-covered">Not covered</h2>
 <p>Windows and WinRM, jump hosts, SSH certificates, Puppet runs, patch scans
-and patch runs, collecting facts, and Puppet-language plans.</p>
+and patch runs, collecting facts, and Puppet-language plans. For any of
+those, enroll the host as a node.</p>
 
     </div>
+
+    
+    
 
     <vox-series-nav label="Use" previous-text="Previous" next-text="Next" previous-href="../guides/patching.html" previous-label="Find and apply missing updates" next-href="../guides/code-plans.html" next-label="Run plans from your code"></vox-series-nav>
   </article>
@@ -289,6 +322,8 @@ and patch runs, collecting facts, and Puppet-language plans.</p>
       <vox-toc-item href="#trust-its-host-key"><span>Trust its host key</span>
       </vox-toc-item>
       <vox-toc-item href="#run-a-task-on-one"><span>Run a task on one</span>
+      </vox-toc-item>
+      <vox-toc-item href="#enroll-a-target-as-a-node"><span>Enroll a target as a node</span>
       </vox-toc-item>
       <vox-toc-item href="#where-it-is-audited"><span>Where it is audited</span>
       </vox-toc-item>

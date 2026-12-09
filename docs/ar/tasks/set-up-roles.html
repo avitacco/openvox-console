@@ -1,0 +1,304 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="استبدل المسؤول الأولي الوحيد بدور لكل نوع من العمل وحساب لكل شخص، قبل أن يبدأ أحد بالاعتماد على وحدة التحكم."/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>أعدّ أدوارًا لفرقك - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="اللغة">
+        <vox-dropdown label="العربية">
+          <a data-lang="en" href="../../tasks/set-up-roles.html" hreflang="en" lang="en">English</a>
+          <a data-lang="zh" href="../../zh/tasks/set-up-roles.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/tasks/set-up-roles.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/tasks/set-up-roles.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/tasks/set-up-roles.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/tasks/set-up-roles.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/tasks/set-up-roles.html" hreflang="ja" lang="ja">日本語</a>
+          <a aria-current="page" data-lang="ar" href="../../ar/tasks/set-up-roles.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a href="../guides/index.html" slot="actions">الأدلة</a>
+      <a aria-current="page" href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="الإمكانات" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">التصنيف</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">التنسيق</a>
+      <a href="../features/patching.html">تثبيت التصحيحات</a>
+      <a href="../features/security.html">الأمان</a>
+      <a href="../features/access-control.html">التحكم في الوصول</a>
+      <a href="../features/ai-agents.html">وكلاء الذكاء الاصطناعي</a>
+      <a href="../features/scaling.html">التوسّع</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  
+  <vox-sidenav class="guide-nav" label="Tasks" toggle-label="الـ Tasks في هذه المجموعة">
+    <vox-sidenav-item href="../tasks/index.html"><span>كل الـ Tasks</span></vox-sidenav-item>
+    <vox-sidenav-group heading="الوصول" open="">
+      <vox-sidenav-item href="../tasks/set-up-roles.html" current="" aria-current="page"><span>أعدّ أدوارًا لفرقك</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/sign-in-with-sso.html"><span>سجّل الدخول عبر موفّر الهوية لديك</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/limit-a-team-to-its-nodes.html"><span>منح فريق وصولًا مقصورًا على مجموعات Nodes الخاصة به</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/issue-a-service-token.html"><span>إصدار رمز خدمة للأتمتة</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/rotate-signing-key.html"><span>تدوير مفتاح توقيع الرموز</span></vox-sidenav-item>
+      </vox-sidenav-group>
+  </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">الوصول</p>
+    <h1 class="guide-title vox-ts-xxl">أعدّ أدوارًا لفرقك</h1>
+    <p class="task-day"><vox-badge variant="neutral">اليوم 0</vox-badge></p>
+    <p class="guide-summary">استبدل المسؤول الأولي الوحيد بدور لكل نوع من العمل وحساب لكل شخص، قبل أن يبدأ أحد بالاعتماد على وحدة التحكم.</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>في وحدة التحكم الجديدة دور واحد، <strong>admin</strong>، يملك كل الصلاحيات، وحساب واحد، هو المسؤول الأولي، يملك هذا الدور. إذا سجّل الجميع الدخول بهذا الحساب، فلا يمكن منح أحد أقل من كل شيء، ولا تستطيع صفحة <strong>النشاط</strong> أن تقول من فعل ماذا. تمنح هذه الـ Task كل نوع من العمل دوره الخاص وكل شخص حسابه الخاص.</p>
+<h2 id="before-you-start">قبل أن تبدأ</h2>
+<ul>
+<li>سجّل الدخول بصفة المسؤول الأولي، أو أي شخص آخر لديه <code>rbac:admin</code>.</li>
+<li>قرّر ما يفعله كل نوع من الأشخاص. إن لم تكن لديك خطة خاصة، فهذا التقسيم يناسب معظم الفرق ويُستخدم في الخطوات أدناه:</li>
+</ul>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>الدور</th>
+<th>الأذونات</th>
+<th>لـ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>مُطّلع</td>
+<td><code>nodes:read</code>, <code>classifier:read</code>, <code>code:read</code>, <code>orchestrator:read</code>, <code>activity:read</code>, <code>status:read</code>, <code>vulnerabilities:read</code></td>
+<td>الأشخاص الذين يطّلعون دون تغيير أي شيء</td>
+</tr>
+<tr>
+<td>المُعامل</td>
+<td>صلاحيات المُطّلع، مع <code>orchestrator:run</code></td>
+<td>الأشخاص الذين يشغّلون Puppet والـ Tasks والترقيعات</td>
+</tr>
+<tr>
+<td>مهندس</td>
+<td>صلاحيات المشغّل، مع <code>classifier:write</code> و<code>code:deploy</code></td>
+<td>الأشخاص الذين يغيّرون ما تحصل عليه الـ Nodes ويطلقون الشيفرة</td>
+</tr>
+<tr>
+<td>admin</td>
+<td>كل الصلاحيات (موجود بالفعل)</td>
+<td>القلة الذين يديرون وحدة التحكم نفسها</td>
+</tr>
+</tbody>
+</table></div>
+<vox-callout variant="warning" heading="تحذير"><p>يتيح <code>nodes:certs:manage</code> لحامله توقيع شهادة أي Node وإلغاءها وتنظيفها، وهذا يعادل إدارة هيئة الشهادات. لا تمنحه إلا لمن تأتمنه على الهيئة نفسها.</p>
+</vox-callout>
+<h2 id="create-the-roles">أنشئ الأدوار</h2>
+<ol>
+<li>افتح <strong>الإدارة</strong>، ثم <strong>الأدوار</strong>.</li>
+<li>تحت <strong>دور جديد</strong>، اكتب الاسم، وحدّد صلاحياته، واختر <strong>إنشاء دور</strong>.</li>
+<li>كرّر ذلك لكل دور في خطتك.</li>
+</ol>
+<p>يشمل الدور الجديد كل الـ Nodes. اتركه كذلك الآن: فقصر فريق على خوادمه يتطلب مجموعات Nodes أولًا، وهو مشروح في <a href="../guides/access.html#limit-a-role-to-some-of-your-nodes">قصر الدور على بعض الـ Nodes لديك</a>.</p>
+<h2 id="give-each-person-an-account">امنح كل شخص حسابًا</h2>
+<ol>
+<li>افتح <strong>الإدارة</strong>، ثم <strong>المستخدمون</strong>.</li>
+<li>تحت <strong>مستخدم جديد</strong>، املأ اسم المستخدم وكلمة مرور، واختر <strong>إنشاء مستخدم</strong>.</li>
+<li>في عمود <strong>الأدوار</strong> للمستخدم الجديد، حدّد دوره. يُحفظ التغيير لحظة التحديد.</li>
+</ol>
+<p>امنح <strong>admin</strong> لشخصين على الأقل، حتى لا تكون وحدة التحكم على بُعد حساب مقفل واحد من فقدان كل مسؤول.</p>
+<p>إذا كان الأشخاص سيسجّلون الدخول عبر موفّر الهوية بدلًا من كلمة مرور، فنفّذ بعد ذلك <a href="sign-in-with-sso.html">سجّل الدخول عبر موفّر الهوية لديك</a>. يمنح ربط الأدوار فيه الأشخاص أدوارهم عند تسجيل الدخول، لذا لا تنشئ حساباتهم هنا.</p>
+<h2 id="retire-the-bootstrap-admin">أوقف المسؤول الأولي</h2>
+<p>ترفض وحدة التحكم حذف مستخدم أو إلغاء تحديد دور أو تغييره إن كان ذلك سيترك أحدًا بلا <code>rbac:admin</code>، لذا لن تسمح لك بحذف مسؤول التهيئة قبل وجود مسؤول آخر. ومع ذلك، سجّل الدخول أولًا بصفتك ذلك المسؤول الآخر: فهذا يثبت أن الحساب يعمل قبل أن تعتمد عليه.</p>
+<ol>
+<li>سجّل الخروج، ثم ادخل بصفة أحد المسؤولين الجدد. افتح <strong>الإدارة</strong>، ثم <strong>الأدوار</strong>، لتثبت أن الحساب يستطيع ذلك.</li>
+<li>افتح <strong>الإدارة</strong>، ثم <strong>المستخدمون</strong>، واختر <strong>حذف</strong> على المسؤول الأولي.</li>
+<li>أزل <code>CONSOLE_BOOTSTRAP_ADMIN_USERNAME</code> و<code>CONSOLE_BOOTSTRAP_ADMIN_PASSWORD</code> (أو صيغته <code>_FILE</code>) من إعدادات وحدة التحكم. لا يُقرآن إلا حين لا يوجد مستخدمون، لكن لا سبب للاحتفاظ بكلمة المرور.</li>
+</ol>
+<h2 id="confirm-it-worked">تأكّد من النجاح</h2>
+<ul>
+<li>تسرد صفحة <strong>الأدوار</strong> أدوارك، وصلاحيات كل منها هي ما خطّطت له.</li>
+<li>عند تسجيل الدخول بصفة مُطّلع، تعرض وحدة التحكم الـ Nodes والمجموعات لكن دون أي وسيلة لبدء Job أو تغيير مجموعة.</li>
+<li>أجرِ تغييرًا صغيرًا بصفتك مهندسًا، مثل إعادة تسمية مجموعة اختبار، وافتح <strong>النشاط</strong>: يذكر المدخل ذلك الشخص، لا المسؤول الأولي.</li>
+</ul>
+<h2 id="if-it-goes-wrong">إن حدث خطأ</h2>
+<ul>
+<li><strong>شخص لا يرى شيئًا ينبغي أن يراه.</strong> صلاحيات الشخص هي مجموع أدواره كلها. تحقّق من عمود <strong>الأدوار</strong> الخاص به، ولاحظ أن تغيير الدور يصل إلى من سجّل الدخول بالفعل خلال 15 دقيقة، أو فورًا إن سجّل الخروج ثم الدخول.</li>
+<li><strong>صلاحية أضافتها ترقية مفقودة.</strong> لا تُضاف الصلاحيات الجديدة أبدًا إلى الأدوار الموجودة. حدّدها في صفحة <strong>الأدوار</strong> للأدوار التي ينبغي أن تملكها.</li>
+</ul>
+
+    </div>
+
+    
+    <section class="guide-related" aria-labelledby="task-background">
+      <h2 id="task-background" class="vox-ts-xl">خلفية</h2>
+      <ul>
+        <li><a href="../guides/access.html">المستخدمون والأدوار والرموز</a></li>
+        </ul>
+    </section>
+    
+
+    <vox-series-nav label="الوصول" previous-text="السابق" next-text="التالي" next-href="../tasks/sign-in-with-sso.html" next-label="سجّل الدخول عبر موفّر الهوية لديك"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="في هذه الصفحة">
+      <vox-toc-item href="#before-you-start"><span>قبل أن تبدأ</span>
+      </vox-toc-item>
+      <vox-toc-item href="#create-the-roles"><span>أنشئ الأدوار</span>
+      </vox-toc-item>
+      <vox-toc-item href="#give-each-person-an-account"><span>امنح كل شخص حسابًا</span>
+      </vox-toc-item>
+      <vox-toc-item href="#retire-the-bootstrap-admin"><span>أوقف المسؤول الأولي</span>
+      </vox-toc-item>
+      <vox-toc-item href="#confirm-it-worked"><span>تأكّد من النجاح</span>
+      </vox-toc-item>
+      <vox-toc-item href="#if-it-goes-wrong"><span>إن حدث خطأ</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="شغّله بنفسك">
+      <p>يُوزَّع OpenVox Console على هيئة صور حاويات تُبنى لمعماريتَي amd64 وarm64 مع كل push، وعلى هيئة ملف تنفيذي واحد. تأخذك أدلة التثبيت من مضيف فارغ إلى نشر عامل - openvoxserver وopenvoxdb وPostgres ووحدة التحكم - باستخدام الحاويات أو الحزم.</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">أدلة التثبيت</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">الشيفرة المصدرية على GitHub</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">صور الحاويات</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="لقطة الشاشة بالحجم الكامل">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">إغلاق</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">نظرة عامة</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">الشيفرة المصدرية</a>
+        <a href="../guides/index.html#install">أدلة التثبيت</a>
+      </vox-footer-column>
+      <vox-footer-column heading="الإمكانات">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">التصنيف</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">التنسيق</a>
+        <a href="../features/patching.html">تثبيت التصحيحات</a>
+        <a href="../features/security.html">الأمان</a>
+        <a href="../features/access-control.html">التحكم في الوصول</a>
+        <a href="../features/ai-agents.html">وكلاء الذكاء الاصطناعي</a>
+        <a href="../features/scaling.html">التوسّع</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="اللغة">
+        <a href="../../tasks/set-up-roles.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/tasks/set-up-roles.html" hreflang="zh" lang="zh">中文</a>
+        <a href="../../hi/tasks/set-up-roles.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../es/tasks/set-up-roles.html" hreflang="es" lang="es">Español</a>
+        <a href="../../fr/tasks/set-up-roles.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/tasks/set-up-roles.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/tasks/set-up-roles.html" hreflang="ja" lang="ja">日本語</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>مرخَّص بموجب GPL-3.0</span>
+        <span>لقطات الشاشة لوحدة التحكم وهي تعمل مقابل أسطول تجريبي اصطناعي.</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

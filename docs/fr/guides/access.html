@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">Guides</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Gérer les certificats des Nodes</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Retirer un Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Tenir les agents de Node à jour</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Mettre à niveau l&#39;agent OpenVox</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Quitter Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Passer à l&#39;échelle">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Modes d&#39;exécution</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Utiliser</p>
     <h1 class="guide-title vox-ts-xxl">Utilisateurs, rôles et jetons</h1>
+    
     <p class="guide-summary">Donnez accès aux personnes par des rôles et des permissions, connectez-vous avec votre fournisseur d&#39;identité, et émettez des jetons pour les programmes.</p>
 
     
@@ -314,7 +318,7 @@
 <ul>
 <li>Supprimer un groupe retire ses rôles à ses membres. S&#39;il a des membres, la console indique combien de personnes sont concernées avant de le supprimer.</li>
 <li>Supprimer un utilisateur le retire de ses groupes, et supprimer un rôle le retire des groupes qui le détiennent.</li>
-<li>La console refuse de supprimer un groupe, de lui retirer un rôle ou d&#39;en retirer un membre si cela devait ne laisser personne avec <code>rbac:admin</code>.</li>
+<li>La console ne supprimera pas un groupe, ne lui retirera pas un rôle et n&#39;en retirera pas un membre si plus personne n&#39;avait alors <code>rbac:admin</code>. Il en va de même pour la suppression d&#39;un utilisateur ou d&#39;un rôle, le fait de décocher un rôle sur la page <strong>Utilisateurs</strong>, et le retrait de <code>rbac:admin</code> d&#39;un rôle : le changement est refusé, avec un message qui explique pourquoi.</li>
 </ul>
 <h3 id="when-a-change-takes-effect">Quand un changement prend effet</h3>
 <p>Rejoindre ou quitter un groupe, et accorder ou révoquer les rôles d&#39;un groupe, prennent effet au prochain rafraîchissement de la session de la personne, dans les 15 minutes, comme tout changement de rôle. Un <a href="schedule-jobs.html">Job planifié</a> est vérifié au regard des groupes de son propriétaire à chaque déclenchement.</p>
@@ -551,6 +555,18 @@
 <p>Chacun vaut <code>off</code>, <code>writes</code> (par défaut : modifications et connexions) ou <code>full</code> (également chaque consultation). Les événements d&#39;audit vont dans la sortie de journal de la console, sauf si <code>CONSOLE_AUDIT_LOG_PATH</code> désigne un fichier.</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">Tasks qui utilisent ce guide</h2>
+      <ul>
+        <li><a href="../tasks/set-up-roles.html">Mettre en place des rôles pour vos équipes</a> <vox-badge variant="neutral">Jour 0</vox-badge></li>
+        <li><a href="../tasks/sign-in-with-sso.html">Se connecter avec votre fournisseur d&#39;identité</a> <vox-badge variant="neutral">Jour 0</vox-badge></li>
+        <li><a href="../tasks/limit-a-team-to-its-nodes.html">Donner à une équipe un accès limité à ses groupes de Nodes</a> <vox-badge variant="neutral">Jour 1</vox-badge></li>
+        <li><a href="../tasks/issue-a-service-token.html">Émettre un jeton de service pour l&#39;automatisation</a> <vox-badge variant="neutral">Jour 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="Utiliser" previous-text="Précédent" next-text="Suivant" previous-href="../guides/schedule-jobs.html" previous-label="Planifier des Jobs" next-href="../guides/vulnerabilities.html" next-label="Suivre les vulnérabilités"></vox-series-nav>
   </article>

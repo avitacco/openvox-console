@@ -90,6 +90,10 @@ type Executor struct {
 
 	connectTimeout time.Duration
 	global         chan struct{}
+	// enrollTimeout and puppetBin are the install script's, overridable
+	// in tests.
+	enrollTimeout time.Duration
+	puppetBin     string
 
 	mu    sync.Mutex
 	busy  map[string]bool
@@ -101,6 +105,7 @@ type Executor struct {
 func NewExecutor(registry Registry, files FileSource) *Executor {
 	return &Executor{
 		registry: registry, files: files, connectTimeout: ConnectTimeout,
+		enrollTimeout: EnrollScriptTimeout, puppetBin: DefaultPuppetBin,
 		global: make(chan struct{}, MaxConcurrent),
 		busy:   map[string]bool{}, cache: map[string][]byte{},
 	}
