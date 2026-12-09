@@ -117,7 +117,8 @@
       </nav>
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
-      <a href="../guides/index.html" slot="actions">Guides</a>
+      <a aria-current="page" href="../guides/index.html" slot="actions">Guides</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -141,6 +142,12 @@
   <p>Step by step: install the console, add your nodes, scale it out, and run it day to day. Every command is shown exactly as you type it.</p>
 </vox-hero>
 
+
+<vox-callout variant="info" heading="Have one job to do?">
+  <p>Each task walks through one administrator job, from setting the console up to upgrading it, and links back to these guides for background.</p>
+  <p><a href="../tasks/index.html">Browse the tasks</a></p>
+</vox-callout>
+
 <section class="site-section" id="install">
   <h2 class="vox-ts-xxl">Install</h2>
   <vox-grid min="16rem">
@@ -156,6 +163,8 @@
     <vox-card heading="Manage node certificates" href="../guides/certificates.html"><p>Sign, revoke and clean node certificates from the console, and what each does to a connected node.</p></vox-card>
     <vox-card heading="Remove a node" href="../guides/remove.html"><p>Delete a node from the console, what that does in openvoxdb and the CA, and what it keeps.</p></vox-card>
     <vox-card heading="Keep node agents current" href="../guides/agent-upgrades.html"><p>How the console upgrades the node agent on your nodes by itself, how to see which nodes are behind, and the one-time step for nodes installed before this existed.</p></vox-card>
+    <vox-card heading="Upgrade the OpenVox agent" href="../guides/openvox-agent.html"><p>See which Puppet agent package each node runs, set the version the fleet should run, and upgrade nodes to it in batches, replacing Puppet&#39;s puppet-agent with openvox-agent where needed.</p></vox-card>
+    <vox-card heading="Move nodes off Puppet Enterprise" href="../guides/migrate-from-pe.html"><p>Keep Puppet Enterprise&#39;s certificate authority, bring its nodes under this console over SSH without re-enrolling them, then replace puppet-agent with openvox-agent a few nodes at a time.</p></vox-card>
     </vox-grid>
 </section>
 <section class="site-section" id="scale">

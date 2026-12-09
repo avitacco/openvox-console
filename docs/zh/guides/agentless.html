@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">指南</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>管理 Node 证书</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>移除 Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>保持 Node 代理为最新</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>升级 OpenVox 代理</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>从 Puppet Enterprise 迁出 Node</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="扩展">
       <vox-sidenav-item href="../guides/run-modes.html"><span>运行模式</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">使用</p>
     <h1 class="guide-title vox-ts-xxl">在没有代理的主机上运行 Tasks</h1>
+    
     <p class="guide-summary">注册控制台通过 SSH 访问的主机，固定其主机密钥，检查它们，并像在任何其他 Node 上一样在其上运行 Tasks。</p>
 
     
@@ -196,12 +200,25 @@
 <li>一个目标<strong>同一时间只运行一个 Task</strong>；第二个会因忙碌而被拒绝。整个控制台同时最多运行 20 个 SSH 会话，其余的需要等待。</li>
 <li>如果 <code>/tmp</code> 以 <code>noexec</code> 方式挂载，Task 将无法在那里运行。失败信息会说明这一点；请提供一个可用的目录，或重新挂载。</li>
 </ul>
+<h2 id="enroll-a-target-as-a-node">将目标注册为 Node</h2>
+<p>当某个目标需要成为一个完整的 Node，具备 Puppet 运行和补丁功能时，请<strong>注册</strong>它，而不是手动安装代理。选择一个或多个已信任其主机密钥的目标，选择<strong>注册…</strong>，并检查对话框显示的 Puppet 服务器：<code>CONSOLE_PUPPET_SERVER_PUBLIC_ADDR</code>，必须已设置。注册需要对这些目标拥有 <code>agentless:manage</code> 和 <code>nodes:manage</code>。</p>
+<p>对每个目标，控制台按批次依次：</p>
+<ol>
+<li>以目标的运行用户身份通过 SSH 在主机上运行 Linux 安装脚本，该用户必须是 root，或能通过 <code>sudo</code> 成为 root。主机需要有 <code>apt-get</code>、<code>dnf</code> 或 <code>yum</code>。没有 Puppet 代理的主机会获得 <code>openvox-agent</code> 和一个证书请求，脚本会等待五分钟让你签名，如<a href="add.html">添加 Nodes</a> 中所述。已有代理和证书的主机会保留两者，并被指向控制台的 Puppet 服务器。</li>
+<li>等待最多十分钟，直到主机的 Node 代理连接。</li>
+<li>用 Node 替换该目标：目标在 Node 组中的固定会转移到该 Node 的 certname，目标及其专用登录会被删除。共享凭据会保留。</li>
+</ol>
+<p>脚本失败或 Node 未及时连接的目标会被保留，Job 会附上脚本输出说明原因。Job 页面列出每个目标及其成为的 certname。</p>
+<p><a href="migrate-from-pe.html">从 Puppet Enterprise 迁出 Node</a> 借此把 PE 的 Node 连同证书一起迁移过来。</p>
 <h2 id="where-it-is-audited">在哪里审计</h2>
 <p>添加、更改、删除和检查目标，信任或替换主机密钥，以及每一次共享凭据的变更，都会生成审计条目，注明操作者和操作对象。条目会注明设置了哪些机密，但绝不记录其值。Jobs 照常接受审计。</p>
 <h2 id="not-covered">不涵盖的内容</h2>
-<p>Windows 和 WinRM、跳板机、SSH 证书、Puppet 运行、补丁扫描和补丁运行、收集 Facts，以及 Puppet 语言 Plans。</p>
+<p>Windows 和 WinRM、跳板主机、SSH 证书、Puppet 运行、补丁扫描和补丁运行、收集事实，以及 Puppet 语言编写的计划。如需这些功能，请将主机注册为 Node。</p>
 
     </div>
+
+    
+    
 
     <vox-series-nav label="使用" previous-text="上一篇" next-text="下一篇" previous-href="../guides/patching.html" previous-label="查找并应用缺失的更新" next-href="../guides/code-plans.html" next-label="运行代码中的 Plans"></vox-series-nav>
   </article>
@@ -214,6 +231,8 @@
       <vox-toc-item href="#trust-its-host-key"><span>信任其主机密钥</span>
       </vox-toc-item>
       <vox-toc-item href="#run-a-task-on-one"><span>在其上运行 Task</span>
+      </vox-toc-item>
+      <vox-toc-item href="#enroll-a-target-as-a-node"><span>将目标注册为 Node</span>
       </vox-toc-item>
       <vox-toc-item href="#where-it-is-audited"><span>在哪里审计</span>
       </vox-toc-item>

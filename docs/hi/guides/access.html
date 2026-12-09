@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">गाइड</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Node प्रमाणपत्र प्रबंधित करें</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>किसी Node को हटाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node एजेंटों को नवीनतम रखें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>OpenVox एजेंट अपग्रेड करें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Puppet Enterprise से Nodes हटाएँ</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="विस्तार">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Run modes</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">उपयोग</p>
     <h1 class="guide-title vox-ts-xxl">उपयोगकर्ता, भूमिकाएँ और टोकन</h1>
+    
     <p class="guide-summary">भूमिकाओं और अनुमतियों के ज़रिये लोगों को पहुँच दीजिए, अपने पहचान प्रदाता से साइन इन कीजिए, और प्रोग्रामों के लिए टोकन जारी कीजिए।</p>
 
     
@@ -314,7 +318,7 @@
 <ul>
 <li>समूह हटाने से उसके सदस्यों से उसकी भूमिकाएँ छिन जाती हैं। यदि उसमें सदस्य हैं, तो हटाने से पहले कंसोल बताता है कि कितने लोग प्रभावित होंगे।</li>
 <li>उपयोगकर्ता को हटाने से वह अपने समूहों से हट जाता है, और भूमिका हटाने से वह उन समूहों से हट जाती है जिनके पास वह है।</li>
-<li>यदि इससे किसी के पास <code>rbac:admin</code> न बचे, तो कंसोल न समूह हटाएगा, न उससे कोई भूमिका लेगा, न कोई सदस्य हटाएगा।</li>
+<li>अगर इससे किसी के पास <code>rbac:admin</code> न बचे, तो कंसोल कोई समूह नहीं हटाएगा, उससे भूमिका नहीं लेगा और कोई सदस्य नहीं निकालेगा। यही बात किसी उपयोगकर्ता या भूमिका को हटाने, <strong>उपयोगकर्ता</strong> पेज पर भूमिका अचयनित करने, और किसी भूमिका से <code>rbac:admin</code> निकालने पर लागू होती है: बदलाव कारण बताने वाले संदेश के साथ अस्वीकार किया जाता है।</li>
 </ul>
 <h3 id="when-a-change-takes-effect">बदलाव कब प्रभावी होता है</h3>
 <p>किसी समूह में जुड़ना या उससे निकलना, और समूह की भूमिकाएँ देना या निरस्त करना, किसी भी भूमिका बदलाव की तरह, व्यक्ति के सत्र के अगली बार ताज़ा होने पर, 15 मिनट के भीतर, प्रभावी होता है। <a href="schedule-jobs.html">शेड्यूल किया गया Job</a> हर बार चलते समय अपने स्वामी के समूहों के विरुद्ध जाँचा जाता है।</p>
@@ -551,6 +555,18 @@
 <p>हर एक <code>off</code>, <code>writes</code> (डिफ़ॉल्ट: बदलाव और साइन-इन) या <code>full</code> (हर view भी) होता है। ऑडिट घटनाएँ कंसोल के अपने लॉग आउटपुट में जाती हैं, जब तक <code>CONSOLE_AUDIT_LOG_PATH</code> किसी फ़ाइल का नाम न दे।</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">इस गाइड का उपयोग करने वाले Tasks</h2>
+      <ul>
+        <li><a href="../tasks/set-up-roles.html">अपनी टीमों के लिए भूमिकाएँ सेट अप करें</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        <li><a href="../tasks/sign-in-with-sso.html">अपने पहचान प्रदाता से साइन इन करें</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        <li><a href="../tasks/limit-a-team-to-its-nodes.html">किसी टीम को उसके Node समूहों तक सीमित पहुँच दें</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/issue-a-service-token.html">स्वचालन के लिए सेवा टोकन जारी करें</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="उपयोग" previous-text="पिछला" next-text="अगला" previous-href="../guides/schedule-jobs.html" previous-label="Jobs शेड्यूल करें" next-href="../guides/vulnerabilities.html" next-label="कमज़ोरियों पर नज़र रखें"></vox-series-nav>
   </article>

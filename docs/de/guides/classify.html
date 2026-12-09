@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">Anleitungen</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Node-Zertifikate verwalten</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Einen Node entfernen</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node-Agenten aktuell halten</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Den OpenVox-Agent aktualisieren</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Nodes von Puppet Enterprise umziehen</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Skalierung">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Betriebsmodi</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Nutzung</p>
     <h1 class="guide-title vox-ts-xxl">Nodes klassifizieren</h1>
+    
     <p class="guide-summary">Legen Sie fest, welche Klassen, Parameter und welches Environment jeder Node erhält, mit einem Baum aus Node-Gruppen, die per Facts zutreffen oder per Namen fest zugewiesen werden.</p>
 
     
@@ -206,11 +210,11 @@
 <h2 id="create-a-group">Eine Gruppe erstellen</h2>
 <ol>
 <li>Öffnen Sie <strong>Gruppen</strong> und erstellen Sie eine Gruppe.</li>
-<li>Benennen Sie sie, wählen Sie ihre <strong>übergeordnete Gruppe</strong> und ihr <strong>Environment</strong>, falls sie eines setzen soll. Das Environment ist eine Auswahlliste. <strong>Nicht gesetzt</strong> (mit dem Hinweis, was die Gruppe dann von ihrer übergeordneten Gruppe erbt) überlässt die Wahl der übergeordneten Gruppe. Darunter stehen die Environments, die openvoxserver meldet. <strong>Andere...</strong> öffnet ein Textfeld für einen Namen, der noch nicht aufgeführt ist, etwa einen gerade gepushten Branch, oder für den Fall, dass die Liste nicht geladen werden konnte.</li>
+<li>Benennen Sie sie, wählen Sie ihre <strong>übergeordnete Gruppe</strong> und ihr <strong>Environment</strong>, falls sie eines setzen soll. Das Environment ist eine Auswahlliste. <strong>Nicht gesetzt</strong> (mit dem Hinweis, was die Gruppe dann von ihrer übergeordneten Gruppe erbt) überlässt die Wahl der übergeordneten Gruppe. <strong>Vom Agent gewählt</strong> lässt jeden Node das Environment verwenden, das er anfordert; siehe <a href="#let-a-node-choose-its-environment">Einen Node sein Environment wählen lassen</a>. Darunter stehen die Environments, die openvoxserver meldet. <strong>Andere...</strong> öffnet ein Textfeld für einen Namen, der noch nicht aufgeführt ist, etwa einen gerade gepushten Branch, oder für den Fall, dass die Liste nicht geladen werden konnte.</li>
 <li>Fügen Sie <strong>Klassen</strong> hinzu, jeweils mit den benötigten Parametern, sowie etwaige <strong>Top-Scope-Parameter</strong>. Siehe unten <a href="#choose-classes">Klassen auswählen</a>.</li>
 <li>Erstellen Sie ihre <strong>Übereinstimmungsregel</strong>, eine Bedingung pro Zeile: ein Fact-Pfad, ein Operator und ein Wert. Wählen Sie, ob ein Node <strong>alle Bedingungen</strong> oder <strong>mindestens eine der Bedingungen</strong> erfüllen muss. Der Editor verweigert das Speichern einer Bedingung ohne Fact-Pfad oder mit einem regulären Ausdruck, der sich nicht kompilieren lässt, und zeigt, welche Zeile falsch ist.</li>
 <li>Weisen Sie alle Nodes per Certname fest zu, die unabhängig von ihren Facts dazugehören sollen.</li>
-<li>Geben Sie ihr eine <strong>Priorität</strong> und speichern Sie.</li>
+<li>Geben Sie ihr eine <strong>Priorität</strong>, eine Zahl, die keine andere Gruppe hat, und speichern Sie.</li>
 </ol>
 <figure class="shot">
   <a class="shot-link" href="../../assets/screenshots/group-editor-light-de.png">
@@ -231,7 +235,7 @@
 <li>Um einen ihrer Parameter zu setzen, wählen Sie ihn unter <strong>Parameter setzen</strong>. Das erscheinende Feld passt zum Typ des Parameters: eine Auswahl für Boolean oder Enum, eine Zahl für Integer oder Float, Text für String. Sein Hinweis zeigt den Typ und den Default aus dem Code. Jeder andere Typ wird als JSON eingegeben, Text braucht also doppelte Anführungszeichen: <code>&#34;value&#34;</code>, <code>[&#34;a&#34;, &#34;b&#34;]</code>.</li>
 <li>Lassen Sie einen Parameter weg, um den Wert zu behalten, den der Code oder Hiera ihm gibt. Entfernen Sie einen Parameter, um dorthin zurückzukehren.</li>
 </ol>
-<p>Die Klassen stammen aus dem <strong>Environment</strong> der Gruppe: ihrem eigenen, sonst dem der nächsten übergeordneten Gruppe, die eines setzt, sonst <code>production</code>. Die Seite nennt, welches es ist und wann die Liste gelesen wurde. Ein Node, der auch auf eine andere Gruppe mit einem anderen Environment zutrifft, kompiliert gegen dieses, was die Gruppe nicht wissen kann.</p>
+<p>Die Klassen stammen aus dem <strong>Environment</strong> der Gruppe: ihrem eigenen, sonst dem der nächsten übergeordneten Gruppe, die eines setzt, sonst <code>production</code>. Eine Gruppe, deren Environment <strong>Vom Agent gewählt</strong> ist, nimmt auch hier das ihrer übergeordneten Gruppe. Die Seite nennt, welches es ist und wann die Liste gelesen wurde. Ein Node, der auch auf eine andere Gruppe mit einem anderen Environment zutrifft, kompiliert gegen dieses, was die Gruppe nicht wissen kann.</p>
 <p>Die Liste wird fünf Minuten lang wiederverwendet und nach einem Code-Deploy neu gelesen. <strong>Klassen aktualisieren</strong> liest sie sofort und erfordert <code>classifier:write</code>.</p>
 <vox-callout variant="info" heading="Hinweis"><p>openvoxserver hält einen eigenen Cache jedes Environments. Ist er so eingestellt, dass Environments unbegrenzt gehalten werden, wie im Container-Image, erscheint eine durch neuen Code hinzugefügte Klasse erst, wenn dieser Cache geleert wird – dieselbe Leerung, die ein Katalog braucht, um den neuen Code zu sehen. Siehe <a href="containers.html">Installation mit Containern</a>.</p>
 </vox-callout>
@@ -263,6 +267,16 @@
 <h3 id="when-a-child-overrides-a-higher-priority">Wenn ein Kind eine höhere Priorität übersteuert</h3>
 <p>Setzt eine Gruppe etwas anders als eine Gruppe über ihr, die eine <strong>höhere</strong> Priorität hat, wird trotzdem der Wert des Kindes verwendet, aber die Prioritäten allein hätten etwas anderes ergeben. Die Konsole sagt es Ihnen: Die Seite der Gruppe nennt beim Öffnen oder Speichern die übergeordnete Gruppe und die betroffenen Werte, die Gruppenliste markiert die Gruppe mit <strong>Überschreibt Priorität</strong>, und die Änderung wird auf der Seite <strong>Aktivität</strong> vermerkt. Das ist eine Warnung, kein Fehler. Nichts wird abgelehnt, und Nodes werden normal klassifiziert. Um sie zu beseitigen, geben Sie dem Kind die höhere Priorität oder entfernen den Wert aus einer der beiden Gruppen.</p>
 <p>Auf All Nodes gesetzte Werte lösen sie nie aus: Von jeder Gruppe wird erwartet, dass sie diese übersteuert.</p>
+<h2 id="let-a-node-choose-its-environment">Einen Node sein Environment wählen lassen</h2>
+<p>Sobald eine Gruppe, in der ein Node ist, ein Environment setzt, verwendet openvoxserver dieses für den Node, egal was der Node anfordert. Selbst <code>puppet agent -t --environment=my_branch</code> oder die Option <strong>Environment</strong> eines Laufs aus der Console wird ignoriert. Das ist meist gewollt, verhindert aber, einen Branch auf einem echten Node auszuprobieren.</p>
+<p>Setzen Sie das Environment einer Gruppe auf <strong>Vom Agent gewählt</strong>, um die Wahl zurückzugeben. Es folgt den Regeln aus <a href="#when-groups-overlap">Wenn sich Gruppen überschneiden</a> wie jedes Environment: Es gewinnt gegen die Gruppen darüber, eine Gruppe darunter, die ein Environment nennt, gewinnt gegen es, und gegenüber nicht verwandten Gruppen entscheidet die Priorität. Gewinnt es für einen Node, gibt die Console openvoxserver für diesen Node kein Environment, und der Node läuft in dem Environment, das er anfordert: dem mit <code>--environment</code> angegebenen, der Option <strong>Environment</strong> eines Console-Laufs oder sonst dem aus seiner <code>puppet.conf</code>, also <code>production</code>, sofern nicht geändert.</p>
+<p>Üblich ist eine Gruppe direkt unter <strong>All Nodes</strong>, auf <strong>Vom Agent gewählt</strong> gesetzt, an die Nodes per Name gepinnt werden, solange Sie auf ihnen testen:</p>
+<vox-code-block language="plaintext" copy-label="Code kopieren" copied-label="Kopiert" copied-message="In die Zwischenablage kopiert"><code>All Nodes                    environment: production
+└─ Branch testing            environment: Chosen by the agent, pinned: dev-01
+</code></vox-code-block>
+<p>In der API und in der Gruppenliste lautet der Wert <code>agent-specified</code>, derselbe Name, den Puppet Enterprise verwendet.</p>
+<vox-callout variant="warning" heading="Warnung"><p>Ein Node in einer solchen Gruppe führt jedes bereitgestellte Environment aus, das jemand mit root-Rechten auf ihm anfordert. Pinnen Sie die Nodes, auf denen Sie testen, statt sie per Regel zuzuordnen, und entfernen Sie die Pins, wenn Sie fertig sind.</p>
+</vox-callout>
 <h2 id="set-configuration-data">Konfigurationsdaten setzen</h2>
 <p><strong>Konfigurationsdaten</strong> sind Daten, die Ihr Code mit <code>lookup()</code> liest: ein Wert für <code>ntp::servers</code>, <code>profile::dns::resolvers</code> oder einen anderen Hiera-Schlüssel. Sie auf einer Node-Gruppe zu setzen ändert sie für jeden Node der Gruppe, ohne Commit oder Code-Deploy.</p>
 <ol>
@@ -290,6 +304,20 @@
 
     </div>
 
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">Tasks, die diese Anleitung verwenden</h2>
+      <ul>
+        <li><a href="../tasks/limit-a-team-to-its-nodes.html">Einem Team auf seine Node-Gruppen beschränkten Zugriff geben</a> <vox-badge variant="neutral">Tag 1</vox-badge></li>
+        <li><a href="../tasks/add-a-second-repository.html">Ein zweites Control-Repository hinzufügen</a> <vox-badge variant="neutral">Tag 1</vox-badge></li>
+        <li><a href="../tasks/lay-out-node-group-tree.html">Ihren Node-Gruppen-Baum anlegen</a> <vox-badge variant="neutral">Tag 0</vox-badge></li>
+        <li><a href="../tasks/classify-a-new-kind-of-server.html">Eine neue Art von Server klassifizieren</a> <vox-badge variant="neutral">Tag 1</vox-badge></li>
+        <li><a href="../tasks/pin-a-node.html">Einen Node per Name einer Gruppe hinzufügen</a> <vox-badge variant="neutral">Tag 1</vox-badge></li>
+        <li><a href="../tasks/test-a-branch-on-one-node.html">Einen Branch an einem Node testen</a> <vox-badge variant="neutral">Tag 1</vox-badge></li>
+        </ul>
+    </section>
+
     <vox-series-nav label="Nutzung" previous-text="Zurück" next-text="Weiter" next-href="../guides/deploy-code.html" next-label="Code deployen"></vox-series-nav>
   </article>
 
@@ -308,6 +336,8 @@
       </vox-toc-item>
       <vox-toc-item href="#when-groups-overlap"><span>Wenn sich Gruppen überschneiden</span>
         <vox-toc-item slot="children" href="#when-a-child-overrides-a-higher-priority"><span>Wenn ein Kind eine höhere Priorität übersteuert</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#let-a-node-choose-its-environment"><span>Einen Node sein Environment wählen lassen</span>
       </vox-toc-item>
       <vox-toc-item href="#set-configuration-data"><span>Konfigurationsdaten setzen</span>
         <vox-toc-item slot="children" href="#which-value-a-node-gets"><span>Welchen Wert ein Node erhält</span></vox-toc-item>

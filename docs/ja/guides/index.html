@@ -93,7 +93,8 @@
       </nav>
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
-      <a href="../guides/index.html" slot="actions">ガイド</a>
+      <a aria-current="page" href="../guides/index.html" slot="actions">ガイド</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -117,6 +118,12 @@
   <p>ステップごとに: コンソールのインストール、Node の追加、スケールアウト、日々の運用。すべてのコマンドを、入力するとおりに示します。</p>
 </vox-hero>
 
+
+<vox-callout variant="info" heading="やるべき作業が決まっていますか?">
+  <p>各 Task は、コンソールの導入からアップグレードまで、管理作業を 1 つずつ順に説明し、背景についてはこれらのガイドを参照します。</p>
+  <p><a href="../tasks/index.html">Task を見る</a></p>
+</vox-callout>
+
 <section class="site-section" id="install">
   <h2 class="vox-ts-xxl">インストール</h2>
   <vox-grid min="16rem">
@@ -132,6 +139,8 @@
     <vox-card heading="Node の証明書を管理する" href="../guides/certificates.html"><p>コンソールから Node の証明書に署名、失効、クリーンアップを行う方法と、それぞれが接続中の Node に何をもたらすか。</p></vox-card>
     <vox-card heading="Node を削除する" href="../guides/remove.html"><p>コンソールから Node を削除する方法、それが openvoxdb と CA で何をするか、何が残るか。</p></vox-card>
     <vox-card heading="Node エージェントを最新に保つ" href="../guides/agent-upgrades.html"><p>コンソールが Node 上の Node エージェントを自動でアップグレードする仕組み、遅れている Node の確認方法、この機能より前にインストールされた Node 向けの一度限りの手順。</p></vox-card>
+    <vox-card heading="OpenVox エージェントをアップグレードする" href="../guides/openvox-agent.html"><p>各 Node が使う Puppet エージェントのパッケージを確認し、フリートで使うバージョンを設定して、バッチ単位で Node をそのバージョンにアップグレードします。必要に応じて Puppet の puppet-agent を openvox-agent に置き換えます。</p></vox-card>
+    <vox-card heading="Puppet Enterprise から Node を移行する" href="../guides/migrate-from-pe.html"><p>Puppet Enterprise の認証局を保ったまま、再登録なしで Node を SSH でこのコンソールの管理下に移し、少数ずつ puppet-agent を openvox-agent に置き換えます。</p></vox-card>
     </vox-grid>
 </section>
 <section class="site-section" id="scale">

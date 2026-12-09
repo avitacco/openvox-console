@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">Anleitungen</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Node-Zertifikate verwalten</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Einen Node entfernen</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node-Agenten aktuell halten</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Den OpenVox-Agent aktualisieren</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Nodes von Puppet Enterprise umziehen</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Skalierung">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Betriebsmodi</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Nutzung</p>
     <h1 class="guide-title vox-ts-xxl">Tasks auf Hosts ohne Agent ausführen</h1>
+    
     <p class="guide-summary">Registrieren Sie Hosts, die die Konsole per SSH erreicht, heften Sie ihre Hostschlüssel an, prüfen Sie sie und führen Sie Tasks auf ihnen aus wie auf jedem anderen Node.</p>
 
     
@@ -196,12 +200,25 @@
 <li>Ein Ziel führt <strong>jeweils einen Task</strong> aus; ein zweiter wird als beschäftigt abgelehnt. Konsolenweit laufen höchstens 20 SSH-Sitzungen gleichzeitig, der Rest wartet.</li>
 <li>Ein mit <code>noexec</code> eingebundenes <code>/tmp</code> verhindert, dass ein Task dort läuft. Die Fehlermeldung sagt das; stellen Sie ein Verzeichnis bereit oder binden Sie neu ein.</li>
 </ul>
+<h2 id="enroll-a-target-as-a-node">Ein Ziel als Node registrieren</h2>
+<p>Soll ein Ziel ein vollwertiger Node werden, mit Puppet-Läufen und Patching, <strong>registrieren</strong> Sie es, statt den Agenten von Hand zu installieren. Wählen Sie ein oder mehrere Ziele, deren Host-Schlüssel Sie vertrauen, wählen Sie <strong>Registrieren…</strong> und prüfen Sie den Puppet-Server, den der Dialog nennt: <code>CONSOLE_PUPPET_SERVER_PUBLIC_ADDR</code>, das gesetzt sein muss. Registrieren erfordert <code>agentless:manage</code> und <code>nodes:manage</code> für die Ziele.</p>
+<p>Für jedes Ziel, Stapel für Stapel, wird die Konsole:</p>
+<ol>
+<li>Führt das Linux-Installationsskript per SSH als Ausführungsbenutzer des Ziels auf dem Host aus, der root sein oder es mit <code>sudo</code> werden können muss. Der Host braucht <code>apt-get</code>, <code>dnf</code> oder <code>yum</code>. Ein Host ohne Puppet-Agent erhält <code>openvox-agent</code> und eine Zertifikatsanfrage, auf deren Signierung das Skript fünf Minuten wartet, wie in <a href="add.html">Nodes hinzufügen</a>. Ein Host, der schon Agent und Zertifikat hat, behält beides und wird auf den Puppet-Server der Konsole ausgerichtet.</li>
+<li>Wartet bis zu zehn Minuten, bis sich der Node-Agent des Hosts verbindet.</li>
+<li>Ersetzt das Ziel durch den Node: Die Anheftungen des Ziels in Node-Gruppen gehen auf den Certname des Nodes über, und das Ziel samt eigenem Login wird gelöscht. Gemeinsame Anmeldedaten bleiben erhalten.</li>
+</ol>
+<p>Ein Ziel, dessen Skript fehlschlägt oder dessen Node sich nicht rechtzeitig verbindet, bleibt erhalten, und der Job zeigt den Grund mit der Ausgabe des Skripts. Die Jobseite führt jedes Ziel mit dem Certname auf, der daraus wurde.</p>
+<p><a href="migrate-from-pe.html">Nodes von Puppet Enterprise umziehen</a> nutzt das, um PE-Nodes mitsamt ihren Zertifikaten zu übernehmen.</p>
 <h2 id="where-it-is-audited">Wo es auditiert wird</h2>
 <p>Das Hinzufügen, Ändern, Löschen und Prüfen eines Ziels, das Vertrauen oder Ersetzen eines Hostschlüssels und jede Änderung an gemeinsamen Zugangsdaten sind Audit-Einträge, die nennen, wer was getan hat. Sie nennen, welche Secrets gesetzt wurden, nie deren Werte. Jobs werden wie immer auditiert.</p>
 <h2 id="not-covered">Nicht abgedeckt</h2>
-<p>Windows und WinRM, Jump-Hosts, SSH-Zertifikate, Puppet-Läufe, Patch-Scans und Patch-Läufe, das Sammeln von Facts sowie Pläne in der Puppet-Sprache.</p>
+<p>Windows und WinRM, Jump-Hosts, SSH-Zertifikate, Puppet-Läufe, Patch-Scans und Patch-Läufe, das Sammeln von Fakten und Pläne in der Puppet-Sprache. Für all das registrieren Sie den Host als Node.</p>
 
     </div>
+
+    
+    
 
     <vox-series-nav label="Nutzung" previous-text="Zurück" next-text="Weiter" previous-href="../guides/patching.html" previous-label="Fehlende Updates finden und anwenden" next-href="../guides/code-plans.html" next-label="Pläne aus Ihrem Code ausführen"></vox-series-nav>
   </article>
@@ -214,6 +231,8 @@
       <vox-toc-item href="#trust-its-host-key"><span>Seinem Hostschlüssel vertrauen</span>
       </vox-toc-item>
       <vox-toc-item href="#run-a-task-on-one"><span>Einen Task auf einem ausführen</span>
+      </vox-toc-item>
+      <vox-toc-item href="#enroll-a-target-as-a-node"><span>Ein Ziel als Node registrieren</span>
       </vox-toc-item>
       <vox-toc-item href="#where-it-is-audited"><span>Wo es auditiert wird</span>
       </vox-toc-item>

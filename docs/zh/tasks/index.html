@@ -1,0 +1,379 @@
+<!DOCTYPE html><html lang="zh" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="每页一项管理工作，从头到尾：搭建控制台、引入 Nodes 和团队，以及日常运维。"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>Tasks - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">跳到内容</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="语言">
+        <vox-dropdown label="中文">
+          <a data-lang="en" href="../../tasks/index.html" hreflang="en" lang="en">English</a>
+          <a aria-current="page" data-lang="zh" href="../../zh/tasks/index.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/tasks/index.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/tasks/index.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/tasks/index.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/tasks/index.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/tasks/index.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/tasks/index.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a href="../guides/index.html" slot="actions">指南</a>
+      <a aria-current="page" href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="功能" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">分类</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">编排</a>
+      <a href="../features/patching.html">补丁管理</a>
+      <a href="../features/security.html">安全</a>
+      <a href="../features/access-control.html">访问控制</a>
+      <a href="../features/ai-agents.html">AI 代理</a>
+      <a href="../features/scaling.html">扩展</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container"><vox-hero eyebrow="Tasks" heading="每页一项工作，从头到尾">
+  <p>面向管理员的分步操作，每一项都以验证其成功的检查结束。可以按工作类型查找 Task，也可以按部署所处阶段查找：设置、引入或运维。指南深入讲解每项功能；每个 Task 都链接到它所依赖的指南。</p>
+</vox-hero>
+
+
+<section class="site-section" aria-labelledby="by-day">
+  <h2 id="by-day" class="vox-ts-xxl">按阶段</h2>
+  <vox-grid min="18rem">
+    <div class="task-day-list" id="day-0">
+      <h3 class="vox-ts-xl">Day 0</h3>
+      <p>安装后、在 Nodes 或人员依赖它之前，完成控制台的设置。</p>
+      <ul>
+        <li><a href="../tasks/set-up-roles.html">为你的团队设置角色</a></li>
+        <li><a href="../tasks/sign-in-with-sso.html">使用你的身份提供方登录</a></li>
+        <li><a href="../tasks/connect-control-repo.html">连接你的 control 仓库并 deploy production</a></li>
+        <li><a href="../tasks/deploy-on-push.html">push 时自动 deploy</a></li>
+        <li><a href="../tasks/lay-out-node-group-tree.html">布置你的 Node 组树</a></li>
+        <li><a href="../tasks/check-new-installation.html">端到端检查新安装</a></li>
+        <li><a href="../tasks/back-up-the-console.html">备份控制台</a></li>
+        </ul>
+    </div>
+    <div class="task-day-list" id="day-1">
+      <h3 class="vox-ts-xl">Day 1</h3>
+      <p>引入 Nodes、代码和团队。</p>
+      <ul>
+        <li><a href="../tasks/limit-a-team-to-its-nodes.html">为团队提供仅限其 Node 组的访问权限</a></li>
+        <li><a href="../tasks/issue-a-service-token.html">为自动化签发服务令牌</a></li>
+        <li><a href="../tasks/add-a-second-repository.html">添加第二个 control 仓库</a></li>
+        <li><a href="../tasks/add-or-upgrade-a-module.html">添加或升级模块</a></li>
+        <li><a href="../tasks/classify-a-new-kind-of-server.html">为新类型的服务器分类</a></li>
+        <li><a href="../tasks/pin-a-node.html">按名称将 Node 添加到组</a></li>
+        <li><a href="../tasks/test-a-branch-on-one-node.html">在一个 Node 上测试分支</a></li>
+        <li><a href="../guides/add.html">注册一个 Node</a></li>
+        <li><a href="../tasks/approve-a-waiting-node.html">批准等待中的 Node</a></li>
+        <li><a href="../guides/agentless.html">在无代理主机上运行 Tasks</a></li>
+        <li><a href="../guides/migrate-from-pe.html">从 Puppet Enterprise 迁出 Node</a></li>
+        <li><a href="../tasks/run-puppet-no-op-first.html">先以 No-op 运行 Puppet，再正式运行</a></li>
+        <li><a href="../tasks/run-a-task-across-a-group.html">在整个组上运行 Task</a></li>
+        <li><a href="../tasks/connect-a-vulnerability-provider.html">连接漏洞提供方</a></li>
+        </ul>
+    </div>
+    <div class="task-day-list" id="day-2">
+      <h3 class="vox-ts-xl">Day 2</h3>
+      <p>运维：日常变更、故障排查、恢复和升级。</p>
+      <ul>
+        <li><a href="../guides/rotate-signing-key.html">轮换令牌签名密钥</a></li>
+        <li><a href="../guides/agent-upgrades.html">让 Node 代理保持最新</a></li>
+        <li><a href="../guides/remove.html">下线一个 Node</a></li>
+        <li><a href="../guides/openvox-agent.html">升级 OpenVox 代理</a></li>
+        <li><a href="../guides/cluster.html">添加另一个控制台实例</a></li>
+        <li><a href="../guides/postgres-failover.html">故障切换到备用数据库</a></li>
+        <li><a href="../guides/upgrade-postgres.html">将容器数据库升级到 Postgres 18</a></li>
+        </ul>
+    </div>
+    </vox-grid>
+</section>
+
+<section class="site-section" id="access" aria-labelledby="access-heading">
+  <h2 id="access-heading" class="vox-ts-xxl">访问</h2>
+  <vox-grid min="16rem">
+    <vox-card heading="为你的团队设置角色" href="../tasks/set-up-roles.html">
+      <p><vox-badge variant="neutral">Day 0</vox-badge></p>
+      <p>在任何人开始依赖控制台之前，用每类工作各自的角色和每个人各自的账号替换唯一的引导管理员。</p>
+    </vox-card>
+    <vox-card heading="使用你的身份提供方登录" href="../tasks/sign-in-with-sso.html">
+      <p><vox-badge variant="neutral">Day 0</vox-badge></p>
+      <p>让人们通过 OpenID Connect 登录，并根据身份提供方已维护的组获得控制台角色。</p>
+    </vox-card>
+    <vox-card heading="为团队提供仅限其 Node 组的访问权限" href="../tasks/limit-a-team-to-its-nodes.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>通过一个 Node 组、授予在该组上的角色，以及持有该角色的用户组，让团队只能查看和操作自己的服务器。</p>
+    </vox-card>
+    <vox-card heading="为自动化签发服务令牌" href="../tasks/issue-a-service-token.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>为脚本或流水线提供一个只含所需权限的专属令牌，使用它，并了解如何吊销。</p>
+    </vox-card>
+    <vox-card heading="轮换令牌签名密钥" href="../guides/rotate-signing-key.html">
+      <p><vox-badge variant="neutral">Day 2</vox-badge></p>
+      <p>在不让任何人退出登录的情况下，替换控制台用于签名登录令牌的密钥。</p>
+    </vox-card>
+    </vox-grid>
+</section>
+<section class="site-section" id="code" aria-labelledby="code-heading">
+  <h2 id="code-heading" class="vox-ts-xxl">Code</h2>
+  <vox-grid min="16rem">
+    <vox-card heading="连接你的 control 仓库并 deploy production" href="../tasks/connect-control-repo.html">
+      <p><vox-badge variant="neutral">Day 0</vox-badge></p>
+      <p>将控制台指向你的 control 仓库，授予它所需的访问权限，并 deploy openvoxserver 用于编译的 production Environment。</p>
+    </vox-card>
+    <vox-card heading="push 时自动 deploy" href="../tasks/deploy-on-push.html">
+      <p><vox-badge variant="neutral">Day 0</vox-badge></p>
+      <p>添加一个 webhook，使每次 push 到 control 仓库的某个分支时都会 deploy 该分支的 Environment，无需任何人打开控制台。</p>
+    </vox-card>
+    <vox-card heading="添加第二个 control 仓库" href="../tasks/add-a-second-repository.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>将第二个团队的 control 仓库与第一个并列 deploy 到其自己的 Environments 中，并将该团队的 Nodes 迁移过去。</p>
+    </vox-card>
+    <vox-card heading="添加或升级模块" href="../tasks/add-or-upgrade-a-module.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>在分支上修改 Puppetfile，在一个 Node 上试用该更改而不应用，然后将其合并到 production。</p>
+    </vox-card>
+    </vox-grid>
+</section>
+<section class="site-section" id="classification" aria-labelledby="classification-heading">
+  <h2 id="classification-heading" class="vox-ts-xxl">分类</h2>
+  <vox-grid min="16rem">
+    <vox-card heading="布置你的 Node 组树" href="../tasks/lay-out-node-group-tree.html">
+      <p><vox-badge variant="neutral">Day 0</vox-badge></p>
+      <p>在 All Nodes 上设置整个集群的默认值，并建立第一层组，让每个注册的 Node 都落到合理的位置。</p>
+    </vox-card>
+    <vox-card heading="为新类型的服务器分类" href="../tasks/classify-a-new-kind-of-server.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>为新类型的服务器（例如 Web 服务器）创建专属的 Node 组，包含其所需的类和参数，并检查每个 Node 都获得了它们。</p>
+    </vox-card>
+    <vox-card heading="按名称将 Node 添加到组" href="../tasks/pin-a-node.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>通过固定 certname，让 Node 无论 facts 如何都进入某个组，适用于特殊的服务器或尚未上报的 Node。</p>
+    </vox-card>
+    <vox-card heading="在一个 Node 上测试分支" href="../tasks/test-a-branch-on-one-node.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>让一个 Node 运行功能分支的代码，即使其 Node 组给它的是 production，然后再恢复原状。</p>
+    </vox-card>
+    </vox-grid>
+</section>
+<section class="site-section" id="nodes" aria-labelledby="nodes-heading">
+  <h2 id="nodes-heading" class="vox-ts-xxl">Nodes</h2>
+  <vox-grid min="16rem">
+    <vox-card heading="注册一个 Node" href="../guides/add.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>用一个脚本在 Linux、macOS 或 Windows Node 上安装代理，为其签名，并看到它运行。</p>
+    </vox-card>
+    <vox-card heading="批准等待中的 Node" href="../tasks/approve-a-waiting-node.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>确认待处理的证书请求确实来自你正在注册的 Node，然后在控制台中签署它，并看到 Node 连接。</p>
+    </vox-card>
+    <vox-card heading="在无代理主机上运行 Tasks" href="../guides/agentless.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>注册一台控制台通过 SSH 访问的主机，并像在其他 Node 上一样在其上运行 Tasks。</p>
+    </vox-card>
+    <vox-card heading="从 Puppet Enterprise 迁出 Node" href="../guides/migrate-from-pe.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>保留 PE 的证书，通过 SSH 将其 Node 纳入控制台管理，然后逐批用 openvox-agent 替换 puppet-agent。</p>
+    </vox-card>
+    <vox-card heading="让 Node 代理保持最新" href="../guides/agent-upgrades.html">
+      <p><vox-badge variant="neutral">Day 2</vox-badge></p>
+      <p>查看哪些 Nodes 运行的是旧版 Node 代理，并让控制台升级它们。</p>
+    </vox-card>
+    <vox-card heading="下线一个 Node" href="../guides/remove.html">
+      <p><vox-badge variant="neutral">Day 2</vox-badge></p>
+      <p>从控制台、openvoxdb 和 CA 中移除已退役的 Node。</p>
+    </vox-card>
+    <vox-card heading="升级 OpenVox 代理" href="../guides/openvox-agent.html">
+      <p><vox-badge variant="neutral">Day 2</vox-badge></p>
+      <p>查看每个 Node 运行的 Puppet 代理，设置整个集群应运行的版本，并按批次将 Node 升级到该版本。</p>
+    </vox-card>
+    </vox-grid>
+</section>
+<section class="site-section" id="jobs" aria-labelledby="jobs-heading">
+  <h2 id="jobs-heading" class="vox-ts-xxl">Jobs</h2>
+  <vox-grid min="16rem">
+    <vox-card heading="先以 No-op 运行 Puppet，再正式运行" href="../tasks/run-puppet-no-op-first.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>准确查看一次 Puppet 运行会在一组 Nodes 上更改什么，检查后再应用，而不是等待它们的下一次计划运行。</p>
+    </vox-card>
+    <vox-card heading="在整个组上运行 Task" href="../tasks/run-a-task-across-a-group.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>在组匹配的每个 Node 上运行一个 Puppet Task，例如重启服务，并阅读每个 Node 的结果。</p>
+    </vox-card>
+    </vox-grid>
+</section>
+<section class="site-section" id="security" aria-labelledby="security-heading">
+  <h2 id="security-heading" class="vox-ts-xxl">补丁与安全</h2>
+  <vox-grid min="16rem">
+    <vox-card heading="连接漏洞提供方" href="../tasks/connect-a-vulnerability-provider.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>为你的 Nodes 开启软件包上报并启用 OSV 提供方，让控制台列出哪些 Nodes 受到哪些已知漏洞的影响。</p>
+    </vox-card>
+    </vox-grid>
+</section>
+<section class="site-section" id="platform" aria-labelledby="platform-heading">
+  <h2 id="platform-heading" class="vox-ts-xxl">平台</h2>
+  <vox-grid min="16rem">
+    <vox-card heading="端到端检查新安装" href="../tasks/check-new-installation.html">
+      <p><vox-badge variant="neutral">Day 0</vox-badge></p>
+      <p>在第一个 Node 或第一个人依赖控制台之前，证明它所依赖的每条连接都正常，从数据库到 Node 传输。</p>
+    </vox-card>
+    <vox-card heading="备份控制台" href="../tasks/back-up-the-console.html">
+      <p><vox-badge variant="neutral">Day 0</vox-badge></p>
+      <p>备份控制台无法重建的一切——数据库、密钥、证书和配置——以及它所依赖的 CA。</p>
+    </vox-card>
+    <vox-card heading="添加另一个控制台实例" href="../guides/cluster.html">
+      <p><vox-badge variant="neutral">Day 2</vox-badge></p>
+      <p>将第二个控制台实例组成集群，并按运行模式在实例之间分配工作。</p>
+    </vox-card>
+    <vox-card heading="故障切换到备用数据库" href="../guides/postgres-failover.html">
+      <p><vox-badge variant="neutral">Day 2</vox-badge></p>
+      <p>通过提升备库，从控制台数据库丢失中恢复。</p>
+    </vox-card>
+    <vox-card heading="将容器数据库升级到 Postgres 18" href="../guides/upgrade-postgres.html">
+      <p><vox-badge variant="neutral">Day 2</vox-badge></p>
+      <p>将容器部署中的两个数据库从 Postgres 17 迁移到 18。</p>
+    </vox-card>
+    </vox-grid>
+</section>
+
+      </div>
+
+      
+      <vox-cta-band heading="自己动手运行">
+      <p>OpenVox Console 以容器镜像形式发布，每次 push 都会构建 amd64 和 arm64 版本，同时也提供单个二进制文件。安装指南将带你从一台空主机走到一套可用的部署——openvoxserver、openvoxdb、Postgres 和控制台——可以用容器，也可以用软件包。</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">安装指南</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">GitHub 上的源码</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">容器镜像</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="全尺寸截图">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">关闭</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">概览</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">源码</a>
+        <a href="../guides/index.html#install">安装指南</a>
+      </vox-footer-column>
+      <vox-footer-column heading="功能">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">分类</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">编排</a>
+        <a href="../features/patching.html">补丁管理</a>
+        <a href="../features/security.html">安全</a>
+        <a href="../features/access-control.html">访问控制</a>
+        <a href="../features/ai-agents.html">AI 代理</a>
+        <a href="../features/scaling.html">扩展</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="语言">
+        <a href="../../tasks/index.html" hreflang="en" lang="en">English</a>
+        <a href="../../hi/tasks/index.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../es/tasks/index.html" hreflang="es" lang="es">Español</a>
+        <a href="../../fr/tasks/index.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/tasks/index.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/tasks/index.html" hreflang="ja" lang="ja">日本語</a>
+        <a href="../../ar/tasks/index.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>依据 GPL-3.0 授权</span>
+        <span>截图取自控制台针对一个合成演示机群的运行画面。</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

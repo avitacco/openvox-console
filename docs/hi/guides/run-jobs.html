@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">गाइड</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Node प्रमाणपत्र प्रबंधित करें</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>किसी Node को हटाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node एजेंटों को नवीनतम रखें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>OpenVox एजेंट अपग्रेड करें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Puppet Enterprise से Nodes हटाएँ</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="विस्तार">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Run modes</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">उपयोग</p>
     <h1 class="guide-title vox-ts-xxl">Jobs चलाएँ</h1>
+    
     <p class="guide-summary">माँग पर Puppet या कोई Puppet Task चलाइए — एक Node पर, किसी चयन पर, किसी क्वेरी से मेल खाने वाले Nodes पर, या किसी Node समूह पर — और देखिए कि हर Node ने क्या किया।</p>
 
     
@@ -180,7 +184,7 @@
 <li><strong>डीबग आउटपुट</strong> Job के हर Node के लिए Puppet का debug लॉग दर्ज करता है।</li>
 <li><strong>Environment</strong> Node से उस Environment के विरुद्ध चलने को कहता है, ताकि किसी Node को किसी शाखा पर आज़माया जा सके।</li>
 </ul>
-<vox-callout variant="warning" heading="चेतावनी"><p>Environment एक अनुरोध है, ओवरराइड नहीं। जब किसी Node के Node समूह कोई Environment सेट करते हैं, तो रन चाहे जो माँगे, Puppet उसी का उपयोग करता है। Node की Report आने पर Job हर उस Node को चिह्नित करता है जो माँगे गए Environment से अलग Environment में चला।</p>
+<vox-callout variant="warning" heading="चेतावनी"><p>Environment एक अनुरोध है, बाध्यता नहीं। जब किसी Node के Node समूह कोई Environment सेट करते हैं, तो run चाहे जो माँगे Puppet वही उपयोग करता है, जब तक कि निर्णायक समूह उसे <strong>Agent द्वारा चुना गया</strong> पर सेट न करे; देखें <a href="classify.html#let-a-node-choose-its-environment">Node को अपना Environment चुनने दें</a>। Node की Report आने पर Job हर उस Node को चिह्नित करता है जो अनुरोधित से अलग Environment में चला।</p>
 </vox-callout>
 <p>विकल्पों वाला रन वह दर्ज करता है जो Puppet ने छापा। इसे पढ़ने के लिए Job पर किसी Node की पंक्ति के नीचे <strong>आउटपुट</strong> खोलिए। लंबा आउटपुट 256 KB पर काट दिया जाता है, और यह बताया जाता है।</p>
 <p>रन विकल्पों के लिए कंसोल के इस या बाद के संस्करण का node agent client चाहिए। पुराना client अनुरोध अस्वीकार कर देता है, और Node की पंक्ति यह बताते हुए विफल होती है कि client बहुत पुराना है। उस Node पर Puppet बिल्कुल नहीं चलता, इसलिए no-op अनुरोध कभी असली रन के रूप में नहीं चलता। client अपग्रेड कीजिए - देखें <a href="agent-upgrades.html">Node एजेंटों को नवीनतम रखें</a> - और फिर चलाइए। बिना विकल्पों वाला रन हर client संस्करण पर काम करता है।</p>
@@ -272,6 +276,18 @@
 <p>किसी Job पर अंत तक वही कंसोल इंस्टेंस नज़र रखता है जिसने उसे शुरू किया। यदि वह इंस्टेंस लक्ष्यों के पूरा होने से पहले रुक जाए, तो Job हमेशा के लिए चालू दिखता रहता; इसके बजाय, जब वह किसी भी रन में लग सकने वाले समय से कहीं अधिक देर तक चल चुका होता है, तो उसे विफल चिह्नित कर दिया जाता है।</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">इस गाइड का उपयोग करने वाले Tasks</h2>
+      <ul>
+        <li><a href="../tasks/add-or-upgrade-a-module.html">मॉड्यूल जोड़ें या अपग्रेड करें</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/test-a-branch-on-one-node.html">किसी ब्रांच को एक Node पर परखें</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/run-puppet-no-op-first.html">पहले No-op में Puppet चलाएँ, फिर असली में</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/run-a-task-across-a-group.html">पूरे समूह पर Task चलाएँ</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="उपयोग" previous-text="पिछला" next-text="अगला" previous-href="../guides/deploy-code.html" previous-label="कोड deploy करें" next-href="../guides/run-plans.html" next-label="Plans चलाएँ"></vox-series-nav>
   </article>

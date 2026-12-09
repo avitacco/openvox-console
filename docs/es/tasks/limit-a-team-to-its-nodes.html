@@ -1,0 +1,283 @@
+<!DOCTYPE html><html lang="es" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="Permitir que un equipo vea sus propios servidores y actúe sobre ellos, y sobre nada más, mediante un grupo de Nodes, un rol concedido sobre él y un grupo de usuarios que tenga ese rol."/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>Dar a un equipo acceso limitado a sus grupos de Nodes - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="Idioma">
+        <vox-dropdown label="Español">
+          <a data-lang="en" href="../../tasks/limit-a-team-to-its-nodes.html" hreflang="en" lang="en">English</a>
+          <a data-lang="zh" href="../../zh/tasks/limit-a-team-to-its-nodes.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/tasks/limit-a-team-to-its-nodes.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a aria-current="page" data-lang="es" href="../../es/tasks/limit-a-team-to-its-nodes.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/tasks/limit-a-team-to-its-nodes.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/tasks/limit-a-team-to-its-nodes.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/tasks/limit-a-team-to-its-nodes.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/tasks/limit-a-team-to-its-nodes.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a href="../guides/index.html" slot="actions">Guías</a>
+      <a aria-current="page" href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="Capacidades" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">Clasificación</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">Orquestación</a>
+      <a href="../features/patching.html">Aplicación de parches</a>
+      <a href="../features/security.html">Seguridad</a>
+      <a href="../features/access-control.html">Control de acceso</a>
+      <a href="../features/ai-agents.html">Agentes de IA</a>
+      <a href="../features/scaling.html">Escalado</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  
+  <vox-sidenav class="guide-nav" label="Tasks" toggle-label="Tasks de este grupo">
+    <vox-sidenav-item href="../tasks/index.html"><span>Todas las Tasks</span></vox-sidenav-item>
+    <vox-sidenav-group heading="Acceso" open="">
+      <vox-sidenav-item href="../tasks/set-up-roles.html"><span>Configurar roles para sus equipos</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/sign-in-with-sso.html"><span>Iniciar sesión con su proveedor de identidad</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/limit-a-team-to-its-nodes.html" current="" aria-current="page"><span>Dar a un equipo acceso limitado a sus grupos de Nodes</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/issue-a-service-token.html"><span>Emitir un token de servicio para la automatización</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/rotate-signing-key.html"><span>Rotar la clave de firma de tokens</span></vox-sidenav-item>
+      </vox-sidenav-group>
+  </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">Acceso</p>
+    <h1 class="guide-title vox-ts-xxl">Dar a un equipo acceso limitado a sus grupos de Nodes</h1>
+    <p class="task-day"><vox-badge variant="neutral">Día 1</vox-badge></p>
+    <p class="guide-summary">Permitir que un equipo vea sus propios servidores y actúe sobre ellos, y sobre nada más, mediante un grupo de Nodes, un rol concedido sobre él y un grupo de usuarios que tenga ese rol.</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>Los permisos de un rol se aplican a grupos de Nodes. Concedido sobre <strong>All Nodes</strong>, como todo rol nuevo, abarca toda la flota. Concedido sobre el grupo de un equipo, abarca los servidores de ese equipo, en todos los lugares donde aparecen datos de Nodes: la lista de Nodes, los facts e informes de cada Node, los jobs, los paquetes y las vulnerabilidades. Esta Task lo configura para un equipo, de modo que cuando alguien entre o salga del equipo, cambie un solo grupo.</p>
+<h2 id="before-you-start">Antes de empezar</h2>
+<ul>
+<li><code>rbac:admin</code> para crear roles y grupos de usuarios, y <code>classifier:write</code> para crear el grupo de Nodes.</li>
+<li>Las personas del equipo tienen cuentas, o inician sesión mediante su proveedor de identidad. Consulte <a href="set-up-roles.html">Configurar roles para sus equipos</a>.</li>
+<li>Sabe qué servidores son del equipo, y un fact que los distingue, como un dominio, un patrón de nombre de host o un fact personalizado.</li>
+</ul>
+<h2 id="make-a-node-group-holding-exactly-the-team-s-servers">Crear un grupo de Nodes con exactamente los servidores del equipo</h2>
+<ol>
+<li>Abra <strong>Grupos</strong> y cree un grupo, como <strong>Web team</strong>, con padre <strong>All Nodes</strong> y una prioridad que no tenga ningún otro grupo.</li>
+<li>Dele una regla que coincida con los servidores del equipo, como fact <code>networking.domain</code>, operador <code>=</code>, valor <code>web.example.com</code>.</li>
+<li>No añada clases: este grupo existe para trazar un límite, no para configurar nada. Guarde.</li>
+<li>Compruebe que el recuento de Nodes en la página <strong>Grupos</strong> es el número de servidores que espera.</li>
+</ol>
+<p>Las clases para esos servidores pueden seguir viniendo de cualquier otro grupo. Un Node puede estar en varios grupos a la vez.</p>
+<h2 id="create-the-team-s-role">Crear el rol del equipo</h2>
+<ol>
+<li>Abra <strong>Administración</strong>, luego <strong>Roles</strong>, y cree un rol, como <strong>Web team operator</strong>, con los permisos que necesite el equipo: por ejemplo <code>nodes:read</code>, <code>classifier:read</code>, <code>orchestrator:read</code> y <code>orchestrator:run</code>.</li>
+<li>En la columna <strong>Grupos de Nodes</strong> del rol, elija <strong>Cambiar</strong>, desmarque <strong>All Nodes</strong>, marque <strong>Web team</strong> y elija <strong>Guardar grupos de Nodes</strong>.</li>
+</ol>
+<figure class="shot">
+  <a class="shot-link" href="../../assets/screenshots/role-editor-light-es.png">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshots/role-editor-dark-es.png" data-theme-dark="../../assets/screenshots/role-editor-dark-es.png" data-theme-light="../../assets/screenshots/role-editor-light-es.png"/>
+      <img src="../../assets/screenshots/role-editor-light-es.png" alt="Edición de un rol: sus permisos como casillas de verificación y los grupos de Nodes a los que está limitado, elegidos en el árbol de grupos" width="1440"/>
+    </picture>
+    <span class="vox-sr-only">Open full size</span>
+  </a>
+</figure>
+<p>Para limitar también qué Tasks puede ejecutar el equipo, lístelas en <strong>Tasks que puede ejecutar</strong>, un patrón por línea, como <code>service</code> y <code>package::*</code>.</p>
+<h2 id="give-the-role-to-the-team">Dar el rol al equipo</h2>
+<ol>
+<li>Abra <strong>Administración</strong>, luego <strong>Grupos de usuarios</strong>, y cree un grupo con el nombre del equipo.</li>
+<li>En <strong>Miembros</strong>, elija <strong>Cambiar</strong> y marque a las personas del equipo.</li>
+<li>En la columna <strong>Roles</strong>, marque <strong>Web team operator</strong>.</li>
+</ol>
+<p>Las personas cuyos roles vienen de su proveedor de identidad reciben el rol allí: asocie el grupo del equipo en el proveedor con el rol en <code>CONSOLE_OIDC_ROLE_MAPPING</code>.</p>
+<h2 id="confirm-it-worked">Confirmar que funcionó</h2>
+<p>Inicie sesión como alguien del equipo, o espere hasta 15 minutos a la siguiente renovación de su sesión:</p>
+<ul>
+<li>La página <strong>Nodes</strong> indica qué grupos están viendo, y lista solo los servidores del equipo.</li>
+<li>Iniciar una ejecución de Puppet en un Node fuera del grupo se rechaza, nombrando el Node.</li>
+<li>Un servidor cuyos facts cambian de modo que ya no coincide con la regla desaparece de su vista en menos de un minuto.</li>
+</ul>
+<h2 id="if-it-goes-wrong">Si algo sale mal</h2>
+<ul>
+<li><strong>El equipo no ve nada.</strong> El grupo no coincide con ningún Node, o el rol sigue concedido sobre un grupo en el que no tienen Nodes. Compruebe el recuento de Nodes del grupo y la columna <strong>Grupos de Nodes</strong> del rol.</li>
+<li><strong>El equipo sigue viéndolo todo.</strong> <strong>All Nodes</strong> sigue marcado para el rol, o la persona tiene otro rol concedido sobre <strong>All Nodes</strong>, directamente o a través de otro grupo de usuarios. El acceso de una persona es la suma de todos sus roles.</li>
+<li><strong>Falta un servidor nuevo hasta que ejecuta Puppet.</strong> Un Node que nunca ha informado no tiene facts, así que ninguna regla puede coincidir con él. Fíjelo al grupo por su nombre; consulte <a href="pin-a-node.html">Añadir un Node a un grupo por su nombre</a>.</li>
+</ul>
+
+    </div>
+
+    
+    <section class="guide-related" aria-labelledby="task-background">
+      <h2 id="task-background" class="vox-ts-xl">Contexto</h2>
+      <ul>
+        <li><a href="../guides/access.html">Usuarios, roles y tokens</a></li>
+        <li><a href="../guides/classify.html">Clasificar Nodes</a></li>
+        </ul>
+    </section>
+    
+
+    <vox-series-nav label="Acceso" previous-text="Anterior" next-text="Siguiente" previous-href="../tasks/sign-in-with-sso.html" previous-label="Iniciar sesión con su proveedor de identidad" next-href="../tasks/issue-a-service-token.html" next-label="Emitir un token de servicio para la automatización"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="En esta página">
+      <vox-toc-item href="#before-you-start"><span>Antes de empezar</span>
+      </vox-toc-item>
+      <vox-toc-item href="#make-a-node-group-holding-exactly-the-team-s-servers"><span>Crear un grupo de Nodes con exactamente los servidores del equipo</span>
+      </vox-toc-item>
+      <vox-toc-item href="#create-the-team-s-role"><span>Crear el rol del equipo</span>
+      </vox-toc-item>
+      <vox-toc-item href="#give-the-role-to-the-team"><span>Dar el rol al equipo</span>
+      </vox-toc-item>
+      <vox-toc-item href="#confirm-it-worked"><span>Confirmar que funcionó</span>
+      </vox-toc-item>
+      <vox-toc-item href="#if-it-goes-wrong"><span>Si algo sale mal</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="Ejecútelo usted mismo">
+      <p>OpenVox Console se distribuye como imágenes de contenedor, compiladas para amd64 y arm64 en cada push, y como un único binario. Las guías de instalación le llevan de un host vacío a un despliegue funcional (openvoxserver, openvoxdb, Postgres y la consola) con contenedores o con paquetes.</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">Guías de instalación</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">Código fuente en GitHub</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">Imágenes de contenedor</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="Captura a tamaño completo">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">Cerrar</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">Resumen</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">Código fuente</a>
+        <a href="../guides/index.html#install">Guías de instalación</a>
+      </vox-footer-column>
+      <vox-footer-column heading="Capacidades">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">Clasificación</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">Orquestación</a>
+        <a href="../features/patching.html">Aplicación de parches</a>
+        <a href="../features/security.html">Seguridad</a>
+        <a href="../features/access-control.html">Control de acceso</a>
+        <a href="../features/ai-agents.html">Agentes de IA</a>
+        <a href="../features/scaling.html">Escalado</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="Idioma">
+        <a href="../../tasks/limit-a-team-to-its-nodes.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/tasks/limit-a-team-to-its-nodes.html" hreflang="zh" lang="zh">中文</a>
+        <a href="../../hi/tasks/limit-a-team-to-its-nodes.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../fr/tasks/limit-a-team-to-its-nodes.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/tasks/limit-a-team-to-its-nodes.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/tasks/limit-a-team-to-its-nodes.html" hreflang="ja" lang="ja">日本語</a>
+        <a href="../../ar/tasks/limit-a-team-to-its-nodes.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>Licencia GPL-3.0</span>
+        <span>Las capturas muestran la consola funcionando contra una flota de demostración sintética.</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

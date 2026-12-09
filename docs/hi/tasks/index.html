@@ -1,0 +1,379 @@
+<!DOCTYPE html><html lang="hi" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="हर पेज पर एक प्रशासनिक काम, शुरू से अंत तक: कंसोल सेट अप करना, Nodes और टीमों को जोड़ना, और उसे रोज़ चलाना।"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>Tasks - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="भाषा">
+        <vox-dropdown label="हिन्दी">
+          <a data-lang="en" href="../../tasks/index.html" hreflang="en" lang="en">English</a>
+          <a data-lang="zh" href="../../zh/tasks/index.html" hreflang="zh" lang="zh">中文</a>
+          <a aria-current="page" data-lang="hi" href="../../hi/tasks/index.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/tasks/index.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/tasks/index.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/tasks/index.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/tasks/index.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/tasks/index.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a href="../guides/index.html" slot="actions">गाइड</a>
+      <a aria-current="page" href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="क्षमताएँ" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">वर्गीकरण</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">ऑर्केस्ट्रेशन</a>
+      <a href="../features/patching.html">पैचिंग</a>
+      <a href="../features/security.html">सुरक्षा</a>
+      <a href="../features/access-control.html">पहुँच नियंत्रण</a>
+      <a href="../features/ai-agents.html">AI agents</a>
+      <a href="../features/scaling.html">विस्तार</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container"><vox-hero eyebrow="Tasks" heading="हर पेज पर एक काम, शुरू से अंत तक">
+  <p>प्रशासकों के लिए चरण-दर-चरण प्रक्रियाएँ, हर एक के अंत में यह जाँच कि वह काम कर गई। काम के प्रकार से, या आपकी डिप्लॉयमेंट जिस चरण में है उससे Task खोजें: सेट अप करना, जोड़ना या चलाना। गाइड हर सुविधा को विस्तार से समझाते हैं; हर Task उन गाइडों से जुड़ा है जिन पर वह निर्भर है।</p>
+</vox-hero>
+
+
+<section class="site-section" aria-labelledby="by-day">
+  <h2 id="by-day" class="vox-ts-xxl">दिन के अनुसार</h2>
+  <vox-grid min="18rem">
+    <div class="task-day-list" id="day-0">
+      <h3 class="vox-ts-xl">Day 0</h3>
+      <p>इंस्टॉल करने के बाद, Nodes या लोगों के उस पर निर्भर होने से पहले, कंसोल सेट अप करें।</p>
+      <ul>
+        <li><a href="../tasks/set-up-roles.html">अपनी टीमों के लिए भूमिकाएँ सेट अप करें</a></li>
+        <li><a href="../tasks/sign-in-with-sso.html">अपने पहचान प्रदाता से साइन इन करें</a></li>
+        <li><a href="../tasks/connect-control-repo.html">अपनी control रिपॉज़िटरी जोड़ें और production deploy करें</a></li>
+        <li><a href="../tasks/deploy-on-push.html">push करने पर अपने आप deploy करें</a></li>
+        <li><a href="../tasks/lay-out-node-group-tree.html">अपना Node समूह पेड़ बनाएँ</a></li>
+        <li><a href="../tasks/check-new-installation.html">नए इंस्टॉलेशन को शुरू से अंत तक जाँचें</a></li>
+        <li><a href="../tasks/back-up-the-console.html">कंसोल का बैकअप लें</a></li>
+        </ul>
+    </div>
+    <div class="task-day-list" id="day-1">
+      <h3 class="vox-ts-xl">Day 1</h3>
+      <p>Nodes, कोड और टीमों को जोड़ें।</p>
+      <ul>
+        <li><a href="../tasks/limit-a-team-to-its-nodes.html">किसी टीम को उसके Node समूहों तक सीमित पहुँच दें</a></li>
+        <li><a href="../tasks/issue-a-service-token.html">स्वचालन के लिए सेवा टोकन जारी करें</a></li>
+        <li><a href="../tasks/add-a-second-repository.html">दूसरी control रिपॉज़िटरी जोड़ें</a></li>
+        <li><a href="../tasks/add-or-upgrade-a-module.html">मॉड्यूल जोड़ें या अपग्रेड करें</a></li>
+        <li><a href="../tasks/classify-a-new-kind-of-server.html">नई तरह के सर्वर का वर्गीकरण करें</a></li>
+        <li><a href="../tasks/pin-a-node.html">नाम से किसी Node को समूह में जोड़ें</a></li>
+        <li><a href="../tasks/test-a-branch-on-one-node.html">किसी ब्रांच को एक Node पर परखें</a></li>
+        <li><a href="../guides/add.html">एक Node नामांकित करें</a></li>
+        <li><a href="../tasks/approve-a-waiting-node.html">किसी प्रतीक्षारत Node को स्वीकृत करें</a></li>
+        <li><a href="../guides/agentless.html">बिना एजेंट वाले होस्ट पर Tasks चलाएँ</a></li>
+        <li><a href="../guides/migrate-from-pe.html">Puppet Enterprise से Nodes हटाएँ</a></li>
+        <li><a href="../tasks/run-puppet-no-op-first.html">पहले No-op में Puppet चलाएँ, फिर असली में</a></li>
+        <li><a href="../tasks/run-a-task-across-a-group.html">पूरे समूह पर Task चलाएँ</a></li>
+        <li><a href="../tasks/connect-a-vulnerability-provider.html">भेद्यता प्रदाता जोड़ें</a></li>
+        </ul>
+    </div>
+    <div class="task-day-list" id="day-2">
+      <h3 class="vox-ts-xl">Day 2</h3>
+      <p>चलाएँ: नियमित बदलाव, समस्या निवारण, पुनर्प्राप्ति और अपग्रेड।</p>
+      <ul>
+        <li><a href="../guides/rotate-signing-key.html">टोकन हस्ताक्षर कुंजी बदलें</a></li>
+        <li><a href="../guides/agent-upgrades.html">Node एजेंट को अद्यतन करें</a></li>
+        <li><a href="../guides/remove.html">किसी Node को सेवा से हटाएँ</a></li>
+        <li><a href="../guides/openvox-agent.html">OpenVox एजेंट अपग्रेड करें</a></li>
+        <li><a href="../guides/cluster.html">एक और कंसोल इंस्टेंस जोड़ें</a></li>
+        <li><a href="../guides/postgres-failover.html">standby डेटाबेस पर failover करें</a></li>
+        <li><a href="../guides/upgrade-postgres.html">कंटेनर डेटाबेस को Postgres 18 पर अपग्रेड करें</a></li>
+        </ul>
+    </div>
+    </vox-grid>
+</section>
+
+<section class="site-section" id="access" aria-labelledby="access-heading">
+  <h2 id="access-heading" class="vox-ts-xxl">पहुँच</h2>
+  <vox-grid min="16rem">
+    <vox-card heading="अपनी टीमों के लिए भूमिकाएँ सेट अप करें" href="../tasks/set-up-roles.html">
+      <p><vox-badge variant="neutral">Day 0</vox-badge></p>
+      <p>किसी के कंसोल पर निर्भर होना शुरू करने से पहले, अकेले बूटस्ट्रैप एडमिन को हर तरह के काम के लिए एक भूमिका और हर व्यक्ति के लिए एक खाते से बदलें।</p>
+    </vox-card>
+    <vox-card heading="अपने पहचान प्रदाता से साइन इन करें" href="../tasks/sign-in-with-sso.html">
+      <p><vox-badge variant="neutral">Day 0</vox-badge></p>
+      <p>लोगों को OpenID Connect से साइन इन करने दें और उन्हें उनकी कंसोल भूमिकाएँ उन समूहों से दें जो आपका पहचान प्रदाता पहले से रखता है।</p>
+    </vox-card>
+    <vox-card heading="किसी टीम को उसके Node समूहों तक सीमित पहुँच दें" href="../tasks/limit-a-team-to-its-nodes.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>एक Node समूह, उस पर दी गई भूमिका, और वह भूमिका रखने वाले उपयोगकर्ता समूह के ज़रिए, किसी टीम को केवल अपने सर्वर देखने और उन पर काम करने दें, और कुछ नहीं।</p>
+    </vox-card>
+    <vox-card heading="स्वचालन के लिए सेवा टोकन जारी करें" href="../tasks/issue-a-service-token.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>किसी स्क्रिप्ट या पाइपलाइन को केवल ज़रूरी अनुमतियों वाला उसका अपना टोकन दें, उसका उपयोग करें, और जानें कि उसे कैसे रद्द करें।</p>
+    </vox-card>
+    <vox-card heading="टोकन हस्ताक्षर कुंजी बदलें" href="../guides/rotate-signing-key.html">
+      <p><vox-badge variant="neutral">Day 2</vox-badge></p>
+      <p>जिस कुंजी से कंसोल लॉगिन टोकनों पर हस्ताक्षर करता है, उसे किसी को लॉग आउट किए बिना बदलिए।</p>
+    </vox-card>
+    </vox-grid>
+</section>
+<section class="site-section" id="code" aria-labelledby="code-heading">
+  <h2 id="code-heading" class="vox-ts-xxl">Code</h2>
+  <vox-grid min="16rem">
+    <vox-card heading="अपनी control रिपॉज़िटरी जोड़ें और production deploy करें" href="../tasks/connect-control-repo.html">
+      <p><vox-badge variant="neutral">Day 0</vox-badge></p>
+      <p>कंसोल को अपनी control रिपॉज़िटरी की ओर मोड़ें, उसे ज़रूरी पहुँच दें, और वह production Environment deploy करें जिससे openvoxserver कंपाइल करता है।</p>
+    </vox-card>
+    <vox-card heading="push करने पर अपने आप deploy करें" href="../tasks/deploy-on-push.html">
+      <p><vox-badge variant="neutral">Day 0</vox-badge></p>
+      <p>एक webhook जोड़ें ताकि आपकी control रिपॉज़िटरी की किसी ब्रांच पर हर push उस ब्रांच का Environment deploy करे, बिना किसी के कंसोल खोले।</p>
+    </vox-card>
+    <vox-card heading="दूसरी control रिपॉज़िटरी जोड़ें" href="../tasks/add-a-second-repository.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>दूसरी टीम की control रिपॉज़िटरी को पहली के साथ, उसके अपने Environments में deploy करें, और उस टीम के Nodes को उन पर ले जाएँ।</p>
+    </vox-card>
+    <vox-card heading="मॉड्यूल जोड़ें या अपग्रेड करें" href="../tasks/add-or-upgrade-a-module.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>किसी ब्रांच पर Puppetfile बदलें, बदलाव को लागू किए बिना एक Node पर आज़माएँ, फिर उसे production में merge करें।</p>
+    </vox-card>
+    </vox-grid>
+</section>
+<section class="site-section" id="classification" aria-labelledby="classification-heading">
+  <h2 id="classification-heading" class="vox-ts-xxl">वर्गीकरण</h2>
+  <vox-grid min="16rem">
+    <vox-card heading="अपना Node समूह पेड़ बनाएँ" href="../tasks/lay-out-node-group-tree.html">
+      <p><vox-badge variant="neutral">Day 0</vox-badge></p>
+      <p>All Nodes पर फ़्लीट-व्यापी डिफ़ॉल्ट सेट करें और समूहों का पहला स्तर बनाएँ, ताकि नामांकित होने वाला हर Node किसी समझदार जगह पहुँचे।</p>
+    </vox-card>
+    <vox-card heading="नई तरह के सर्वर का वर्गीकरण करें" href="../tasks/classify-a-new-kind-of-server.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>किसी नई तरह के सर्वर, जैसे वेब सर्वर, को ज़रूरी क्लास और पैरामीटर के साथ उसका अपना Node समूह दें, और जाँचें कि हर Node को वे मिलें।</p>
+    </vox-card>
+    <vox-card heading="नाम से किसी Node को समूह में जोड़ें" href="../tasks/pin-a-node.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>किसी Node को उसके facts चाहे जो कहें, उसका certname पिन करके किसी समूह में डालें, किसी एकल सर्वर या ऐसे Node के लिए जिसने अभी रिपोर्ट नहीं किया।</p>
+    </vox-card>
+    <vox-card heading="किसी ब्रांच को एक Node पर परखें" href="../tasks/test-a-branch-on-one-node.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>किसी Node को फ़ीचर ब्रांच का कोड चलाने दें, जबकि उसके Node समूह उसे production देते हैं, फिर उसे वापस लौटाएँ।</p>
+    </vox-card>
+    </vox-grid>
+</section>
+<section class="site-section" id="nodes" aria-labelledby="nodes-heading">
+  <h2 id="nodes-heading" class="vox-ts-xxl">Nodes</h2>
+  <vox-grid min="16rem">
+    <vox-card heading="एक Node नामांकित करें" href="../guides/add.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>एक ही स्क्रिप्ट से Linux, macOS या Windows Node पर एजेंट स्थापित करें, उस पर हस्ताक्षर करें, और उसे चलते देखें।</p>
+    </vox-card>
+    <vox-card heading="किसी प्रतीक्षारत Node को स्वीकृत करें" href="../tasks/approve-a-waiting-node.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>जाँचें कि कोई लंबित प्रमाणपत्र अनुरोध सचमुच उसी Node से आया है जिसे आप नामांकित कर रहे हैं, फिर कंसोल से उस पर हस्ताक्षर करें और Node को कनेक्ट होते देखें।</p>
+    </vox-card>
+    <vox-card heading="बिना एजेंट वाले होस्ट पर Tasks चलाएँ" href="../guides/agentless.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>ऐसा होस्ट पंजीकृत करें जिस तक कंसोल SSH से पहुँचता है, और उस पर किसी भी दूसरे Node की तरह Tasks चलाएँ।</p>
+    </vox-card>
+    <vox-card heading="Puppet Enterprise से Nodes हटाएँ" href="../guides/migrate-from-pe.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>PE के प्रमाणपत्र बनाए रखें, उसके Nodes को SSH से कंसोल के अधीन लाएँ, फिर कुछ-कुछ करके puppet-agent को openvox-agent से बदलें।</p>
+    </vox-card>
+    <vox-card heading="Node एजेंट को अद्यतन करें" href="../guides/agent-upgrades.html">
+      <p><vox-badge variant="neutral">Day 2</vox-badge></p>
+      <p>देखें कि कौन से Nodes पुराना Node एजेंट चलाते हैं और कंसोल को उन्हें अपग्रेड करने दें।</p>
+    </vox-card>
+    <vox-card heading="किसी Node को सेवा से हटाएँ" href="../guides/remove.html">
+      <p><vox-badge variant="neutral">Day 2</vox-badge></p>
+      <p>सेवानिवृत्त Node को कंसोल, openvoxdb और CA से हटाएँ।</p>
+    </vox-card>
+    <vox-card heading="OpenVox एजेंट अपग्रेड करें" href="../guides/openvox-agent.html">
+      <p><vox-badge variant="neutral">Day 2</vox-badge></p>
+      <p>देखें कि हर Node कौन सा Puppet एजेंट चलाता है, फ़्लीट को कौन सा संस्करण चलाना चाहिए यह सेट करें, और Nodes को बैचों में उस पर अपग्रेड करें।</p>
+    </vox-card>
+    </vox-grid>
+</section>
+<section class="site-section" id="jobs" aria-labelledby="jobs-heading">
+  <h2 id="jobs-heading" class="vox-ts-xxl">Jobs</h2>
+  <vox-grid min="16rem">
+    <vox-card heading="पहले No-op में Puppet चलाएँ, फिर असली में" href="../tasks/run-puppet-no-op-first.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>Nodes के अगले शेड्यूल्ड रन की प्रतीक्षा करने के बजाय, ठीक-ठीक देखें कि Puppet रन Nodes के किसी समूह पर क्या बदलेगा, उसे जाँचें, फिर लागू करें।</p>
+    </vox-card>
+    <vox-card heading="पूरे समूह पर Task चलाएँ" href="../tasks/run-a-task-across-a-group.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>किसी समूह से मेल खाने वाले हर Node पर कोई Puppet Task चलाएँ, जैसे किसी सेवा को फिर से शुरू करना, और हर Node का परिणाम पढ़ें।</p>
+    </vox-card>
+    </vox-grid>
+</section>
+<section class="site-section" id="security" aria-labelledby="security-heading">
+  <h2 id="security-heading" class="vox-ts-xxl">पैचिंग और सुरक्षा</h2>
+  <vox-grid min="16rem">
+    <vox-card heading="भेद्यता प्रदाता जोड़ें" href="../tasks/connect-a-vulnerability-provider.html">
+      <p><vox-badge variant="neutral">Day 1</vox-badge></p>
+      <p>अपने Nodes के लिए पैकेज रिपोर्टिंग चालू करें और OSV प्रदाता सक्षम करें, ताकि कंसोल सूचीबद्ध करे कि कौन से Nodes किन ज्ञात भेद्यताओं से प्रभावित हैं।</p>
+    </vox-card>
+    </vox-grid>
+</section>
+<section class="site-section" id="platform" aria-labelledby="platform-heading">
+  <h2 id="platform-heading" class="vox-ts-xxl">प्लेटफ़ॉर्म</h2>
+  <vox-grid min="16rem">
+    <vox-card heading="नए इंस्टॉलेशन को शुरू से अंत तक जाँचें" href="../tasks/check-new-installation.html">
+      <p><vox-badge variant="neutral">Day 0</vox-badge></p>
+      <p>पहले Node या व्यक्ति के उस पर निर्भर होने से पहले साबित करें कि कंसोल जिस भी कनेक्शन पर निर्भर है, डेटाबेस से Node ट्रांसपोर्ट तक, वह काम करता है।</p>
+    </vox-card>
+    <vox-card heading="कंसोल का बैकअप लें" href="../tasks/back-up-the-console.html">
+      <p><vox-badge variant="neutral">Day 0</vox-badge></p>
+      <p>वह सब कुछ बैकअप करें जिसे कंसोल फिर से नहीं बना सकता, उसका डेटाबेस, कुंजियाँ, प्रमाणपत्र और कॉन्फ़िगरेशन, साथ में वह CA जिस पर वह निर्भर है।</p>
+    </vox-card>
+    <vox-card heading="एक और कंसोल इंस्टेंस जोड़ें" href="../guides/cluster.html">
+      <p><vox-badge variant="neutral">Day 2</vox-badge></p>
+      <p>दूसरे कंसोल इंस्टेंस को क्लस्टर करें और रन मोड के अनुसार इंस्टेंसों के बीच काम बाँटें।</p>
+    </vox-card>
+    <vox-card heading="standby डेटाबेस पर failover करें" href="../guides/postgres-failover.html">
+      <p><vox-badge variant="neutral">Day 2</vox-badge></p>
+      <p>कंसोल का डेटाबेस खो जाने पर उसके स्टैंडबाय को प्रमोट करके उबरें।</p>
+    </vox-card>
+    <vox-card heading="कंटेनर डेटाबेस को Postgres 18 पर अपग्रेड करें" href="../guides/upgrade-postgres.html">
+      <p><vox-badge variant="neutral">Day 2</vox-badge></p>
+      <p>कंटेनर डिप्लॉयमेंट के दोनों डेटाबेस को Postgres 17 से 18 पर ले जाएँ।</p>
+    </vox-card>
+    </vox-grid>
+</section>
+
+      </div>
+
+      
+      <vox-cta-band heading="स्वयं चलाकर देखिए">
+      <p>OpenVox Console कंटेनर इमेजों के रूप में आता है, जो हर push पर amd64 और arm64 के लिए बनती हैं, और एक अकेली बाइनरी के रूप में भी। इंस्टॉल गाइड आपको खाली होस्ट से एक चालू परिनियोजन तक ले जाते हैं - openvoxserver, openvoxdb, Postgres और कंसोल - कंटेनरों से या पैकेजों से।</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">इंस्टॉल गाइड</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">GitHub पर स्रोत</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">कंटेनर इमेज</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="पूर्ण आकार का स्क्रीनशॉट">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">बंद करें</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">सिंहावलोकन</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">स्रोत</a>
+        <a href="../guides/index.html#install">इंस्टॉल गाइड</a>
+      </vox-footer-column>
+      <vox-footer-column heading="क्षमताएँ">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">वर्गीकरण</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">ऑर्केस्ट्रेशन</a>
+        <a href="../features/patching.html">पैचिंग</a>
+        <a href="../features/security.html">सुरक्षा</a>
+        <a href="../features/access-control.html">पहुँच नियंत्रण</a>
+        <a href="../features/ai-agents.html">AI agents</a>
+        <a href="../features/scaling.html">विस्तार</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="भाषा">
+        <a href="../../tasks/index.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/tasks/index.html" hreflang="zh" lang="zh">中文</a>
+        <a href="../../es/tasks/index.html" hreflang="es" lang="es">Español</a>
+        <a href="../../fr/tasks/index.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/tasks/index.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/tasks/index.html" hreflang="ja" lang="ja">日本語</a>
+        <a href="../../ar/tasks/index.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>GPL-3.0 के अंतर्गत लाइसेंस-प्राप्त</span>
+        <span>स्क्रीनशॉट कंसोल के वे दृश्य हैं जो एक कृत्रिम डेमो फ़्लीट के विरुद्ध चल रहा है।</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

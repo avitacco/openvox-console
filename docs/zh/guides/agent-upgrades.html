@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">指南</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>管理 Node 证书</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>移除 Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html" current="" aria-current="page"><span>保持 Node 代理为最新</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>升级 OpenVox 代理</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>从 Puppet Enterprise 迁出 Node</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="扩展">
       <vox-sidenav-item href="../guides/run-modes.html"><span>运行模式</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Nodes</p>
     <h1 class="guide-title vox-ts-xxl">保持 Node 代理为最新</h1>
+    
     <p class="guide-summary">控制台如何自动升级你的 Nodes 上的 Node 代理、如何查看哪些 Nodes 落后，以及对于在此功能出现之前安装的 Nodes 需要执行的一次性步骤。</p>
 
     
@@ -162,6 +166,40 @@
     <div class="guide-body vox-prose">
 <p>Node 代理是安装脚本放在每个 Node 上的小型服务。它维持该 Node 与控制台的连接，并执行你启动的运行和 Tasks。它与控制台一同构建并内置于控制台中，因此更新的控制台通常会带来更新的 Node 代理。</p>
 <p>控制台会替你升级 Nodes 上的 Node 代理。当 Node 连接时，控制台会询问它运行的是哪个代理构建版本。如果该版本比控制台附带的版本旧，控制台就会通知该 Node 升级，Node 会从控制台下载新版本，进行校验、安装，并重启为新版本。你无需在 Node 上做任何事。</p>
+<h2 id="not-the-puppet-agent">不是 Puppet 代理</h2>
+<p>Node 代理是控制台自己的服务。它旁边的 Puppet 代理软件包（<code>openvox-agent</code> 或 Puppet 的 <code>puppet-agent</code>）是另一回事，升级方式也不同：</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th></th>
+<th>Node 代理</th>
+<th>Puppet 代理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>软件包</td>
+<td><code>node-agent-client</code>，来自控制台</td>
+<td><code>openvox-agent</code>，来自 OpenVox 软件仓库</td>
+</tr>
+<tr>
+<td>哪个版本</td>
+<td>控制台自带的版本</td>
+<td>你在<strong>代理版本</strong>中设置的目标</td>
+</tr>
+<tr>
+<td>已升级</td>
+<td>由控制台自动进行</td>
+<td>仅通过有人启动的运行</td>
+</tr>
+<tr>
+<td>平台</td>
+<td>Linux、Windows、macOS</td>
+<td>Linux</td>
+</tr>
+</tbody>
+</table></div>
+<p>关于 Puppet 代理，请参阅<a href="openvox-agent.html">升级 OpenVox 代理</a>。</p>
 <h2 id="what-you-see">你会看到什么</h2>
 <ul>
 <li><strong>Nodes 页面。</strong>代理落后的 Node 会被标记为<strong>客户端已过期</strong>。</li>
@@ -225,12 +263,17 @@
 
     </div>
 
-    <vox-series-nav label="Nodes" previous-text="上一篇" next-text="下一篇" previous-href="../guides/remove.html" previous-label="移除 Node"></vox-series-nav>
+    
+    
+
+    <vox-series-nav label="Nodes" previous-text="上一篇" next-text="下一篇" previous-href="../guides/remove.html" previous-label="移除 Node" next-href="../guides/openvox-agent.html" next-label="升级 OpenVox 代理"></vox-series-nav>
   </article>
 
   
   <div class="guide-toc-rail">
     <vox-toc heading="本页内容">
+      <vox-toc-item href="#not-the-puppet-agent"><span>不是 Puppet 代理</span>
+      </vox-toc-item>
       <vox-toc-item href="#what-you-see"><span>你会看到什么</span>
       </vox-toc-item>
       <vox-toc-item href="#nodes-installed-before-automatic-upgrades-existed"><span>在自动升级功能出现之前安装的 Nodes</span>

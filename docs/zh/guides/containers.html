@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">指南</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>管理 Node 证书</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>移除 Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>保持 Node 代理为最新</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>升级 OpenVox 代理</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>从 Puppet Enterprise 迁出 Node</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="扩展">
       <vox-sidenav-item href="../guides/run-modes.html"><span>运行模式</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">安装</p>
     <h1 class="guide-title vox-ts-xxl">使用容器安装</h1>
+    
     <p class="guide-summary">使用 Docker Compose 运行 openvoxserver、openvoxdb、两个数据库和控制台，从一台空主机到一个可以接入 Nodes 的控制台。</p>
 
     
@@ -196,10 +200,11 @@ CONSOLE_BOOTSTRAP_ADMIN_USERNAME=admin
 # the console&#34; below.
 CONSOLE_HTTP_PORT=127.0.0.1:8080
 </code></vox-code-block>
-<p>选择要运行的控制台镜像。<code>CONSOLE_IMAGE_TAG</code> 默认为 <code>main</code>，跟随最新提交。若希望部署保持不变，请改为固定到某一次提交的不可变标签：</p>
-<vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>CONSOLE_IMAGE_TAG=sha-a1b2c3d
+<p>选择要运行的版本，并为项目发布的两个镜像都设置它：控制台及其 openvoxserver。请使用项目<a href="https://github.com/avitacco/openvox-console/releases">发布页面</a>上的最新版本：</p>
+<vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>CONSOLE_IMAGE_TAG=0.5.0
+OPENVOXSERVER_IMAGE_TAG=0.5.0
 </code></vox-code-block>
-<vox-callout variant="info" heading="说明"><p><code>v1.2.3</code> 这样的版本标签以及 <code>latest</code> 只有在正式发版后才会发布。在此之前，请求 <code>latest</code> 会失败并报 <code>manifest unknown</code>。</p>
+<vox-callout variant="warning" heading="警告"><p>镜像标签不含版本号开头的 <code>v</code>：版本 <code>v0.5.0</code> 对应镜像标签 <code>0.5.0</code>，请求 <code>v0.5.0</code> 会以 <code>not found</code> 失败。镜像只在发布版本时才会发布，因此两个设置都不要留空：它们默认都是 <code>main</code>，而它不会保持最新。</p>
 </vox-callout>
 <h2 id="write-the-secrets">写入机密</h2>
 <p>机密以文件形式存放在 <code>secrets/</code> 中，每个文件一个值，而不是使用环境变量，因此它们永远不会出现在 <code>docker inspect</code> 中：</p>
@@ -274,7 +279,7 @@ docker compose -f docker-compose.yml cp \
 docker run --rm --entrypoint &#34;&#34; \
   -v openvox-console_openvoxserver-ssl:/etc/puppetlabs/puppet/ssl \
   -v openvox-console_openvoxserver-ca:/etc/puppetlabs/puppetserver/ca \
-  ghcr.io/avitacco/openvox-console-server:main \
+  ghcr.io/avitacco/openvox-console-server:0.5.0 \
   puppetserver ca generate --ca-client --force --certname console-ca-client
 
 docker compose -f docker-compose.yml start openvoxserver
@@ -410,7 +415,7 @@ environment: production
 <p>这里出现的错误正是需要捕捉的故障。<code>permission denied</code> 表示运行 openvoxserver 的用户无法读取该令牌；401 则表示令牌错误或缺少 <code>enc:read</code>。</p>
 <vox-callout variant="tip" heading="提示"><p>如果某个 Node 的下一次 Puppet 运行失败并报 <code>Could not find class &lt;name&gt;</code>，说明分类在正常工作：控制台让 openvoxserver 包含了一个你的 Puppet 代码中尚未定义的类。</p>
 </vox-callout>
-<p>openvoxserver 会缓存 Environments，因此添加 Puppet 代码后，请刷新它的缓存，否则同样的错误会一直存在：</p>
+<p>openvoxserver 会缓存 Environments。从控制台 deploy 的代码会自动刷新该缓存。以其他方式（例如手动或通过脚本）放到服务器上的代码需要手动刷新，否则同样的错误会持续出现：</p>
 <vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>docker compose -f docker-compose.yml exec openvoxserver sh -c \
   &#39;curl -ksS -X DELETE \
      --cert /etc/puppetlabs/puppet/ssl/certs/openvoxserver.pem \
@@ -418,7 +423,7 @@ environment: production
      https://127.0.0.1:8140/puppet-admin-api/v1/environment-cache&#39;
 </code></vox-code-block>
 <h2 id="upgrade-later">日后升级</h2>
-<p>要升级到更新的控制台版本，请修改 <code>CONSOLE_IMAGE_TAG</code>（如果跟随 <code>main</code>，则重新拉取），然后再次启动堆栈。Compose 只会重新创建发生变化的部分：</p>
+<p>要升级到更新的版本，请将 <code>.env</code> 中的 <code>CONSOLE_IMAGE_TAG</code> 和 <code>OPENVOXSERVER_IMAGE_TAG</code> 都设为该版本（不带 <code>v</code>），然后重新启动栈。Compose 只会重建有变化的部分：</p>
 <vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>docker compose -f docker-compose.yml pull
 docker compose -f docker-compose.yml up -d
 </code></vox-code-block>
@@ -461,6 +466,16 @@ docker compose -f docker-compose.yml up -d
 <p>你的控制台已经可以接入 Nodes 了。继续阅读<a href="add.html">添加 Nodes</a>，注册第一个 Node。</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">使用本指南的 Tasks</h2>
+      <ul>
+        <li><a href="../tasks/check-new-installation.html">端到端检查新安装</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        <li><a href="../tasks/back-up-the-console.html">备份控制台</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="安装" previous-text="上一篇" next-text="下一篇" previous-href="../guides/plan.html" previous-label="规划部署" next-href="../guides/packages.html" next-label="从软件包和二进制文件安装"></vox-series-nav>
   </article>

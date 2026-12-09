@@ -1,0 +1,353 @@
+<!DOCTYPE html><html lang="fr" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="Garder l&#39;autorité de certification de Puppet Enterprise, placer ses Nodes sous cette console par SSH sans les réinscrire, puis remplacer puppet-agent par openvox-agent quelques Nodes à la fois."/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>Quitter Puppet Enterprise - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">Aller au contenu</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="Langue">
+        <vox-dropdown label="Français">
+          <a data-lang="en" href="../../guides/migrate-from-pe.html" hreflang="en" lang="en">English</a>
+          <a data-lang="zh" href="../../zh/guides/migrate-from-pe.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/guides/migrate-from-pe.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/guides/migrate-from-pe.html" hreflang="es" lang="es">Español</a>
+          <a aria-current="page" data-lang="fr" href="../../fr/guides/migrate-from-pe.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/guides/migrate-from-pe.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/guides/migrate-from-pe.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/guides/migrate-from-pe.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a aria-current="page" href="../guides/index.html" slot="actions">Guides</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="Fonctionnalités" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">Classification</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">Orchestration</a>
+      <a href="../features/patching.html">Mise à jour corrective</a>
+      <a href="../features/security.html">Sécurité</a>
+      <a href="../features/access-control.html">Contrôle d&#39;accès</a>
+      <a href="../features/ai-agents.html">Agents d&#39;IA</a>
+      <a href="../features/scaling.html">Montée en charge</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  <vox-sidenav class="guide-nav" label="Guides" toggle-label="Tous les guides">
+    <vox-sidenav-group heading="Installer">
+      <vox-sidenav-item href="../guides/plan.html"><span>Planifier un déploiement</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/containers.html"><span>Installer avec des conteneurs</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/packages.html"><span>Installer à partir de paquets et de binaires</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="Nodes" open="">
+      <vox-sidenav-item href="../guides/add.html"><span>Ajouter des Nodes</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/certificates.html"><span>Gérer les certificats des Nodes</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/remove.html"><span>Retirer un Node</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Tenir les agents de Node à jour</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Mettre à niveau l&#39;agent OpenVox</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html" current="" aria-current="page"><span>Quitter Puppet Enterprise</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="Passer à l&#39;échelle">
+      <vox-sidenav-item href="../guides/run-modes.html"><span>Modes d&#39;exécution</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/cluster.html"><span>Faire tourner plus d&#39;instances</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="Utiliser">
+      <vox-sidenav-item href="../guides/classify.html"><span>Classifier les Nodes</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/deploy-code.html"><span>Déployer du code</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/run-jobs.html"><span>Lancer des Jobs</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/run-plans.html"><span>Exécuter des Plans</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/schedule-jobs.html"><span>Planifier des Jobs</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/access.html"><span>Utilisateurs, rôles et jetons</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/vulnerabilities.html"><span>Suivre les vulnérabilités</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/patching.html"><span>Trouver et appliquer les mises à jour manquantes</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agentless.html"><span>Exécuter des Tasks sur des hôtes sans agent</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/code-plans.html"><span>Exécuter des Plans issus de votre code</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agents.html"><span>Laisser des agents d&#39;IA utiliser la console</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="Exploiter">
+      <vox-sidenav-item href="../guides/postgres-failover.html"><span>Basculer vers une base de données de secours</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/rotate-signing-key.html"><span>Renouveler la clé de signature des jetons</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/upgrade-postgres.html"><span>Mettre à niveau les bases de données en conteneurs vers Postgres 18</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">Nodes</p>
+    <h1 class="guide-title vox-ts-xxl">Quitter Puppet Enterprise</h1>
+    
+    <p class="guide-summary">Garder l&#39;autorité de certification de Puppet Enterprise, placer ses Nodes sous cette console par SSH sans les réinscrire, puis remplacer puppet-agent par openvox-agent quelques Nodes à la fois.</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>Les Nodes gérés par Puppet Enterprise (PE) peuvent passer à cette console sans nouveaux certificats. Les étapes, dans l&#39;ordre :</p>
+<ol>
+<li>Donnez à openvoxserver l&#39;autorité de certification (AC) de PE, pour que le certificat de chaque Node PE soit valide ici tel quel.</li>
+<li>Enregistrez les Nodes PE comme <a href="agentless.html">cibles sans agent</a>.</li>
+<li><strong>Inscrivez</strong> un Node pilote : la console le pointe vers openvoxserver et installe son agent de Node, en conservant son certificat et son agent PE.</li>
+<li>Vérifiez le Node pilote, puis inscrivez les autres.</li>
+<li><a href="openvox-agent.html">Mettez à niveau l&#39;agent Puppet</a> sur ces Nodes, en remplaçant le <code>puppet-agent</code> de PE par <code>openvox-agent</code> dans la même collection.</li>
+<li>Passez de la collection 7 à 8, d&#39;abord sur un groupe pilote.</li>
+</ol>
+<p>Chaque Node continue de fonctionner tout du long. Jusqu&#39;à l&#39;étape 5, il garde l&#39;agent de PE, y compris son <code>pxp-agent</code>. Quand celui-ci disparaît, l&#39;orchestration de la console fonctionne déjà sur le Node.</p>
+<h2 id="before-you-start">Avant de commencer</h2>
+<ul>
+<li>La console et openvoxserver sont installés, mais <strong>openvoxserver n&#39;a encore jamais démarré</strong>. Son premier démarrage crée une AC, et vous voulez qu&#39;il utilise celle de PE à la place. S&#39;il a déjà sa propre AC, voir <a href="#if-openvoxserver-already-has-a-ca">Si openvoxserver a déjà une AC</a>.</li>
+<li>Votre code Puppet est <a href="deploy-code.html">déployé</a> sur openvoxserver et vos <a href="classify.html">groupes de Nodes</a> classent les Nodes PE comme le fait PE. Un Node prend son catalogue sur openvoxserver dès qu&#39;il est inscrit.</li>
+<li><code>CONSOLE_PUPPET_SERVER_PUBLIC_ADDR</code> contient le nom par lequel les Nodes joignent openvoxserver, et le certificat d&#39;openvoxserver porte ce nom.</li>
+<li>Chaque Node PE peut joindre l&#39;URL de base de la console, son transport de Nodes et openvoxserver, et vous y avez une connexion SSH qui peut utiliser <code>sudo</code>.</li>
+<li>Vous disposez de <code>agentless:manage</code> et <code>nodes:manage</code> pour les Nodes.</li>
+</ul>
+<h2 id="give-openvoxserver-pe-s-ca">Donner à openvoxserver l&#39;AC de PE</h2>
+<p>Sur le serveur primaire PE, l&#39;AC se trouve dans <code>/etc/puppetlabs/puppetserver/ca</code>. Copiez ce répertoire, avec ses permissions, au même endroit sur l&#39;hôte openvoxserver :</p>
+<vox-code-block language="sh" copy-label="Copier le code" copied-label="Copié" copied-message="Copié dans le presse-papiers"><code># On the PE primary server
+sudo tar -C /etc/puppetlabs/puppetserver -czpf pe-ca.tar.gz ca
+</code></vox-code-block>
+<vox-code-block language="sh" copy-label="Copier le code" copied-label="Copié" copied-message="Copié dans le presse-papiers"><code># On the openvoxserver host, with pe-ca.tar.gz copied across
+sudo tar -C /etc/puppetlabs/puppetserver -xzpf pe-ca.tar.gz
+sudo chown -R puppet:puppet /etc/puppetlabs/puppetserver/ca
+sudo systemctl enable --now puppetserver
+</code></vox-code-block>
+<vox-callout variant="danger" heading="Attention"><p>La clé privée de l&#39;AC est dans cette archive. Copiez-la par un canal de confiance, puis supprimez l&#39;archive des deux hôtes.</p>
+</vox-callout>
+<p>openvoxserver trouve une AC en place à son premier démarrage et en émet son propre certificat. Ensuite, les certificats de la console viennent de la même AC, comme dans <a href="packages.html">le guide d&#39;installation</a>.</p>
+<h3 id="check-it-before-any-node-moves">Vérifier avant qu&#39;un Node ne bouge</h3>
+<p>Sur l&#39;hôte openvoxserver, l&#39;AC doit être celle de PE : son empreinte correspond à celle du primaire PE, et elle connaît les Nodes de PE.</p>
+<vox-code-block language="sh" copy-label="Copier le code" copied-label="Copié" copied-message="Copié dans le presse-papiers"><code>sudo openssl x509 -noout -fingerprint -sha256 -in /etc/puppetlabs/puppetserver/ca/ca_crt.pem
+sudo /opt/puppetlabs/bin/puppetserver ca list --all
+</code></vox-code-block>
+<p>Lancez aussi la première commande sur le primaire PE et comparez. La liste doit montrer les certificats des Nodes PE comme signés.</p>
+<p>Puis, en root sur un Node PE, demandez à openvoxserver quelque chose que seul un Node de confiance peut lire, avec le propre certificat du Node. Utilisez le nom que les Nodes utiliseront pour openvoxserver :</p>
+<vox-code-block language="sh" copy-label="Copier le code" copied-label="Copié" copied-message="Copié dans le presse-papiers"><code>P=/opt/puppetlabs/bin/puppet
+curl --cacert $($P config print localcacert) \
+  --cert $($P config print hostcert) --key $($P config print hostprivkey) \
+  https://openvox.example.com:8140/puppet/v3/environments
+</code></vox-code-block>
+<p>Une liste d&#39;environnements signifie que chaque côté fait confiance à l&#39;autre. Cela ne change rien sur le Node et n&#39;envoie aucun rapport.</p>
+<h2 id="register-the-pe-nodes-as-targets">Enregistrer les Nodes PE comme cibles</h2>
+<p>Dans <strong>Cibles sans agent</strong>, ajoutez chaque Node PE comme décrit dans <a href="agentless.html">Exécuter des Tasks sur des hôtes sans agent</a> : son adresse, la connexion SSH, <code>root</code> comme utilisateur d&#39;exécution, puis approuvez sa clé d&#39;hôte et vérifiez-la. Nommez chaque cible d&#39;après son certname, pour qu&#39;elle porte le nom que vous connaissez. Les <a href="agentless.html">identifiants partagés</a> évitent de saisir la même connexion de nombreuses fois.</p>
+<p>La console refuse une cible portant le nom d&#39;un Node qu&#39;elle a déjà. Un Node PE envoie ses rapports à la PuppetDB de PE, pas à celle de cette console, cela n&#39;arrive donc que si le Node a déjà envoyé un rapport ici.</p>
+<h2 id="enroll-a-canary">Inscrire un Node pilote</h2>
+<p>Sélectionnez une cible et choisissez <strong>Inscrire…</strong>. La boîte de dialogue nomme le serveur Puppet vers lequel le Node sera pointé. Choisissez ensuite <strong>Inscrire</strong>.</p>
+<p>La console exécute le script d&#39;installation Linux sur le Node par SSH, en tant qu&#39;utilisateur d&#39;exécution. Sur un Node qui a déjà un certificat, le script :</p>
+<ul>
+<li>garde le certificat et l&#39;agent Puppet tels quels ;</li>
+<li>règle <code>server</code> dans <code>puppet.conf</code> sur openvoxserver, et supprime tout <code>server_list</code> et <code>ca_server</code> laissé par PE ;</li>
+<li>installe et démarre l&#39;agent de Node.</li>
+</ul>
+<p>Quand l&#39;agent de Node se connecte, la cible est remplacée par le Node : ses épinglages dans les groupes de Nodes passent au Node, et la cible et sa propre connexion sont supprimées. Le job d&#39;inscription montre le résultat de chaque cible et la sortie du script. Une cible dont le script échoue, ou dont le Node ne se connecte pas dans les dix minutes, est conservée, pour que vous puissiez corriger la cause et l&#39;inscrire de nouveau.</p>
+<h3 id="check-the-canary">Vérifier le Node pilote</h3>
+<ul>
+<li>Sur sa page de Node, l&#39;agent de Node est connecté, et <strong>Agent Puppet</strong> affiche <code>puppet-agent</code> avec la version installée par PE.</li>
+<li><strong>Exécuter maintenant</strong> applique un catalogue d&#39;openvoxserver.</li>
+<li>Son certificat est inchangé : comparez <code>sudo openssl x509 -noout -fingerprint -sha256 -in $(sudo /opt/puppetlabs/bin/puppet config print hostcert)</code> avec la valeur d&#39;avant.</li>
+</ul>
+<p>Inscrivez ensuite les autres, un lot à la fois. <strong>Nœuds à la fois</strong> et <strong>S’arrêter après des nœuds en échec</strong> dans la boîte de dialogue fonctionnent comme pour une exécution de correctifs.</p>
+<h2 id="replace-puppet-agent-with-openvox-agent">Remplacer puppet-agent par openvox-agent</h2>
+<p>Restez dans la collection qu&#39;utilisent les Nodes : PE 2021 fournit Puppet 7, PE 2023 Puppet 8. Dans <strong>Versions de l&#39;agent</strong>, réglez la cible sur cette collection, puis mettez à niveau un Node pilote, vérifiez-le comme ci-dessus, puis le reste. <a href="openvox-agent.html">Mettre à niveau l&#39;agent OpenVox</a> décrit l&#39;exécution, son essai à blanc et ses résultats.</p>
+<p>Passer de 7 à 8 est une étape à part : réglez la cible sur la collection 8, mettez à niveau un groupe de Nodes pilote, vérifiez ses exécutions Puppet, puis le reste. La boîte de dialogue vous demande de confirmer le changement de collection.</p>
+<h2 id="roll-a-node-back">Revenir en arrière sur un Node</h2>
+<p>La console ne remet pas <code>puppet-agent</code>. Pour le faire à la main, sur le Node, tant que le dépôt de Puppet ou de PE est encore joignable :</p>
+<ol>
+<li>
+<p>Réactivez uniquement le dépôt d&#39;où venait l&#39;ancien paquet. La mise à niveau l&#39;a désactivé en renommant son fichier dans <code>/etc/apt/sources.list.d</code> ou <code>/etc/yum.repos.d</code> avec le suffixe <code>.disabled-by-openvox-console</code>. Laissez tel quel tout fichier <code>openvox*-release</code> désactivé.</p>
+</li>
+<li>
+<p>Supprimez les dépôts OpenVox, puis remettez l&#39;ancien paquet :</p>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab1-debian-and-ubuntu" data-tab-key="debian-and-ubuntu" selected="">Debian et Ubuntu</vox-tab><vox-tab-panel name="tab1-debian-and-ubuntu"><vox-code-block language="sh" copy-label="Copier le code" copied-label="Copié" copied-message="Copié dans le presse-papiers"><code>sudo apt-get purge &#39;openvox*-release&#39;
+sudo rm -f /etc/apt/sources.list.d/openvox*-release.list.disabled-by-openvox-console
+sudo apt-get update
+sudo apt-get install puppet-agent openvox-agent-
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab1-rhel-rocky-and-almalinux" data-tab-key="rhel-rocky-and-almalinux">RHEL, Rocky et AlmaLinux</vox-tab><vox-tab-panel name="tab1-rhel-rocky-and-almalinux"><vox-code-block language="sh" copy-label="Copier le code" copied-label="Copié" copied-message="Copié dans le presse-papiers"><code>sudo dnf remove &#39;openvox*-release&#39;
+sudo rm -f /etc/yum.repos.d/openvox*-release.repo.disabled-by-openvox-console
+sudo dnf swap openvox-agent puppet-agent
+</code></vox-code-block></vox-tab-panel></vox-tabs></li>
+<li>
+<p>Vérifiez que le certificat et <code>puppet.conf</code> sont tels qu&#39;avant. La copie des deux faite par la mise à niveau se trouve dans <code>/var/lib/node-agent-client/agent-upgrade/&lt;time&gt;/</code> pendant sept jours.</p>
+</li>
+<li>
+<p>Remplacer le paquet laisse le service Puppet arrêté. Relancez-le s&#39;il tournait : <code>sudo systemctl enable --now puppet</code>.</p>
+</li>
+</ol>
+<p>Pour renvoyer aussi le Node à PE, remettez <code>server</code> sur le primaire PE : <code>sudo /opt/puppetlabs/bin/puppet config set server &lt;pe primary&gt; --section main</code>.</p>
+<h2 id="if-openvoxserver-already-has-a-ca">Si openvoxserver a déjà une AC</h2>
+<p>Alors ses certificats, et ceux de la console, ont été émis par une autre AC, et les Nodes de PE ne lui font pas confiance. Copier l&#39;AC de PE par-dessus remplace cette AC : chaque certificat qu&#39;elle a émis cesse d&#39;être valide, dont ceux d&#39;openvoxserver, d&#39;openvoxdb et de la console, et tout Node inscrit avec elle doit être réinscrit.</p>
+<p>Ne le faites qu&#39;avant qu&#39;un Node ne dépende de la nouvelle AC. Arrêtez openvoxserver, remplacez <code>/etc/puppetlabs/puppetserver/ca</code> comme ci-dessus, supprimez le propre certificat d&#39;openvoxserver pour qu&#39;il en émette un nouveau au prochain démarrage, puis émettez de nouveau les certificats d&#39;openvoxdb et de la console comme dans <a href="packages.html">le guide d&#39;installation</a>.</p>
+<h2 id="not-covered">Non couvert</h2>
+<p>La reprise des groupes de Nodes, rôles et utilisateurs de PE, que vous recréez dans la console ; les Nodes Windows et macOS, que la console ne peut ni inscrire ni mettre à niveau (pointez-les vers openvoxserver et lancez leur script d&#39;installation à la main, comme dans <a href="add.html">Ajouter des Nodes</a>) ; et le retour arrière automatique.</p>
+
+    </div>
+
+    
+    
+
+    <vox-series-nav label="Nodes" previous-text="Précédent" next-text="Suivant" previous-href="../guides/openvox-agent.html" previous-label="Mettre à niveau l&#39;agent OpenVox"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="Sur cette page">
+      <vox-toc-item href="#before-you-start"><span>Avant de commencer</span>
+      </vox-toc-item>
+      <vox-toc-item href="#give-openvoxserver-pe-s-ca"><span>Donner à openvoxserver l&#39;AC de PE</span>
+        <vox-toc-item slot="children" href="#check-it-before-any-node-moves"><span>Vérifier avant qu&#39;un Node ne bouge</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#register-the-pe-nodes-as-targets"><span>Enregistrer les Nodes PE comme cibles</span>
+      </vox-toc-item>
+      <vox-toc-item href="#enroll-a-canary"><span>Inscrire un Node pilote</span>
+        <vox-toc-item slot="children" href="#check-the-canary"><span>Vérifier le Node pilote</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#replace-puppet-agent-with-openvox-agent"><span>Remplacer puppet-agent par openvox-agent</span>
+      </vox-toc-item>
+      <vox-toc-item href="#roll-a-node-back"><span>Revenir en arrière sur un Node</span>
+      </vox-toc-item>
+      <vox-toc-item href="#if-openvoxserver-already-has-a-ca"><span>Si openvoxserver a déjà une AC</span>
+      </vox-toc-item>
+      <vox-toc-item href="#not-covered"><span>Non couvert</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="Faites-le tourner vous-même">
+      <p>OpenVox Console est distribué sous forme d&#39;images de conteneur, construites pour amd64 et arm64 à chaque push, et d&#39;un binaire unique. Les guides d&#39;installation vous mènent d&#39;un hôte vide à un déploiement fonctionnel - openvoxserver, openvoxdb, Postgres et la console - avec des conteneurs ou avec des paquets.</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">Guides d&#39;installation</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">Source sur GitHub</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">Images de conteneur</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="Capture d&#39;écran en taille réelle">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">Fermer</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">Aperçu</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">Source</a>
+        <a href="../guides/index.html#install">Guides d&#39;installation</a>
+      </vox-footer-column>
+      <vox-footer-column heading="Fonctionnalités">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">Classification</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">Orchestration</a>
+        <a href="../features/patching.html">Mise à jour corrective</a>
+        <a href="../features/security.html">Sécurité</a>
+        <a href="../features/access-control.html">Contrôle d&#39;accès</a>
+        <a href="../features/ai-agents.html">Agents d&#39;IA</a>
+        <a href="../features/scaling.html">Montée en charge</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="Langue">
+        <a href="../../guides/migrate-from-pe.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guides/migrate-from-pe.html" hreflang="zh" lang="zh">中文</a>
+        <a href="../../hi/guides/migrate-from-pe.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../es/guides/migrate-from-pe.html" hreflang="es" lang="es">Español</a>
+        <a href="../../de/guides/migrate-from-pe.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/guides/migrate-from-pe.html" hreflang="ja" lang="ja">日本語</a>
+        <a href="../../ar/guides/migrate-from-pe.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>Sous licence GPL-3.0</span>
+        <span>Les captures montrent la console en fonctionnement face à un parc de démonstration synthétique.</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

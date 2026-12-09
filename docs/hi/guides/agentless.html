@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">गाइड</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Node प्रमाणपत्र प्रबंधित करें</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>किसी Node को हटाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node एजेंटों को नवीनतम रखें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>OpenVox एजेंट अपग्रेड करें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Puppet Enterprise से Nodes हटाएँ</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="विस्तार">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Run modes</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">उपयोग</p>
     <h1 class="guide-title vox-ts-xxl">बिना एजेंट वाले होस्टों पर Tasks चलाएँ</h1>
+    
     <p class="guide-summary">उन होस्टों को पंजीकृत कीजिए जिन तक कंसोल SSH से पहुँचता है, उनकी host keys पिन कीजिए, उन्हें जाँचिए, और उन पर किसी भी अन्य Node की तरह Tasks चलाइए।</p>
 
     
@@ -196,12 +200,25 @@
 <li>कोई लक्ष्य <strong>एक बार में एक Task</strong> चलाता है; दूसरा व्यस्त बताकर अस्वीकार कर दिया जाता है। पूरे कंसोल में एक साथ अधिकतम 20 SSH सत्र चलते हैं, और बाक़ी प्रतीक्षा करते हैं।</li>
 <li><code>noexec</code> के साथ माउंट किया गया <code>/tmp</code> वहाँ Task चलने से रोकता है। विफलता यही बताती है; कोई डायरेक्टरी उपलब्ध कराइए या दोबारा माउंट कीजिए।</li>
 </ul>
+<h2 id="enroll-a-target-as-a-node">टारगेट को Node के रूप में नामांकित करें</h2>
+<p>जब किसी टारगेट को Puppet रन और पैचिंग वाला पूरा Node बनना हो, तो एजेंट हाथ से स्थापित करने के बजाय उसे <strong>नामांकित करें</strong>। ऐसे एक या अधिक टारगेट चुनें जिनकी होस्ट कुंजी पर आप भरोसा करते हैं, <strong>नामांकित करें…</strong> चुनें, और डायलॉग में बताया गया Puppet सर्वर जाँचें: <code>CONSOLE_PUPPET_SERVER_PUBLIC_ADDR</code>, जो सेट होना चाहिए। नामांकन के लिए टारगेट पर <code>agentless:manage</code> और <code>nodes:manage</code> चाहिए।</p>
+<p>हर टारगेट के लिए, एक बार में एक बैच, कंसोल:</p>
+<ol>
+<li>होस्ट पर SSH से उसके रन-ऐज़ उपयोगकर्ता के रूप में Linux इंस्टॉल स्क्रिप्ट चलाता है, जो root होना चाहिए या <code>sudo</code> से root बन सकना चाहिए। होस्ट को <code>apt-get</code>, <code>dnf</code> या <code>yum</code> चाहिए। बिना Puppet एजेंट वाले होस्ट को <code>openvox-agent</code> और एक प्रमाणपत्र अनुरोध मिलता है, जिस पर आपके हस्ताक्षर के लिए स्क्रिप्ट पाँच मिनट प्रतीक्षा करती है, जैसा <a href="add.html">Nodes जोड़ें</a> में है। जिस होस्ट पर पहले से एजेंट और प्रमाणपत्र है, वह दोनों बनाए रखता है और कंसोल के Puppet सर्वर की ओर मोड़ा जाता है।</li>
+<li>होस्ट के Node एजेंट के कनेक्ट होने के लिए दस मिनट तक प्रतीक्षा करता है।</li>
+<li>टारगेट को Node से बदलता है: Node समूहों में टारगेट के पिन Node के certname पर चले जाते हैं, और टारगेट तथा उसका अपना लॉगिन हटा दिए जाते हैं। साझा क्रेडेंशियल बना रहता है।</li>
+</ol>
+<p>जिस टारगेट की स्क्रिप्ट विफल होती है, या जिसका Node समय पर कनेक्ट नहीं होता, वह बना रहता है, और जॉब स्क्रिप्ट के आउटपुट के साथ कारण दिखाता है। जॉब पेज हर टारगेट को उस certname के साथ सूचीबद्ध करता है जो वह बना।</p>
+<p><a href="migrate-from-pe.html">Puppet Enterprise से Nodes हटाएँ</a> इसी का उपयोग करके PE के Nodes को उनके प्रमाणपत्रों सहित लाता है।</p>
 <h2 id="where-it-is-audited">इसका ऑडिट कहाँ होता है</h2>
 <p>किसी लक्ष्य को जोड़ना, बदलना, हटाना और जाँचना, host key पर भरोसा करना या उसे बदलना, और साझा क्रेडेंशियल का हर बदलाव — ये सब ऑडिट प्रविष्टियाँ हैं जो बताती हैं कि किसने क्या किया। वे बताती हैं कि कौन-से secrets सेट किए गए, उनके मान कभी नहीं। Jobs का ऑडिट हमेशा की तरह होता है।</p>
 <h2 id="not-covered">शामिल नहीं</h2>
-<p>Windows और WinRM, jump hosts, SSH प्रमाणपत्र, Puppet रन, patch स्कैन और patch रन, Facts एकत्र करना, और Puppet-language Plans।</p>
+<p>Windows और WinRM, जंप होस्ट, SSH प्रमाणपत्र, Puppet रन, पैच स्कैन और पैच रन, फ़ैक्ट एकत्र करना, और Puppet भाषा की योजनाएँ। इनमें से किसी के लिए, होस्ट को Node के रूप में नामांकित करें।</p>
 
     </div>
+
+    
+    
 
     <vox-series-nav label="उपयोग" previous-text="पिछला" next-text="अगला" previous-href="../guides/patching.html" previous-label="छूटे हुए अपडेट खोजें और लागू करें" next-href="../guides/code-plans.html" next-label="अपने कोड से Plans चलाएँ"></vox-series-nav>
   </article>
@@ -214,6 +231,8 @@
       <vox-toc-item href="#trust-its-host-key"><span>इसकी host key पर भरोसा करें</span>
       </vox-toc-item>
       <vox-toc-item href="#run-a-task-on-one"><span>किसी पर Task चलाएँ</span>
+      </vox-toc-item>
+      <vox-toc-item href="#enroll-a-target-as-a-node"><span>टारगेट को Node के रूप में नामांकित करें</span>
       </vox-toc-item>
       <vox-toc-item href="#where-it-is-audited"><span>इसका ऑडिट कहाँ होता है</span>
       </vox-toc-item>

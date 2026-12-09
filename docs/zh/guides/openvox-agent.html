@@ -1,0 +1,335 @@
+<!DOCTYPE html><html lang="zh" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="查看每个 Node 运行的 Puppet 代理软件包，设置整个集群应运行的版本，并按批次将 Node 升级到该版本，在需要时用 openvox-agent 替换 Puppet 的 puppet-agent。"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>升级 OpenVox 代理 - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">跳到内容</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="语言">
+        <vox-dropdown label="中文">
+          <a data-lang="en" href="../../guides/openvox-agent.html" hreflang="en" lang="en">English</a>
+          <a aria-current="page" data-lang="zh" href="../../zh/guides/openvox-agent.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/guides/openvox-agent.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/guides/openvox-agent.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/guides/openvox-agent.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/guides/openvox-agent.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/guides/openvox-agent.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/guides/openvox-agent.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a aria-current="page" href="../guides/index.html" slot="actions">指南</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="功能" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">分类</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">编排</a>
+      <a href="../features/patching.html">补丁管理</a>
+      <a href="../features/security.html">安全</a>
+      <a href="../features/access-control.html">访问控制</a>
+      <a href="../features/ai-agents.html">AI 代理</a>
+      <a href="../features/scaling.html">扩展</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  <vox-sidenav class="guide-nav" label="指南" toggle-label="所有指南">
+    <vox-sidenav-group heading="安装">
+      <vox-sidenav-item href="../guides/plan.html"><span>规划部署</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/containers.html"><span>使用容器安装</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/packages.html"><span>从软件包和二进制文件安装</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="Nodes" open="">
+      <vox-sidenav-item href="../guides/add.html"><span>添加 Nodes</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/certificates.html"><span>管理 Node 证书</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/remove.html"><span>移除 Node</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agent-upgrades.html"><span>保持 Node 代理为最新</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html" current="" aria-current="page"><span>升级 OpenVox 代理</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>从 Puppet Enterprise 迁出 Node</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="扩展">
+      <vox-sidenav-item href="../guides/run-modes.html"><span>运行模式</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/cluster.html"><span>运行更多实例</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="使用">
+      <vox-sidenav-item href="../guides/classify.html"><span>为 Nodes 分类</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/deploy-code.html"><span>Deploy 代码</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/run-jobs.html"><span>运行 Jobs</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/run-plans.html"><span>运行 Plans</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/schedule-jobs.html"><span>计划 Jobs</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/access.html"><span>用户、角色与令牌</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/vulnerabilities.html"><span>跟踪漏洞</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/patching.html"><span>查找并应用缺失的更新</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agentless.html"><span>在没有代理的主机上运行 Tasks</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/code-plans.html"><span>运行代码中的 Plans</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agents.html"><span>让 AI 代理使用控制台</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="运维">
+      <vox-sidenav-item href="../guides/postgres-failover.html"><span>故障切换到备用数据库</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/rotate-signing-key.html"><span>轮换令牌签名密钥</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/upgrade-postgres.html"><span>将容器数据库升级到 Postgres 18</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">Nodes</p>
+    <h1 class="guide-title vox-ts-xxl">升级 OpenVox 代理</h1>
+    
+    <p class="guide-summary">查看每个 Node 运行的 Puppet 代理软件包，设置整个集群应运行的版本，并按批次将 Node 升级到该版本，在需要时用 openvox-agent 替换 Puppet 的 puppet-agent。</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>每个 Node 都运行一个 Puppet 代理软件包：Puppet 自己的 <code>puppet-agent</code>（由 Puppet Enterprise 和 Puppet 的开源软件仓库安装），或 <code>openvox-agent</code>。控制台会对照你为整个集群选择的版本显示每个 Node 运行的是哪一个，并像补丁运行打补丁那样，按批次将 Node 升级到该版本。</p>
+<p>升级会保留构成该 Node 的一切：其证书和私钥、<code>puppet.conf</code>，以及 Puppet 代理服务是否在运行。用 <code>openvox-agent</code> 替换 <code>puppet-agent</code> 与其他升级并无不同。</p>
+<p>这不是 <a href="agent-upgrades.html">Node 代理</a>——每个 Node 上控制台自己的服务，它无需你操心就会保持最新。更改 Puppet 本身始终需要由你来启动。</p>
+<vox-callout variant="info" heading="说明"><p>这适用于使用 <code>apt</code>、<code>dnf</code> 或 <code>yum</code> 的 Linux Node。Windows 或 macOS Node 显示为<strong>未知</strong>。请不要把它放入运行：它会在运行中失败并说明原因。</p>
+</vox-callout>
+<h2 id="see-where-the-fleet-stands">了解集群现状</h2>
+<p>打开<strong>代理版本</strong>。它需要 <code>nodes:read</code>，并显示你的角色的 Node 组所包含的 Node。</p>
+<ul>
+<li><strong>目标版本</strong>是整个集群应运行的 <code>openvox-agent</code>：某个发布系列（7 或 8）中的最新版本，或精确版本，例如 <code>8.24.1</code>。</li>
+<li><span>每个 Node 按以下四种状态之一计数并列出：</span><ul>
+<li><strong>运行 puppet-agent</strong>：Puppet 的软件包，升级会替换它。</li>
+<li><strong>其他 openvox-agent</strong>：是 <code>openvox-agent</code>，但不是目标版本。</li>
+<li><strong>已是目标版本</strong>：无需任何操作。</li>
+<li><strong>未知</strong>：Node 代理尚未报告软件包，或该 Node 不是 Linux。</li>
+</ul>
+</li>
+<li><strong>更换系列</strong>标记升级会把它从系列 7 移到系列 8 的 Node。<strong>比目标版本新</strong>标记已超过精确目标版本的 Node，升级不会动它：升级从不降级。</li>
+</ul>
+<p>Node 自己的页面也会在其名称下显示同一行；若你可以升级它，还会显示<strong>升级代理…</strong>。</p>
+<p>Node 代理会在连接时以及每次升级后报告软件包。Node 代理早于此功能的 Node 会显示为<strong>未知</strong>，直到其 Node 代理<a href="agent-upgrades.html">完成自我升级</a>。</p>
+<h2 id="set-the-target">设置目标</h2>
+<p>拥有 <code>nodes:manage</code> 时，选择系列，将版本留空表示其中最新版本，或输入一个版本，然后选择<strong>保存</strong>。目标是整个控制台的一项设置。运行会记录其启动时的目标，因此之后更改目标不会影响正在进行的运行。</p>
+<p>测试过某个版本后，最好使用精确版本：“最新”指的是每个 Node 升级当天软件仓库提供的版本。</p>
+<h2 id="upgrade-nodes">升级 Node</h2>
+<ol>
+<li>在<strong>代理版本</strong>中选择 Node，或将列表筛选为<strong>运行 puppet-agent</strong> 并全选所显示的，然后选择<strong>升级所选…</strong>。对单个 Node，在其页面上选择<strong>升级代理…</strong>。</li>
+<li>对话框会预览运行将做什么：多少个 Node 将被升级，多少个已是目标版本或更新而保持不动，多少个尚未报告软件包（仍会向其发出请求，若无法升级则失败），以及任何已在另一补丁运行或升级运行中的 Node——这会阻止运行启动。</li>
+<li>如果有 Node 会更换系列，对话框会说明并请你确认。Puppet 8 是一个主要版本：为 Puppet 7 编写的代码可能需要修改，因此请先在少数 Node 上试用。</li>
+<li>选择每次升级多少个 Node、失败多少个后停止，然后选择<strong>升级</strong>。</li>
+</ol>
+<p>启动运行需要对其中每个 Node 拥有 <code>nodes:manage</code>。Job 页面会逐批跟踪它。</p>
+<h3 id="try-it-first-with-a-dry-run">先用试运行试一试</h3>
+<p>勾选<strong>试运行</strong>，让每个 Node 下载新软件包并报告将移除和安装什么，而不做任何更改：不改软件包、软件仓库或服务。Job 会按 Node 显示结果为<strong>将升级</strong>，并附上将安装的版本以及下载是否成功。</p>
+<h2 id="what-happens-on-a-node">Node 上会发生什么</h2>
+<ol>
+<li>Node 将其 Puppet SSL 目录和 <code>puppet.conf</code> 复制到 <code>/var/lib/node-agent-client/agent-upgrade/&lt;time&gt;/</code>，并记录 Puppet 服务是否已启用并在运行。</li>
+<li>它会添加目标系列的 <code>openvoxN-release</code> 软件仓库，并通过给文件名加上后缀 <code>.disabled-by-openvox-console</code> 来停用旧软件包所来自的仓库。</li>
+<li>它会先下载软件包。如果下载失败，它会恢复软件仓库并停止，其他一切都不变。</li>
+<li>它会安装 <code>openvox-agent</code>，在同一个软件包事务中替换 <code>puppet-agent</code>。</li>
+<li>它会放回任何缺失或不同的已复制文件，恢复服务状态，并检查 <code>puppet --version</code> 能运行且证书仍在。</li>
+</ol>
+<p>副本保留七天，然后删除。</p>
+<h2 id="read-the-results">查看结果</h2>
+<p>Job 页面列出每个 Node 的批次、升级前后的软件包和结果：</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>结果</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>已升级</strong></td>
+<td>该 Node 运行目标版本，证书完好。</td>
+</tr>
+<tr>
+<td><strong>将升级</strong></td>
+<td>试运行：升级将安装的内容。</td>
+</tr>
+<tr>
+<td><strong>未更改</strong></td>
+<td>已是目标版本。未发送任何内容。</td>
+</tr>
+<tr>
+<td><strong>已跳过</strong></td>
+<td>比精确目标版本新：从不降级。</td>
+</tr>
+<tr>
+<td><strong>失败</strong></td>
+<td>请查看错误和<strong>详细信息</strong>，其中包含软件包管理器自己的输出。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>详细信息</strong>还会说明服务在升级前后是否在运行、<code>puppet --version</code> 报告的版本，以及从副本恢复的任何文件。</p>
+<p>若失败发生在安装之前，失败的 Node 会继续以原有内容运行。安装之后的失败（例如之后证书丢失）会尽可能用副本修复，Job 会说明恢复了哪些文件。</p>
+<h2 id="ask-for-an-upgrade-from-an-ai-agent">从 AI 代理请求升级</h2>
+<p>拥有 <code>orchestrator:run</code> 的 <a href="agents.html">AI 代理</a>可以用 <code>request_puppet_agent_upgrade</code> 请求升级运行。与所有代理请求一样，它会在<strong>批准</strong>中等待，只有对其中每个 Node 都拥有 <code>nodes:manage</code> 的人才能批准。<code>get_puppet_agent_versions</code> 读取的内容与该页面相同。</p>
+<h2 id="not-covered">不涵盖的内容</h2>
+<p>Windows 和 macOS Node、将 Node 回滚到 <code>puppet-agent</code>（手动步骤请参阅<a href="migrate-from-pe.html">从 Puppet Enterprise 迁出 Node</a>），以及按计划升级 Puppet：更改 Puppet 始终需要有人启动。</p>
+
+    </div>
+
+    
+    
+
+    <vox-series-nav label="Nodes" previous-text="上一篇" next-text="下一篇" previous-href="../guides/agent-upgrades.html" previous-label="保持 Node 代理为最新" next-href="../guides/migrate-from-pe.html" next-label="从 Puppet Enterprise 迁出 Node"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="本页内容">
+      <vox-toc-item href="#see-where-the-fleet-stands"><span>了解集群现状</span>
+      </vox-toc-item>
+      <vox-toc-item href="#set-the-target"><span>设置目标</span>
+      </vox-toc-item>
+      <vox-toc-item href="#upgrade-nodes"><span>升级 Node</span>
+        <vox-toc-item slot="children" href="#try-it-first-with-a-dry-run"><span>先用试运行试一试</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#what-happens-on-a-node"><span>Node 上会发生什么</span>
+      </vox-toc-item>
+      <vox-toc-item href="#read-the-results"><span>查看结果</span>
+      </vox-toc-item>
+      <vox-toc-item href="#ask-for-an-upgrade-from-an-ai-agent"><span>从 AI 代理请求升级</span>
+      </vox-toc-item>
+      <vox-toc-item href="#not-covered"><span>不涵盖的内容</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="自己动手运行">
+      <p>OpenVox Console 以容器镜像形式发布，每次 push 都会构建 amd64 和 arm64 版本，同时也提供单个二进制文件。安装指南将带你从一台空主机走到一套可用的部署——openvoxserver、openvoxdb、Postgres 和控制台——可以用容器，也可以用软件包。</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">安装指南</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">GitHub 上的源码</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">容器镜像</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="全尺寸截图">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">关闭</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">概览</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">源码</a>
+        <a href="../guides/index.html#install">安装指南</a>
+      </vox-footer-column>
+      <vox-footer-column heading="功能">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">分类</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">编排</a>
+        <a href="../features/patching.html">补丁管理</a>
+        <a href="../features/security.html">安全</a>
+        <a href="../features/access-control.html">访问控制</a>
+        <a href="../features/ai-agents.html">AI 代理</a>
+        <a href="../features/scaling.html">扩展</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="语言">
+        <a href="../../guides/openvox-agent.html" hreflang="en" lang="en">English</a>
+        <a href="../../hi/guides/openvox-agent.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../es/guides/openvox-agent.html" hreflang="es" lang="es">Español</a>
+        <a href="../../fr/guides/openvox-agent.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/guides/openvox-agent.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/guides/openvox-agent.html" hreflang="ja" lang="ja">日本語</a>
+        <a href="../../ar/guides/openvox-agent.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>依据 GPL-3.0 授权</span>
+        <span>截图取自控制台针对一个合成演示机群的运行画面。</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

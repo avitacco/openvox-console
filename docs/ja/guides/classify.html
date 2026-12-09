@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">ガイド</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Node の証明書を管理する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Node を削除する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node エージェントを最新に保つ</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>OpenVox エージェントをアップグレードする</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Puppet Enterprise から Node を移行する</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="スケール">
       <vox-sidenav-item href="../guides/run-modes.html"><span>実行モード</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">使う</p>
     <h1 class="guide-title vox-ts-xxl">Node を分類する</h1>
+    
     <p class="guide-summary">Facts による一致または名前による固定で構成される Node グループのツリーを使い、各 Node に割り当てるクラス、パラメーター、Environment を決めます。</p>
 
     
@@ -206,11 +210,11 @@
 <h2 id="create-a-group">グループを作成する</h2>
 <ol>
 <li><strong>グループ</strong>を開き、グループを作成します。</li>
-<li>名前を付け、<strong>親グループ</strong>を選び、Environment を設定する場合は <strong>Environment</strong> を選びます。Environment はドロップダウンです。<strong>未設定</strong> (その場合にグループが親から何を継承するかが表示されます) は選択を親に委ねます。その下には openvoxserver が報告する Environments が一覧表示されます。<strong>その他...</strong> を選ぶとテキストフィールドが開き、まだ一覧にない名前 (push したばかりのブランチなど) や、一覧を読み込めなかった場合の名前を入力できます。</li>
+<li>名前を付け、<strong>親グループ</strong>を選び、設定する場合は <strong>Environment</strong> を選びます。Environment はドロップダウンです。<strong>未設定</strong>（その場合にグループが親から継承するものが表示されます）は親に選択を任せます。<strong>エージェントが選択</strong>にすると、各 Node は自身が要求する Environment で実行されます。<a href="#let-a-node-choose-its-environment">Node に Environment を選ばせる</a>を参照してください。その下に openvoxserver が報告する Environment が並びます。<strong>その他...</strong> は、プッシュしたばかりのブランチなどまだ一覧にない名前や、一覧を読み込めなかった場合のためのテキスト欄を開きます。</li>
 <li><strong>クラス</strong>を、それぞれ必要なパラメーターとともに追加し、必要なら<strong>トップスコープパラメーター</strong>も追加します。後述の<a href="#choose-classes">クラスを選ぶ</a>を参照してください。</li>
 <li><strong>一致ルール</strong>を、1 行に 1 つの条件で組み立てます: Fact パス、演算子、値。Node が<strong>すべての条件</strong>を満たす必要があるか、<strong>いずれか 1 つ</strong>を満たせばよいかを選びます。エディターは、Fact パスのない条件や、コンパイルできない正規表現を含む条件の保存を拒否し、どの行が誤っているかを示します。</li>
 <li>Facts に関係なく所属させたい Node があれば、certname で固定します。</li>
-<li><strong>優先度</strong>を指定して保存します。</li>
+<li>他のグループにない数値を<strong>優先度</strong>に設定し、保存します。</li>
 </ol>
 <figure class="shot">
   <a class="shot-link" href="../../assets/screenshots/group-editor-light-ja.png">
@@ -231,7 +235,7 @@
 <li>パラメーターの 1 つを設定するには、<strong>パラメーターを設定</strong>でそれを選びます。表示されるフィールドはパラメーターの型に合ったものです: Boolean や Enum には選択肢、Integer や Float には数値、String にはテキスト。注記には型とコード上の既定値が表示されます。それ以外の型は JSON で入力するため、テキストには二重引用符が必要です: <code>&#34;value&#34;</code>、<code>[&#34;a&#34;, &#34;b&#34;]</code>。</li>
 <li>コードや Hiera が与える値を維持するには、パラメーターを省略します。その状態に戻すには、パラメーターを削除します。</li>
 </ol>
-<p>クラスはグループの <strong>Environment</strong> から取得されます: グループ自身のもの、なければ Environment を設定している最も近い親のもの、それもなければ <code>production</code> です。ページにはどれが使われているか、一覧がいつ読み込まれたかが表示されます。別の Environment を設定する別のグループにも一致する Node はその Environment に対してコンパイルされますが、グループはそれを知ることができません。</p>
+<p>クラスはグループの <strong>Environment</strong> から取得されます。グループ自身のもの、なければ設定している最も近い親のもの、それもなければ <code>production</code> です。Environment が<strong>エージェントが選択</strong>のグループも、ここでは親のものを使います。どれを使っているか、一覧をいつ読み込んだかはページに表示されます。別の Environment を設定する別のグループにも一致する Node はそちらでコンパイルされますが、グループ側からはそれを知ることができません。</p>
 <p>一覧は 5 分間再利用され、コード deploy の後に再び読み込まれます。<strong>クラスを更新</strong>はすぐに読み込み直し、<code>classifier:write</code> が必要です。</p>
 <vox-callout variant="info" heading="メモ"><p>openvoxserver は各 Environment の独自のキャッシュを保持します。コンテナイメージのように Environment を無期限に保持する設定の場合、新しいコードで追加されたクラスは、そのキャッシュが破棄されるまで表示されません。これは、カタログが新しいコードを認識するのに必要な破棄と同じものです。<a href="containers.html">コンテナでインストールする</a>を参照してください。</p>
 </vox-callout>
@@ -263,6 +267,16 @@
 <h3 id="when-a-child-overrides-a-higher-priority">子がより高い優先度を上書きする場合</h3>
 <p>グループが、より<strong>高い</strong>優先度を持つ上位のグループと異なる設定をしている場合も、使われるのは子の値ですが、優先度だけで判断すれば逆の結果になっていたはずです。コンソールはそれを知らせます: グループのページでは開いたときや保存したときに親と該当する値が示され、グループ一覧ではそのグループに<strong>優先度を上書き</strong>の印が付き、変更は<strong>アクティビティ</strong>ページに記録されます。これは警告であり、エラーではありません。何も拒否されず、Node は通常どおり分類されます。解消するには、子に高い優先度を与えるか、2 つのグループのどちらかからその値を削除します。</p>
 <p>All Nodes に設定された値によってこれが発生することはありません: どのグループもそれらを上書きすることが想定されているためです。</p>
+<h2 id="let-a-node-choose-its-environment">Node に Environment を選ばせる</h2>
+<p>Node が属するグループが Environment を設定すると、Node が何を要求しても openvoxserver はその Environment を使います。<code>puppet agent -t --environment=my_branch</code> やコンソールからの実行の <strong>Environment</strong> オプションも無視されます。通常はそれで問題ありませんが、実際の Node でブランチを試すことはできません。</p>
+<p>グループの Environment を<strong>エージェントが選択</strong>にすると、選択を Node に戻せます。これは他の Environment と同様に<a href="#when-groups-overlap">グループが重なる場合</a>のルールに従います。上位のグループには勝ち、Environment を指定する下位のグループには負け、関係のないグループとは優先度で決まります。ある Node でこれが勝つと、コンソールは openvoxserver にその Node の Environment を渡さないため、Node は自身が要求する Environment で実行されます。<code>--environment</code> で指定したもの、コンソールからの実行の <strong>Environment</strong> オプション、またはそれ以外は <code>puppet.conf</code> のもの（変更しない限り <code>production</code>）です。</p>
+<p>一般的な使い方は、<strong>All Nodes</strong> の直下に<strong>エージェントが選択</strong>に設定したグループを作り、テスト中の Node を名前でピン留めすることです。</p>
+<vox-code-block language="plaintext" copy-label="コードをコピー" copied-label="コピーしました" copied-message="クリップボードにコピーしました"><code>All Nodes                    environment: production
+└─ Branch testing            environment: Chosen by the agent, pinned: dev-01
+</code></vox-code-block>
+<p>API とグループ一覧では、値は <code>agent-specified</code> と表示されます。Puppet Enterprise と同じ名前です。</p>
+<vox-callout variant="warning" heading="警告"><p>このようなグループの Node は、その Node 上の root 権限を持つ人が要求した、デプロイ済みの任意の Environment を実行します。ルールで一致させるのではなく、テスト中の Node をピン留めし、終わったら外してください。</p>
+</vox-callout>
 <h2 id="set-configuration-data">設定データを設定する</h2>
 <p><strong>設定データ</strong>は、コードが <code>lookup()</code> で読み込むデータです: <code>ntp::servers</code>、<code>profile::dns::resolvers</code>、その他の Hiera キーの値です。Node グループに設定すると、コミットやコード deploy なしで、グループ内のすべての Node の値が変わります。</p>
 <ol>
@@ -290,6 +304,20 @@
 
     </div>
 
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">このガイドを使う Task</h2>
+      <ul>
+        <li><a href="../tasks/limit-a-team-to-its-nodes.html">チームのアクセスをその Node グループに限定する</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/add-a-second-repository.html">2 つ目の control リポジトリを追加する</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/lay-out-node-group-tree.html">Node グループのツリーを設計する</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        <li><a href="../tasks/classify-a-new-kind-of-server.html">新しい種類のサーバーを分類する</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/pin-a-node.html">名前で Node をグループに追加する</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/test-a-branch-on-one-node.html">1 台の Node でブランチをテストする</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        </ul>
+    </section>
+
     <vox-series-nav label="使う" previous-text="前へ" next-text="次へ" next-href="../guides/deploy-code.html" next-label="コードを deploy する"></vox-series-nav>
   </article>
 
@@ -308,6 +336,8 @@
       </vox-toc-item>
       <vox-toc-item href="#when-groups-overlap"><span>グループが重なる場合</span>
         <vox-toc-item slot="children" href="#when-a-child-overrides-a-higher-priority"><span>子がより高い優先度を上書きする場合</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#let-a-node-choose-its-environment"><span>Node に Environment を選ばせる</span>
       </vox-toc-item>
       <vox-toc-item href="#set-configuration-data"><span>設定データを設定する</span>
         <vox-toc-item slot="children" href="#which-value-a-node-gets"><span>Node が受け取る値</span></vox-toc-item>

@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">Anleitungen</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Node-Zertifikate verwalten</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Einen Node entfernen</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node-Agenten aktuell halten</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Den OpenVox-Agent aktualisieren</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Nodes von Puppet Enterprise umziehen</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Skalierung">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Betriebsmodi</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Nutzung</p>
     <h1 class="guide-title vox-ts-xxl">Benutzer, Rollen und Tokens</h1>
+    
     <p class="guide-summary">Gewähren Sie Personen Zugriff über Rollen und Berechtigungen, melden Sie sich über Ihren Identitätsanbieter an und stellen Sie Tokens für Programme aus.</p>
 
     
@@ -314,7 +318,7 @@
 <ul>
 <li>Das Löschen einer Gruppe entzieht ihren Mitgliedern deren Rollen. Hat sie Mitglieder, nennt die Konsole vor dem Löschen, wie viele Personen betroffen sind.</li>
 <li>Das Löschen eines Benutzers entfernt ihn aus seinen Gruppen, und das Löschen einer Rolle entfernt sie aus den Gruppen, die sie halten.</li>
-<li>Die Konsole löscht keine Gruppe, entzieht ihr keine Rolle und entfernt kein Mitglied, wenn danach niemand mehr <code>rbac:admin</code> hätte.</li>
+<li>Die Console löscht keine Gruppe, entzieht ihr keine Rolle und entfernt kein Mitglied, wenn danach niemand mehr <code>rbac:admin</code> hätte. Dasselbe gilt für das Löschen eines Benutzers oder einer Rolle, das Abwählen einer Rolle auf der Seite <strong>Benutzer</strong> und das Entfernen von <code>rbac:admin</code> aus einer Rolle: Die Änderung wird abgelehnt, mit einer Meldung, die den Grund nennt.</li>
 </ul>
 <h3 id="when-a-change-takes-effect">Wann eine Änderung wirksam wird</h3>
 <p>Das Beitreten zu oder Verlassen einer Gruppe sowie das Gewähren oder Entziehen der Rollen einer Gruppe werden bei der nächsten Aktualisierung der Sitzung der Person wirksam, innerhalb von 15 Minuten, wie jede Rollenänderung. Ein <a href="schedule-jobs.html">geplanter Job</a> wird bei jeder Auslösung gegen die Gruppen seines Besitzers geprüft.</p>
@@ -551,6 +555,18 @@
 <p>Jede ist <code>off</code>, <code>writes</code> (der Standard: Änderungen und Anmeldungen) oder <code>full</code> (zusätzlich jede Ansicht). Audit-Ereignisse gehen in die eigene Log-Ausgabe der Konsole, sofern <code>CONSOLE_AUDIT_LOG_PATH</code> keine Datei angibt.</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">Tasks, die diese Anleitung verwenden</h2>
+      <ul>
+        <li><a href="../tasks/set-up-roles.html">Rollen für Ihre Teams einrichten</a> <vox-badge variant="neutral">Tag 0</vox-badge></li>
+        <li><a href="../tasks/sign-in-with-sso.html">Über Ihren Identitätsanbieter anmelden</a> <vox-badge variant="neutral">Tag 0</vox-badge></li>
+        <li><a href="../tasks/limit-a-team-to-its-nodes.html">Einem Team auf seine Node-Gruppen beschränkten Zugriff geben</a> <vox-badge variant="neutral">Tag 1</vox-badge></li>
+        <li><a href="../tasks/issue-a-service-token.html">Ein Service-Token für die Automatisierung ausstellen</a> <vox-badge variant="neutral">Tag 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="Nutzung" previous-text="Zurück" next-text="Weiter" previous-href="../guides/schedule-jobs.html" previous-label="Jobs planen" next-href="../guides/vulnerabilities.html" next-label="Sicherheitslücken verfolgen"></vox-series-nav>
   </article>

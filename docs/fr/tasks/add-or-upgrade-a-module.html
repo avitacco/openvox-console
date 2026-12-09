@@ -1,0 +1,288 @@
+<!DOCTYPE html><html lang="fr" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="Modifier le Puppetfile sur une branche, essayer le changement sur un Node sans l&#39;appliquer, puis le fusionner dans production."/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>Ajouter ou mettre à niveau un module - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">Aller au contenu</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="Langue">
+        <vox-dropdown label="Français">
+          <a data-lang="en" href="../../tasks/add-or-upgrade-a-module.html" hreflang="en" lang="en">English</a>
+          <a data-lang="zh" href="../../zh/tasks/add-or-upgrade-a-module.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/tasks/add-or-upgrade-a-module.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/tasks/add-or-upgrade-a-module.html" hreflang="es" lang="es">Español</a>
+          <a aria-current="page" data-lang="fr" href="../../fr/tasks/add-or-upgrade-a-module.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/tasks/add-or-upgrade-a-module.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/tasks/add-or-upgrade-a-module.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/tasks/add-or-upgrade-a-module.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a href="../guides/index.html" slot="actions">Guides</a>
+      <a aria-current="page" href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="Fonctionnalités" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">Classification</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">Orchestration</a>
+      <a href="../features/patching.html">Mise à jour corrective</a>
+      <a href="../features/security.html">Sécurité</a>
+      <a href="../features/access-control.html">Contrôle d&#39;accès</a>
+      <a href="../features/ai-agents.html">Agents d&#39;IA</a>
+      <a href="../features/scaling.html">Montée en charge</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  
+  <vox-sidenav class="guide-nav" label="Tasks" toggle-label="Tasks de ce groupe">
+    <vox-sidenav-item href="../tasks/index.html"><span>Toutes les Tasks</span></vox-sidenav-item>
+    <vox-sidenav-group heading="Code" open="">
+      <vox-sidenav-item href="../tasks/connect-control-repo.html"><span>Connecter votre dépôt de contrôle et déployer production</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/deploy-on-push.html"><span>Déployer automatiquement à chaque push</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/add-a-second-repository.html"><span>Ajouter un second dépôt de contrôle</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/add-or-upgrade-a-module.html" current="" aria-current="page"><span>Ajouter ou mettre à niveau un module</span></vox-sidenav-item>
+      </vox-sidenav-group>
+  </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">Code</p>
+    <h1 class="guide-title vox-ts-xxl">Ajouter ou mettre à niveau un module</h1>
+    <p class="task-day"><vox-badge variant="neutral">Jour 1</vox-badge></p>
+    <p class="guide-summary">Modifier le Puppetfile sur une branche, essayer le changement sur un Node sans l&#39;appliquer, puis le fusionner dans production.</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>Ajouter un module, ou le faire passer à une nouvelle version, change le code que compile chaque Node de l&#39;environnement. Le faire d&#39;abord sur une branche permet de voir exactement ce que le changement ferait sur un vrai Node avant qu&#39;aucun Node ne l&#39;applique. Chaque branche de votre dépôt de contrôle se déploie comme un environnement du même nom, et une exécution No-op peut demander à un Node de compiler avec.</p>
+<h2 id="before-you-start">Avant de commencer</h2>
+<ul>
+<li>Le déploiement de code est en place. Voir <a href="connect-control-repo.html">Connecter votre dépôt de contrôle et déployer production</a>.</li>
+<li><code>code:deploy</code> et <code>orchestrator:run</code>.</li>
+<li>Un Node qui utilise le module, ou l&#39;utilisera, pour l&#39;essayer. Il doit être connecté à la console.</li>
+<li>Pour une exécution No-op avec un autre environnement, le Node ne doit pas être dans un groupe de Nodes qui définit son environnement. L&#39;environnement d&#39;un groupe l&#39;emporte sur la demande d&#39;une exécution.</li>
+</ul>
+<h2 id="change-the-puppetfile-on-a-branch">Modifier le Puppetfile sur une branche</h2>
+<p>Dans votre dépôt de contrôle :</p>
+<vox-code-block language="sh" copy-label="Copier le code" copied-label="Copié" copied-message="Copié dans le presse-papiers"><code>git switch -c upgrade_stdlib production
+</code></vox-code-block>
+<p>Ajoutez le module, ou changez sa version :</p>
+<vox-code-block language="ruby" copy-label="Copier le code" copied-label="Copié" copied-message="Copié dans le presse-papiers"><code>mod &#39;puppetlabs/stdlib&#39;, &#39;9.7.0&#39;
+</code></vox-code-block>
+<vox-code-block language="sh" copy-label="Copier le code" copied-label="Copié" copied-message="Copié dans le presse-papiers"><code>git commit -am &#34;Upgrade stdlib to 9.7.0&#34;
+git push -u origin upgrade_stdlib
+</code></vox-code-block>
+<p>N&#39;utilisez que des minuscules, des chiffres et <code>_</code> dans le nom de la branche : il devient le nom d&#39;un Environment, et Puppet n&#39;accepte rien d&#39;autre à cet endroit.</p>
+<h2 id="deploy-the-branch">Déployer la branche</h2>
+<p>Avec le webhook de push en place, le push en fait le deploy. Sinon, faites le deploy par l&#39;API, qui peut faire le deploy de n&#39;importe quelle branche. La page <strong>Code</strong> ne fait le deploy que de <code>production</code> :</p>
+<vox-code-block language="sh" copy-label="Copier le code" copied-label="Copié" copied-message="Copié dans le presse-papiers"><code>curl -fsS -X POST https://console.example.com/api/v1/code-deploys \
+  -H &#34;Authorization: Bearer &lt;access token&gt;&#34; \
+  -H &#39;Content-Type: application/json&#39; \
+  -d &#39;{&#34;source&#34;:&#34;control&#34;,&#34;environment&#34;:&#34;upgrade_stdlib&#34;}&#39;
+</code></vox-code-block>
+<p><strong>Code</strong>, puis <strong>Historique des deploys</strong>, liste le déploiement comme réussi.</p>
+<h2 id="try-it-on-one-node">L&#39;essayer sur un Node</h2>
+<ol>
+<li>Sur la page du Node, exécutez Puppet.</li>
+<li>Dans la boîte de dialogue, cochez <strong>No-op</strong> et réglez <strong>Environment</strong> sur <code>upgrade_stdlib</code>.</li>
+<li>Confirmez. Le job s&#39;ouvre.</li>
+<li>Quand la ligne du Node se termine, ouvrez <strong>Sortie</strong> : elle liste chaque changement que ferait le nouveau code, et le Node n&#39;a rien changé.</li>
+</ol>
+<p>Si le job indique que le Node s&#39;est exécuté dans un autre environnement, un groupe de Nodes définit son environnement. Essayez un autre Node, ou voir l&#39;avertissement dans <a href="../guides/run-jobs.html#run-options">Exécuter des jobs</a>.</p>
+<h2 id="merge-it">Le fusionner</h2>
+<p>Quand le No-op ne montre que les changements attendus :</p>
+<vox-code-block language="sh" copy-label="Copier le code" copied-label="Copié" copied-message="Copié dans le presse-papiers"><code>git switch production
+git merge upgrade_stdlib
+git push
+git push origin --delete upgrade_stdlib
+</code></vox-code-block>
+<p>Le push sur <code>production</code> en fait le deploy, par le webhook ou avec <strong>Deploy</strong> sur la page <strong>Code</strong>, et les Nodes le prennent en compte à leur prochaine exécution. Supprimer la branche arrête les nouveaux deploys de celle-ci, mais son Environment reste sur le disque jusqu&#39;à ce que vous le supprimiez.</p>
+<h2 id="confirm-it-worked">Vérifier que cela a fonctionné</h2>
+<ul>
+<li><strong>Historique des deploys</strong> montre que le déploiement de <code>production</code> a réussi, sans entrée <code>deploy.cache_flush_failed</code> dans <strong>Activité</strong> après lui.</li>
+<li>Exécutez Puppet sur le Node d&#39;essai, sans options : son rapport montre les changements prévus par le No-op, et aucun autre.</li>
+</ul>
+<h2 id="if-it-goes-wrong">En cas de problème</h2>
+<ul>
+<li><strong>Le déploiement échoue en nommant le module.</strong> La version n&#39;existe pas sur la Forge, ou le nom du module est mal orthographié. L&#39;historique des déploiements montre le message de g10k.</li>
+<li><strong>Le No-op ne compile pas.</strong> La nouvelle version a besoin d&#39;un autre module, ou d&#39;une version plus récente, que le Puppetfile n&#39;a pas. Ajoutez-le sur la branche, poussez, et réessayez.</li>
+<li><strong>Le déploiement de production échoue après le merge.</strong> Rien n&#39;a changé sur aucun Node : le code précédent reste actif jusqu&#39;à ce qu&#39;un déploiement réussisse. Corrigez la branche, ou annulez le merge, et poussez à nouveau.</li>
+</ul>
+
+    </div>
+
+    
+    <section class="guide-related" aria-labelledby="task-background">
+      <h2 id="task-background" class="vox-ts-xl">Contexte</h2>
+      <ul>
+        <li><a href="../guides/deploy-code.html">Déployer du code</a></li>
+        <li><a href="../guides/run-jobs.html">Lancer des Jobs</a></li>
+        </ul>
+    </section>
+    
+
+    <vox-series-nav label="Code" previous-text="Précédent" next-text="Suivant" previous-href="../tasks/add-a-second-repository.html" previous-label="Ajouter un second dépôt de contrôle"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="Sur cette page">
+      <vox-toc-item href="#before-you-start"><span>Avant de commencer</span>
+      </vox-toc-item>
+      <vox-toc-item href="#change-the-puppetfile-on-a-branch"><span>Modifier le Puppetfile sur une branche</span>
+      </vox-toc-item>
+      <vox-toc-item href="#deploy-the-branch"><span>Déployer la branche</span>
+      </vox-toc-item>
+      <vox-toc-item href="#try-it-on-one-node"><span>L&#39;essayer sur un Node</span>
+      </vox-toc-item>
+      <vox-toc-item href="#merge-it"><span>Le fusionner</span>
+      </vox-toc-item>
+      <vox-toc-item href="#confirm-it-worked"><span>Vérifier que cela a fonctionné</span>
+      </vox-toc-item>
+      <vox-toc-item href="#if-it-goes-wrong"><span>En cas de problème</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="Faites-le tourner vous-même">
+      <p>OpenVox Console est distribué sous forme d&#39;images de conteneur, construites pour amd64 et arm64 à chaque push, et d&#39;un binaire unique. Les guides d&#39;installation vous mènent d&#39;un hôte vide à un déploiement fonctionnel - openvoxserver, openvoxdb, Postgres et la console - avec des conteneurs ou avec des paquets.</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">Guides d&#39;installation</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">Source sur GitHub</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">Images de conteneur</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="Capture d&#39;écran en taille réelle">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">Fermer</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">Aperçu</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">Source</a>
+        <a href="../guides/index.html#install">Guides d&#39;installation</a>
+      </vox-footer-column>
+      <vox-footer-column heading="Fonctionnalités">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">Classification</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">Orchestration</a>
+        <a href="../features/patching.html">Mise à jour corrective</a>
+        <a href="../features/security.html">Sécurité</a>
+        <a href="../features/access-control.html">Contrôle d&#39;accès</a>
+        <a href="../features/ai-agents.html">Agents d&#39;IA</a>
+        <a href="../features/scaling.html">Montée en charge</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="Langue">
+        <a href="../../tasks/add-or-upgrade-a-module.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/tasks/add-or-upgrade-a-module.html" hreflang="zh" lang="zh">中文</a>
+        <a href="../../hi/tasks/add-or-upgrade-a-module.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../es/tasks/add-or-upgrade-a-module.html" hreflang="es" lang="es">Español</a>
+        <a href="../../de/tasks/add-or-upgrade-a-module.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/tasks/add-or-upgrade-a-module.html" hreflang="ja" lang="ja">日本語</a>
+        <a href="../../ar/tasks/add-or-upgrade-a-module.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>Sous licence GPL-3.0</span>
+        <span>Les captures montrent la console en fonctionnement face à un parc de démonstration synthétique.</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">Guías</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Gestionar los certificados de los Nodes</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Quitar un Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Mantener al día los agentes de Node</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Actualizar el agente de OpenVox</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Dejar Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Escalar">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Modos de ejecución</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Nodes</p>
     <h1 class="guide-title vox-ts-xxl">Añadir Nodes</h1>
+    
     <p class="guide-summary">Incorpore un Node con un único script en Linux, macOS o Windows, firme su certificado y vea cómo se conecta y se ejecuta.</p>
 
     
@@ -179,6 +183,12 @@
 </code></vox-code-block></vox-tab-panel></vox-tabs><p>En Windows, ejecute PowerShell como administrador.</p>
 <vox-callout variant="info" heading="Nota"><p>Los scripts de macOS y Windows están cubiertos por las pruebas del proyecto, pero aún no se han ejecutado de principio a fin en hosts macOS y Windows reales, como sí el script de Linux. Informe de cualquier cosa que no funcione como se describe aquí.</p>
 </vox-callout>
+<h3 id="a-node-that-already-has-an-agent">Un Node que ya tiene un agente</h3>
+<p>En un Node que ya ejecuta un agente de Puppet con certificado, como uno inscrito en Puppet Enterprise, el script conserva ambos: no instala ni un agente ni un certificado nuevo, solo el agente de Node. El Node sigue apuntando al servidor Puppet que tenía.</p>
+<p>Para apuntarlo en cambio al servidor Puppet de esta consola, añada <code>switch_server</code> (solo Linux):</p>
+<vox-code-block language="sh" copy-label="Copiar código" copied-label="Copiado" copied-message="Copiado al portapapeles"><code>curl -fsSL &#39;https://console.example.com/packages/install.sh?switch_server&#39; | sudo bash
+</code></vox-code-block>
+<p>El script fija entonces <code>server</code> en la sección <code>[main]</code> de <code>puppet.conf</code> en <code>CONSOLE_PUPPET_SERVER_PUBLIC_ADDR</code>, que debe estar definido, y quita <code>server</code> de <code>[agent]</code> y <code>server_list</code> y <code>ca_server</code> de ambas secciones, para que nada lo anule. El certificado se conserva, así que openvoxserver debe confiar en la CA que lo emitió; consulte <a href="migrate-from-pe.html">Dejar Puppet Enterprise</a>. La acción <strong>Inscribir</strong> de la consola en los <a href="agentless.html">destinos sin agente</a> hace lo mismo por SSH, para muchos Nodes a la vez.</p>
 <h2 id="sign-the-node-s-certificate">Firmar el certificado del Node</h2>
 <p>Si la CA firma las solicitudes automáticamente, el script termina por sí solo. Si no, espera hasta cinco minutos, comprobando cada 15 segundos. Firme la solicitud mientras espera y la misma ejecución seguirá hasta el final:</p>
 <ol>
@@ -224,6 +234,16 @@
 
     </div>
 
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">Tasks que usan esta guía</h2>
+      <ul>
+        <li><a href="../tasks/approve-a-waiting-node.html">Aprobar un Node en espera</a> <vox-badge variant="neutral">Día 1</vox-badge></li>
+        <li><a href="../tasks/connect-a-vulnerability-provider.html">Conectar un proveedor de vulnerabilidades</a> <vox-badge variant="neutral">Día 1</vox-badge></li>
+        </ul>
+    </section>
+
     <vox-series-nav label="Nodes" previous-text="Anterior" next-text="Siguiente" next-href="../guides/certificates.html" next-label="Gestionar los certificados de los Nodes"></vox-series-nav>
   </article>
 
@@ -233,6 +253,7 @@
       <vox-toc-item href="#before-you-start"><span>Antes de empezar</span>
       </vox-toc-item>
       <vox-toc-item href="#run-the-install-script"><span>Ejecutar el script de instalación</span>
+        <vox-toc-item slot="children" href="#a-node-that-already-has-an-agent"><span>Un Node que ya tiene un agente</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#sign-the-node-s-certificate"><span>Firmar el certificado del Node</span>
       </vox-toc-item>

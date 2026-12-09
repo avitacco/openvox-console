@@ -1,0 +1,291 @@
+<!DOCTYPE html><html lang="es" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="Establecer los valores predeterminados de toda la flota en All Nodes y construir el primer nivel de grupos, para que cada Node que se inscriba caiga en un lugar sensato."/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>Diseñar su árbol de grupos de Nodes - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="Idioma">
+        <vox-dropdown label="Español">
+          <a data-lang="en" href="../../tasks/lay-out-node-group-tree.html" hreflang="en" lang="en">English</a>
+          <a data-lang="zh" href="../../zh/tasks/lay-out-node-group-tree.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/tasks/lay-out-node-group-tree.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a aria-current="page" data-lang="es" href="../../es/tasks/lay-out-node-group-tree.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/tasks/lay-out-node-group-tree.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/tasks/lay-out-node-group-tree.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/tasks/lay-out-node-group-tree.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/tasks/lay-out-node-group-tree.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a href="../guides/index.html" slot="actions">Guías</a>
+      <a aria-current="page" href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="Capacidades" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">Clasificación</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">Orquestación</a>
+      <a href="../features/patching.html">Aplicación de parches</a>
+      <a href="../features/security.html">Seguridad</a>
+      <a href="../features/access-control.html">Control de acceso</a>
+      <a href="../features/ai-agents.html">Agentes de IA</a>
+      <a href="../features/scaling.html">Escalado</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  
+  <vox-sidenav class="guide-nav" label="Tasks" toggle-label="Tasks de este grupo">
+    <vox-sidenav-item href="../tasks/index.html"><span>Todas las Tasks</span></vox-sidenav-item>
+    <vox-sidenav-group heading="Clasificación" open="">
+      <vox-sidenav-item href="../tasks/lay-out-node-group-tree.html" current="" aria-current="page"><span>Diseñar su árbol de grupos de Nodes</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/classify-a-new-kind-of-server.html"><span>Clasificar un nuevo tipo de servidor</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/pin-a-node.html"><span>Añadir un Node a un grupo por su nombre</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/test-a-branch-on-one-node.html"><span>Probar una rama en un Node</span></vox-sidenav-item>
+      </vox-sidenav-group>
+  </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">Clasificación</p>
+    <h1 class="guide-title vox-ts-xxl">Diseñar su árbol de grupos de Nodes</h1>
+    <p class="task-day"><vox-badge variant="neutral">Día 0</vox-badge></p>
+    <p class="guide-summary">Establecer los valores predeterminados de toda la flota en All Nodes y construir el primer nivel de grupos, para que cada Node que se inscriba caiga en un lugar sensato.</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>Cada Node que clasifica la consola recibe sus clases, parámetros y Environment de los grupos de Nodes con los que coincide. Los grupos forman un árbol, y un Node solo puede estar en un grupo si está en el padre de ese grupo. Un árbol preparado antes de que lleguen los Nodes hace que el primer Node inscrito reciba enseguida el Environment y la base correctos, y cada grupo posterior es un pequeño ajuste en un lugar evidente.</p>
+<h2 id="before-you-start">Antes de empezar</h2>
+<ul>
+<li><code>classifier:read</code> y <code>classifier:write</code>.</li>
+<li>Código de production desplegado, para que la lista de clases ofrezca sus clases. Consulte <a href="connect-control-repo.html">Conectar su repositorio de control y desplegar production</a>.</li>
+<li>Una idea aproximada de cómo se divide su flota: normalmente primero por sistema operativo y luego por lo que hace cada servidor.</li>
+</ul>
+<h2 id="plan-the-tree">Planificar el árbol</h2>
+<p>Esta forma sirve a la mayoría de las flotas, y los pasos siguientes construyen sus dos primeros niveles:</p>
+<vox-code-block language="plaintext" copy-label="Copiar código" copied-label="Copiado" copied-message="Copiado al portapapeles"><code>All Nodes                 environment production, baseline classes
+├── Linux Servers         kernel = Linux
+│   └── (role groups)     added as you classify each kind of server
+└── Windows Servers       kernel = windows
+    └── (role groups)
+</code></vox-code-block>
+<p>Dos reglas deciden lo que recibe finalmente un Node, y la forma se deriva de ellas:</p>
+<ul>
+<li><strong>Un grupo prevalece sobre los grupos que tiene encima.</strong> Ponga un valor predeterminado arriba en el árbol y sustitúyalo más abajo.</li>
+<li><strong>Entre grupos no relacionados, gana la prioridad más alta.</strong> Mantenga separados en el árbol los grupos que podrían coincidir con un mismo Node, en lugar de depender de las prioridades.</li>
+</ul>
+<h2 id="set-the-fleet-wide-defaults">Establecer los valores predeterminados de toda la flota</h2>
+<ol>
+<li>Abra <strong>Grupos</strong> y luego <strong>All Nodes</strong>.</li>
+<li>Establezca su <strong>Environment</strong> en <code>production</code>.</li>
+<li>Añada las clases que debe tener cada Node, como su perfil base, con sus parámetros.</li>
+<li>Guarde.</li>
+</ol>
+<p>All Nodes no tiene regla: todos los Nodes están en él, y de eso se trata.</p>
+<h2 id="create-the-operating-system-groups">Crear los grupos de sistema operativo</h2>
+<ol>
+<li>En <strong>Grupos</strong>, cree un grupo llamado <strong>Linux Servers</strong>, con padre <strong>All Nodes</strong>.</li>
+<li>Deje su Environment en <strong>Sin definir</strong>, para que herede <code>production</code>.</li>
+<li>Dele una <strong>Prioridad</strong> de <code>100</code>. Cada grupo necesita una prioridad que no tenga ningún otro, y la consola rechaza un duplicado. Espaciarlas deja sitio para los grupos que añada más adelante.</li>
+<li>Añada una condición de regla: fact <code>kernel</code>, operador <code>=</code>, valor <code>Linux</code>.</li>
+<li>Añada las clases que solo necesitan los Nodes Linux, y guarde.</li>
+<li>Cree <strong>Windows Servers</strong> de la misma forma, con prioridad <code>200</code> y <code>kernel</code> <code>=</code> <code>windows</code>.</li>
+</ol>
+<p>Los facts se comparan tal como los informa el Node, así que el valor distingue mayúsculas y minúsculas: Linux informa <code>Linux</code> y Windows informa <code>windows</code>. Añada un grupo para cualquier otro tipo de Node que tenga, como <code>Darwin</code> para macOS.</p>
+<figure class="shot">
+  <a class="shot-link" href="../../assets/screenshots/group-editor-light-es.png">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshots/group-editor-dark-es.png" data-theme-dark="../../assets/screenshots/group-editor-dark-es.png" data-theme-light="../../assets/screenshots/group-editor-light-es.png"/>
+      <img src="../../assets/screenshots/group-editor-light-es.png" alt="El editor de un grupo de Nodes, con su nombre, su grupo padre, su prioridad y su Environment, las clases que aplica con sus parámetros y la regla que decide con qué Nodes coincide" width="1440"/>
+    </picture>
+    <span class="vox-sr-only">Open full size</span>
+  </a>
+</figure>
+<h2 id="confirm-it-worked">Confirmar que funcionó</h2>
+<ul>
+<li>La página <strong>Grupos</strong> muestra el árbol, cada grupo bajo su padre, con cuántos Nodes coinciden. Antes de que se inscriba ningún Node, cada recuento es <code>0</code>; es lo esperado.</li>
+<li>Cuando el primer Node se haya inscrito y ejecutado, su grupo de sistema operativo lo cuenta, y <strong>All Nodes</strong> cuenta todos los Nodes.</li>
+<li>Pregunte a enc-bridge qué recibe un Node, en el host de openvoxserver, como en <a href="../guides/classify.html#check-what-a-node-gets">Clasificar Nodes</a>. La respuesta nombra <code>production</code> y las clases de All Nodes y de su grupo de sistema operativo.</li>
+</ul>
+<h2 id="if-it-goes-wrong">Si algo sale mal</h2>
+<ul>
+<li><strong>Al guardar dice que ya existe un grupo con esta prioridad.</strong> La prioridad de cada grupo debe ser única. Elija un número que no use ningún otro grupo; la página <strong>Grupos</strong> los muestra todos.</li>
+<li><strong>Un grupo no coincide con ningún Node que debería.</strong> Abra los facts de un Node en su página de <strong>Nodes</strong> y compare el valor exacto con la regla. Un grupo sin condiciones ni Nodes fijados no coincide con nada a propósito.</li>
+<li><strong>La ejecución de un Node falla con <code>Could not find class</code>.</strong> La clasificación funciona, y la clase no está en el código desplegado para el Environment de ese Node. Compruebe el nombre de la clase, o despliegue el código que la define.</li>
+<li><strong>La página del grupo avisa de que sustituye a una prioridad más alta.</strong> Un grupo establece algo que también establece un grupo superior, y el superior tiene la prioridad más alta. El inferior gana igualmente; dele la prioridad más alta, o quite el valor de uno de los dos, para que desaparezca el aviso.</li>
+</ul>
+
+    </div>
+
+    
+    <section class="guide-related" aria-labelledby="task-background">
+      <h2 id="task-background" class="vox-ts-xl">Contexto</h2>
+      <ul>
+        <li><a href="../guides/classify.html">Clasificar Nodes</a></li>
+        </ul>
+    </section>
+    
+
+    <vox-series-nav label="Clasificación" previous-text="Anterior" next-text="Siguiente" next-href="../tasks/classify-a-new-kind-of-server.html" next-label="Clasificar un nuevo tipo de servidor"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="En esta página">
+      <vox-toc-item href="#before-you-start"><span>Antes de empezar</span>
+      </vox-toc-item>
+      <vox-toc-item href="#plan-the-tree"><span>Planificar el árbol</span>
+      </vox-toc-item>
+      <vox-toc-item href="#set-the-fleet-wide-defaults"><span>Establecer los valores predeterminados de toda la flota</span>
+      </vox-toc-item>
+      <vox-toc-item href="#create-the-operating-system-groups"><span>Crear los grupos de sistema operativo</span>
+      </vox-toc-item>
+      <vox-toc-item href="#confirm-it-worked"><span>Confirmar que funcionó</span>
+      </vox-toc-item>
+      <vox-toc-item href="#if-it-goes-wrong"><span>Si algo sale mal</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="Ejecútelo usted mismo">
+      <p>OpenVox Console se distribuye como imágenes de contenedor, compiladas para amd64 y arm64 en cada push, y como un único binario. Las guías de instalación le llevan de un host vacío a un despliegue funcional (openvoxserver, openvoxdb, Postgres y la consola) con contenedores o con paquetes.</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">Guías de instalación</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">Código fuente en GitHub</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">Imágenes de contenedor</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="Captura a tamaño completo">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">Cerrar</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">Resumen</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">Código fuente</a>
+        <a href="../guides/index.html#install">Guías de instalación</a>
+      </vox-footer-column>
+      <vox-footer-column heading="Capacidades">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">Clasificación</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">Orquestación</a>
+        <a href="../features/patching.html">Aplicación de parches</a>
+        <a href="../features/security.html">Seguridad</a>
+        <a href="../features/access-control.html">Control de acceso</a>
+        <a href="../features/ai-agents.html">Agentes de IA</a>
+        <a href="../features/scaling.html">Escalado</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="Idioma">
+        <a href="../../tasks/lay-out-node-group-tree.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/tasks/lay-out-node-group-tree.html" hreflang="zh" lang="zh">中文</a>
+        <a href="../../hi/tasks/lay-out-node-group-tree.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../fr/tasks/lay-out-node-group-tree.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/tasks/lay-out-node-group-tree.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/tasks/lay-out-node-group-tree.html" hreflang="ja" lang="ja">日本語</a>
+        <a href="../../ar/tasks/lay-out-node-group-tree.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>Licencia GPL-3.0</span>
+        <span>Las capturas muestran la consola funcionando contra una flota de demostración sintética.</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

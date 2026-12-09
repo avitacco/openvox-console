@@ -331,6 +331,58 @@ a:focus-visible {
   font-size: 18px;
 }
 
+/* A task's day sits between its title and summary. */
+.task-day {
+  margin-block: 0 var(--vox-space-3);
+}
+
+/* After a guide or task body: the guides a task relies on, or the tasks
+   that rely on a guide. Logical properties, so it mirrors in RTL. */
+.guide-related {
+  margin-block-start: var(--vox-space-8);
+  padding-block-start: var(--vox-space-4);
+  border-block-start: 1px solid var(--vox-color-border);
+}
+
+.guide-related ul,
+.task-day-list ul,
+.related-tasks {
+  margin: var(--vox-space-2) 0 0;
+  padding-inline-start: var(--vox-space-6);
+}
+
+.guide-related li,
+.task-day-list li,
+.related-tasks li {
+  margin-block: var(--vox-space-1);
+}
+
+/* Plain links in these lists would otherwise get the browser's default
+   #0000ee / purple, which is unreadable on the dark theme. brand-1 is
+   the theme-aware accent the header links already use. */
+.guide-related a,
+.task-day-list a,
+.related-tasks a {
+  color: var(--vox-color-brand-1);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.guide-related a:hover,
+.task-day-list a:hover,
+.related-tasks a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.task-day-list h3 {
+  margin-block: 0 var(--vox-space-2);
+}
+
+.task-day-list p {
+  margin-block: 0;
+  color: var(--vox-color-text-2);
+}
+
 .guide > vox-callout {
   display: block;
   margin-block-end: var(--vox-space-6);

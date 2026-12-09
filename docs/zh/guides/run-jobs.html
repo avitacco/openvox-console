@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">指南</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>管理 Node 证书</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>移除 Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>保持 Node 代理为最新</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>升级 OpenVox 代理</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>从 Puppet Enterprise 迁出 Node</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="扩展">
       <vox-sidenav-item href="../guides/run-modes.html"><span>运行模式</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">使用</p>
     <h1 class="guide-title vox-ts-xxl">运行 Jobs</h1>
+    
     <p class="guide-summary">在单个 Node、一组选中的 Nodes、查询匹配的 Nodes 或某个 Node 组上按需运行 Puppet 或 Puppet Task，并查看每个 Node 做了什么。</p>
 
     
@@ -180,7 +184,7 @@
 <li><strong>调试输出</strong>会为该 Job 中的每个 Node 记录 Puppet 的调试日志。</li>
 <li><strong>Environment</strong> 让 Node 针对该 Environment 运行，用于在某个分支上试运行 Node。</li>
 </ul>
-<vox-callout variant="warning" heading="警告"><p>Environment 只是一个请求，而不是强制覆盖。当某个 Node 的 Node 组设置了 Environment 时，无论运行请求的是什么，Puppet 都会使用该 Environment。在 Node 的 Report 到达后，Job 会标记出每个在与所请求的不同 Environment 中运行的 Node。</p>
+<vox-callout variant="warning" heading="警告"><p>Environment 只是请求，而不是强制。当 Node 的 Node 组设置了 Environment 时，无论运行请求什么，Puppet 都会使用那个 Environment，除非起决定作用的组将其设为<strong>由 Agent 选择</strong>；参见<a href="classify.html#let-a-node-choose-its-environment">让 Node 自行选择 Environment</a>。Node 的 Report 到达后，Job 会标出在与请求不同的 Environment 中运行的每个 Node。</p>
 </vox-callout>
 <p>带选项的运行会记录 Puppet 打印的内容。在 Job 中某个 Node 的行下打开<strong>输出</strong>即可阅读。过长的输出会在 256 KB 处截断，并注明这一点。</p>
 <p>运行选项需要来自此版本或更高版本控制台的 Node 代理客户端。较旧的客户端会拒绝该请求，该 Node 所在的行会失败，并说明客户端版本过旧。该 Node 上根本不会运行 Puppet，因此 No-op 请求永远不会被当作真实运行执行。请升级客户端——参见<a href="agent-upgrades.html">保持 Node 代理为最新</a>——然后再次运行。不带选项的运行适用于所有客户端版本。</p>
@@ -272,6 +276,18 @@
 <p>一个 Job 由启动它的控制台实例全程跟踪到结束。如果该实例在其目标完成之前停止，这个 Job 本会一直显示为运行中；实际上，一旦它的运行时间远超任何运行可能需要的时长，就会被标记为失败。</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">使用本指南的 Tasks</h2>
+      <ul>
+        <li><a href="../tasks/add-or-upgrade-a-module.html">添加或升级模块</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/test-a-branch-on-one-node.html">在一个 Node 上测试分支</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/run-puppet-no-op-first.html">先以 No-op 运行 Puppet，再正式运行</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/run-a-task-across-a-group.html">在整个组上运行 Task</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="使用" previous-text="上一篇" next-text="下一篇" previous-href="../guides/deploy-code.html" previous-label="Deploy 代码" next-href="../guides/run-plans.html" next-label="运行 Plans"></vox-series-nav>
   </article>

@@ -1,0 +1,283 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="دع فريقًا يرى خوادمه ويتصرف فيها، ولا شيء غيرها، عبر مجموعة Nodes، ودور ممنوح عليها، ومجموعة مستخدمين تحمل ذلك الدور."/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>منح فريق وصولًا مقصورًا على مجموعات Nodes الخاصة به - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="اللغة">
+        <vox-dropdown label="العربية">
+          <a data-lang="en" href="../../tasks/limit-a-team-to-its-nodes.html" hreflang="en" lang="en">English</a>
+          <a data-lang="zh" href="../../zh/tasks/limit-a-team-to-its-nodes.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/tasks/limit-a-team-to-its-nodes.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/tasks/limit-a-team-to-its-nodes.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/tasks/limit-a-team-to-its-nodes.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/tasks/limit-a-team-to-its-nodes.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/tasks/limit-a-team-to-its-nodes.html" hreflang="ja" lang="ja">日本語</a>
+          <a aria-current="page" data-lang="ar" href="../../ar/tasks/limit-a-team-to-its-nodes.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a href="../guides/index.html" slot="actions">الأدلة</a>
+      <a aria-current="page" href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="الإمكانات" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">التصنيف</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">التنسيق</a>
+      <a href="../features/patching.html">تثبيت التصحيحات</a>
+      <a href="../features/security.html">الأمان</a>
+      <a href="../features/access-control.html">التحكم في الوصول</a>
+      <a href="../features/ai-agents.html">وكلاء الذكاء الاصطناعي</a>
+      <a href="../features/scaling.html">التوسّع</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  
+  <vox-sidenav class="guide-nav" label="Tasks" toggle-label="الـ Tasks في هذه المجموعة">
+    <vox-sidenav-item href="../tasks/index.html"><span>كل الـ Tasks</span></vox-sidenav-item>
+    <vox-sidenav-group heading="الوصول" open="">
+      <vox-sidenav-item href="../tasks/set-up-roles.html"><span>أعدّ أدوارًا لفرقك</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/sign-in-with-sso.html"><span>سجّل الدخول عبر موفّر الهوية لديك</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/limit-a-team-to-its-nodes.html" current="" aria-current="page"><span>منح فريق وصولًا مقصورًا على مجموعات Nodes الخاصة به</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/issue-a-service-token.html"><span>إصدار رمز خدمة للأتمتة</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/rotate-signing-key.html"><span>تدوير مفتاح توقيع الرموز</span></vox-sidenav-item>
+      </vox-sidenav-group>
+  </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">الوصول</p>
+    <h1 class="guide-title vox-ts-xxl">منح فريق وصولًا مقصورًا على مجموعات Nodes الخاصة به</h1>
+    <p class="task-day"><vox-badge variant="neutral">اليوم 1</vox-badge></p>
+    <p class="guide-summary">دع فريقًا يرى خوادمه ويتصرف فيها، ولا شيء غيرها، عبر مجموعة Nodes، ودور ممنوح عليها، ومجموعة مستخدمين تحمل ذلك الدور.</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>تنطبق أذونات الدور على مجموعات Nodes. حين يُمنح على <strong>All Nodes</strong>، كما يُمنح كل دور جديد، فإنه يشمل الأسطول كله. وحين يُمنح على مجموعة فريق واحد، فإنه يشمل خوادم ذلك الفريق، في كل مكان تظهر فيه بيانات الـ Nodes: قائمة الـ Nodes، وfacts كل Node وتقاريره، والـ jobs، والحزم، والثغرات. يضبط هذا الـ Task ذلك لفريق واحد، بحيث تغيّر مجموعة واحدة فقط عندما ينضم أحد إلى الفريق أو يغادره.</p>
+<h2 id="before-you-start">قبل أن تبدأ</h2>
+<ul>
+<li><code>rbac:admin</code> لإنشاء الأدوار ومجموعات المستخدمين، و<code>classifier:write</code> لإنشاء مجموعة الـ Nodes.</li>
+<li>لأفراد الفريق حسابات، أو يسجّلون الدخول عبر مزوّد الهوية. راجع <a href="set-up-roles.html">إعداد الأدوار لفرقك</a>.</li>
+<li>تعرف أي الخوادم تخص الفريق، وfact يميّزها، مثل نطاق، أو نمط اسم مضيف، أو fact مخصص.</li>
+</ul>
+<h2 id="make-a-node-group-holding-exactly-the-team-s-servers">إنشاء مجموعة Nodes تضم خوادم الفريق بالضبط</h2>
+<ol>
+<li>افتح <strong>المجموعات</strong> وأنشئ مجموعة، مثل <strong>Web team</strong>، مجموعتها الأم <strong>All Nodes</strong> وبأولوية لا تملكها مجموعة أخرى.</li>
+<li>امنحها قاعدة تطابق خوادم الفريق، مثل الـ fact <code>networking.domain</code>، والمعامل <code>=</code>، والقيمة <code>web.example.com</code>.</li>
+<li>لا تضف أصنافًا: هذه المجموعة موجودة لرسم حد، لا لتهيئة أي شيء. احفظ.</li>
+<li>تحقق من أن عدد الـ Nodes في صفحة <strong>المجموعات</strong> يساوي عدد الخوادم التي تتوقعها.</li>
+</ol>
+<p>لا يزال بإمكان أصناف تلك الخوادم أن تأتي من أي مجموعة أخرى. يمكن للـ Node أن يكون في عدة مجموعات في آن واحد.</p>
+<h2 id="create-the-team-s-role">إنشاء دور الفريق</h2>
+<ol>
+<li>افتح <strong>الإدارة</strong>، ثم <strong>الأدوار</strong>، وأنشئ دورًا، مثل <strong>Web team operator</strong>، بالأذونات التي يحتاجها الفريق: مثلًا <code>nodes:read</code> و<code>classifier:read</code> و<code>orchestrator:read</code> و<code>orchestrator:run</code>.</li>
+<li>في عمود <strong>مجموعات Nodes</strong> الخاص بالدور، اختر <strong>تغيير</strong>، وألغِ تحديد <strong>All Nodes</strong>، وحدّد <strong>Web team</strong>، ثم اختر <strong>حفظ مجموعات Nodes</strong>.</li>
+</ol>
+<figure class="shot">
+  <a class="shot-link" href="../../assets/screenshots/role-editor-light-ar.png">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshots/role-editor-dark-ar.png" data-theme-dark="../../assets/screenshots/role-editor-dark-ar.png" data-theme-light="../../assets/screenshots/role-editor-light-ar.png"/>
+      <img src="../../assets/screenshots/role-editor-light-ar.png" alt="تحرير دور: أذوناته على هيئة مربعات اختيار، ومجموعات الـ Nodes التي يقتصر عليها، مختارة من شجرة المجموعات" width="1440"/>
+    </picture>
+    <span class="vox-sr-only">Open full size</span>
+  </a>
+</figure>
+<p>لتقييد الـ Tasks التي يمكن للفريق تشغيلها أيضًا، أدرجها تحت <strong>Tasks التي يمكنه تنفيذها</strong>، نمطًا واحدًا في كل سطر، مثل <code>service</code> و<code>package::*</code>.</p>
+<h2 id="give-the-role-to-the-team">منح الدور للفريق</h2>
+<ol>
+<li>افتح <strong>الإدارة</strong>، ثم <strong>مجموعات المستخدمين</strong>، وأنشئ مجموعة باسم الفريق.</li>
+<li>تحت <strong>الأعضاء</strong>، اختر <strong>تغيير</strong> وحدّد أفراد الفريق.</li>
+<li>في عمود <strong>الأدوار</strong>، حدّد <strong>Web team operator</strong>.</li>
+</ol>
+<p>الأشخاص الذين تأتي أدوارهم من مزوّد الهوية يحصلون على الدور هناك بدلًا من ذلك: اربط مجموعة الفريق لدى المزوّد بالدور في <code>CONSOLE_OIDC_ROLE_MAPPING</code>.</p>
+<h2 id="confirm-it-worked">تأكّد من النجاح</h2>
+<p>سجّل الدخول بصفتك أحد أفراد الفريق، أو انتظر حتى 15 دقيقة لتحديث جلستهم التالي:</p>
+<ul>
+<li>تذكر صفحة <strong>Nodes</strong> المجموعات التي يرونها، ولا تعرض إلا خوادم الفريق.</li>
+<li>يُرفض بدء تشغيل Puppet على Node خارج المجموعة، مع ذكر اسم الـ Node.</li>
+<li>الخادم الذي تتغير الـ facts الخاصة به بحيث لم يعد يطابق القاعدة يختفي من عرضهم خلال دقيقة.</li>
+</ul>
+<h2 id="if-it-goes-wrong">إن حدث خطأ</h2>
+<ul>
+<li><strong>لا يرى الفريق شيئًا.</strong> المجموعة لا تطابق أي Node، أو أن الدور لا يزال ممنوحًا على مجموعة ليس لهم فيها Nodes. تحقق من عدد الـ Nodes في المجموعة، ومن عمود <strong>مجموعات Nodes</strong> في الدور.</li>
+<li><strong>لا يزال الفريق يرى كل شيء.</strong> لا يزال <strong>All Nodes</strong> محددًا للدور، أو أن لدى الشخص دورًا آخر ممنوحًا على <strong>All Nodes</strong>، مباشرة أو عبر مجموعة مستخدمين أخرى. صلاحيات الشخص هي مجموع كل أدواره.</li>
+<li><strong>خادم جديد لا يظهر حتى يشغّل Puppet.</strong> الـ Node الذي لم يُبلِغ قط ليست لديه facts، فلا يمكن لأي قاعدة أن تطابقه. ثبّته في المجموعة باسمه؛ راجع <a href="pin-a-node.html">إضافة Node إلى مجموعة باسمه</a>.</li>
+</ul>
+
+    </div>
+
+    
+    <section class="guide-related" aria-labelledby="task-background">
+      <h2 id="task-background" class="vox-ts-xl">خلفية</h2>
+      <ul>
+        <li><a href="../guides/access.html">المستخدمون والأدوار والرموز</a></li>
+        <li><a href="../guides/classify.html">تصنيف الـ Nodes</a></li>
+        </ul>
+    </section>
+    
+
+    <vox-series-nav label="الوصول" previous-text="السابق" next-text="التالي" previous-href="../tasks/sign-in-with-sso.html" previous-label="سجّل الدخول عبر موفّر الهوية لديك" next-href="../tasks/issue-a-service-token.html" next-label="إصدار رمز خدمة للأتمتة"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="في هذه الصفحة">
+      <vox-toc-item href="#before-you-start"><span>قبل أن تبدأ</span>
+      </vox-toc-item>
+      <vox-toc-item href="#make-a-node-group-holding-exactly-the-team-s-servers"><span>إنشاء مجموعة Nodes تضم خوادم الفريق بالضبط</span>
+      </vox-toc-item>
+      <vox-toc-item href="#create-the-team-s-role"><span>إنشاء دور الفريق</span>
+      </vox-toc-item>
+      <vox-toc-item href="#give-the-role-to-the-team"><span>منح الدور للفريق</span>
+      </vox-toc-item>
+      <vox-toc-item href="#confirm-it-worked"><span>تأكّد من النجاح</span>
+      </vox-toc-item>
+      <vox-toc-item href="#if-it-goes-wrong"><span>إن حدث خطأ</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="شغّله بنفسك">
+      <p>يُوزَّع OpenVox Console على هيئة صور حاويات تُبنى لمعماريتَي amd64 وarm64 مع كل push، وعلى هيئة ملف تنفيذي واحد. تأخذك أدلة التثبيت من مضيف فارغ إلى نشر عامل - openvoxserver وopenvoxdb وPostgres ووحدة التحكم - باستخدام الحاويات أو الحزم.</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">أدلة التثبيت</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">الشيفرة المصدرية على GitHub</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">صور الحاويات</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="لقطة الشاشة بالحجم الكامل">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">إغلاق</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">نظرة عامة</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">الشيفرة المصدرية</a>
+        <a href="../guides/index.html#install">أدلة التثبيت</a>
+      </vox-footer-column>
+      <vox-footer-column heading="الإمكانات">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">التصنيف</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">التنسيق</a>
+        <a href="../features/patching.html">تثبيت التصحيحات</a>
+        <a href="../features/security.html">الأمان</a>
+        <a href="../features/access-control.html">التحكم في الوصول</a>
+        <a href="../features/ai-agents.html">وكلاء الذكاء الاصطناعي</a>
+        <a href="../features/scaling.html">التوسّع</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="اللغة">
+        <a href="../../tasks/limit-a-team-to-its-nodes.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/tasks/limit-a-team-to-its-nodes.html" hreflang="zh" lang="zh">中文</a>
+        <a href="../../hi/tasks/limit-a-team-to-its-nodes.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../es/tasks/limit-a-team-to-its-nodes.html" hreflang="es" lang="es">Español</a>
+        <a href="../../fr/tasks/limit-a-team-to-its-nodes.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/tasks/limit-a-team-to-its-nodes.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/tasks/limit-a-team-to-its-nodes.html" hreflang="ja" lang="ja">日本語</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>مرخَّص بموجب GPL-3.0</span>
+        <span>لقطات الشاشة لوحدة التحكم وهي تعمل مقابل أسطول تجريبي اصطناعي.</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

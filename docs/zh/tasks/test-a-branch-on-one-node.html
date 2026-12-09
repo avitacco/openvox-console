@@ -1,0 +1,276 @@
+<!DOCTYPE html><html lang="zh" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="让一个 Node 运行功能分支的代码，即使其 Node 组给它的是 production，然后再恢复原状。"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>在一个 Node 上测试分支 - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">跳到内容</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="语言">
+        <vox-dropdown label="中文">
+          <a data-lang="en" href="../../tasks/test-a-branch-on-one-node.html" hreflang="en" lang="en">English</a>
+          <a aria-current="page" data-lang="zh" href="../../zh/tasks/test-a-branch-on-one-node.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/tasks/test-a-branch-on-one-node.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/tasks/test-a-branch-on-one-node.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/tasks/test-a-branch-on-one-node.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/tasks/test-a-branch-on-one-node.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/tasks/test-a-branch-on-one-node.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/tasks/test-a-branch-on-one-node.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a href="../guides/index.html" slot="actions">指南</a>
+      <a aria-current="page" href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="功能" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">分类</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">编排</a>
+      <a href="../features/patching.html">补丁管理</a>
+      <a href="../features/security.html">安全</a>
+      <a href="../features/access-control.html">访问控制</a>
+      <a href="../features/ai-agents.html">AI 代理</a>
+      <a href="../features/scaling.html">扩展</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  
+  <vox-sidenav class="guide-nav" label="Tasks" toggle-label="本组中的 Tasks">
+    <vox-sidenav-item href="../tasks/index.html"><span>全部 Tasks</span></vox-sidenav-item>
+    <vox-sidenav-group heading="分类" open="">
+      <vox-sidenav-item href="../tasks/lay-out-node-group-tree.html"><span>布置你的 Node 组树</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/classify-a-new-kind-of-server.html"><span>为新类型的服务器分类</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/pin-a-node.html"><span>按名称将 Node 添加到组</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/test-a-branch-on-one-node.html" current="" aria-current="page"><span>在一个 Node 上测试分支</span></vox-sidenav-item>
+      </vox-sidenav-group>
+  </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">分类</p>
+    <h1 class="guide-title vox-ts-xxl">在一个 Node 上测试分支</h1>
+    <p class="task-day"><vox-badge variant="neutral">Day 1</vox-badge></p>
+    <p class="guide-summary">让一个 Node 运行功能分支的代码，即使其 Node 组给它的是 production，然后再恢复原状。</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>一旦 Node 的组设置了 Environment，openvoxserver 就会使用它，并忽略 Node 请求的 Environment。要在真实 Node 上试用分支，请将该 Node 放入一个把选择权交还给代理的组，针对该分支运行，完成后再将其移出。</p>
+<h2 id="before-you-start">开始之前</h2>
+<ul>
+<li><code>classifier:write</code>，以及从控制台运行 Puppet 所需的 <code>orchestrator:run</code>。</li>
+<li>该分支已作为 Environment deploy：它列在 <strong>Code</strong> 页面上。请参阅<a href="../guides/deploy-code.html">Deploy 代码</a>。</li>
+<li>Node 的 certname。在 Node 上运行 <code>puppet config print certname</code> 可打印它。</li>
+</ul>
+<h2 id="create-the-group-once">创建组（只需一次）</h2>
+<ol>
+<li>打开<strong>组</strong>，在 <strong>All Nodes</strong> 正下方创建一个组，以用途命名，例如 <strong>Branch testing</strong>。</li>
+<li>将其 <strong>Environment</strong> 设为<strong>由 Agent 选择</strong>。</li>
+<li>不给它任何类和匹配规则。保存。</li>
+</ol>
+<p>该组直接位于 <strong>All Nodes</strong> 之下，因此固定到它的 Node 总在其中。Nodes 仍留在其所有其他组中并保留其类；只有 Environment 改变。</p>
+<vox-callout variant="warning" heading="警告"><p>任何在此组中某个 Node 上拥有 root 权限的人，都可以在其上运行任何已 deploy 的 Environment。请只放入你当前正在测试的 Nodes。</p>
+</vox-callout>
+<h2 id="pin-the-node-and-run-the-branch">固定 Node 并运行分支</h2>
+<ol>
+<li>打开该组，将 Node 的 certname 添加到<strong>固定的 Node certname（JSON 数组）</strong>，然后保存。</li>
+<li><span>针对该分支在 Node 上运行 Puppet，两种方式任选其一：</span><ul>
+<li>从控制台：打开该 Node，运行 Puppet，并将 <strong>Environment</strong> 设为分支名称；如果想查看会更改什么，请先勾选 <strong>No-op</strong>；</li>
+<li>在 Node 上：<code>puppet agent -t --environment=my_branch</code>。</li>
+</ul>
+</li>
+</ol>
+<p>位于你所固定的组之下的组，或优先级更高的无关组，如果设置了 Environment，仍会胜出。如果该 Node 仍在 <code>production</code> 中运行，请参阅<a href="#if-it-goes-wrong">出现问题时</a>。</p>
+<h2 id="confirm-it-worked">确认成功</h2>
+<ul>
+<li>在 Node 上，运行的最初几行显示 <code>Using environment &#39;my_branch&#39;</code>。</li>
+<li>在控制台中，该 Node 在 Job 中的行没有标记<strong>在 production 中运行，而不是 my_branch</strong>。</li>
+</ul>
+<h2 id="put-the-node-back">让 Node 恢复原状</h2>
+<ol>
+<li>从组的固定列表中移除该 certname 并保存。</li>
+<li>在 Node 上不指定 Environment 再运行一次 Puppet。它会重新在其组给它的 Environment 中运行。</li>
+</ol>
+<p>如果 Node 的 <code>puppet.conf</code> 指定了 Environment，那么在该 Node 处于此组期间，即使没有 <code>--environment</code> 也会使用它。请不要改动 <code>puppet.conf</code>，而是在每次运行时选择 Environment。</p>
+<h2 id="if-it-goes-wrong">如果出了问题</h2>
+<ul>
+<li><strong>Node 仍在 <code>production</code> 中运行。</strong>该 Node 所在的另一个组设置了 Environment 并胜出：<strong>Branch testing</strong> 之下的组，或优先级更高的组。打开该 Node 的组，检查哪些组设置了 Environment。</li>
+<li><strong>运行失败：找不到 Environment。</strong>该分支未 deploy。请检查 <strong>Code</strong> 页面并将其 deploy。</li>
+<li><strong>Node 不在组中。</strong>固定的 certname 必须完全一致，大小写相同且结尾没有点。</li>
+</ul>
+
+    </div>
+
+    
+    <section class="guide-related" aria-labelledby="task-background">
+      <h2 id="task-background" class="vox-ts-xl">背景</h2>
+      <ul>
+        <li><a href="../guides/classify.html">为 Nodes 分类</a></li>
+        <li><a href="../guides/run-jobs.html">运行 Jobs</a></li>
+        <li><a href="../guides/deploy-code.html">Deploy 代码</a></li>
+        </ul>
+    </section>
+    
+
+    <vox-series-nav label="分类" previous-text="上一篇" next-text="下一篇" previous-href="../tasks/pin-a-node.html" previous-label="按名称将 Node 添加到组"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="本页内容">
+      <vox-toc-item href="#before-you-start"><span>开始之前</span>
+      </vox-toc-item>
+      <vox-toc-item href="#create-the-group-once"><span>创建组（只需一次）</span>
+      </vox-toc-item>
+      <vox-toc-item href="#pin-the-node-and-run-the-branch"><span>固定 Node 并运行分支</span>
+      </vox-toc-item>
+      <vox-toc-item href="#confirm-it-worked"><span>确认成功</span>
+      </vox-toc-item>
+      <vox-toc-item href="#put-the-node-back"><span>让 Node 恢复原状</span>
+      </vox-toc-item>
+      <vox-toc-item href="#if-it-goes-wrong"><span>如果出了问题</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="自己动手运行">
+      <p>OpenVox Console 以容器镜像形式发布，每次 push 都会构建 amd64 和 arm64 版本，同时也提供单个二进制文件。安装指南将带你从一台空主机走到一套可用的部署——openvoxserver、openvoxdb、Postgres 和控制台——可以用容器，也可以用软件包。</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">安装指南</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">GitHub 上的源码</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">容器镜像</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="全尺寸截图">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">关闭</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">概览</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">源码</a>
+        <a href="../guides/index.html#install">安装指南</a>
+      </vox-footer-column>
+      <vox-footer-column heading="功能">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">分类</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">编排</a>
+        <a href="../features/patching.html">补丁管理</a>
+        <a href="../features/security.html">安全</a>
+        <a href="../features/access-control.html">访问控制</a>
+        <a href="../features/ai-agents.html">AI 代理</a>
+        <a href="../features/scaling.html">扩展</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="语言">
+        <a href="../../tasks/test-a-branch-on-one-node.html" hreflang="en" lang="en">English</a>
+        <a href="../../hi/tasks/test-a-branch-on-one-node.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../es/tasks/test-a-branch-on-one-node.html" hreflang="es" lang="es">Español</a>
+        <a href="../../fr/tasks/test-a-branch-on-one-node.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/tasks/test-a-branch-on-one-node.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/tasks/test-a-branch-on-one-node.html" hreflang="ja" lang="ja">日本語</a>
+        <a href="../../ar/tasks/test-a-branch-on-one-node.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>依据 GPL-3.0 授权</span>
+        <span>截图取自控制台针对一个合成演示机群的运行画面。</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

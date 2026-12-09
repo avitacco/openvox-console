@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">ガイド</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Node の証明書を管理する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Node を削除する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node エージェントを最新に保つ</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>OpenVox エージェントをアップグレードする</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Puppet Enterprise から Node を移行する</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="スケール">
       <vox-sidenav-item href="../guides/run-modes.html"><span>実行モード</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">使う</p>
     <h1 class="guide-title vox-ts-xxl">エージェントのないホストで Task を実行する</h1>
+    
     <p class="guide-summary">コンソールが SSH で到達するホストを登録し、そのホスト鍵を固定して確認し、他の Node と同様に Task を実行します。</p>
 
     
@@ -196,12 +200,25 @@
 <li>対象は<strong>一度に 1 つの Task</strong> を実行します。2 つ目はビジーとして拒否されます。コンソール全体で同時に実行される SSH セッションは最大 20 で、残りは待機します。</li>
 <li><code>/tmp</code> が <code>noexec</code> でマウントされていると、そこで Task を実行できません。失敗時にその旨が示されるので、ディレクトリを用意するか再マウントしてください。</li>
 </ul>
+<h2 id="enroll-a-target-as-a-node">ターゲットを Node として登録する</h2>
+<p>Puppet の実行やパッチ適用もできる完全な Node にしたいターゲットは、エージェントを手動でインストールする代わりに<strong>登録</strong>します。ホストキーを信頼済みのターゲットを 1 つ以上選び、<strong>登録…</strong>を選んで、ダイアログに表示される Puppet サーバー (<code>CONSOLE_PUPPET_SERVER_PUBLIC_ADDR</code>。設定されている必要があります) を確認します。登録には、対象ターゲットに対する <code>agentless:manage</code> と <code>nodes:manage</code> が必要です。</p>
+<p>コンソールは各ターゲットについて、バッチ単位で次のことを行います。</p>
+<ol>
+<li>ターゲットの実行ユーザーとして、SSH 経由でホスト上の Linux インストールスクリプトを実行します。実行ユーザーは root か、<code>sudo</code> で root になれる必要があります。ホストには <code>apt-get</code>、<code>dnf</code>、<code>yum</code> のいずれかが必要です。Puppet エージェントのないホストには <code>openvox-agent</code> と証明書要求が入り、スクリプトは <a href="add.html">Node を追加する</a>と同じく、署名されるまで 5 分間待ちます。すでにエージェントと証明書があるホストは両方を保ち、コンソールの Puppet サーバーに向けられます。</li>
+<li>ホストの Node エージェントが接続するまで最大 10 分待ちます。</li>
+<li>ターゲットを Node に置き換えます。ターゲットの Node グループでのピン留めは Node の certname に移り、ターゲットとその専用ログインは削除されます。共有認証情報は残ります。</li>
+</ol>
+<p>スクリプトが失敗したターゲットや、Node が時間内に接続しなかったターゲットは残され、Job にはスクリプトの出力とともにその理由が表示されます。Job ページには各ターゲットと、それがなった certname が一覧表示されます。</p>
+<p><a href="migrate-from-pe.html">Puppet Enterprise から Node を移行する</a>では、これを使って PE の Node を証明書ごと移します。</p>
 <h2 id="where-it-is-audited">監査される場所</h2>
 <p>対象の追加、変更、削除、確認、ホスト鍵の信頼や置き換え、そして共有の認証情報のあらゆる変更は、誰が何をしたかを示す監査エントリになります。どのシークレットが設定されたかは記録されますが、その値は決して記録されません。Jobs はいつもどおり監査されます。</p>
 <h2 id="not-covered">対象外のもの</h2>
-<p>Windows と WinRM、踏み台ホスト、SSH 証明書、Puppet run、パッチのスキャンとパッチ実行、Facts の収集、Puppet 言語の Plan。</p>
+<p>Windows と WinRM、踏み台ホスト、SSH 証明書、Puppet の実行、パッチのスキャンと実行、ファクトの収集、Puppet 言語のプラン。これらが必要なら、ホストを Node として登録してください。</p>
 
     </div>
+
+    
+    
 
     <vox-series-nav label="使う" previous-text="前へ" next-text="次へ" previous-href="../guides/patching.html" previous-label="不足している更新を見つけて適用する" next-href="../guides/code-plans.html" next-label="コード内の Plan を実行する"></vox-series-nav>
   </article>
@@ -214,6 +231,8 @@
       <vox-toc-item href="#trust-its-host-key"><span>ホスト鍵を信頼する</span>
       </vox-toc-item>
       <vox-toc-item href="#run-a-task-on-one"><span>対象で Task を実行する</span>
+      </vox-toc-item>
+      <vox-toc-item href="#enroll-a-target-as-a-node"><span>ターゲットを Node として登録する</span>
       </vox-toc-item>
       <vox-toc-item href="#where-it-is-audited"><span>監査される場所</span>
       </vox-toc-item>

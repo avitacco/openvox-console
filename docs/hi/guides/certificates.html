@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">गाइड</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html" current="" aria-current="page"><span>Node प्रमाणपत्र प्रबंधित करें</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>किसी Node को हटाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node एजेंटों को नवीनतम रखें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>OpenVox एजेंट अपग्रेड करें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Puppet Enterprise से Nodes हटाएँ</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="विस्तार">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Run modes</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Nodes</p>
     <h1 class="guide-title vox-ts-xxl">Node प्रमाणपत्र प्रबंधित करें</h1>
+    
     <p class="guide-summary">कंसोल से Node प्रमाणपत्रों पर हस्ताक्षर कीजिए, उन्हें निरस्त और साफ़ कीजिए — और जानिए कि हर कार्रवाई कनेक्टेड Node पर क्या असर डालती है।</p>
 
     
@@ -217,7 +221,7 @@
 <p>विशेष Node समूहों पर दी गई भूमिका केवल उन्हीं समूहों के Nodes के प्रमाणपत्रों पर कार्रवाई कर सकती है - देखें <a href="access.html">उपयोगकर्ता, भूमिकाएँ और टोकन</a>। हस्ताक्षर की प्रतीक्षा कर रहे नए Node ने कभी Puppet नहीं चलाया, इसलिए उसके पास कोई Facts नहीं हैं और वह किसी समूह के नियम में नहीं है। किसी टीम द्वारा उस पर हस्ताक्षर के लिए, पहले उसका नाम टीम के समूह में पिन कीजिए:</p>
 <ol>
 <li><strong>समूह</strong> खोलिए और टीम का समूह खोलिए। समूह सीधे <strong>All Nodes</strong> के नीचे होना चाहिए; किसी गहरे समूह में पिन तभी मान्य होता है जब Node उसके ऊपर के हर समूह में भी पिन हो।</li>
-<li><strong>पिन किए गए Nodes</strong> के अंतर्गत Node का नाम ठीक वैसा ही जोड़िए जैसे वह नामांकित होगा, और सहेजिए। इसके लिए <code>classifier:write</code> चाहिए।</li>
+<li><strong>पिन किए गए Node certname (JSON सरणी)</strong> के नीचे Node का नाम ठीक वैसे जोड़ें जैसे वह नामांकित होगा, जैसे <code>[&#34;web-01.example.com&#34;]</code>, और सहेजें। इसके लिए <code>classifier:write</code> चाहिए।</li>
 <li>टीम के <code>nodes:certs:manage</code> धारकों को अब <strong>Nodes</strong> पृष्ठ पर अनुरोध दिखता है और वे उस पर हस्ताक्षर कर सकते हैं।</li>
 </ol>
 <p>Node के Puppet चला लेने के बाद, उसके Facts उसे सामान्य रूप से समूहों में रख देते हैं और पिन हटाया जा सकता है। जिसकी भूमिका <strong>All Nodes</strong> पर दी गई है, वह पहले की तरह किसी भी अनुरोध पर हस्ताक्षर कर सकता है।</p>
@@ -269,6 +273,16 @@
 <p>फिर हर उस कंसोल से चारों <code>CONSOLE_CA_CLIENT_*</code> सेटिंग्स हटाइए जो अभी भी इससे कॉन्फ़िगर है। जिस कंसोल के पास अभी भी साफ़ किया गया क्रेडेंशियल है, वह बस हर प्रमाणपत्र को <code>unknown</code> बताता है; और कुछ भी काम करना बंद नहीं करता।</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">इस गाइड का उपयोग करने वाले Tasks</h2>
+      <ul>
+        <li><a href="../tasks/pin-a-node.html">नाम से किसी Node को समूह में जोड़ें</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/approve-a-waiting-node.html">किसी प्रतीक्षारत Node को स्वीकृत करें</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="Nodes" previous-text="पिछला" next-text="अगला" previous-href="../guides/add.html" previous-label="Nodes जोड़ें" next-href="../guides/remove.html" next-label="किसी Node को हटाएँ"></vox-series-nav>
   </article>

@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">الأدلة</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>إدارة شهادات الـ Nodes</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>إزالة Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>إبقاء وكلاء الـ Nodes محدَّثين</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>ترقية وكيل OpenVox</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>نقل الـ Nodes من Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="التوسّع">
       <vox-sidenav-item href="../guides/run-modes.html"><span>أوضاع التشغيل</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">الاستخدام</p>
     <h1 class="guide-title vox-ts-xxl">المستخدمون والأدوار والرموز</h1>
+    
     <p class="guide-summary">امنح الأشخاص الوصول عبر الأدوار والأذونات، وسجّل الدخول عبر موفّر الهوية لديك، وأصدِر رموزًا للبرامج.</p>
 
     
@@ -314,7 +318,7 @@
 <ul>
 <li>حذف مجموعة يسلب أعضاءها أدوارها. وحين يكون لها أعضاء تذكر وحدة التحكم عدد الأشخاص المتأثرين قبل الحذف.</li>
 <li>حذف مستخدم يزيله من مجموعاته، وحذف دور يزيله من المجموعات التي تحمله.</li>
-<li>لن تحذف وحدة التحكم مجموعة، ولن تسحب منها دورًا، ولن تزيل عضوًا، إذا كان ذلك سيترك الجميع دون <code>rbac:admin</code>.</li>
+<li>لن تحذف وحدة التحكم مجموعة، ولن تنزع عنها دورًا، ولن تزيل عضوًا، إن كان ذلك سيترك أحدًا بلا <code>rbac:admin</code>. وينطبق الأمر نفسه على حذف مستخدم أو دور، وإلغاء تحديد دور في صفحة <strong>المستخدمون</strong>، وإزالة <code>rbac:admin</code> من دور: يُرفض التغيير برسالة توضح السبب.</li>
 </ul>
 <h3 id="when-a-change-takes-effect">متى يسري التغيير</h3>
 <p>الانضمام إلى مجموعة أو مغادرتها، ومنح أدوار مجموعة أو سحبها، يسري في المرة التالية التي تتجدد فيها جلسة الشخص، في غضون 15 دقيقة، كما هو الحال مع أي تغيير في الأدوار. ويُفحص <a href="schedule-jobs.html">الـ Job المجدول</a> مقابل مجموعات مالكه في كل مرة يُطلق فيها.</p>
@@ -551,6 +555,18 @@
 <p>كلٌّ منها إما <code>off</code>، أو <code>writes</code> (الافتراضي: التغييرات وعمليات تسجيل الدخول)، أو <code>full</code> (وكل عملية عرض أيضًا). تذهب أحداث التدقيق إلى مخرجات سجل وحدة التحكم نفسها ما لم يحدّد <code>CONSOLE_AUDIT_LOG_PATH</code> ملفًا.</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">الـ Tasks التي تستخدم هذا الدليل</h2>
+      <ul>
+        <li><a href="../tasks/set-up-roles.html">أعدّ أدوارًا لفرقك</a> <vox-badge variant="neutral">اليوم 0</vox-badge></li>
+        <li><a href="../tasks/sign-in-with-sso.html">سجّل الدخول عبر موفّر الهوية لديك</a> <vox-badge variant="neutral">اليوم 0</vox-badge></li>
+        <li><a href="../tasks/limit-a-team-to-its-nodes.html">منح فريق وصولًا مقصورًا على مجموعات Nodes الخاصة به</a> <vox-badge variant="neutral">اليوم 1</vox-badge></li>
+        <li><a href="../tasks/issue-a-service-token.html">إصدار رمز خدمة للأتمتة</a> <vox-badge variant="neutral">اليوم 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="الاستخدام" previous-text="السابق" next-text="التالي" previous-href="../guides/schedule-jobs.html" previous-label="جدولة الـ Jobs" next-href="../guides/vulnerabilities.html" next-label="تتبّع الثغرات"></vox-series-nav>
   </article>

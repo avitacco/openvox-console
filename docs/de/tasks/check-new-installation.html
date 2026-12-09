@@ -1,0 +1,353 @@
+<!DOCTYPE html><html lang="de" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="Nachweisen, dass jede Verbindung, von der die Console abhängt, funktioniert, von der Datenbank bis zum Node-Transport, bevor sich der erste Node oder die erste Person darauf verlässt."/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>Eine neue Installation von Ende zu Ende prüfen - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="Sprache">
+        <vox-dropdown label="Deutsch">
+          <a data-lang="en" href="../../tasks/check-new-installation.html" hreflang="en" lang="en">English</a>
+          <a data-lang="zh" href="../../zh/tasks/check-new-installation.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/tasks/check-new-installation.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/tasks/check-new-installation.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/tasks/check-new-installation.html" hreflang="fr" lang="fr">Français</a>
+          <a aria-current="page" data-lang="de" href="../../de/tasks/check-new-installation.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/tasks/check-new-installation.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/tasks/check-new-installation.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a href="../guides/index.html" slot="actions">Anleitungen</a>
+      <a aria-current="page" href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="Funktionen" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">Klassifizierung</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">Orchestrierung</a>
+      <a href="../features/patching.html">Patching</a>
+      <a href="../features/security.html">Sicherheit</a>
+      <a href="../features/access-control.html">Zugriffskontrolle</a>
+      <a href="../features/ai-agents.html">KI-Agenten</a>
+      <a href="../features/scaling.html">Skalierung</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  
+  <vox-sidenav class="guide-nav" label="Tasks" toggle-label="Tasks in dieser Gruppe">
+    <vox-sidenav-item href="../tasks/index.html"><span>Alle Tasks</span></vox-sidenav-item>
+    <vox-sidenav-group heading="Plattform" open="">
+      <vox-sidenav-item href="../tasks/check-new-installation.html" current="" aria-current="page"><span>Eine neue Installation von Ende zu Ende prüfen</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/back-up-the-console.html"><span>Die Console sichern</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/cluster.html"><span>Eine weitere Console-Instanz hinzufügen</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/postgres-failover.html"><span>Auf eine Standby-Datenbank umschalten</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/upgrade-postgres.html"><span>Die Container-Datenbanken auf Postgres 18 aktualisieren</span></vox-sidenav-item>
+      </vox-sidenav-group>
+  </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">Plattform</p>
+    <h1 class="guide-title vox-ts-xxl">Eine neue Installation von Ende zu Ende prüfen</h1>
+    <p class="task-day"><vox-badge variant="neutral">Tag 0</vox-badge></p>
+    <p class="guide-summary">Nachweisen, dass jede Verbindung, von der die Console abhängt, funktioniert, von der Datenbank bis zum Node-Transport, bevor sich der erste Node oder die erste Person darauf verlässt.</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>Eine Installation kann gesund aussehen, während eine Verbindung unbemerkt fehlt: eine Klassifizierung, die openvoxserver nie erreicht, eine CA, die die Console nicht nach wartenden Nodes fragen kann, ein Node-Transport, den kein Node erreicht. Jedes davon zeigt sich viel später, als etwas anderes. Diese Task prüft jede Verbindung einmal, in der Reihenfolge, in der sie voneinander abhängen, damit ein Fehler gefunden wird, solange er noch der einzige ist.</p>
+<h2 id="before-you-start">Bevor Sie beginnen</h2>
+<ul>
+<li>Die Console, installiert nach <a href="../guides/containers.html">Mit Containern installieren</a> oder <a href="../guides/packages.html">Aus Paketen und Binärdateien installieren</a>.</li>
+<li>Eine Shell auf dem Host der Console und auf dem openvoxserver-Host, und ein Konto mit <code>status:read</code>, etwa der von Ihnen angelegte Admin.</li>
+<li>Für die letzte Prüfung eine Maschine, die ein Node werden soll, oder eine im selben Netz.</li>
+</ul>
+<h2 id="check-the-console-itself">Die Console selbst prüfen</h2>
+<vox-code-block language="sh" copy-label="Code kopieren" copied-label="Kopiert" copied-message="In die Zwischenablage kopiert"><code>curl -fsS http://127.0.0.1:8080/health
+curl -fsS https://console.example.com/health
+</code></vox-code-block>
+<p>Führen Sie den ersten auf dem Host der Console aus und den zweiten von irgendwo. Beide antworten mit jeder Abhängigkeit <code>ok</code>. Schlägt nur der zweite fehl, ist die Console in Ordnung, der TLS-Proxy davor aber nicht.</p>
+<h2 id="check-the-system-page">Die Seite System prüfen</h2>
+<p>Melden Sie sich an und öffnen Sie <strong>System</strong>. Die Seite <strong>Stack-Status</strong> listet, wovon diese Console-Instanz abhängt, jeweils mit seinem Zustand:</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>Abhängigkeit</th>
+<th>Erwartet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>postgres</code></td>
+<td>Gesund</td>
+</tr>
+<tr>
+<td><code>nats</code></td>
+<td>Gesund</td>
+</tr>
+<tr>
+<td><code>openvoxdb</code></td>
+<td>Gesund</td>
+</tr>
+<tr>
+<td><code>ca-client</code></td>
+<td>Gesund, oder <strong>Nicht konfiguriert</strong>, wenn Sie Zertifikate nicht über die Console verwalten wollen</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Nicht konfiguriert</strong> bei <code>ca-client</code> bedeutet, dass ein Node, der auf die Signierung seines Zertifikats wartet, nie auf der Seite <strong>Nodes</strong> erscheint, weil nur die CA von ihm weiß. Richten Sie es wie in Ihrer Installationsanleitung ein, bevor Sie Nodes registrieren, es sei denn, Sie signieren jedes Zertifikat auf dem CA-Host.</p>
+<h2 id="check-openvoxserver-and-openvoxdb">openvoxserver und openvoxdb prüfen</h2>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab1-containers" data-tab-key="containers" selected="">Container</vox-tab><vox-tab-panel name="tab1-containers"><vox-code-block language="sh" copy-label="Code kopieren" copied-label="Kopiert" copied-message="In die Zwischenablage kopiert"><code>docker compose -f docker-compose.yml exec openvoxserver \
+  curl -ksS https://127.0.0.1:8140/status/v1/simple
+docker compose -f docker-compose.yml exec openvoxdb \
+  curl -ksS https://127.0.0.1:8081/status/v1/simple
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab1-packages" data-tab-key="packages">Pakete</vox-tab><vox-tab-panel name="tab1-packages"><vox-code-block language="sh" copy-label="Code kopieren" copied-label="Kopiert" copied-message="In die Zwischenablage kopiert"><code>curl -ksS https://puppet.example.com:8140/status/v1/simple
+H=$(hostname -f)
+sudo curl -sS --cert /etc/puppetlabs/puppet/ssl/certs/$H.pem \
+  --key /etc/puppetlabs/puppet/ssl/private_keys/$H.pem \
+  --cacert /etc/puppetlabs/puppet/ssl/certs/ca.pem \
+  https://$H:8081/status/v1/simple
+</code></vox-code-block></vox-tab-panel></vox-tabs><p>Jede antwortet <code>running</code>. Führen Sie die openvoxdb-Prüfung auf dem openvoxdb-Host aus: Sein Port verlangt ein Client-Zertifikat.</p>
+<h2 id="check-classification">Klassifizierung prüfen</h2>
+<p>Fragen Sie enc-bridge auf dem openvoxserver-Host genau so, wie openvoxserver es tut. Jeder Certname geht; einer, der noch kein Node ist, ist in Ordnung:</p>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab2-containers" data-tab-key="containers" selected="">Container</vox-tab><vox-tab-panel name="tab2-containers"><vox-code-block language="sh" copy-label="Code kopieren" copied-label="Kopiert" copied-message="In die Zwischenablage kopiert"><code>docker compose -f docker-compose.yml exec -u puppet:0 openvoxserver \
+  /usr/local/bin/enc-bridge test.example.com
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab2-packages" data-tab-key="packages">Pakete</vox-tab><vox-tab-panel name="tab2-packages"><vox-code-block language="sh" copy-label="Code kopieren" copied-label="Kopiert" copied-message="In die Zwischenablage kopiert"><code>sudo -u puppet env ENC_BRIDGE_URL=https://console.example.com \
+  ENC_BRIDGE_TOKEN_FILE=/etc/puppetlabs/enc-bridge-token \
+  /usr/local/bin/enc-bridge test.example.com
+</code></vox-code-block></vox-tab-panel></vox-tabs><p>Er gibt aus, was openvoxserver mitgeteilt würde, etwa <code>{}</code> für einen Certname, auf den keine Gruppe passt, oder das Environment und die Klassen, die Ihre Gruppen jedem Node geben. Ein Fehler ist das, was Sie abfangen wollen: <code>permission denied</code> bedeutet, dass der Benutzer von openvoxserver das Token nicht lesen kann, und <code>401</code>, dass das Token falsch ist oder <code>enc:read</code> fehlt.</p>
+<h2 id="check-the-console-reaches-openvoxserver">Prüfen, ob die Console openvoxserver erreicht</h2>
+<p>Die Console fragt openvoxserver, welche Klassen und Tasks Ihr Code definiert, und weist ihn nach jedem Deploy an, den Code neu zu laden. Öffnen Sie unter <strong>Gruppen</strong> eine beliebige Node-Gruppe und fügen Sie eine Klasse hinzu:</p>
+<ul>
+<li>Mit deploytem Code bietet die Klassenliste Ihre Klassen an.</li>
+<li>Ohne Code bietet sie wenige oder keine an, oder meldet, dass der Puppet-Server kein Environment dieses Namens hat. In beiden Fällen hat die Console openvoxserver erreicht, und genau das prüft dieser Schritt.</li>
+<li>Wenn sie meldet, dass die Liste nicht verfügbar ist, sagt sie warum: Die Console hat keine Verbindung zum Puppet-Server (<code>CONSOLE_PUPPET_SERVER_URL</code> ist nicht gesetzt), openvoxserver weist sie ab (seine <code>auth.conf</code>-Regel für das Zertifikat der Console fehlt), oder er war gar nicht erreichbar.</li>
+</ul>
+<h2 id="check-nodes-can-reach-the-node-transport">Prüfen, ob Nodes den Node-Transport erreichen</h2>
+<p>Nodes halten eine Verbindung zur Console auf Port 8142 offen, und die Console führt Puppet, Tasks und Patches darüber aus. Von der Maschine aus, die ein Node werden soll:</p>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab3-linux-and-macos" data-tab-key="linux-and-macos" selected="">Linux und macOS</vox-tab><vox-tab-panel name="tab3-linux-and-macos"><vox-code-block language="sh" copy-label="Code kopieren" copied-label="Kopiert" copied-message="In die Zwischenablage kopiert"><code>curl -s --max-time 3 telnet://console.example.com:8142 &lt;/dev/null
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab3-windows" data-tab-key="windows">Windows</vox-tab><vox-tab-panel name="tab3-windows"><vox-code-block language="plaintext" copy-label="Code kopieren" copied-label="Kopiert" copied-message="In die Zwischenablage kopiert"><code>Test-NetConnection console.example.com -Port 8142
+</code></vox-code-block></vox-tab-panel></vox-tabs><p>Unter Linux und macOS antwortet die Console mit einer Zeile, die mit <code>INFO {&#34;server_id&#34;:</code> beginnt, und <code>curl</code> wartet dann, bis seine drei Sekunden abgelaufen sind; das ist zu erwarten. Unter Windows ist <code>TcpTestSucceeded</code> <code>True</code>. Verwenden Sie die Adresse aus <code>CONSOLE_NODE_TRANSPORT_PUBLIC_ADDR</code>: Es ist die, die das Installationsskript den Nodes gibt, und ihr Hostname muss im Zertifikat des Node-Transports stehen.</p>
+<h2 id="confirm-it-worked">Prüfen, ob es funktioniert hat</h2>
+<p>Alle obigen Prüfungen waren erfolgreich:</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>Prüfung</th>
+<th>Ergebnis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/health</code>, direkt und über den Proxy</td>
+<td>jede Abhängigkeit <code>ok</code></td>
+</tr>
+<tr>
+<td><strong>System</strong></td>
+<td>jede Abhängigkeit Gesund, <code>ca-client</code> Gesund oder bewusst Nicht konfiguriert</td>
+</tr>
+<tr>
+<td>Status von openvoxserver und openvoxdb</td>
+<td><code>running</code></td>
+</tr>
+<tr>
+<td>enc-bridge</td>
+<td>eine Antwort, kein Fehler</td>
+</tr>
+<tr>
+<td>Klassenliste einer Gruppe</td>
+<td>Ihre Klassen, oder ein Hinweis, dass das Environment noch nicht existiert</td>
+</tr>
+<tr>
+<td>Port 8142 aus dem Netz eines Nodes</td>
+<td>die Console antwortet</td>
+</tr>
+</tbody>
+</table></div>
+<p>Die Console ist bereit für <a href="set-up-roles.html">Rollen für Ihre Teams einrichten</a> und für Nodes.</p>
+<h2 id="if-it-goes-wrong">Wenn etwas schiefgeht</h2>
+<p>Beheben Sie die erste fehlschlagende Prüfung, bevor Sie spätere ansehen: Jede hängt von den vorherigen ab. Die Installationsanleitung, der Sie gefolgt sind, hat nach jedem Dienst einen Prüfschritt, mit der Bedeutung seiner Fehler.</p>
+
+    </div>
+
+    
+    <section class="guide-related" aria-labelledby="task-background">
+      <h2 id="task-background" class="vox-ts-xl">Hintergrund</h2>
+      <ul>
+        <li><a href="../guides/plan.html">Eine Installation planen</a></li>
+        <li><a href="../guides/containers.html">Installation mit Containern</a></li>
+        <li><a href="../guides/packages.html">Installation aus Paketen und Binaries</a></li>
+        <li><a href="../guides/run-modes.html">Betriebsmodi</a></li>
+        </ul>
+    </section>
+    
+
+    <vox-series-nav label="Plattform" previous-text="Zurück" next-text="Weiter" next-href="../tasks/back-up-the-console.html" next-label="Die Console sichern"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="Auf dieser Seite">
+      <vox-toc-item href="#before-you-start"><span>Bevor Sie beginnen</span>
+      </vox-toc-item>
+      <vox-toc-item href="#check-the-console-itself"><span>Die Console selbst prüfen</span>
+      </vox-toc-item>
+      <vox-toc-item href="#check-the-system-page"><span>Die Seite System prüfen</span>
+      </vox-toc-item>
+      <vox-toc-item href="#check-openvoxserver-and-openvoxdb"><span>openvoxserver und openvoxdb prüfen</span>
+      </vox-toc-item>
+      <vox-toc-item href="#check-classification"><span>Klassifizierung prüfen</span>
+      </vox-toc-item>
+      <vox-toc-item href="#check-the-console-reaches-openvoxserver"><span>Prüfen, ob die Console openvoxserver erreicht</span>
+      </vox-toc-item>
+      <vox-toc-item href="#check-nodes-can-reach-the-node-transport"><span>Prüfen, ob Nodes den Node-Transport erreichen</span>
+      </vox-toc-item>
+      <vox-toc-item href="#confirm-it-worked"><span>Prüfen, ob es funktioniert hat</span>
+      </vox-toc-item>
+      <vox-toc-item href="#if-it-goes-wrong"><span>Wenn etwas schiefgeht</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="Selbst ausführen">
+      <p>OpenVox Console wird als Container-Images ausgeliefert, bei jedem Push für amd64 und arm64 gebaut, sowie als einzelnes Binary. Die Installationsanleitungen führen Sie vom leeren Host zu einer funktionierenden Installation – openvoxserver, openvoxdb, Postgres und die Konsole – mit Containern oder mit Paketen.</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">Installationsanleitungen</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">Quellcode auf GitHub</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">Container-Images</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="Screenshot in voller Größe">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">Schließen</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">Überblick</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">Quellcode</a>
+        <a href="../guides/index.html#install">Installationsanleitungen</a>
+      </vox-footer-column>
+      <vox-footer-column heading="Funktionen">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">Klassifizierung</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">Orchestrierung</a>
+        <a href="../features/patching.html">Patching</a>
+        <a href="../features/security.html">Sicherheit</a>
+        <a href="../features/access-control.html">Zugriffskontrolle</a>
+        <a href="../features/ai-agents.html">KI-Agenten</a>
+        <a href="../features/scaling.html">Skalierung</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="Sprache">
+        <a href="../../tasks/check-new-installation.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/tasks/check-new-installation.html" hreflang="zh" lang="zh">中文</a>
+        <a href="../../hi/tasks/check-new-installation.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../es/tasks/check-new-installation.html" hreflang="es" lang="es">Español</a>
+        <a href="../../fr/tasks/check-new-installation.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../ja/tasks/check-new-installation.html" hreflang="ja" lang="ja">日本語</a>
+        <a href="../../ar/tasks/check-new-installation.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>Lizenziert unter GPL-3.0</span>
+        <span>Die Screenshots zeigen die Konsole im Betrieb gegen eine synthetische Demo-Flotte.</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

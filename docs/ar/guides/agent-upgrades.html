@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">الأدلة</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>إدارة شهادات الـ Nodes</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>إزالة Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html" current="" aria-current="page"><span>إبقاء وكلاء الـ Nodes محدَّثين</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>ترقية وكيل OpenVox</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>نقل الـ Nodes من Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="التوسّع">
       <vox-sidenav-item href="../guides/run-modes.html"><span>أوضاع التشغيل</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Nodes</p>
     <h1 class="guide-title vox-ts-xxl">إبقاء وكلاء الـ Nodes محدَّثين</h1>
+    
     <p class="guide-summary">كيف ترقّي وحدة التحكم وكيل الـ Node على الـ Nodes لديك بنفسها، وكيف ترى الـ Nodes المتأخرة، والخطوة التي تُجرى مرة واحدة للـ Nodes المثبّتة قبل وجود هذه الميزة.</p>
 
     
@@ -162,6 +166,40 @@
     <div class="guide-body vox-prose">
 <p>وكيل الـ Node هو الخدمة الصغيرة التي يضعها سكربت التثبيت على كل Node. يحتفظ باتصال الـ Node بوحدة التحكم وينفّذ التشغيلات والـ Tasks التي تبدؤها. ويُبنى مع وحدة التحكم ويُوزَّع بداخلها، لذا فإن وحدة التحكم الأحدث تأتي عادةً بوكيل Node أحدث.</p>
 <p>ترقّي وحدة التحكم وكيل الـ Node على الـ Nodes لديك نيابة عنك. حين يتصل Node، تسأل وحدة التحكم عن إصدار بناء الوكيل الذي يشغّله. وإذا كان ذلك الإصدار أقدم من الذي توزّعه وحدة التحكم، تطلب وحدة التحكم من الـ Node الترقية، فينزّل الـ Node الإصدار الجديد من وحدة التحكم، ويفحصه، ويثبّته، ويعيد التشغيل عليه. ولا تفعل أنت شيئًا على الـ Node.</p>
+<h2 id="not-the-puppet-agent">ليس وكيل Puppet</h2>
+<p>وكيل الـ Node هو خدمة وحدة التحكم نفسها. أما حزمة وكيل Puppet بجانبه، <code>openvox-agent</code> أو <code>puppet-agent</code> الخاصة بـ Puppet، فشيء مختلف، يُرقّى بطريقة مختلفة:</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th></th>
+<th>وكيل الـ Node</th>
+<th>وكيل Puppet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>الحزمة</td>
+<td><code>node-agent-client</code>، من وحدة التحكم</td>
+<td><code>openvox-agent</code>، من مستودعات OpenVox</td>
+</tr>
+<tr>
+<td>أي إصدار</td>
+<td>الإصدار الذي تأتي به وحدة التحكم</td>
+<td>الهدف الذي تضبطه في <strong>إصدارات الوكيل</strong></td>
+</tr>
+<tr>
+<td>تمت الترقية</td>
+<td>من وحدة التحكم، تلقائيًا</td>
+<td>فقط بتشغيل يبدؤه أحد</td>
+</tr>
+<tr>
+<td>المنصات</td>
+<td>Linux وWindows وmacOS</td>
+<td>Linux</td>
+</tr>
+</tbody>
+</table></div>
+<p>بالنسبة إلى وكيل Puppet، راجع <a href="openvox-agent.html">ترقية وكيل OpenVox</a>.</p>
 <h2 id="what-you-see">ما تراه</h2>
 <ul>
 <li><strong>صفحة Nodes.</strong> الـ Node الذي تأخر وكيله يُوسَم بـ <strong>العميل قديم</strong>.</li>
@@ -225,12 +263,17 @@
 
     </div>
 
-    <vox-series-nav label="Nodes" previous-text="السابق" next-text="التالي" previous-href="../guides/remove.html" previous-label="إزالة Node"></vox-series-nav>
+    
+    
+
+    <vox-series-nav label="Nodes" previous-text="السابق" next-text="التالي" previous-href="../guides/remove.html" previous-label="إزالة Node" next-href="../guides/openvox-agent.html" next-label="ترقية وكيل OpenVox"></vox-series-nav>
   </article>
 
   
   <div class="guide-toc-rail">
     <vox-toc heading="في هذه الصفحة">
+      <vox-toc-item href="#not-the-puppet-agent"><span>ليس وكيل Puppet</span>
+      </vox-toc-item>
       <vox-toc-item href="#what-you-see"><span>ما تراه</span>
       </vox-toc-item>
       <vox-toc-item href="#nodes-installed-before-automatic-upgrades-existed"><span>الـ Nodes المثبّتة قبل وجود الترقيات التلقائية</span>

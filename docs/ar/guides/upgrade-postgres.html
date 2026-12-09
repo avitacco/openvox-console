@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">الأدلة</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>إدارة شهادات الـ Nodes</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>إزالة Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>إبقاء وكلاء الـ Nodes محدَّثين</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>ترقية وكيل OpenVox</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>نقل الـ Nodes من Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="التوسّع">
       <vox-sidenav-item href="../guides/run-modes.html"><span>أوضاع التشغيل</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">التشغيل</p>
     <h1 class="guide-title vox-ts-xxl">ترقية قواعد بيانات الحاويات إلى Postgres 18</h1>
+    
     <p class="guide-summary">انقل قاعدتَي بيانات نشر الحاويات من Postgres 17 إلى 18 عبر تفريغهما (dump) واستعادتهما.</p>
 
     
@@ -203,6 +207,9 @@ docker compose -f docker-compose.yml exec -T console-postgres \
 <p>البقاء على 17 يتطلب تغييرين لا تغييرًا واحدًا: اضبط <code>OPENVOXDB_POSTGRES_VERSION=17-alpine</code> (ونظيره لوحدة التحكم، <code>CONSOLE_POSTGRES_VERSION</code>)، <strong>و</strong>أعِد نقطة تركيب كل وحدة تخزين إلى <code>/var/lib/postgresql/data</code>. وتغيير الإصدار وحده يُنتج الخطأ المذكور أعلاه.</p>
 
     </div>
+
+    
+    
 
     <vox-series-nav label="التشغيل" previous-text="السابق" next-text="التالي" previous-href="../guides/rotate-signing-key.html" previous-label="تدوير مفتاح توقيع الرموز"></vox-series-nav>
   </article>

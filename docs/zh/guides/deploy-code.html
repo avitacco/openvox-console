@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">指南</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>管理 Node 证书</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>移除 Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>保持 Node 代理为最新</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>升级 OpenVox 代理</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>从 Puppet Enterprise 迁出 Node</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="扩展">
       <vox-sidenav-item href="../guides/run-modes.html"><span>运行模式</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">使用</p>
     <h1 class="guide-title vox-ts-xxl">Deploy 代码</h1>
+    
     <p class="guide-summary">从一个或多个 control 仓库把 Puppet 代码 deploy 到 openvoxserver 用于编译的 Environments 中。</p>
 
     
@@ -257,7 +261,7 @@ secrets:
 <li><strong>Secret：</strong>该来源的 webhook 密钥</li>
 <li><strong>Events：</strong>pushes</li>
 </ul>
-<p>控制台会根据密钥校验每次投递的签名（<code>X-Hub-Signature-256</code> 请求头），并 deploy 被 push 的分支。</p>
+<p>控制台会用密钥校验每次投递的签名（<code>X-Hub-Signature-256</code> 头），并 deploy 被 push 的分支。它会在几秒内响应：deploy 已完成时返回 <code>200</code>，仍在运行时返回 <code>202</code>，并在 git 托管平台停止等待后继续运行。无论哪种情况，结果都会记录在 Deploy 历史中。</p>
 <h2 id="read-the-repositories-tab">解读仓库标签页</h2>
 <p>每个仓库显示两个 Node 计数，二者之间的差距才是有用的部分：</p>
 <ul>
@@ -270,6 +274,20 @@ secrets:
 </vox-callout>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">使用本指南的 Tasks</h2>
+      <ul>
+        <li><a href="../tasks/connect-control-repo.html">连接你的 control 仓库并 deploy production</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        <li><a href="../tasks/deploy-on-push.html">push 时自动 deploy</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        <li><a href="../tasks/add-a-second-repository.html">添加第二个 control 仓库</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/add-or-upgrade-a-module.html">添加或升级模块</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/test-a-branch-on-one-node.html">在一个 Node 上测试分支</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/run-a-task-across-a-group.html">在整个组上运行 Task</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="使用" previous-text="上一篇" next-text="下一篇" previous-href="../guides/classify.html" previous-label="为 Nodes 分类" next-href="../guides/run-jobs.html" next-label="运行 Jobs"></vox-series-nav>
   </article>

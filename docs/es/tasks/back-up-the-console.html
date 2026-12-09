@@ -1,0 +1,340 @@
+<!DOCTYPE html><html lang="es" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="Hacer copia de seguridad de todo lo que la consola no puede reconstruir, su base de datos, claves, certificados y configuración, junto con la CA de la que depende."/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>Hacer copia de seguridad de la consola - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="Idioma">
+        <vox-dropdown label="Español">
+          <a data-lang="en" href="../../tasks/back-up-the-console.html" hreflang="en" lang="en">English</a>
+          <a data-lang="zh" href="../../zh/tasks/back-up-the-console.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/tasks/back-up-the-console.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a aria-current="page" data-lang="es" href="../../es/tasks/back-up-the-console.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/tasks/back-up-the-console.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/tasks/back-up-the-console.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/tasks/back-up-the-console.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/tasks/back-up-the-console.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a href="../guides/index.html" slot="actions">Guías</a>
+      <a aria-current="page" href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="Capacidades" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">Clasificación</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">Orquestación</a>
+      <a href="../features/patching.html">Aplicación de parches</a>
+      <a href="../features/security.html">Seguridad</a>
+      <a href="../features/access-control.html">Control de acceso</a>
+      <a href="../features/ai-agents.html">Agentes de IA</a>
+      <a href="../features/scaling.html">Escalado</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  
+  <vox-sidenav class="guide-nav" label="Tasks" toggle-label="Tasks de este grupo">
+    <vox-sidenav-item href="../tasks/index.html"><span>Todas las Tasks</span></vox-sidenav-item>
+    <vox-sidenav-group heading="Plataforma" open="">
+      <vox-sidenav-item href="../tasks/check-new-installation.html"><span>Comprobar una instalación nueva de principio a fin</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/back-up-the-console.html" current="" aria-current="page"><span>Hacer copia de seguridad de la consola</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/cluster.html"><span>Añadir otra instancia de la consola</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/postgres-failover.html"><span>Hacer failover a una base de datos de reserva</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/upgrade-postgres.html"><span>Actualizar las bases de datos de los contenedores a Postgres 18</span></vox-sidenav-item>
+      </vox-sidenav-group>
+  </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">Plataforma</p>
+    <h1 class="guide-title vox-ts-xxl">Hacer copia de seguridad de la consola</h1>
+    <p class="task-day"><vox-badge variant="neutral">Día 0</vox-badge></p>
+    <p class="guide-summary">Hacer copia de seguridad de todo lo que la consola no puede reconstruir, su base de datos, claves, certificados y configuración, junto con la CA de la que depende.</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>Casi todo lo que muestra la consola se puede reconstruir: los facts de los Nodes vuelven en la siguiente ejecución de cada Node, y el código desplegado vuelve de git con un deploy. Lo que no se puede reconstruir es la propia base de datos de la consola, las claves con las que firma y sella, y la CA de la que procede el certificado de cada Node. Esta Task hace copia de seguridad de todo ello, y comprueba que se puede leer, antes de que nadie dependa de la consola.</p>
+<h2 id="before-you-start">Antes de empezar</h2>
+<ul>
+<li>Un shell en el host de la consola, en el host de openvoxserver y, con paquetes, en el host de Postgres.</li>
+<li>Un lugar para guardar copias de seguridad que no sea el host de la consola.</li>
+</ul>
+<h2 id="what-to-back-up">Qué copiar</h2>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>Qué</th>
+<th>Por qué</th>
+<th>¿Reconstruible sin ella?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>La base de datos de la consola</td>
+<td>usuarios, roles, grupos de Nodes, jobs, programaciones, historial de deploys, actividad, credenciales guardadas</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Los archivos de la consola: certificados, la clave de firma de tokens, secretos y configuración</td>
+<td>la consola no puede arrancar, o nadie permanece con la sesión iniciada</td>
+<td>no</td>
+</tr>
+<tr>
+<td>La clave de secretos (<code>CONSOLE_SECRETS_KEY_FILE</code>), si definió una</td>
+<td>sella las credenciales guardadas: proveedores de vulnerabilidades, destinos SSH sin agente, peticiones de agentes de IA</td>
+<td>no: se vuelven ilegibles</td>
+</tr>
+<tr>
+<td>La CA de openvoxserver</td>
+<td>el certificado de cada Node, y el de la propia consola</td>
+<td>no: cada Node debe inscribirse de nuevo</td>
+</tr>
+<tr>
+<td>La base de datos de openvoxdb</td>
+<td>historial de informes</td>
+<td>en parte: los facts vuelven en las siguientes ejecuciones, los informes antiguos no</td>
+</tr>
+<tr>
+<td>Código desplegado</td>
+<td></td>
+<td>sí: desplegar de nuevo desde git</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="dump-the-console-s-database">Volcar la base de datos de la consola</h2>
+<p><code>pg_dump</code> toma una copia coherente mientras la consola sigue funcionando:</p>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab1-containers" data-tab-key="containers" selected="">Contenedores</vox-tab><vox-tab-panel name="tab1-containers"><vox-code-block language="sh" copy-label="Copiar código" copied-label="Copiado" copied-message="Copiado al portapapeles"><code>cd /opt/openvox-console
+mkdir -p backup
+docker compose -f docker-compose.yml exec -T console-postgres \
+  pg_dump -U console -Fc console &gt; backup/console.dump
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab1-packages" data-tab-key="packages">Paquetes</vox-tab><vox-tab-panel name="tab1-packages"><vox-code-block language="sh" copy-label="Copiar código" copied-label="Copiado" copied-message="Copiado al portapapeles"><code># On the Postgres host
+sudo -u postgres pg_dump -Fc console &gt; console.dump
+</code></vox-code-block></vox-tab-panel></vox-tabs><p>Si definió <code>CONSOLE_POSTGRES_USER</code> o <code>CONSOLE_POSTGRES_DB</code> en <code>.env</code>, use esos nombres en lugar de <code>console</code>.</p>
+<h2 id="copy-the-ca">Copiar la CA</h2>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab2-containers" data-tab-key="containers" selected="">Contenedores</vox-tab><vox-tab-panel name="tab2-containers"><vox-code-block language="sh" copy-label="Copiar código" copied-label="Copiado" copied-message="Copiado al portapapeles"><code>docker compose -f docker-compose.yml cp \
+  openvoxserver:/etc/puppetlabs/puppetserver/ca backup/ca
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab2-packages" data-tab-key="packages">Paquetes</vox-tab><vox-tab-panel name="tab2-packages"><vox-code-block language="sh" copy-label="Copiar código" copied-label="Copiado" copied-message="Copiado al portapapeles"><code># On the openvoxserver host
+sudo tar czf ca.tgz -C /etc/puppetlabs/puppetserver ca
+</code></vox-code-block></vox-tab-panel></vox-tabs><vox-callout variant="danger" heading="Precaución"><p>El directorio de la CA contiene la clave privada de la CA. Cualquiera con esta copia puede emitir certificados en los que confía toda su flota. Guárdela cifrada, y que no puedan leerla más personas de las que pueden administrar la propia CA.</p>
+</vox-callout>
+<h2 id="copy-the-console-s-files">Copiar los archivos de la consola</h2>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab3-containers" data-tab-key="containers" selected="">Contenedores</vox-tab><vox-tab-panel name="tab3-containers"><vox-code-block language="sh" copy-label="Copiar código" copied-label="Copiado" copied-message="Copiado al portapapeles"><code># Everything beside docker-compose.yml: .env, the compose files,
+# certs/, secrets/ and code/, except the backup itself.
+tar czf backup/console-files.tgz --exclude=./backup -C /opt/openvox-console .
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab3-packages" data-tab-key="packages">Paquetes</vox-tab><vox-tab-panel name="tab3-packages"><vox-code-block language="sh" copy-label="Copiar código" copied-label="Copiado" copied-message="Copiado al portapapeles"><code>sudo tar czf console-files.tgz \
+  /etc/openvox-console /etc/systemd/system/openvox-console.service
+</code></vox-code-block></vox-tab-panel></vox-tabs><p>Incluyen la clave de firma de tokens; consulte <a href="../guides/rotate-signing-key.html">Rotar la clave de firma de tokens</a> para saber por qué importa.</p>
+<h2 id="keep-the-secrets-key-apart">Guardar aparte la clave de secretos</h2>
+<p>Si definió <code>CONSOLE_SECRETS_KEY_FILE</code>, copie ese archivo a un lugar distinto del volcado de la base de datos, como un gestor de contraseñas. Así, un volcado robado por sí solo no revela ninguna credencial guardada, y un volcado perdido por sí solo no pierde ninguna.</p>
+<h2 id="dump-openvoxdb-if-you-want-its-history">Volcar openvoxdb, si quiere conservar su historial</h2>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab4-containers" data-tab-key="containers" selected="">Contenedores</vox-tab><vox-tab-panel name="tab4-containers"><vox-code-block language="sh" copy-label="Copiar código" copied-label="Copiado" copied-message="Copiado al portapapeles"><code>docker compose -f docker-compose.yml exec -T openvoxdb-postgres \
+  pg_dump -U openvoxdb -Fc openvoxdb &gt; backup/openvoxdb.dump
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab4-packages" data-tab-key="packages">Paquetes</vox-tab><vox-tab-panel name="tab4-packages"><vox-code-block language="sh" copy-label="Copiar código" copied-label="Copiado" copied-message="Copiado al portapapeles"><code># On the Postgres host
+sudo -u postgres pg_dump -Fc puppetdb &gt; openvoxdb.dump
+</code></vox-code-block></vox-tab-panel></vox-tabs><h2 id="confirm-it-worked">Confirmar que funcionó</h2>
+<ol>
+<li>Liste el contenido del volcado de la consola. Un volcado legible empieza con su cabecera de archivo y lista las tablas de la consola:</li>
+</ol>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab5-containers" data-tab-key="containers" selected="">Contenedores</vox-tab><vox-tab-panel name="tab5-containers"><vox-code-block language="sh" copy-label="Copiar código" copied-label="Copiado" copied-message="Copiado al portapapeles"><code>docker compose -f docker-compose.yml exec -T console-postgres \
+  pg_restore --list &lt; backup/console.dump | head
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab5-packages" data-tab-key="packages">Paquetes</vox-tab><vox-tab-panel name="tab5-packages"><vox-code-block language="sh" copy-label="Copiar código" copied-label="Copiado" copied-message="Copiado al portapapeles"><code>pg_restore --list console.dump | head
+</code></vox-code-block></vox-tab-panel></vox-tabs><ol start="2">
+<li>Compruebe que la copia de la CA contiene su certificado y su clave, <code>ca_crt.pem</code> y <code>ca_key.pem</code>:</li>
+</ol>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab6-containers" data-tab-key="containers" selected="">Contenedores</vox-tab><vox-tab-panel name="tab6-containers"><vox-code-block language="sh" copy-label="Copiar código" copied-label="Copiado" copied-message="Copiado al portapapeles"><code>ls backup/ca
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab6-packages" data-tab-key="packages">Paquetes</vox-tab><vox-tab-panel name="tab6-packages"><vox-code-block language="sh" copy-label="Copiar código" copied-label="Copiado" copied-message="Copiado al portapapeles"><code>tar tzf ca.tgz | grep -E &#39;ca_(crt|key)\.pem&#39;
+</code></vox-code-block></vox-tab-panel></vox-tabs><ol start="3">
+<li>Saque los archivos del host y anote la fecha. Una copia de seguridad que solo existe en la máquina que protege se pierde con ella.</li>
+</ol>
+<p>Ejecute los mismos pasos de forma programada, por ejemplo cada noche desde cron, y antes de cada actualización.</p>
+<h2 id="if-it-goes-wrong">Si algo sale mal</h2>
+<ul>
+<li><strong><code>pg_dump: error: connection ... failed</code>.</strong> El nombre de usuario o de base de datos difiere de los predeterminados; compruebe <code>CONSOLE_POSTGRES_USER</code> y <code>CONSOLE_POSTGRES_DB</code> en <code>.env</code>, o el DSN en <code>console.env</code>.</li>
+<li><strong>El archivo del volcado está vacío o es diminuto.</strong> El comando falló y el shell creó el archivo de todos modos. Ejecútelo de nuevo sin la redirección para ver el error.</li>
+<li><strong><code>pg_restore: error: input file does not appear to be a valid archive</code>.</strong> El volcado no se hizo con <code>-Fc</code>, o quedó cortado. Vuelva a hacerlo.</li>
+</ul>
+
+    </div>
+
+    
+    <section class="guide-related" aria-labelledby="task-background">
+      <h2 id="task-background" class="vox-ts-xl">Contexto</h2>
+      <ul>
+        <li><a href="../guides/containers.html">Instalar con contenedores</a></li>
+        <li><a href="../guides/packages.html">Instalar desde paquetes y binarios</a></li>
+        <li><a href="../guides/rotate-signing-key.html">Rotar la clave de firma de tokens</a></li>
+        </ul>
+    </section>
+    
+
+    <vox-series-nav label="Plataforma" previous-text="Anterior" next-text="Siguiente" previous-href="../tasks/check-new-installation.html" previous-label="Comprobar una instalación nueva de principio a fin"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="En esta página">
+      <vox-toc-item href="#before-you-start"><span>Antes de empezar</span>
+      </vox-toc-item>
+      <vox-toc-item href="#what-to-back-up"><span>Qué copiar</span>
+      </vox-toc-item>
+      <vox-toc-item href="#dump-the-console-s-database"><span>Volcar la base de datos de la consola</span>
+      </vox-toc-item>
+      <vox-toc-item href="#copy-the-ca"><span>Copiar la CA</span>
+      </vox-toc-item>
+      <vox-toc-item href="#copy-the-console-s-files"><span>Copiar los archivos de la consola</span>
+      </vox-toc-item>
+      <vox-toc-item href="#keep-the-secrets-key-apart"><span>Guardar aparte la clave de secretos</span>
+      </vox-toc-item>
+      <vox-toc-item href="#dump-openvoxdb-if-you-want-its-history"><span>Volcar openvoxdb, si quiere conservar su historial</span>
+      </vox-toc-item>
+      <vox-toc-item href="#confirm-it-worked"><span>Confirmar que funcionó</span>
+      </vox-toc-item>
+      <vox-toc-item href="#if-it-goes-wrong"><span>Si algo sale mal</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="Ejecútelo usted mismo">
+      <p>OpenVox Console se distribuye como imágenes de contenedor, compiladas para amd64 y arm64 en cada push, y como un único binario. Las guías de instalación le llevan de un host vacío a un despliegue funcional (openvoxserver, openvoxdb, Postgres y la consola) con contenedores o con paquetes.</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">Guías de instalación</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">Código fuente en GitHub</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">Imágenes de contenedor</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="Captura a tamaño completo">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">Cerrar</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">Resumen</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">Código fuente</a>
+        <a href="../guides/index.html#install">Guías de instalación</a>
+      </vox-footer-column>
+      <vox-footer-column heading="Capacidades">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">Clasificación</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">Orquestación</a>
+        <a href="../features/patching.html">Aplicación de parches</a>
+        <a href="../features/security.html">Seguridad</a>
+        <a href="../features/access-control.html">Control de acceso</a>
+        <a href="../features/ai-agents.html">Agentes de IA</a>
+        <a href="../features/scaling.html">Escalado</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="Idioma">
+        <a href="../../tasks/back-up-the-console.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/tasks/back-up-the-console.html" hreflang="zh" lang="zh">中文</a>
+        <a href="../../hi/tasks/back-up-the-console.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../fr/tasks/back-up-the-console.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/tasks/back-up-the-console.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/tasks/back-up-the-console.html" hreflang="ja" lang="ja">日本語</a>
+        <a href="../../ar/tasks/back-up-the-console.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>Licencia GPL-3.0</span>
+        <span>Las capturas muestran la consola funcionando contra una flota de demostración sintética.</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

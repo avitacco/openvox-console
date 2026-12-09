@@ -1,0 +1,353 @@
+<!DOCTYPE html><html lang="zh" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="保留 Puppet Enterprise 的证书颁发机构，通过 SSH 将其 Node 纳入本控制台管理而无需重新注册，然后每次少量地用 openvox-agent 替换 puppet-agent。"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>从 Puppet Enterprise 迁出 Node - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">跳到内容</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="语言">
+        <vox-dropdown label="中文">
+          <a data-lang="en" href="../../guides/migrate-from-pe.html" hreflang="en" lang="en">English</a>
+          <a aria-current="page" data-lang="zh" href="../../zh/guides/migrate-from-pe.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/guides/migrate-from-pe.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/guides/migrate-from-pe.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/guides/migrate-from-pe.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/guides/migrate-from-pe.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/guides/migrate-from-pe.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/guides/migrate-from-pe.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a aria-current="page" href="../guides/index.html" slot="actions">指南</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="功能" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">分类</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">编排</a>
+      <a href="../features/patching.html">补丁管理</a>
+      <a href="../features/security.html">安全</a>
+      <a href="../features/access-control.html">访问控制</a>
+      <a href="../features/ai-agents.html">AI 代理</a>
+      <a href="../features/scaling.html">扩展</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  <vox-sidenav class="guide-nav" label="指南" toggle-label="所有指南">
+    <vox-sidenav-group heading="安装">
+      <vox-sidenav-item href="../guides/plan.html"><span>规划部署</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/containers.html"><span>使用容器安装</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/packages.html"><span>从软件包和二进制文件安装</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="Nodes" open="">
+      <vox-sidenav-item href="../guides/add.html"><span>添加 Nodes</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/certificates.html"><span>管理 Node 证书</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/remove.html"><span>移除 Node</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agent-upgrades.html"><span>保持 Node 代理为最新</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>升级 OpenVox 代理</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html" current="" aria-current="page"><span>从 Puppet Enterprise 迁出 Node</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="扩展">
+      <vox-sidenav-item href="../guides/run-modes.html"><span>运行模式</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/cluster.html"><span>运行更多实例</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="使用">
+      <vox-sidenav-item href="../guides/classify.html"><span>为 Nodes 分类</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/deploy-code.html"><span>Deploy 代码</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/run-jobs.html"><span>运行 Jobs</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/run-plans.html"><span>运行 Plans</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/schedule-jobs.html"><span>计划 Jobs</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/access.html"><span>用户、角色与令牌</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/vulnerabilities.html"><span>跟踪漏洞</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/patching.html"><span>查找并应用缺失的更新</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agentless.html"><span>在没有代理的主机上运行 Tasks</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/code-plans.html"><span>运行代码中的 Plans</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agents.html"><span>让 AI 代理使用控制台</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="运维">
+      <vox-sidenav-item href="../guides/postgres-failover.html"><span>故障切换到备用数据库</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/rotate-signing-key.html"><span>轮换令牌签名密钥</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/upgrade-postgres.html"><span>将容器数据库升级到 Postgres 18</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">Nodes</p>
+    <h1 class="guide-title vox-ts-xxl">从 Puppet Enterprise 迁出 Node</h1>
+    
+    <p class="guide-summary">保留 Puppet Enterprise 的证书颁发机构，通过 SSH 将其 Node 纳入本控制台管理而无需重新注册，然后每次少量地用 openvox-agent 替换 puppet-agent。</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>由 Puppet Enterprise（PE）管理的 Node 可以迁移到本控制台而无需新证书。步骤如下：</p>
+<ol>
+<li>让 openvoxserver 使用 PE 的证书颁发机构（CA），这样每个 PE Node 的证书在这里原样有效。</li>
+<li>将 PE 的 Node 注册为<a href="agentless.html">无代理目标</a>。</li>
+<li><strong>注册</strong>一个试点 Node：控制台将其指向 openvoxserver 并安装 Node 代理，同时保留其证书和 PE 代理。</li>
+<li>检查试点 Node，然后注册其余 Node。</li>
+<li>在这些 Node 上<a href="openvox-agent.html">升级 Puppet 代理</a>，在同一发布系列内用 <code>openvox-agent</code> 替换 PE 的 <code>puppet-agent</code>。</li>
+<li>从系列 7 迁移到 8，先在试点组上进行。</li>
+</ol>
+<p>每个 Node 在整个过程中都保持运行。在第 5 步之前，它仍保留 PE 的代理，包括其 <code>pxp-agent</code>。等到它被移除时，控制台的编排在该 Node 上早已可用。</p>
+<h2 id="before-you-start">开始之前</h2>
+<ul>
+<li>控制台和 openvoxserver 已安装，但 <strong>openvoxserver 尚未首次启动</strong>。它首次启动会创建一个 CA，而你希望它改用 PE 的 CA。如果它已有自己的 CA，请参阅<a href="#if-openvoxserver-already-has-a-ca">如果 openvoxserver 已有 CA</a>。</li>
+<li>你的 Puppet 代码已<a href="deploy-code.html">部署</a>到 openvoxserver，并且你的 <a href="classify.html">Node 组</a>对 PE Node 的分类与 PE 一致。Node 从注册那一刻起就从 openvoxserver 获取目录。</li>
+<li><code>CONSOLE_PUPPET_SERVER_PUBLIC_ADDR</code> 已设为 Node 访问 openvoxserver 所用的名称，且 openvoxserver 的证书包含该名称。</li>
+<li>每个 PE Node 都能访问控制台的基础 URL、其 Node 传输地址和 openvoxserver，且你在其上有一个可以使用 <code>sudo</code> 的 SSH 登录。</li>
+<li>你对这些 Node 拥有 <code>agentless:manage</code> 和 <code>nodes:manage</code>。</li>
+</ul>
+<h2 id="give-openvoxserver-pe-s-ca">让 openvoxserver 使用 PE 的 CA</h2>
+<p>在 PE 主服务器上，CA 位于 <code>/etc/puppetlabs/puppetserver/ca</code>。将该目录连同权限复制到 openvoxserver 主机上的相同位置：</p>
+<vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code># On the PE primary server
+sudo tar -C /etc/puppetlabs/puppetserver -czpf pe-ca.tar.gz ca
+</code></vox-code-block>
+<vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code># On the openvoxserver host, with pe-ca.tar.gz copied across
+sudo tar -C /etc/puppetlabs/puppetserver -xzpf pe-ca.tar.gz
+sudo chown -R puppet:puppet /etc/puppetlabs/puppetserver/ca
+sudo systemctl enable --now puppetserver
+</code></vox-code-block>
+<vox-callout variant="danger" heading="注意"><p>该归档中包含 CA 的私钥。请通过你信任的渠道复制，之后从两台主机上删除该归档。</p>
+</vox-callout>
+<p>openvoxserver 首次启动时发现已有 CA，并用它签发自己的证书。之后控制台的证书也来自同一个 CA，如<a href="packages.html">安装指南</a>中所述。</p>
+<h3 id="check-it-before-any-node-moves">在迁移任何 Node 之前检查</h3>
+<p>在 openvoxserver 主机上，CA 必须是 PE 的：其指纹与 PE 主服务器上的一致，并且它认识 PE 的 Node。</p>
+<vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>sudo openssl x509 -noout -fingerprint -sha256 -in /etc/puppetlabs/puppetserver/ca/ca_crt.pem
+sudo /opt/puppetlabs/bin/puppetserver ca list --all
+</code></vox-code-block>
+<p>也在 PE 主服务器上运行第一个命令并比较。列表中应显示 PE Node 的证书为已签名。</p>
+<p>然后，在一个 PE Node 上以 root 身份，用该 Node 自己的证书向 openvoxserver 请求只有受信任的 Node 才能读取的内容。请使用 Node 将用来访问 openvoxserver 的名称：</p>
+<vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>P=/opt/puppetlabs/bin/puppet
+curl --cacert $($P config print localcacert) \
+  --cert $($P config print hostcert) --key $($P config print hostprivkey) \
+  https://openvox.example.com:8140/puppet/v3/environments
+</code></vox-code-block>
+<p>返回环境列表即表示双方互相信任。这不会更改 Node 上的任何内容，也不会发送报告。</p>
+<h2 id="register-the-pe-nodes-as-targets">将 PE 的 Node 注册为目标</h2>
+<p>在<strong>无代理目标</strong>中，按<a href="agentless.html">在无代理主机上运行 Tasks</a> 中的说明添加每个 PE Node：其地址、SSH 登录、以 <code>root</code> 作为运行用户，然后信任其主机密钥并检查它。用 certname 为每个目标命名，使其成为你熟悉的名称。<a href="agentless.html">共享凭据</a>可免去多次输入同一登录。</p>
+<p>控制台会拒绝与已有 Node 同名的目标。PE Node 向 PE 的 PuppetDB 报告，而不是向本控制台的报告，所以只有该 Node 已在这里报告过时才会发生这种情况。</p>
+<h2 id="enroll-a-canary">注册一个试点 Node</h2>
+<p>选择一个目标，然后选择<strong>注册…</strong>。对话框会显示 Node 将被指向的 Puppet 服务器。然后选择<strong>注册</strong>。</p>
+<p>控制台以运行用户身份通过 SSH 在 Node 上运行 Linux 安装脚本。在已有证书的 Node 上，脚本会：</p>
+<ul>
+<li>保持证书和 Puppet 代理原样；</li>
+<li>将 <code>puppet.conf</code> 中的 <code>server</code> 设为 openvoxserver，并删除 PE 留下的任何 <code>server_list</code> 和 <code>ca_server</code>；</li>
+<li>安装并启动 Node 代理。</li>
+</ul>
+<p>Node 代理连接后，该目标会被 Node 替换：其在 Node 组中的固定会转移到该 Node，目标及其专用登录会被删除。注册 Job 会显示每个目标的结果和脚本输出。脚本失败或 Node 未在十分钟内连接的目标会被保留，以便你修复原因后再次注册。</p>
+<h3 id="check-the-canary">检查试点 Node</h3>
+<ul>
+<li>在其 Node 页面上，Node 代理已连接，且 <strong>Puppet 代理</strong>显示 PE 安装的版本的 <code>puppet-agent</code>。</li>
+<li><strong>立即运行</strong>会应用来自 openvoxserver 的目录。</li>
+<li>其证书未变：将 <code>sudo openssl x509 -noout -fingerprint -sha256 -in $(sudo /opt/puppetlabs/bin/puppet config print hostcert)</code> 的结果与之前比较。</li>
+</ul>
+<p>然后逐批注册其余 Node。对话框中的<strong>同时处理的节点数</strong>和<strong>失败节点达到此数量后停止</strong>与补丁运行中的作用相同。</p>
+<h2 id="replace-puppet-agent-with-openvox-agent">用 openvox-agent 替换 puppet-agent</h2>
+<p>在 Node 所运行的系列内升级：PE 2021 自带 Puppet 7，PE 2023 自带 Puppet 8。在<strong>代理版本</strong>中将目标设为该系列，然后升级一个试点 Node，如上检查它，再处理其余 Node。<a href="openvox-agent.html">升级 OpenVox 代理</a>介绍了运行、试运行及其结果。</p>
+<p>从 7 到 8 是单独的一步：将目标设为系列 8，升级一个试点 Node 组，检查其 Puppet 运行，然后再处理其余 Node。对话框会请你确认系列变更。</p>
+<h2 id="roll-a-node-back">回滚 Node</h2>
+<p>控制台不会换回 <code>puppet-agent</code>。如需手动操作，请在 Node 上进行，且 Puppet 或 PE 的软件仓库仍可访问：</p>
+<ol>
+<li>
+<p>只重新启用旧软件包所来自的仓库。升级时通过给 <code>/etc/apt/sources.list.d</code> 或 <code>/etc/yum.repos.d</code> 中的文件名加上后缀 <code>.disabled-by-openvox-console</code> 停用了它。任何已停用的 <code>openvox*-release</code> 文件保持原样。</p>
+</li>
+<li>
+<p>移除 OpenVox 软件仓库，然后换回软件包：</p>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab1-debian-and-ubuntu" data-tab-key="debian-and-ubuntu" selected="">Debian 和 Ubuntu</vox-tab><vox-tab-panel name="tab1-debian-and-ubuntu"><vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>sudo apt-get purge &#39;openvox*-release&#39;
+sudo rm -f /etc/apt/sources.list.d/openvox*-release.list.disabled-by-openvox-console
+sudo apt-get update
+sudo apt-get install puppet-agent openvox-agent-
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab1-rhel-rocky-and-almalinux" data-tab-key="rhel-rocky-and-almalinux">RHEL、Rocky 和 AlmaLinux</vox-tab><vox-tab-panel name="tab1-rhel-rocky-and-almalinux"><vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>sudo dnf remove &#39;openvox*-release&#39;
+sudo rm -f /etc/yum.repos.d/openvox*-release.repo.disabled-by-openvox-console
+sudo dnf swap openvox-agent puppet-agent
+</code></vox-code-block></vox-tab-panel></vox-tabs></li>
+<li>
+<p>检查证书和 <code>puppet.conf</code> 是否与原来一致。升级时两者的副本保存在 <code>/var/lib/node-agent-client/agent-upgrade/&lt;time&gt;/</code> 中，保留七天。</p>
+</li>
+<li>
+<p>换回软件包后 Puppet 服务处于停止状态。如果它原来在运行，请重新启动：<code>sudo systemctl enable --now puppet</code>。</p>
+</li>
+</ol>
+<p>若还要把该 Node 送回 PE，请将 <code>server</code> 改回 PE 主服务器：<code>sudo /opt/puppetlabs/bin/puppet config set server &lt;pe primary&gt; --section main</code>。</p>
+<h2 id="if-openvoxserver-already-has-a-ca">如果 openvoxserver 已有 CA</h2>
+<p>那么它的证书以及控制台的证书由另一个 CA 签发，而该 CA 不信任 PE 的 Node。用 PE 的 CA 覆盖它会替换该 CA：它签发的每个证书都将失效，包括 openvoxserver、openvoxdb 和控制台的证书，用它注册的任何 Node 都必须重新注册。</p>
+<p>只在没有任何 Node 依赖新 CA 时这样做。停止 openvoxserver，如上替换 <code>/etc/puppetlabs/puppetserver/ca</code>，删除 openvoxserver 自己的证书使其在下次启动时签发新证书，然后按<a href="packages.html">安装指南</a>重新签发 openvoxdb 和控制台的证书。</p>
+<h2 id="not-covered">不涵盖的内容</h2>
+<p>迁移 PE 的 Node 组、角色和用户（需在控制台中重新设置）；Windows 和 macOS Node，控制台既不能注册也不能升级它们（请将其指向 openvoxserver，并按<a href="add.html">添加 Nodes</a> 中的说明手动运行其安装脚本）；以及自动回滚。</p>
+
+    </div>
+
+    
+    
+
+    <vox-series-nav label="Nodes" previous-text="上一篇" next-text="下一篇" previous-href="../guides/openvox-agent.html" previous-label="升级 OpenVox 代理"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="本页内容">
+      <vox-toc-item href="#before-you-start"><span>开始之前</span>
+      </vox-toc-item>
+      <vox-toc-item href="#give-openvoxserver-pe-s-ca"><span>让 openvoxserver 使用 PE 的 CA</span>
+        <vox-toc-item slot="children" href="#check-it-before-any-node-moves"><span>在迁移任何 Node 之前检查</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#register-the-pe-nodes-as-targets"><span>将 PE 的 Node 注册为目标</span>
+      </vox-toc-item>
+      <vox-toc-item href="#enroll-a-canary"><span>注册一个试点 Node</span>
+        <vox-toc-item slot="children" href="#check-the-canary"><span>检查试点 Node</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#replace-puppet-agent-with-openvox-agent"><span>用 openvox-agent 替换 puppet-agent</span>
+      </vox-toc-item>
+      <vox-toc-item href="#roll-a-node-back"><span>回滚 Node</span>
+      </vox-toc-item>
+      <vox-toc-item href="#if-openvoxserver-already-has-a-ca"><span>如果 openvoxserver 已有 CA</span>
+      </vox-toc-item>
+      <vox-toc-item href="#not-covered"><span>不涵盖的内容</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="自己动手运行">
+      <p>OpenVox Console 以容器镜像形式发布，每次 push 都会构建 amd64 和 arm64 版本，同时也提供单个二进制文件。安装指南将带你从一台空主机走到一套可用的部署——openvoxserver、openvoxdb、Postgres 和控制台——可以用容器，也可以用软件包。</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">安装指南</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">GitHub 上的源码</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">容器镜像</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="全尺寸截图">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">关闭</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">概览</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">源码</a>
+        <a href="../guides/index.html#install">安装指南</a>
+      </vox-footer-column>
+      <vox-footer-column heading="功能">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">分类</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">编排</a>
+        <a href="../features/patching.html">补丁管理</a>
+        <a href="../features/security.html">安全</a>
+        <a href="../features/access-control.html">访问控制</a>
+        <a href="../features/ai-agents.html">AI 代理</a>
+        <a href="../features/scaling.html">扩展</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="语言">
+        <a href="../../guides/migrate-from-pe.html" hreflang="en" lang="en">English</a>
+        <a href="../../hi/guides/migrate-from-pe.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../es/guides/migrate-from-pe.html" hreflang="es" lang="es">Español</a>
+        <a href="../../fr/guides/migrate-from-pe.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/guides/migrate-from-pe.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/guides/migrate-from-pe.html" hreflang="ja" lang="ja">日本語</a>
+        <a href="../../ar/guides/migrate-from-pe.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>依据 GPL-3.0 授权</span>
+        <span>截图取自控制台针对一个合成演示机群的运行画面。</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

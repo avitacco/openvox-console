@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">指南</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html" current="" aria-current="page"><span>管理 Node 证书</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>移除 Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>保持 Node 代理为最新</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>升级 OpenVox 代理</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>从 Puppet Enterprise 迁出 Node</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="扩展">
       <vox-sidenav-item href="../guides/run-modes.html"><span>运行模式</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Nodes</p>
     <h1 class="guide-title vox-ts-xxl">管理 Node 证书</h1>
+    
     <p class="guide-summary">从控制台对 Node 证书进行签名、吊销和清理，以及每种操作对已连接 Node 的影响。</p>
 
     
@@ -217,7 +221,7 @@
 <p>在特定 Node 组上被授予的角色，只能对这些组中的 Nodes 的证书进行操作——参见<a href="access.html">用户、角色与令牌</a>。等待签名的新 Node 从未运行过 Puppet，因此没有 Facts，也不在任何组的规则中。要让某个团队为它签名，请先把它的名称固定到该团队的组：</p>
 <ol>
 <li>打开<strong>组</strong>以及该团队的组。该组必须直接位于 <strong>All Nodes</strong> 之下；在更深层的组中，只有当该 Node 也被固定到其上层的每个组时，固定才有效。</li>
-<li>在<strong>固定的 Nodes</strong> 下，按该 Node 注册时将使用的名称原样添加，然后保存。这需要 <code>classifier:write</code>。</li>
+<li>在<strong>固定的 Node certname（JSON 数组）</strong>中，按其将来注册时的确切名称添加该 Node，例如 <code>[&#34;web-01.example.com&#34;]</code>，然后保存。这需要 <code>classifier:write</code>。</li>
 <li>该团队中持有 <code>nodes:certs:manage</code> 的人现在可以在 <strong>Nodes</strong> 页面上看到该请求，并为其签名。</li>
 </ol>
 <p>一旦该 Node 运行过 Puppet，其 Facts 就会照常把它归入各组，届时即可移除该固定。与以前一样，角色在 <strong>All Nodes</strong> 上被授予的任何人都可以为任何请求签名。</p>
@@ -269,6 +273,16 @@
 <p>然后从每个仍在使用该凭据的控制台中删除四项 <code>CONSOLE_CA_CLIENT_*</code> 设置。仍持有已清理凭据的控制台只会把每张证书都报告为 <code>unknown</code>；其他功能都不会停止工作。</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">使用本指南的 Tasks</h2>
+      <ul>
+        <li><a href="../tasks/pin-a-node.html">按名称将 Node 添加到组</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/approve-a-waiting-node.html">批准等待中的 Node</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="Nodes" previous-text="上一篇" next-text="下一篇" previous-href="../guides/add.html" previous-label="添加 Nodes" next-href="../guides/remove.html" next-label="移除 Node"></vox-series-nav>
   </article>

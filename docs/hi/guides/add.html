@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">गाइड</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Node प्रमाणपत्र प्रबंधित करें</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>किसी Node को हटाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node एजेंटों को नवीनतम रखें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>OpenVox एजेंट अपग्रेड करें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Puppet Enterprise से Nodes हटाएँ</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="विस्तार">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Run modes</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Nodes</p>
     <h1 class="guide-title vox-ts-xxl">Nodes जोड़ें</h1>
+    
     <p class="guide-summary">Linux, macOS या Windows पर एक स्क्रिप्ट से Node को नामांकित कीजिए, उसके प्रमाणपत्र पर हस्ताक्षर कीजिए, और उसे कनेक्ट होते और चलते देखिए।</p>
 
     
@@ -179,6 +183,12 @@
 </code></vox-code-block></vox-tab-panel></vox-tabs><p>Windows पर PowerShell को Administrator के रूप में चलाइए।</p>
 <vox-callout variant="info" heading="नोट"><p>macOS और Windows स्क्रिप्टों की जाँच प्रोजेक्ट के tests से होती है, लेकिन Linux स्क्रिप्ट की तरह उन्हें अभी तक असली macOS और Windows होस्ट पर शुरू से अंत तक नहीं चलाया गया है। जो कुछ भी यहाँ बताए अनुसार न हो, उसकी रिपोर्ट कीजिए।</p>
 </vox-callout>
+<h3 id="a-node-that-already-has-an-agent">ऐसा Node जिस पर पहले से एजेंट है</h3>
+<p>ऐसे Node पर जो पहले से प्रमाणपत्र के साथ Puppet एजेंट चलाता है, जैसे Puppet Enterprise के साथ नामांकित Node, स्क्रिप्ट दोनों को बनाए रखती है: वह न एजेंट स्थापित करती है न नया प्रमाणपत्र, केवल Node एजेंट। Node उसी Puppet सर्वर की ओर बना रहता है जो उसके पास था।</p>
+<p>इसके बजाय उसे इस कंसोल के Puppet सर्वर की ओर मोड़ने के लिए <code>switch_server</code> जोड़ें (केवल Linux):</p>
+<vox-code-block language="sh" copy-label="कोड कॉपी करें" copied-label="कॉपी हो गया" copied-message="क्लिपबोर्ड पर कॉपी हो गया"><code>curl -fsSL &#39;https://console.example.com/packages/install.sh?switch_server&#39; | sudo bash
+</code></vox-code-block>
+<p>फिर स्क्रिप्ट <code>puppet.conf</code> के <code>[main]</code> खंड में <code>server</code> को <code>CONSOLE_PUPPET_SERVER_PUBLIC_ADDR</code> पर सेट करती है, जो सेट होना चाहिए, और <code>[agent]</code> से <code>server</code> तथा दोनों खंडों से <code>server_list</code> और <code>ca_server</code> हटाती है, ताकि कुछ भी उसे ओवरराइड न करे। प्रमाणपत्र बना रहता है, इसलिए openvoxserver को उस CA पर भरोसा करना होगा जिसने उसे जारी किया; <a href="migrate-from-pe.html">Puppet Enterprise से Nodes हटाएँ</a> देखें। <a href="agentless.html">एजेंट-रहित टारगेट</a> पर कंसोल की <strong>नामांकित करें</strong> कार्रवाई यही काम SSH से, एक साथ कई Nodes के लिए करती है।</p>
 <h2 id="sign-the-node-s-certificate">Node के प्रमाणपत्र पर हस्ताक्षर करें</h2>
 <p>यदि CA अनुरोधों पर स्वचालित रूप से हस्ताक्षर करता है, तो स्क्रिप्ट अपने-आप पूरी हो जाती है। अन्यथा यह पाँच मिनट तक प्रतीक्षा करती है, हर 15 सेकंड पर जाँचते हुए। इसके प्रतीक्षा करते समय अनुरोध पर हस्ताक्षर कीजिए, और वही रन अंत तक जारी रहता है:</p>
 <ol>
@@ -224,6 +234,16 @@
 
     </div>
 
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">इस गाइड का उपयोग करने वाले Tasks</h2>
+      <ul>
+        <li><a href="../tasks/approve-a-waiting-node.html">किसी प्रतीक्षारत Node को स्वीकृत करें</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/connect-a-vulnerability-provider.html">भेद्यता प्रदाता जोड़ें</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        </ul>
+    </section>
+
     <vox-series-nav label="Nodes" previous-text="पिछला" next-text="अगला" next-href="../guides/certificates.html" next-label="Node प्रमाणपत्र प्रबंधित करें"></vox-series-nav>
   </article>
 
@@ -233,6 +253,7 @@
       <vox-toc-item href="#before-you-start"><span>शुरू करने से पहले</span>
       </vox-toc-item>
       <vox-toc-item href="#run-the-install-script"><span>इंस्टॉल स्क्रिप्ट चलाएँ</span>
+        <vox-toc-item slot="children" href="#a-node-that-already-has-an-agent"><span>ऐसा Node जिस पर पहले से एजेंट है</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#sign-the-node-s-certificate"><span>Node के प्रमाणपत्र पर हस्ताक्षर करें</span>
       </vox-toc-item>

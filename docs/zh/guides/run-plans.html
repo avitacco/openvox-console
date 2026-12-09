@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">指南</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>管理 Node 证书</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>移除 Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>保持 Node 代理为最新</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>升级 OpenVox 代理</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>从 Puppet Enterprise 迁出 Node</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="扩展">
       <vox-sidenav-item href="../guides/run-modes.html"><span>运行模式</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">使用</p>
     <h1 class="guide-title vox-ts-xxl">运行 Plans</h1>
+    
     <p class="guide-summary">构建一个 Plan（按顺序执行的一系列 Puppet 运行和 Tasks），保存它，在你选择的 Nodes 上运行它，并观察每个步骤。</p>
 
     
@@ -298,6 +302,9 @@
 <p>在控制台中启动的 Plan 由接收该请求的实例发送并逐步跟踪：在拆分部署中，这是一个 <code>web</code> 实例（参见<a href="run-modes.html">运行模式</a>）。如果该实例在 Plan 结束前停止，仍在运行的步骤会被标记为失败，其余步骤会以未运行关闭；请重新启动该 Plan。计划的 Plan 会以同样方式由 <code>orchestrator</code> 实例启动和跟踪。</p>
 
     </div>
+
+    
+    
 
     <vox-series-nav label="使用" previous-text="上一篇" next-text="下一篇" previous-href="../guides/run-jobs.html" previous-label="运行 Jobs" next-href="../guides/schedule-jobs.html" next-label="计划 Jobs"></vox-series-nav>
   </article>

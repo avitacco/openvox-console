@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">Guías</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Gestionar los certificados de los Nodes</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Quitar un Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Mantener al día los agentes de Node</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Actualizar el agente de OpenVox</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Dejar Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Escalar">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Modos de ejecución</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Usar</p>
     <h1 class="guide-title vox-ts-xxl">Usuarios, roles y tokens</h1>
+    
     <p class="guide-summary">Dé acceso a las personas mediante roles y permisos, inicie sesión con su proveedor de identidad y emita tokens para programas.</p>
 
     
@@ -314,7 +318,7 @@
 <ul>
 <li>Eliminar un grupo quita sus roles a sus miembros. Si tiene miembros, la consola indica cuántas personas se ven afectadas antes de eliminarlo.</li>
 <li>Eliminar un usuario lo saca de sus grupos, y eliminar un rol lo quita de los grupos que lo tienen.</li>
-<li>La consola no eliminará un grupo, no le quitará un rol ni sacará a un miembro si eso dejara a nadie con <code>rbac:admin</code>.</li>
+<li>La consola no eliminará un grupo, no le quitará un rol ni quitará a un miembro si eso dejara a nadie con <code>rbac:admin</code>. Lo mismo vale para eliminar un usuario o un rol, desmarcar un rol en la página <strong>Usuarios</strong> y quitar <code>rbac:admin</code> de un rol: el cambio se rechaza, con un mensaje que explica por qué.</li>
 </ul>
 <h3 id="when-a-change-takes-effect">Cuándo surte efecto un cambio</h3>
 <p>Unirse a un grupo o salir de él, y conceder o revocar los roles de un grupo, surten efecto la próxima vez que se renueva la sesión de la persona, en un plazo de 15 minutos, como cualquier cambio de rol. Un <a href="schedule-jobs.html">Job programado</a> se comprueba contra los grupos de su propietario cada vez que se dispara.</p>
@@ -551,6 +555,18 @@
 <p>Cada una es <code>off</code>, <code>writes</code> (el valor por defecto: cambios e inicios de sesión) o <code>full</code> (además, cada consulta). Los eventos de auditoría van a la salida de log de la propia consola salvo que <code>CONSOLE_AUDIT_LOG_PATH</code> indique un archivo.</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">Tasks que usan esta guía</h2>
+      <ul>
+        <li><a href="../tasks/set-up-roles.html">Configurar roles para sus equipos</a> <vox-badge variant="neutral">Día 0</vox-badge></li>
+        <li><a href="../tasks/sign-in-with-sso.html">Iniciar sesión con su proveedor de identidad</a> <vox-badge variant="neutral">Día 0</vox-badge></li>
+        <li><a href="../tasks/limit-a-team-to-its-nodes.html">Dar a un equipo acceso limitado a sus grupos de Nodes</a> <vox-badge variant="neutral">Día 1</vox-badge></li>
+        <li><a href="../tasks/issue-a-service-token.html">Emitir un token de servicio para la automatización</a> <vox-badge variant="neutral">Día 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="Usar" previous-text="Anterior" next-text="Siguiente" previous-href="../guides/schedule-jobs.html" previous-label="Programar Jobs" next-href="../guides/vulnerabilities.html" next-label="Seguir las vulnerabilidades"></vox-series-nav>
   </article>

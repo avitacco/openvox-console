@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">गाइड</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Node प्रमाणपत्र प्रबंधित करें</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>किसी Node को हटाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node एजेंटों को नवीनतम रखें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>OpenVox एजेंट अपग्रेड करें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Puppet Enterprise से Nodes हटाएँ</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="विस्तार">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Run modes</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">संचालन</p>
     <h1 class="guide-title vox-ts-xxl">कंटेनर डेटाबेस को Postgres 18 पर अपग्रेड करें</h1>
+    
     <p class="guide-summary">कंटेनर परिनियोजन के दोनों डेटाबेस को dump और restore करके Postgres 17 से 18 पर ले जाइए।</p>
 
     
@@ -203,6 +207,9 @@ docker compose -f docker-compose.yml exec -T console-postgres \
 <p>17 पर बने रहने के लिए एक नहीं, दो बदलाव चाहिए: <code>OPENVOXDB_POSTGRES_VERSION=17-alpine</code> सेट कीजिए (और कंसोल का समकक्ष, <code>CONSOLE_POSTGRES_VERSION</code>), <strong>और</strong> हर volume के mount को वापस <code>/var/lib/postgresql/data</code> पर ले जाइए। केवल संस्करण बदलने से ऊपर वाली त्रुटि आती है।</p>
 
     </div>
+
+    
+    
 
     <vox-series-nav label="संचालन" previous-text="पिछला" next-text="अगला" previous-href="../guides/rotate-signing-key.html" previous-label="टोकन हस्ताक्षर कुंजी बदलें"></vox-series-nav>
   </article>

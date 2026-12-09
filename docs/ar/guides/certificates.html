@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">الأدلة</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html" current="" aria-current="page"><span>إدارة شهادات الـ Nodes</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>إزالة Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>إبقاء وكلاء الـ Nodes محدَّثين</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>ترقية وكيل OpenVox</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>نقل الـ Nodes من Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="التوسّع">
       <vox-sidenav-item href="../guides/run-modes.html"><span>أوضاع التشغيل</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Nodes</p>
     <h1 class="guide-title vox-ts-xxl">إدارة شهادات الـ Nodes</h1>
+    
     <p class="guide-summary">وقّع شهادات الـ Nodes وأبطِلها ونظّفها من وحدة التحكم، واعرف ما يفعله كلٌّ من ذلك بالـ Node المتصل.</p>
 
     
@@ -217,7 +221,7 @@
 <p>الدور الممنوح على مجموعات Nodes معيّنة لا يستطيع التصرف إلا في شهادات الـ Nodes الموجودة في تلك المجموعات - راجع <a href="access.html">المستخدمون والأدوار والرموز</a>. والـ Node الجديد الذي ينتظر التوقيع لم يشغّل Puppet قط، فليست لديه Facts ولا تشمله قاعدة أي مجموعة. ولكي يوقّعه فريق، ثبّت اسمه في مجموعة الفريق أولًا:</p>
 <ol>
 <li>افتح <strong>المجموعات</strong> ثم مجموعة الفريق. يجب أن تقع المجموعة مباشرة تحت <strong>All Nodes</strong>؛ فالتثبيت في مجموعة أعمق لا يُحتسب إلا إذا كان الـ Node مثبّتًا أيضًا في كل مجموعة تعلوها.</li>
-<li>تحت <strong>الـ Nodes المثبّتة</strong>، أضف اسم الـ Node تمامًا كما سيسجّل به، واحفظ. يحتاج هذا إلى <code>classifier:write</code>.</li>
+<li>تحت <strong>أسماء شهادات الـ Nodes المثبّتة (مصفوفة JSON)</strong>، أضف اسم الـ Node تمامًا كما سيُسجَّل، مثل <code>[&#34;web-01.example.com&#34;]</code>، واحفظ. يحتاج هذا إلى <code>classifier:write</code>.</li>
 <li>يرى حاملو <code>nodes:certs:manage</code> في الفريق الآن الطلب في صفحة <strong>Nodes</strong> ويستطيعون توقيعه.</li>
 </ol>
 <p>بعد أن يشغّل الـ Node ‏Puppet، تضعه الـ Facts الخاصة به في المجموعات كالمعتاد ويمكن إزالة التثبيت. وكل من دوره ممنوح على <strong>All Nodes</strong> يوقّع أي طلب، كما كان من قبل.</p>
@@ -269,6 +273,16 @@
 <p>ثم أزِل الإعدادات الأربعة <code>CONSOLE_CA_CLIENT_*</code> من كل وحدة تحكم لا تزال مهيّأة بها. فوحدة التحكم التي لا تزال تحمل بيانات الاعتماد المنظَّفة تُبلّغ ببساطة عن كل شهادة بالحالة <code>unknown</code>؛ ولا يتوقف شيء آخر عن العمل.</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">الـ Tasks التي تستخدم هذا الدليل</h2>
+      <ul>
+        <li><a href="../tasks/pin-a-node.html">إضافة Node إلى مجموعة باسمه</a> <vox-badge variant="neutral">اليوم 1</vox-badge></li>
+        <li><a href="../tasks/approve-a-waiting-node.html">الموافقة على Node منتظر</a> <vox-badge variant="neutral">اليوم 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="Nodes" previous-text="السابق" next-text="التالي" previous-href="../guides/add.html" previous-label="إضافة Nodes" next-href="../guides/remove.html" next-label="إزالة Node"></vox-series-nav>
   </article>

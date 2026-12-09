@@ -118,6 +118,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">Guides</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -150,6 +151,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Manage node certificates</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Remove a node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Keep node agents current</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Upgrade the OpenVox agent</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Move nodes off Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Scale">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Run modes</span></vox-sidenav-item>
@@ -178,6 +181,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Use</p>
     <h1 class="guide-title vox-ts-xxl">Users, roles and tokens</h1>
+    
     <p class="guide-summary">Give people access through roles and permissions, sign in with your identity provider, and issue tokens for programs.</p>
 
     
@@ -394,7 +398,10 @@ deletes.</li>
 <li>Deleting a user removes them from their groups, and deleting a role
 removes it from the groups that hold it.</li>
 <li>The console will not delete a group, take a role from it or remove a
-member if that would leave nobody with <code>rbac:admin</code>.</li>
+member if that would leave nobody with <code>rbac:admin</code>. The same goes for
+deleting a user or a role, unticking a role on the <strong>Users</strong> page, and
+taking <code>rbac:admin</code> out of a role: the change is refused, with a
+message saying why.</li>
 </ul>
 <h3 id="when-a-change-takes-effect">When a change takes effect</h3>
 <p>Joining or leaving a group, and granting or revoking a group&#39;s roles,
@@ -741,6 +748,18 @@ a log collector, with one level per category:</p>
 <code>CONSOLE_AUDIT_LOG_PATH</code> names a file.</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">Tasks that use this guide</h2>
+      <ul>
+        <li><a href="../tasks/set-up-roles.html">Set up roles for your teams</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        <li><a href="../tasks/sign-in-with-sso.html">Sign in with your identity provider</a> <vox-badge variant="neutral">Day 0</vox-badge></li>
+        <li><a href="../tasks/limit-a-team-to-its-nodes.html">Give a team access limited to its node groups</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/issue-a-service-token.html">Issue a service token for automation</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="Use" previous-text="Previous" next-text="Next" previous-href="../guides/schedule-jobs.html" previous-label="Schedule jobs" next-href="../guides/vulnerabilities.html" next-label="Track vulnerabilities"></vox-series-nav>
   </article>

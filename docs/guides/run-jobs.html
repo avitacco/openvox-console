@@ -118,6 +118,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">Guides</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -150,6 +151,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Manage node certificates</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Remove a node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Keep node agents current</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Upgrade the OpenVox agent</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Move nodes off Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Scale">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Run modes</span></vox-sidenav-item>
@@ -178,6 +181,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Use</p>
     <h1 class="guide-title vox-ts-xxl">Run jobs</h1>
+    
     <p class="guide-summary">Run Puppet or a Puppet task on demand on one node, a selection, the nodes a query matches, or a node group, and see what each node did.</p>
 
     
@@ -224,8 +228,10 @@ trying a node against a branch.</li>
 </ul>
 <vox-callout variant="warning" heading="Warning"><p>The environment is a request, not an override. When a node&#39;s node
 groups set an environment, Puppet uses that one whatever the run asks
-for. The job marks each node that ran in a different environment from
-the one requested, once the node&#39;s report arrives.</p>
+for, unless the group that wins sets it to <strong>Chosen by the agent</strong>; see
+<a href="classify.html#let-a-node-choose-its-environment">Let a node choose its environment</a>.
+The job marks each node that ran in a different environment from the
+one requested, once the node&#39;s report arrives.</p>
 </vox-callout>
 <p>A run with options records what Puppet printed. Open <strong>Output</strong> under a
 node&#39;s line on the job to read it. Long output is cut off at 256 KB,
@@ -400,6 +406,18 @@ show as running forever; instead, it is marked failed once it has been
 running far longer than any run could take.</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">Tasks that use this guide</h2>
+      <ul>
+        <li><a href="../tasks/add-or-upgrade-a-module.html">Add or upgrade a module</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/test-a-branch-on-one-node.html">Test a branch on one node</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/run-puppet-no-op-first.html">Run Puppet in no-op first, then for real</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/run-a-task-across-a-group.html">Run a task across a group</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="Use" previous-text="Previous" next-text="Next" previous-href="../guides/deploy-code.html" previous-label="Deploy code" next-href="../guides/run-plans.html" next-label="Run plans"></vox-series-nav>
   </article>

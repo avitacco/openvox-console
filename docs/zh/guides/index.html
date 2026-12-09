@@ -93,7 +93,8 @@
       </nav>
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
-      <a href="../guides/index.html" slot="actions">指南</a>
+      <a aria-current="page" href="../guides/index.html" slot="actions">指南</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -117,6 +118,12 @@
   <p>循序渐进：安装控制台、添加 Nodes、横向扩展，以及日常运维。每条命令都与你实际输入的完全一致。</p>
 </vox-hero>
 
+
+<vox-callout variant="info" heading="有一项具体工作要做？">
+  <p>每个 Task 完整讲解一项管理工作，从搭建控制台到升级它，并链接回这些指南以了解背景。</p>
+  <p><a href="../tasks/index.html">浏览 Tasks</a></p>
+</vox-callout>
+
 <section class="site-section" id="install">
   <h2 class="vox-ts-xxl">安装</h2>
   <vox-grid min="16rem">
@@ -132,6 +139,8 @@
     <vox-card heading="管理 Node 证书" href="../guides/certificates.html"><p>从控制台对 Node 证书进行签名、吊销和清理，以及每种操作对已连接 Node 的影响。</p></vox-card>
     <vox-card heading="移除 Node" href="../guides/remove.html"><p>从控制台删除 Node、此操作在 openvoxdb 和 CA 中的作用，以及会保留哪些内容。</p></vox-card>
     <vox-card heading="保持 Node 代理为最新" href="../guides/agent-upgrades.html"><p>控制台如何自动升级你的 Nodes 上的 Node 代理、如何查看哪些 Nodes 落后，以及对于在此功能出现之前安装的 Nodes 需要执行的一次性步骤。</p></vox-card>
+    <vox-card heading="升级 OpenVox 代理" href="../guides/openvox-agent.html"><p>查看每个 Node 运行的 Puppet 代理软件包，设置整个集群应运行的版本，并按批次将 Node 升级到该版本，在需要时用 openvox-agent 替换 Puppet 的 puppet-agent。</p></vox-card>
+    <vox-card heading="从 Puppet Enterprise 迁出 Node" href="../guides/migrate-from-pe.html"><p>保留 Puppet Enterprise 的证书颁发机构，通过 SSH 将其 Node 纳入本控制台管理而无需重新注册，然后每次少量地用 openvox-agent 替换 puppet-agent。</p></vox-card>
     </vox-grid>
 </section>
 <section class="site-section" id="scale">

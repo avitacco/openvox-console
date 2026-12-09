@@ -1,0 +1,272 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="تحقق من أن طلب شهادة معلّقًا آتٍ فعلًا من الـ Node الذي تسجّله، ثم وقّعه من وحدة التحكم وشاهد الـ Node يتصل."/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>الموافقة على Node منتظر - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">تخطَّ إلى المحتوى</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="اللغة">
+        <vox-dropdown label="العربية">
+          <a data-lang="en" href="../../tasks/approve-a-waiting-node.html" hreflang="en" lang="en">English</a>
+          <a data-lang="zh" href="../../zh/tasks/approve-a-waiting-node.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/tasks/approve-a-waiting-node.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/tasks/approve-a-waiting-node.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/tasks/approve-a-waiting-node.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/tasks/approve-a-waiting-node.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/tasks/approve-a-waiting-node.html" hreflang="ja" lang="ja">日本語</a>
+          <a aria-current="page" data-lang="ar" href="../../ar/tasks/approve-a-waiting-node.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a href="../guides/index.html" slot="actions">الأدلة</a>
+      <a aria-current="page" href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="الإمكانات" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">التصنيف</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">التنسيق</a>
+      <a href="../features/patching.html">تثبيت التصحيحات</a>
+      <a href="../features/security.html">الأمان</a>
+      <a href="../features/access-control.html">التحكم في الوصول</a>
+      <a href="../features/ai-agents.html">وكلاء الذكاء الاصطناعي</a>
+      <a href="../features/scaling.html">التوسّع</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  
+  <vox-sidenav class="guide-nav" label="Tasks" toggle-label="الـ Tasks في هذه المجموعة">
+    <vox-sidenav-item href="../tasks/index.html"><span>كل الـ Tasks</span></vox-sidenav-item>
+    <vox-sidenav-group heading="Nodes" open="">
+      <vox-sidenav-item href="../guides/add.html"><span>تسجيل Node</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/approve-a-waiting-node.html" current="" aria-current="page"><span>الموافقة على Node منتظر</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agentless.html"><span>تشغيل Tasks على مضيف بلا وكيل</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>نقل الـ Nodes من Puppet Enterprise</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agent-upgrades.html"><span>تحديث وكلاء الـ Nodes</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/remove.html"><span>إخراج Node من الخدمة</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>ترقية وكيل OpenVox</span></vox-sidenav-item>
+      </vox-sidenav-group>
+  </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">Nodes</p>
+    <h1 class="guide-title vox-ts-xxl">الموافقة على Node منتظر</h1>
+    <p class="task-day"><vox-badge variant="neutral">اليوم 1</vox-badge></p>
+    <p class="guide-summary">تحقق من أن طلب شهادة معلّقًا آتٍ فعلًا من الـ Node الذي تسجّله، ثم وقّعه من وحدة التحكم وشاهد الـ Node يتصل.</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>يُسجَّل الـ Node بطلب شهادة من الـ CA. وحتى يوقّع أحد الطلب، لا يستطيع الـ Node فعل شيء. والتوقيع يتيح لتلك الآلة أن تصادق من ذلك الحين باسم الذي طلبته، لذا لا توقّع إلا الطلبات التي تتوقعها، وتحقق من أن كلًّا منها آتٍ من الآلة التي تظنها.</p>
+<h2 id="before-you-start">قبل أن تبدأ</h2>
+<ul>
+<li>تدير وحدة التحكم الشهادات: بيانات اعتماد إدارة الشهادات مهيأة، وتُظهر صفحة <strong>النظام</strong> أن <code>ca-client</code> سليم. راجع <a href="../guides/certificates.html">إدارة شهادات الـ Nodes</a>.</li>
+<li><code>nodes:certs:manage</code>، ممنوحة على مجموعة Nodes يقع فيها الـ Node. الـ Node الذي ينتظر التوقيع ليست لديه facts بعد، لذا لا يراه دور مقصور على بعض المجموعات إلا إن كان مثبّتًا في إحداها. راجع <a href="pin-a-node.html">إضافة Node إلى مجموعة باسمه</a>.</li>
+<li>صدفة (shell) على الـ Node، أو شخص هناك يستطيع أن يقرأ لك سطرًا.</li>
+</ul>
+<vox-callout variant="warning" heading="تحذير"><p>تتيح <code>nodes:certs:manage</code> لحاملها توقيع أي طلب يراه، وكذلك إلغاء الشهادات وتنظيفها. وهذا يعادل إدارة الـ CA. امنحها فقط لمن تثق بهم في ذلك.</p>
+</vox-callout>
+<h2 id="find-the-request">العثور على الطلب</h2>
+<ol>
+<li>ابدأ تسجيل الـ Node: شغّل سكربت التثبيت الخاص به، كما في <a href="../guides/add.html">إضافة Nodes</a>. ينتظر السكربت حتى خمس دقائق ليُوقَّع الطلب.</li>
+<li>افتح صفحة <strong>Nodes</strong>. يظهر الـ Node باسم شهادته (certname)، وشهادته في الحالة <code>requested</code>.</li>
+</ol>
+<h2 id="check-it-came-from-the-node">التحقق من أنه آتٍ من الـ Node</h2>
+<p>على الـ Node، اطبع بصمة الطلب الذي أرسله:</p>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab1-linux-and-macos" data-tab-key="linux-and-macos" selected="">Linux وmacOS</vox-tab><vox-tab-panel name="tab1-linux-and-macos"><vox-code-block language="sh" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>sudo /opt/puppetlabs/bin/puppet agent --fingerprint
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab1-windows" data-tab-key="windows">Windows</vox-tab><vox-tab-panel name="tab1-windows"><vox-code-block language="plaintext" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>&amp; &#39;C:\Program Files\Puppet Labs\Puppet\bin\puppet.exe&#39; agent --fingerprint
+</code></vox-code-block></vox-tab-panel></vox-tabs><p>على مضيف openvoxserver، اعرض الطلبات المنتظرة مع بصماتها:</p>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab2-containers" data-tab-key="containers" selected="">الحاويات</vox-tab><vox-tab-panel name="tab2-containers"><vox-code-block language="sh" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>docker compose -f docker-compose.yml exec openvoxserver puppetserver ca list
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab2-packages" data-tab-key="packages">الحزم</vox-tab><vox-tab-panel name="tab2-packages"><vox-code-block language="sh" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>sudo /opt/puppetlabs/bin/puppetserver ca list
+</code></vox-code-block></vox-tab-panel></vox-tabs><p>يجب أن تتطابق البصمتان تمامًا. وإن اختلفتا، فالطلب الموجود على الـ CA لم يأتِ من هذا الـ Node: لا توقّعه. نظّفه بدلًا من ذلك، من صفحة <strong>Nodes</strong>، واكتشف من أرسله.</p>
+<h2 id="sign-it">توقيعه</h2>
+<p>في صفحة <strong>Nodes</strong>، اختر <strong>توقيع</strong> على الـ Node.</p>
+<p>إن كان سكربت التثبيت لا يزال ينتظر، فإنه يتابع من تلقاء نفسه ويُنهي التثبيت. وإن انتهت مهلة انتظاره قبل ذلك، فأعد تشغيل السكربت: الطلب موقَّع الآن، فيمرّ مباشرة.</p>
+<h2 id="confirm-it-worked">تأكّد من النجاح</h2>
+<ul>
+<li>تُظهر شهادة الـ Node الحالة <code>signed</code>، ويظهر الـ Node متصلًا.</li>
+<li>تعرض <strong>Jobs</strong> تشغيل Puppet بدأه <code>system:initial-run</code>: تشغّل وحدة التحكم Puppet على الـ Node الجديد فور اتصاله. وعند انتهائه، تعرض صفحة الـ Node الـ facts الخاصة به وتقريره الأول.</li>
+<li>كل توقيع موجود في سجل التدقيق باسم <code>node.certificate.signed</code>، مع من وقّع.</li>
+</ul>
+<h2 id="if-it-goes-wrong">إن حدث خطأ</h2>
+<ul>
+<li><strong>الـ Node ليس في صفحة Nodes.</strong> إما أن الطلب لم يصل إلى الـ CA قط، أو أنك لا تستطيع رؤيته. يتوقف سكربت التثبيت بخطأ اتصال أو TLS إن لم يتمكن من الوصول إلى الـ CA. تحقق من تحليل الأسماء والمنفذ 8140 من الـ Node. إن كان الطلب في <code>puppetserver ca list</code> لكنه ليس في الصفحة، فدورك لا يشمله؛ ثبّت الـ certname في مجموعتك، أو اطلب من شخص يشمل دوره <strong>All Nodes</strong>.</li>
+<li><strong>يفشل التوقيع.</strong> رفضه الـ CA، وتعرض وحدة التحكم السبب، كأن يكون الطلب لم يعد في الانتظار. لم يتغير شيء.</li>
+<li><strong>الـ Node موقَّع لكنه لا يتصل أبدًا.</strong> لا يصل إلى نقل الـ Nodes. تحقق من أن العنوان في <code>CONSOLE_NODE_TRANSPORT_PUBLIC_ADDR</code> يمكن الوصول إليه من الـ Node، كما في <a href="check-new-installation.html">فحص تثبيت جديد من البداية إلى النهاية</a>.</li>
+</ul>
+
+    </div>
+
+    
+    <section class="guide-related" aria-labelledby="task-background">
+      <h2 id="task-background" class="vox-ts-xl">خلفية</h2>
+      <ul>
+        <li><a href="../guides/add.html">إضافة Nodes</a></li>
+        <li><a href="../guides/certificates.html">إدارة شهادات الـ Nodes</a></li>
+        </ul>
+    </section>
+    
+
+    <vox-series-nav label="Nodes" previous-text="السابق" next-text="التالي"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="في هذه الصفحة">
+      <vox-toc-item href="#before-you-start"><span>قبل أن تبدأ</span>
+      </vox-toc-item>
+      <vox-toc-item href="#find-the-request"><span>العثور على الطلب</span>
+      </vox-toc-item>
+      <vox-toc-item href="#check-it-came-from-the-node"><span>التحقق من أنه آتٍ من الـ Node</span>
+      </vox-toc-item>
+      <vox-toc-item href="#sign-it"><span>توقيعه</span>
+      </vox-toc-item>
+      <vox-toc-item href="#confirm-it-worked"><span>تأكّد من النجاح</span>
+      </vox-toc-item>
+      <vox-toc-item href="#if-it-goes-wrong"><span>إن حدث خطأ</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="شغّله بنفسك">
+      <p>يُوزَّع OpenVox Console على هيئة صور حاويات تُبنى لمعماريتَي amd64 وarm64 مع كل push، وعلى هيئة ملف تنفيذي واحد. تأخذك أدلة التثبيت من مضيف فارغ إلى نشر عامل - openvoxserver وopenvoxdb وPostgres ووحدة التحكم - باستخدام الحاويات أو الحزم.</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">أدلة التثبيت</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">الشيفرة المصدرية على GitHub</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">صور الحاويات</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="لقطة الشاشة بالحجم الكامل">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">إغلاق</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">نظرة عامة</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">الشيفرة المصدرية</a>
+        <a href="../guides/index.html#install">أدلة التثبيت</a>
+      </vox-footer-column>
+      <vox-footer-column heading="الإمكانات">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">التصنيف</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">التنسيق</a>
+        <a href="../features/patching.html">تثبيت التصحيحات</a>
+        <a href="../features/security.html">الأمان</a>
+        <a href="../features/access-control.html">التحكم في الوصول</a>
+        <a href="../features/ai-agents.html">وكلاء الذكاء الاصطناعي</a>
+        <a href="../features/scaling.html">التوسّع</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="اللغة">
+        <a href="../../tasks/approve-a-waiting-node.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/tasks/approve-a-waiting-node.html" hreflang="zh" lang="zh">中文</a>
+        <a href="../../hi/tasks/approve-a-waiting-node.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../es/tasks/approve-a-waiting-node.html" hreflang="es" lang="es">Español</a>
+        <a href="../../fr/tasks/approve-a-waiting-node.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/tasks/approve-a-waiting-node.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/tasks/approve-a-waiting-node.html" hreflang="ja" lang="ja">日本語</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>مرخَّص بموجب GPL-3.0</span>
+        <span>لقطات الشاشة لوحدة التحكم وهي تعمل مقابل أسطول تجريبي اصطناعي.</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

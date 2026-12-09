@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">Guides</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Gérer les certificats des Nodes</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Retirer un Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Tenir les agents de Node à jour</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Mettre à niveau l&#39;agent OpenVox</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Quitter Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Passer à l&#39;échelle">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Modes d&#39;exécution</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Exploiter</p>
     <h1 class="guide-title vox-ts-xxl">Mettre à niveau les bases de données en conteneurs vers Postgres 18</h1>
+    
     <p class="guide-summary">Faites passer les deux bases de données d&#39;un déploiement en conteneurs de Postgres 17 à 18 par export et restauration.</p>
 
     
@@ -203,6 +207,9 @@ docker compose -f docker-compose.yml exec -T console-postgres \
 <p>Rester en 17 demande deux changements, et non un seul : définir <code>OPENVOXDB_POSTGRES_VERSION=17-alpine</code> (et son équivalent pour la console, <code>CONSOLE_POSTGRES_VERSION</code>), <strong>et</strong> remonter chaque volume sur <code>/var/lib/postgresql/data</code>. Changer uniquement la version produit l&#39;erreur ci-dessus.</p>
 
     </div>
+
+    
+    
 
     <vox-series-nav label="Exploiter" previous-text="Précédent" next-text="Suivant" previous-href="../guides/rotate-signing-key.html" previous-label="Renouveler la clé de signature des jetons"></vox-series-nav>
   </article>

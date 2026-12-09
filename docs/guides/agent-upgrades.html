@@ -118,6 +118,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">Guides</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -150,6 +151,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Manage node certificates</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Remove a node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html" current="" aria-current="page"><span>Keep node agents current</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Upgrade the OpenVox agent</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Move nodes off Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Scale">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Run modes</span></vox-sidenav-item>
@@ -178,6 +181,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Nodes</p>
     <h1 class="guide-title vox-ts-xxl">Keep node agents current</h1>
+    
     <p class="guide-summary">How the console upgrades the node agent on your nodes by itself, how to see which nodes are behind, and the one-time step for nodes installed before this existed.</p>
 
     
@@ -193,6 +197,42 @@ connects, the console asks which build of the agent it runs. If that
 build is older than the one the console ships, the console tells the
 node to upgrade, and the node downloads the new build from the console,
 checks it, installs it and restarts onto it. You do nothing on the node.</p>
+<h2 id="not-the-puppet-agent">Not the Puppet agent</h2>
+<p>The node agent is the console&#39;s own service. The Puppet agent package
+beside it, <code>openvox-agent</code> or Puppet&#39;s <code>puppet-agent</code>, is a different
+thing, upgraded differently:</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th></th>
+<th>Node agent</th>
+<th>Puppet agent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Package</td>
+<td><code>node-agent-client</code>, from the console</td>
+<td><code>openvox-agent</code>, from the OpenVox repositories</td>
+</tr>
+<tr>
+<td>Which version</td>
+<td>The one the console ships</td>
+<td>The target you set on <strong>Agent versions</strong></td>
+</tr>
+<tr>
+<td>Upgraded</td>
+<td>By the console, by itself</td>
+<td>Only by a run someone starts</td>
+</tr>
+<tr>
+<td>Platforms</td>
+<td>Linux, Windows, macOS</td>
+<td>Linux</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the Puppet agent, see <a href="openvox-agent.html">Upgrade the OpenVox agent</a>.</p>
 <h2 id="what-you-see">What you see</h2>
 <ul>
 <li><strong>Nodes page.</strong> A node whose agent is behind is marked
@@ -299,12 +339,17 @@ rewrites that file, so set it again afterwards.</p>
 
     </div>
 
-    <vox-series-nav label="Nodes" previous-text="Previous" next-text="Next" previous-href="../guides/remove.html" previous-label="Remove a node"></vox-series-nav>
+    
+    
+
+    <vox-series-nav label="Nodes" previous-text="Previous" next-text="Next" previous-href="../guides/remove.html" previous-label="Remove a node" next-href="../guides/openvox-agent.html" next-label="Upgrade the OpenVox agent"></vox-series-nav>
   </article>
 
   
   <div class="guide-toc-rail">
     <vox-toc heading="On this page">
+      <vox-toc-item href="#not-the-puppet-agent"><span>Not the Puppet agent</span>
+      </vox-toc-item>
       <vox-toc-item href="#what-you-see"><span>What you see</span>
       </vox-toc-item>
       <vox-toc-item href="#nodes-installed-before-automatic-upgrades-existed"><span>Nodes installed before automatic upgrades existed</span>

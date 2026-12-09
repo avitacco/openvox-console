@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">ガイド</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Node の証明書を管理する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Node を削除する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node エージェントを最新に保つ</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>OpenVox エージェントをアップグレードする</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Puppet Enterprise から Node を移行する</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="スケール">
       <vox-sidenav-item href="../guides/run-modes.html"><span>実行モード</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">使う</p>
     <h1 class="guide-title vox-ts-xxl">Jobs を実行する</h1>
+    
     <p class="guide-summary">1 台の Node、選択した Node、クエリに一致する Node、または Node グループに対して、Puppet または Puppet Task を任意のタイミングで実行し、各 Node が何を行ったかを確認します。</p>
 
     
@@ -180,7 +184,7 @@
 <li><strong>デバッグ出力</strong>は、Job の各 Node について Puppet のデバッグログを記録します。</li>
 <li><strong>Environment</strong> は Node にその Environment に対して実行するよう求めます。ブランチに対して Node を試すためのものです。</li>
 </ul>
-<vox-callout variant="warning" heading="警告"><p>Environment は要求であって、上書きではありません。Node の Node グループが Environment を設定している場合、実行が何を求めても Puppet はその Environment を使います。Job では、Node の Report が届いた時点で、要求と異なる Environment で実行された各 Node に印が付きます。</p>
+<vox-callout variant="warning" heading="警告"><p>Environment は要求であり、強制ではありません。Node の Node グループが Environment を設定している場合、実行が何を要求しても Puppet はその Environment を使います。ただし、優先されるグループが<strong>エージェントが選択</strong>に設定している場合は除きます。<a href="classify.html#let-a-node-choose-its-environment">Node に Environment を選ばせる</a>を参照してください。要求と異なる Environment で実行された Node は、その Report が届くと Job 上で示されます。</p>
 </vox-callout>
 <p>オプション付きの実行では、Puppet が出力した内容が記録されます。読むには、Job の Node の行の下にある<strong>出力</strong>を開きます。長い出力は 256 KB で切り詰められ、その旨が表示されます。</p>
 <p>実行オプションには、このバージョン以降のコンソールの Node エージェントクライアントが必要です。古いクライアントはリクエストを拒否し、その Node の行はクライアントが古すぎる旨を示して失敗します。その Node では Puppet はまったく実行されないため、no-op のリクエストが本当の実行として行われることはありません。クライアントをアップグレードし (<a href="agent-upgrades.html">Node エージェントを最新に保つ</a>を参照)、再度実行してください。オプションなしの実行は、どのバージョンのクライアントでも機能します。</p>
@@ -272,6 +276,18 @@
 <p>Job は、それを開始したコンソールインスタンスが最後まで追跡します。対象が完了する前にそのインスタンスが停止すると、Job は永遠に実行中と表示されてしまいます。そうならないよう、どの実行にもかかりえないほど長く実行中のままになった時点で失敗としてマークされます。</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">このガイドを使う Task</h2>
+      <ul>
+        <li><a href="../tasks/add-or-upgrade-a-module.html">モジュールを追加またはアップグレードする</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/test-a-branch-on-one-node.html">1 台の Node でブランチをテストする</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/run-puppet-no-op-first.html">まず No-op で Puppet を実行し、その後本番で実行する</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        <li><a href="../tasks/run-a-task-across-a-group.html">グループ全体で Task を実行する</a> <vox-badge variant="neutral">Day 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="使う" previous-text="前へ" next-text="次へ" previous-href="../guides/deploy-code.html" previous-label="コードを deploy する" next-href="../guides/run-plans.html" next-label="Plans を実行する"></vox-series-nav>
   </article>

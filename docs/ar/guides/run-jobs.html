@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">الأدلة</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>إدارة شهادات الـ Nodes</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>إزالة Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>إبقاء وكلاء الـ Nodes محدَّثين</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>ترقية وكيل OpenVox</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>نقل الـ Nodes من Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="التوسّع">
       <vox-sidenav-item href="../guides/run-modes.html"><span>أوضاع التشغيل</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">الاستخدام</p>
     <h1 class="guide-title vox-ts-xxl">تشغيل الـ Jobs</h1>
+    
     <p class="guide-summary">شغّل Puppet أو Task من Puppet عند الطلب على Node واحد، أو مجموعة مختارة، أو الـ Nodes التي يطابقها استعلام، أو مجموعة Nodes، وانظر ما فعله كل Node.</p>
 
     
@@ -180,7 +184,7 @@
 <li>يسجّل <strong>مخرجات تصحيح الأخطاء</strong> سجل تصحيح الأخطاء الخاص بـ Puppet لكل Node في الـ Job.</li>
 <li>يطلب <strong>Environment</strong> من الـ Node أن يعمل على ذلك الـ Environment، لتجربة Node على فرع ما.</li>
 </ul>
-<vox-callout variant="warning" heading="تحذير"><p>الـ Environment طلب، لا تجاوز. فحين تضبط مجموعات الـ Nodes الخاصة بـ Node ما Environment، يستخدمه Puppet أيًّا كان ما يطلبه التشغيل. ويَسِم الـ Job كل Node عمل في Environment مختلف عن المطلوب، بمجرد وصول الـ Report الخاص بالـ Node.</p>
+<vox-callout variant="warning" heading="تحذير"><p>الـ Environment طلب وليس فرضًا. عندما تضبط مجموعات Nodes الخاصة بـ Node ما Environment، يستخدمه Puppet أيًّا كان ما يطلبه التشغيل، إلا إذا ضبطته المجموعة الغالبة على <strong>يختاره الـ Agent</strong>؛ راجع <a href="classify.html#let-a-node-choose-its-environment">دع الـ Node يختار الـ Environment الخاص به</a>. يعلِّم الـ Job كل Node نُفِّذ في Environment مختلف عن المطلوب، عند وصول الـ Report الخاص به.</p>
 </vox-callout>
 <p>التشغيل بخيارات يسجّل ما طبعه Puppet. افتح <strong>المخرجات</strong> تحت سطر الـ Node في الـ Job لقراءته. وتُقتطع المخرجات الطويلة عند 256 KB، مع الإشارة إلى ذلك.</p>
 <p>تحتاج خيارات التشغيل إلى عميل وكيل Node من هذا الإصدار من وحدة التحكم أو أحدث. فالعميل الأقدم يرفض الطلب، ويفشل سطر الـ Node مع ذكر أن العميل أقدم مما ينبغي. ولا يُشغَّل Puppet على ذلك الـ Node إطلاقًا، فلا يُنفَّذ طلب no-op أبدًا كتشغيل حقيقي. رقِّ العميل - راجع <a href="agent-upgrades.html">إبقاء وكلاء الـ Nodes محدَّثين</a> - وشغّل مجددًا. والتشغيل دون خيارات يعمل على كل إصدارات العميل.</p>
@@ -272,6 +276,18 @@
 <p>يتابع الـ Job حتى نهايته مثيلُ وحدة التحكم الذي بدأه. وإذا توقف ذلك المثيل قبل أن تنتهي أهدافه، لكان الـ Job سيظهر قيد التنفيذ إلى الأبد؛ لكنه بدلًا من ذلك يُوسَم بالفشل متى طال تنفيذه أكثر بكثير مما قد يستغرقه أي تشغيل.</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">الـ Tasks التي تستخدم هذا الدليل</h2>
+      <ul>
+        <li><a href="../tasks/add-or-upgrade-a-module.html">إضافة وحدة أو ترقيتها</a> <vox-badge variant="neutral">اليوم 1</vox-badge></li>
+        <li><a href="../tasks/test-a-branch-on-one-node.html">اختبار فرع على Node واحد</a> <vox-badge variant="neutral">اليوم 1</vox-badge></li>
+        <li><a href="../tasks/run-puppet-no-op-first.html">تشغيل Puppet بوضع No-op أولًا، ثم فعليًا</a> <vox-badge variant="neutral">اليوم 1</vox-badge></li>
+        <li><a href="../tasks/run-a-task-across-a-group.html">تشغيل Task على مجموعة كاملة</a> <vox-badge variant="neutral">اليوم 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="الاستخدام" previous-text="السابق" next-text="التالي" previous-href="../guides/deploy-code.html" previous-label="deploy الكود" next-href="../guides/run-plans.html" next-label="تشغيل الـ Plans"></vox-series-nav>
   </article>

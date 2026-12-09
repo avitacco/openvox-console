@@ -1,0 +1,282 @@
+<!DOCTYPE html><html lang="ja" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="2 つ目のチームの control リポジトリを 1 つ目と並べて独自の Environment に deploy し、そのチームの Node をそちらに移します。"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>2 つ目の control リポジトリを追加する - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">本文へスキップ</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="言語">
+        <vox-dropdown label="日本語">
+          <a data-lang="en" href="../../tasks/add-a-second-repository.html" hreflang="en" lang="en">English</a>
+          <a data-lang="zh" href="../../zh/tasks/add-a-second-repository.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/tasks/add-a-second-repository.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/tasks/add-a-second-repository.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/tasks/add-a-second-repository.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/tasks/add-a-second-repository.html" hreflang="de" lang="de">Deutsch</a>
+          <a aria-current="page" data-lang="ja" href="../../ja/tasks/add-a-second-repository.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/tasks/add-a-second-repository.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a href="../guides/index.html" slot="actions">ガイド</a>
+      <a aria-current="page" href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="機能" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">分類</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">オーケストレーション</a>
+      <a href="../features/patching.html">パッチ適用</a>
+      <a href="../features/security.html">セキュリティ</a>
+      <a href="../features/access-control.html">アクセス制御</a>
+      <a href="../features/ai-agents.html">AI エージェント</a>
+      <a href="../features/scaling.html">スケーリング</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  
+  <vox-sidenav class="guide-nav" label="Tasks" toggle-label="このグループの Task">
+    <vox-sidenav-item href="../tasks/index.html"><span>すべての Task</span></vox-sidenav-item>
+    <vox-sidenav-group heading="Code" open="">
+      <vox-sidenav-item href="../tasks/connect-control-repo.html"><span>control リポジトリを接続して production を deploy する</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/deploy-on-push.html"><span>push したら自動で deploy する</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/add-a-second-repository.html" current="" aria-current="page"><span>2 つ目の control リポジトリを追加する</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/add-or-upgrade-a-module.html"><span>モジュールを追加またはアップグレードする</span></vox-sidenav-item>
+      </vox-sidenav-group>
+  </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">Code</p>
+    <h1 class="guide-title vox-ts-xxl">2 つ目の control リポジトリを追加する</h1>
+    <p class="task-day"><vox-badge variant="neutral">Day 1</vox-badge></p>
+    <p class="guide-summary">2 つ目のチームの control リポジトリを 1 つ目と並べて独自の Environment に deploy し、そのチームの Node をそちらに移します。</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>2 つ目のチームが自分の Puppet コードを自分のスケジュールで出荷したくなるまでは、control リポジトリは 1 つで足ります。コンソールはいくつでもリポジトリを deploy できます。各リポジトリのブランチは <code>team_a_production</code> のように独自のプレフィックス付きの Environment になるため、リポジトリ同士が上書きし合うことはありません。この Task では 2 つ目のリポジトリを追加し、そのチームの Node をそちらに移します。</p>
+<h2 id="before-you-start">始める前に</h2>
+<ul>
+<li>1 つ目のリポジトリがソースファイルで接続されていること。<a href="connect-control-repo.html">control リポジトリを接続して production を deploy する</a>を参照してください。</li>
+<li>2 つ目のリポジトリのアドレスと、SSH でアクセスする場合はその deploy キー。</li>
+<li>チームのサーバーを含む Node グループ。<a href="limit-a-team-to-its-nodes.html">チームのアクセスをその Node グループに限定する</a>を参照してください。</li>
+<li><code>code:deploy</code> と <code>classifier:write</code>。</li>
+</ul>
+<h2 id="declare-the-repository">リポジトリを宣言する</h2>
+<p>ソースファイルで、1 つ目のリポジトリの隣に追加します。名前は各 Environment 名の一部になるため、英小文字、数字、<code>_</code> しか使えません。</p>
+<vox-code-block language="yaml" copy-label="コードをコピー" copied-label="コピーしました" copied-message="クリップボードにコピーしました"><code>sources:
+  control:
+    remote: git@github.com:example/control-repo.git
+    private_key: /etc/openvox-code/keys/control
+  team_a:
+    remote: git@github.com:example/team-a-control.git
+    prefix: true
+    private_key: /etc/openvox-code/keys/team_a
+</code></vox-code-block>
+<p><code>prefix: true</code> にすると、ブランチ <code>production</code> は <code>team_a_production</code> として deploy されます。プレフィックスなしにできるリポジトリは最大 1 つで、そうでなければコンソールは起動しません。</p>
+<p>1 つ目と同じ方法で、新しい鍵をコンソールに渡します。1 つ目の隣にモード <code>0600</code> でコピーし、コンテナスタックでは <code>compose.code.yml</code> の <code>volumes:</code> の下に行を追加します。</p>
+<vox-code-block language="yaml" copy-label="コードをコピー" copied-label="コピーしました" copied-message="クリップボードにコピーしました"><code>      - ./code/keys/team_a:/etc/openvox-code/keys/team_a:ro
+</code></vox-code-block>
+<p>リポジトリが 1 つ目とは別のホストにある場合は、そのホストの鍵も known hosts ファイルに追加します。その後、コンソールを再起動します。</p>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab1-containers" data-tab-key="containers" selected="">コンテナ</vox-tab><vox-tab-panel name="tab1-containers"><vox-code-block language="sh" copy-label="コードをコピー" copied-label="コピーしました" copied-message="クリップボードにコピーしました"><code>docker compose -f docker-compose.yml -f compose.code.yml up -d console
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab1-packages" data-tab-key="packages">パッケージ</vox-tab><vox-tab-panel name="tab1-packages"><vox-code-block language="sh" copy-label="コードをコピー" copied-label="コピーしました" copied-message="クリップボードにコピーしました"><code>sudo systemctl restart openvox-console
+</code></vox-code-block></vox-tab-panel></vox-tabs><h2 id="deploy-it">deploy する</h2>
+<ol>
+<li><strong>Code</strong> を開きます。<strong>リポジトリ</strong>タブに、<code>control</code> と並んで <code>team_a</code> が表示されます。</li>
+<li><code>team_a</code> で <strong>Deploy</strong> を選びます。リポジトリの <code>production</code> ブランチが Environment <code>team_a_production</code> として deploy されます。</li>
+</ol>
+<p>プレフィックス付きの新しいリポジトリの deploy は成功しますが、まだ何も変わりません。その Environment に分類される Node がないためです。</p>
+<p>push のたびに deploy するには、専用の webhook を設定します。エントリーに <code>/api/v1/code-deploys/webhook/team_a</code> と <code>webhook_secret_file</code> を指定します。<a href="deploy-on-push.html">push 時に自動で deploy する</a>を参照してください。</p>
+<h2 id="move-the-team-s-nodes-onto-it">チームの Node をそちらに移す</h2>
+<ol>
+<li><strong>グループ</strong>でチームのグループを開きます。</li>
+<li><strong>Environment</strong> を <code>team_a_production</code> に設定します。openvoxserver が報告すれば一覧に表示されます。表示されない場合は <strong>Other...</strong> を選んで入力します。保存します。</li>
+</ol>
+<h2 id="confirm-it-worked">うまくいったことを確認する</h2>
+<ul>
+<li><strong>リポジトリ</strong>タブに、<code>team_a</code> とその Node が<strong>割り当て済み</strong>として数えられて表示されます。</li>
+<li>チームの Node が次に Puppet を実行すると、<strong>報告中</strong>にも数えられます。すぐに確認するには、グループのページからそのグループで Puppet を実行します。</li>
+<li>openvoxserver ホストで、チームの Node の 1 つについて enc-bridge に問い合わせます。応答は <code>environment: team_a_production</code> です。</li>
+</ul>
+<h2 id="if-it-goes-wrong">うまくいかない場合</h2>
+<ul>
+<li><strong>変更後にコンソールが起動しない。</strong>ソースファイルが無効です。英小文字、数字、<code>_</code> 以外の文字を含む名前、プレフィックスなしのリポジトリが 2 つ、または同じプレフィックスのリポジトリが 2 つあります。ログにどれかが記録されます。</li>
+<li><strong>割り当て済みに数えられるが、報告中にならない Node。</strong>実行が失敗しています。チームのリポジトリには、それらの Node のクラスが必要とするものがすべて含まれている必要があります。<code>team_a_production</code> の Node は、最初のリポジトリではなく、そのリポジトリのコードだけからコンパイルされます。</li>
+<li><strong>報告中なのに割り当て済みが何もない Node。</strong>グループ以外のもの、通常は各 Node 自身の <code>puppet.conf</code> に設定された <code>environment</code> が Environment を選んでいます。</li>
+</ul>
+
+    </div>
+
+    
+    <section class="guide-related" aria-labelledby="task-background">
+      <h2 id="task-background" class="vox-ts-xl">背景</h2>
+      <ul>
+        <li><a href="../guides/deploy-code.html">コードを deploy する</a></li>
+        <li><a href="../guides/classify.html">Node を分類する</a></li>
+        </ul>
+    </section>
+    
+
+    <vox-series-nav label="Code" previous-text="前へ" next-text="次へ" previous-href="../tasks/deploy-on-push.html" previous-label="push したら自動で deploy する" next-href="../tasks/add-or-upgrade-a-module.html" next-label="モジュールを追加またはアップグレードする"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="このページの内容">
+      <vox-toc-item href="#before-you-start"><span>始める前に</span>
+      </vox-toc-item>
+      <vox-toc-item href="#declare-the-repository"><span>リポジトリを宣言する</span>
+      </vox-toc-item>
+      <vox-toc-item href="#deploy-it"><span>deploy する</span>
+      </vox-toc-item>
+      <vox-toc-item href="#move-the-team-s-nodes-onto-it"><span>チームの Node をそちらに移す</span>
+      </vox-toc-item>
+      <vox-toc-item href="#confirm-it-worked"><span>うまくいったことを確認する</span>
+      </vox-toc-item>
+      <vox-toc-item href="#if-it-goes-wrong"><span>うまくいかない場合</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="自分で動かしてみる">
+      <p>OpenVox Console は、push のたびに amd64 と arm64 向けにビルドされるコンテナイメージと、単一のバイナリとして提供されます。インストールガイドでは、コンテナまたはパッケージを使って、空のホストから openvoxserver、openvoxdb、Postgres、コンソールからなる稼働するデプロイまでを案内します。</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">インストールガイド</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">GitHub のソース</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">コンテナイメージ</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="フルサイズのスクリーンショット">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">閉じる</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">概要</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">ソース</a>
+        <a href="../guides/index.html#install">インストールガイド</a>
+      </vox-footer-column>
+      <vox-footer-column heading="機能">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">分類</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">オーケストレーション</a>
+        <a href="../features/patching.html">パッチ適用</a>
+        <a href="../features/security.html">セキュリティ</a>
+        <a href="../features/access-control.html">アクセス制御</a>
+        <a href="../features/ai-agents.html">AI エージェント</a>
+        <a href="../features/scaling.html">スケーリング</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="言語">
+        <a href="../../tasks/add-a-second-repository.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/tasks/add-a-second-repository.html" hreflang="zh" lang="zh">中文</a>
+        <a href="../../hi/tasks/add-a-second-repository.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../es/tasks/add-a-second-repository.html" hreflang="es" lang="es">Español</a>
+        <a href="../../fr/tasks/add-a-second-repository.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/tasks/add-a-second-repository.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ar/tasks/add-a-second-repository.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>ライセンス GPL-3.0</span>
+        <span>スクリーンショットは、合成されたデモ用フリートに対して稼働するコンソールのものです。</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

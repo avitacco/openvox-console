@@ -1,0 +1,335 @@
+<!DOCTYPE html><html lang="hi" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="देखें कि हर Node कौन सा Puppet एजेंट पैकेज चलाता है, फ़्लीट को कौन सा संस्करण चलाना चाहिए यह सेट करें, और Nodes को बैचों में उस पर अपग्रेड करें, जहाँ ज़रूरी हो वहाँ Puppet के puppet-agent को openvox-agent से बदलते हुए।"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>OpenVox एजेंट अपग्रेड करें - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">सामग्री पर जाएँ</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="भाषा">
+        <vox-dropdown label="हिन्दी">
+          <a data-lang="en" href="../../guides/openvox-agent.html" hreflang="en" lang="en">English</a>
+          <a data-lang="zh" href="../../zh/guides/openvox-agent.html" hreflang="zh" lang="zh">中文</a>
+          <a aria-current="page" data-lang="hi" href="../../hi/guides/openvox-agent.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/guides/openvox-agent.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/guides/openvox-agent.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/guides/openvox-agent.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/guides/openvox-agent.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/guides/openvox-agent.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a aria-current="page" href="../guides/index.html" slot="actions">गाइड</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="क्षमताएँ" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">वर्गीकरण</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">ऑर्केस्ट्रेशन</a>
+      <a href="../features/patching.html">पैचिंग</a>
+      <a href="../features/security.html">सुरक्षा</a>
+      <a href="../features/access-control.html">पहुँच नियंत्रण</a>
+      <a href="../features/ai-agents.html">AI agents</a>
+      <a href="../features/scaling.html">विस्तार</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  <vox-sidenav class="guide-nav" label="गाइड" toggle-label="सभी गाइड">
+    <vox-sidenav-group heading="इंस्टॉल">
+      <vox-sidenav-item href="../guides/plan.html"><span>परिनियोजन की योजना बनाएँ</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/containers.html"><span>कंटेनरों से इंस्टॉल करें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/packages.html"><span>पैकेजों और बाइनरी से इंस्टॉल करें</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="Nodes" open="">
+      <vox-sidenav-item href="../guides/add.html"><span>Nodes जोड़ें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/certificates.html"><span>Node प्रमाणपत्र प्रबंधित करें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/remove.html"><span>किसी Node को हटाएँ</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node एजेंटों को नवीनतम रखें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html" current="" aria-current="page"><span>OpenVox एजेंट अपग्रेड करें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Puppet Enterprise से Nodes हटाएँ</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="विस्तार">
+      <vox-sidenav-item href="../guides/run-modes.html"><span>Run modes</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/cluster.html"><span>अधिक इंस्टेंस चलाएँ</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="उपयोग">
+      <vox-sidenav-item href="../guides/classify.html"><span>Nodes का वर्गीकरण करें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/deploy-code.html"><span>कोड deploy करें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/run-jobs.html"><span>Jobs चलाएँ</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/run-plans.html"><span>Plans चलाएँ</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/schedule-jobs.html"><span>Jobs शेड्यूल करें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/access.html"><span>उपयोगकर्ता, भूमिकाएँ और टोकन</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/vulnerabilities.html"><span>कमज़ोरियों पर नज़र रखें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/patching.html"><span>छूटे हुए अपडेट खोजें और लागू करें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agentless.html"><span>बिना एजेंट वाले होस्टों पर Tasks चलाएँ</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/code-plans.html"><span>अपने कोड से Plans चलाएँ</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agents.html"><span>AI एजेंटों को कंसोल का उपयोग करने दें</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="संचालन">
+      <vox-sidenav-item href="../guides/postgres-failover.html"><span>standby डेटाबेस पर failover करें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/rotate-signing-key.html"><span>टोकन हस्ताक्षर कुंजी बदलें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/upgrade-postgres.html"><span>कंटेनर डेटाबेस को Postgres 18 पर अपग्रेड करें</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">Nodes</p>
+    <h1 class="guide-title vox-ts-xxl">OpenVox एजेंट अपग्रेड करें</h1>
+    
+    <p class="guide-summary">देखें कि हर Node कौन सा Puppet एजेंट पैकेज चलाता है, फ़्लीट को कौन सा संस्करण चलाना चाहिए यह सेट करें, और Nodes को बैचों में उस पर अपग्रेड करें, जहाँ ज़रूरी हो वहाँ Puppet के puppet-agent को openvox-agent से बदलते हुए।</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>हर Node एक Puppet एजेंट पैकेज चलाता है: Puppet का अपना <code>puppet-agent</code>, जैसा Puppet Enterprise और Puppet की ओपन सोर्स रिपॉज़िटरी इसे स्थापित करती हैं, या <code>openvox-agent</code>। कंसोल दिखाता है कि हर Node कौन सा चलाता है, उस संस्करण की तुलना में जिसे आप पूरे फ़्लीट के लिए चुनते हैं, और Nodes को बैचों में उस पर अपग्रेड करता है, जैसे पैच रन उन्हें पैच करता है।</p>
+<p>अपग्रेड वह सब कुछ बनाए रखता है जो Node को वह बनाता है जो वह है: उसका प्रमाणपत्र और निजी कुंजी, <code>puppet.conf</code>, और Puppet एजेंट सेवा चल रही थी या नहीं। <code>puppet-agent</code> को <code>openvox-agent</code> से बदलना भी किसी और अपग्रेड जैसा ही है।</p>
+<p>यह <a href="agent-upgrades.html">Node एजेंट</a> नहीं है, जो हर Node पर कंसोल की अपनी सेवा है और आपके बिना खुद को नवीनतम रखती है। Puppet को बदलना हमेशा ऐसा काम है जिसे आप शुरू करते हैं।</p>
+<vox-callout variant="info" heading="नोट"><p>यह उन Linux Nodes पर लागू होता है जो <code>apt</code>, <code>dnf</code> या <code>yum</code> का उपयोग करते हैं। Windows या macOS Node <strong>अज्ञात</strong> दिखता है। उसे रन से बाहर रखें: वह वहाँ विफल होगा, कारण बताते हुए।</p>
+</vox-callout>
+<h2 id="see-where-the-fleet-stands">देखें कि फ़्लीट कहाँ है</h2>
+<p><strong>एजेंट संस्करण</strong> खोलें। इसके लिए <code>nodes:read</code> चाहिए, और यह वे Nodes दिखाता है जो आपकी भूमिकाओं के Node समूहों में शामिल हैं।</p>
+<ul>
+<li><strong>लक्ष्य संस्करण</strong> वह <code>openvox-agent</code> है जो पूरे फ़्लीट को चलाना चाहिए: किसी रिलीज़ कलेक्शन (7 या 8) का नवीनतम, या कोई सटीक संस्करण जैसे <code>8.24.1</code>।</li>
+<li><span>हर Node चार में से किसी एक स्थिति में गिना और सूचीबद्ध किया जाता है:</span><ul>
+<li><strong>puppet-agent चलाता है</strong>: Puppet का पैकेज, जिसे अपग्रेड बदल देता है।</li>
+<li><strong>अन्य openvox-agent</strong>: <code>openvox-agent</code>, पर लक्ष्य नहीं।</li>
+<li><strong>लक्ष्य संस्करण पर</strong>: कुछ करने की ज़रूरत नहीं।</li>
+<li><strong>अज्ञात</strong>: Node एजेंट ने अभी तक कोई पैकेज नहीं बताया है, या Node Linux नहीं है।</li>
+</ul>
+</li>
+<li><strong>कलेक्शन बदलता है</strong> ऐसे Node को चिह्नित करता है जिसे अपग्रेड कलेक्शन 7 से 8 पर ले जाएगा। <strong>लक्ष्य से नया</strong> ऐसे Node को चिह्नित करता है जो किसी सटीक लक्ष्य से आगे है, और अपग्रेड उसे नहीं छूता: वह कभी डाउनग्रेड नहीं करता।</li>
+</ul>
+<p>Node का अपना पेज भी उसके नाम के नीचे वही पंक्ति दिखाता है, और जब आप उसे अपग्रेड कर सकते हैं तो <strong>एजेंट अपग्रेड करें…</strong> भी।</p>
+<p>Node एजेंट कनेक्ट होने पर और हर अपग्रेड के बाद पैकेज बताता है। जिस Node का Node एजेंट इस सुविधा से पुराना है, वह तब तक <strong>अज्ञात</strong> दिखता है जब तक उसका Node एजेंट <a href="agent-upgrades.html">खुद को अपग्रेड</a> नहीं कर लेता।</p>
+<h2 id="set-the-target">लक्ष्य सेट करें</h2>
+<p><code>nodes:manage</code> के साथ, कलेक्शन चुनें, और नवीनतम के लिए संस्करण खाली छोड़ें या कोई संस्करण दर्ज करें, फिर <strong>सहेजें</strong> चुनें। लक्ष्य पूरे कंसोल के लिए एक ही सेटिंग है। रन उस लक्ष्य को दर्ज करता है जिसके साथ वह शुरू हुआ, इसलिए बाद में इसे बदलने से चल रहा रन नहीं बदलता।</p>
+<p>एक संस्करण का परीक्षण कर लेने के बाद सटीक संस्करण को प्राथमिकता दें: &#34;नवीनतम&#34; का अर्थ है वह जो रिपॉज़िटरी उस दिन देती है जिस दिन हर Node अपग्रेड होता है।</p>
+<h2 id="upgrade-nodes">Nodes अपग्रेड करें</h2>
+<ol>
+<li><strong>एजेंट संस्करण</strong> पर Nodes चुनें, या सूची को <strong>puppet-agent चलाता है</strong> पर फ़िल्टर करके दिखाए गए सभी चुनें, फिर <strong>चयनित अपग्रेड करें…</strong> चुनें। एक Node के लिए, उसके पेज पर <strong>एजेंट अपग्रेड करें…</strong> चुनें।</li>
+<li>डायलॉग पहले से दिखाता है कि रन क्या करेगा: कितने Nodes अपग्रेड होंगे, कितने पहले से लक्ष्य पर या नए हैं और छोड़ दिए जाएँगे, कितनों ने पैकेज नहीं बताया है (उनसे फिर भी कहा जाता है, और अपग्रेड न कर पाने पर वे विफल होते हैं), और कोई भी Node जो पहले से किसी दूसरे पैच या अपग्रेड रन में व्यस्त है, जिससे रन शुरू नहीं होता।</li>
+<li>अगर कोई Node दूसरे कलेक्शन में जाएगा, तो डायलॉग यह बताता है और आपसे पुष्टि माँगता है। Puppet 8 एक बड़ी रिलीज़ है: Puppet 7 के लिए लिखे कोड में बदलाव की ज़रूरत हो सकती है, इसलिए पहले कुछ Nodes पर आज़माएँ।</li>
+<li>चुनें कि एक बार में कितने Nodes अपग्रेड हों और कितने विफल होने पर रुकें, फिर <strong>अपग्रेड करें</strong>।</li>
+</ol>
+<p>रन शुरू करने के लिए उसके हर Node पर <code>nodes:manage</code> चाहिए। जॉब पेज उसे बैच-दर-बैच दिखाता है।</p>
+<h3 id="try-it-first-with-a-dry-run">पहले ड्राई रन से आज़माएँ</h3>
+<p><strong>ड्राई रन</strong> चुनें ताकि हर Node नया पैकेज डाउनलोड करे और बताए कि वह क्या हटाएगा और क्या स्थापित करेगा, बिना कुछ बदले: न पैकेज, न रिपॉज़िटरी, न सेवा। जॉब हर Node का परिणाम <strong>अपग्रेड होगा</strong> के रूप में दिखाता है, उस संस्करण के साथ जो वह स्थापित करेगा और डाउनलोड सफल हुआ या नहीं।</p>
+<h2 id="what-happens-on-a-node">Node पर क्या होता है</h2>
+<ol>
+<li>Node अपनी Puppet SSL डायरेक्टरी और <code>puppet.conf</code> को <code>/var/lib/node-agent-client/agent-upgrade/&lt;time&gt;/</code> में कॉपी करता है, और नोट करता है कि Puppet सेवा सक्षम थी और चल रही थी या नहीं।</li>
+<li>यह लक्ष्य कलेक्शन की <code>openvoxN-release</code> रिपॉज़िटरी जोड़ता है और पुराना पैकेज जिस रिपॉज़िटरी से आया था उसे, उसकी फ़ाइल का नाम <code>.disabled-by-openvox-console</code> प्रत्यय के साथ बदलकर, अक्षम करता है।</li>
+<li>यह पहले पैकेज डाउनलोड करता है। अगर वह विफल हो, तो यह रिपॉज़िटरी वापस रखकर रुक जाता है, और कुछ और नहीं बदलता।</li>
+<li>यह <code>openvox-agent</code> स्थापित करता है, जो उसी पैकेज लेनदेन में <code>puppet-agent</code> की जगह लेता है।</li>
+<li>यह हर उस कॉपी की गई फ़ाइल को वापस रखता है जो गायब है या अलग है, सेवा की स्थिति बहाल करता है, और जाँचता है कि <code>puppet --version</code> चलता है और प्रमाणपत्र अब भी मौजूद है।</li>
+</ol>
+<p>प्रति सात दिनों तक रखी जाती है, फिर हटा दी जाती है।</p>
+<h2 id="read-the-results">परिणाम पढ़ें</h2>
+<p>जॉब पेज हर Node को उसके बैच, पहले और बाद के पैकेज, और एक परिणाम के साथ सूचीबद्ध करता है:</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>परिणाम</th>
+<th>अर्थ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>अपग्रेड हुआ</strong></td>
+<td>Node लक्ष्य चलाता है, और उसका प्रमाणपत्र अपनी जगह है।</td>
+</tr>
+<tr>
+<td><strong>अपग्रेड होगा</strong></td>
+<td>ड्राई रन: अपग्रेड क्या स्थापित करेगा।</td>
+</tr>
+<tr>
+<td><strong>अपरिवर्तित</strong></td>
+<td>पहले से लक्ष्य पर है। कुछ नहीं भेजा गया।</td>
+</tr>
+<tr>
+<td><strong>छोड़ा गया</strong></td>
+<td>सटीक लक्ष्य से नया: कभी डाउनग्रेड नहीं।</td>
+</tr>
+<tr>
+<td><strong>विफल</strong></td>
+<td>त्रुटि और <strong>विवरण</strong> देखें, जिनमें पैकेज मैनेजर का अपना आउटपुट होता है।</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>विवरण</strong> यह भी बताता है कि सेवा पहले और बाद में चल रही थी या नहीं, <code>puppet --version</code> कौन सा संस्करण बताता है, और प्रति से वापस रखी गई कोई भी फ़ाइल।</p>
+<p>विफल Node वही चलाता रहता है जो उसके पास था, अगर विफलता स्थापना से पहले हुई। स्थापना के बाद की विफलता, जैसे बाद में प्रमाणपत्र गायब होना, जहाँ संभव हो प्रति से ठीक की जाती है, और जॉब बताता है कि कौन सी फ़ाइलें पुनर्स्थापित हुईं।</p>
+<h2 id="ask-for-an-upgrade-from-an-ai-agent">AI एजेंट से अपग्रेड का अनुरोध करें</h2>
+<p><code>orchestrator:run</code> वाला <a href="agents.html">AI एजेंट</a> <code>request_puppet_agent_upgrade</code> से अपग्रेड रन का अनुरोध कर सकता है। हर एजेंट अनुरोध की तरह यह <strong>स्वीकृतियाँ</strong> में प्रतीक्षा करता है, और इसे केवल वही स्वीकृत कर सकता है जिसके पास इसके हर Node पर <code>nodes:manage</code> हो। <code>get_puppet_agent_versions</code> वही दृश्य पढ़ता है जो पेज दिखाता है।</p>
+<h2 id="not-covered">शामिल नहीं</h2>
+<p>Windows और macOS Nodes, किसी Node को वापस <code>puppet-agent</code> पर लाना (हाथ के चरणों के लिए <a href="migrate-from-pe.html">Puppet Enterprise से Nodes हटाएँ</a> देखें), और तय समय पर Puppet अपग्रेड करना: Puppet को बदलना हमेशा ऐसा काम है जिसे कोई शुरू करता है।</p>
+
+    </div>
+
+    
+    
+
+    <vox-series-nav label="Nodes" previous-text="पिछला" next-text="अगला" previous-href="../guides/agent-upgrades.html" previous-label="Node एजेंटों को नवीनतम रखें" next-href="../guides/migrate-from-pe.html" next-label="Puppet Enterprise से Nodes हटाएँ"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="इस पृष्ठ पर">
+      <vox-toc-item href="#see-where-the-fleet-stands"><span>देखें कि फ़्लीट कहाँ है</span>
+      </vox-toc-item>
+      <vox-toc-item href="#set-the-target"><span>लक्ष्य सेट करें</span>
+      </vox-toc-item>
+      <vox-toc-item href="#upgrade-nodes"><span>Nodes अपग्रेड करें</span>
+        <vox-toc-item slot="children" href="#try-it-first-with-a-dry-run"><span>पहले ड्राई रन से आज़माएँ</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#what-happens-on-a-node"><span>Node पर क्या होता है</span>
+      </vox-toc-item>
+      <vox-toc-item href="#read-the-results"><span>परिणाम पढ़ें</span>
+      </vox-toc-item>
+      <vox-toc-item href="#ask-for-an-upgrade-from-an-ai-agent"><span>AI एजेंट से अपग्रेड का अनुरोध करें</span>
+      </vox-toc-item>
+      <vox-toc-item href="#not-covered"><span>शामिल नहीं</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="स्वयं चलाकर देखिए">
+      <p>OpenVox Console कंटेनर इमेजों के रूप में आता है, जो हर push पर amd64 और arm64 के लिए बनती हैं, और एक अकेली बाइनरी के रूप में भी। इंस्टॉल गाइड आपको खाली होस्ट से एक चालू परिनियोजन तक ले जाते हैं - openvoxserver, openvoxdb, Postgres और कंसोल - कंटेनरों से या पैकेजों से।</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">इंस्टॉल गाइड</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">GitHub पर स्रोत</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">कंटेनर इमेज</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="पूर्ण आकार का स्क्रीनशॉट">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">बंद करें</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">सिंहावलोकन</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">स्रोत</a>
+        <a href="../guides/index.html#install">इंस्टॉल गाइड</a>
+      </vox-footer-column>
+      <vox-footer-column heading="क्षमताएँ">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">वर्गीकरण</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">ऑर्केस्ट्रेशन</a>
+        <a href="../features/patching.html">पैचिंग</a>
+        <a href="../features/security.html">सुरक्षा</a>
+        <a href="../features/access-control.html">पहुँच नियंत्रण</a>
+        <a href="../features/ai-agents.html">AI agents</a>
+        <a href="../features/scaling.html">विस्तार</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="भाषा">
+        <a href="../../guides/openvox-agent.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guides/openvox-agent.html" hreflang="zh" lang="zh">中文</a>
+        <a href="../../es/guides/openvox-agent.html" hreflang="es" lang="es">Español</a>
+        <a href="../../fr/guides/openvox-agent.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/guides/openvox-agent.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/guides/openvox-agent.html" hreflang="ja" lang="ja">日本語</a>
+        <a href="../../ar/guides/openvox-agent.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>GPL-3.0 के अंतर्गत लाइसेंस-प्राप्त</span>
+        <span>स्क्रीनशॉट कंसोल के वे दृश्य हैं जो एक कृत्रिम डेमो फ़्लीट के विरुद्ध चल रहा है।</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

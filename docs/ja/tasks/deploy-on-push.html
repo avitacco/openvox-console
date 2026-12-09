@@ -1,0 +1,320 @@
+<!DOCTYPE html><html lang="ja" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="Webhook を追加し、control リポジトリのブランチへの push ごとに、誰もコンソールを開かなくてもそのブランチの Environment が deploy されるようにします。"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>push したら自動で deploy する - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">本文へスキップ</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="言語">
+        <vox-dropdown label="日本語">
+          <a data-lang="en" href="../../tasks/deploy-on-push.html" hreflang="en" lang="en">English</a>
+          <a data-lang="zh" href="../../zh/tasks/deploy-on-push.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/tasks/deploy-on-push.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/tasks/deploy-on-push.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/tasks/deploy-on-push.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/tasks/deploy-on-push.html" hreflang="de" lang="de">Deutsch</a>
+          <a aria-current="page" data-lang="ja" href="../../ja/tasks/deploy-on-push.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/tasks/deploy-on-push.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a href="../guides/index.html" slot="actions">ガイド</a>
+      <a aria-current="page" href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="機能" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">分類</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">オーケストレーション</a>
+      <a href="../features/patching.html">パッチ適用</a>
+      <a href="../features/security.html">セキュリティ</a>
+      <a href="../features/access-control.html">アクセス制御</a>
+      <a href="../features/ai-agents.html">AI エージェント</a>
+      <a href="../features/scaling.html">スケーリング</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  
+  <vox-sidenav class="guide-nav" label="Tasks" toggle-label="このグループの Task">
+    <vox-sidenav-item href="../tasks/index.html"><span>すべての Task</span></vox-sidenav-item>
+    <vox-sidenav-group heading="Code" open="">
+      <vox-sidenav-item href="../tasks/connect-control-repo.html"><span>control リポジトリを接続して production を deploy する</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/deploy-on-push.html" current="" aria-current="page"><span>push したら自動で deploy する</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/add-a-second-repository.html"><span>2 つ目の control リポジトリを追加する</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/add-or-upgrade-a-module.html"><span>モジュールを追加またはアップグレードする</span></vox-sidenav-item>
+      </vox-sidenav-group>
+  </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">Code</p>
+    <h1 class="guide-title vox-ts-xxl">push したら自動で deploy する</h1>
+    <p class="task-day"><vox-badge variant="neutral">Day 0</vox-badge></p>
+    <p class="guide-summary">Webhook を追加し、control リポジトリのブランチへの push ごとに、誰もコンソールを開かなくてもそのブランチの Environment が deploy されるようにします。</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>Webhook があれば、git ホストがすべての push をコンソールに知らせ、コンソールは push されたブランチを同名の Environment に deploy します。<code>production</code> へのマージは誰もコンソールを開かずに openvoxserver に届き、新しいフィーチャーブランチはテスト用の Node を向けられる Environment になります。</p>
+<h2 id="before-you-start">始める前に</h2>
+<ul>
+<li>リポジトリを手動で deploy できること。<a href="connect-control-repo.html">control リポジトリを接続して production を deploy する</a>を参照してください。</li>
+<li>git ホストが HTTPS でコンソールのベース URL に到達できること。GitHub のようなホスト型サービスでは、少なくとも <code>/api/v1/code-deploys/webhook/</code> について、コンソールがインターネットから到達可能である必要があります。</li>
+<li>git ホストが GitHub と同じ方法、つまり <code>X-Hub-Signature-256</code> ヘッダーの HMAC-SHA256 署名で配信に署名すること。GitHub はそうしていますが、他のホストに頼る前に確認してください。GitLab の <code>X-Gitlab-Token</code> は受け付けられません。</li>
+</ul>
+<h2 id="create-the-secret">シークレットを作成する</h2>
+<p>コンソールは、git ホストと共有するシークレットで署名された配信だけを受け付けます。シークレットを生成します。</p>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab1-containers" data-tab-key="containers" selected="">コンテナ</vox-tab><vox-tab-panel name="tab1-containers"><vox-code-block language="sh" copy-label="コードをコピー" copied-label="コピーしました" copied-message="クリップボードにコピーしました"><code>cd /opt/openvox-console
+openssl rand -hex 32 &gt; secrets/code_webhook_secret
+chmod 600 secrets/code_webhook_secret
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab1-packages" data-tab-key="packages">パッケージ</vox-tab><vox-tab-panel name="tab1-packages"><vox-code-block language="sh" copy-label="コードをコピー" copied-label="コピーしました" copied-message="クリップボードにコピーしました"><code>openssl rand -hex 32 | sudo tee /etc/openvox-console/code/webhook_secret &gt;/dev/null
+sudo chown openvox-console: /etc/openvox-console/code/webhook_secret
+sudo chmod 600 /etc/openvox-console/code/webhook_secret
+</code></vox-code-block></vox-tab-panel></vox-tabs><h2 id="give-the-secret-to-the-console">コンソールにシークレットを渡す</h2>
+<p>ソースファイルにあるリポジトリの項目でこのファイルを指定し、このリポジトリに専用のシークレットを持たせます。</p>
+<vox-code-block language="yaml" copy-label="コードをコピー" copied-label="コピーしました" copied-message="クリップボードにコピーしました"><code>sources:
+  control:
+    remote: git@github.com:example/control-repo.git
+    private_key: /etc/openvox-code/keys/control
+    webhook_secret_file: /etc/openvox-code/webhook_secret
+</code></vox-code-block>
+<p>このパスは <code>private_key</code> と同じく、コンソールの環境内のパスです。パッケージでは <code>/etc/openvox-console/code/webhook_secret</code> です。コンテナでは <code>compose.code.yml</code> でファイルをマウントします。</p>
+<vox-code-block language="yaml" copy-label="コードをコピー" copied-label="コピーしました" copied-message="クリップボードにコピーしました"><code>services:
+  console:
+    volumes:
+      - ./secrets/code_webhook_secret:/etc/openvox-code/webhook_secret:ro
+</code></vox-code-block>
+<p>コンソールを再起動します。</p>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab2-containers" data-tab-key="containers" selected="">コンテナ</vox-tab><vox-tab-panel name="tab2-containers"><vox-code-block language="sh" copy-label="コードをコピー" copied-label="コピーしました" copied-message="クリップボードにコピーしました"><code>docker compose -f docker-compose.yml -f compose.code.yml up -d console
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab2-packages" data-tab-key="packages">パッケージ</vox-tab><vox-tab-panel name="tab2-packages"><vox-code-block language="sh" copy-label="コードをコピー" copied-label="コピーしました" copied-message="クリップボードにコピーしました"><code>sudo systemctl restart openvox-console
+</code></vox-code-block></vox-tab-panel></vox-tabs><h2 id="add-the-webhook">Webhook を追加する</h2>
+<p>git ホストでリポジトリの Webhook 設定を開きます (GitHub では <strong>Settings</strong>、<strong>Webhooks</strong>、<strong>Add webhook</strong> の順)。</p>
+<ul>
+<li><strong>Payload URL:</strong> <code>https://console.example.com/api/v1/code-deploys/webhook/control</code>。末尾はソースファイルにあるソースの名前です。</li>
+<li><strong>Content type:</strong> <code>application/json</code>。</li>
+<li><strong>Secret:</strong> シークレットファイルの内容。</li>
+<li><strong>Events:</strong> push イベントのみ。</li>
+</ul>
+<p>最初の配信は ping で、ping はブランチを示さないため、コンソールは <code>400 unsupported ref</code> と応答します。これは想定どおりです。署名が受け入れられなければ、応答は <code>401</code> だったはずです。</p>
+<p>コンソールは deploy の規模にかかわらず、数秒以内に push に応答します。deploy がすでに終わっていればその結果を、続行中なら <code>202</code> を返します。git ホストは数秒で待つのをやめますが (GitHub は 10 秒)、モジュールを追加した後の最初の deploy のような長い deploy は、その後も実行を続けます。</p>
+<h2 id="confirm-it-worked">うまくいったことを確認する</h2>
+<ol>
+<li><code>site.pp</code> へのコメント追加など、小さなコミットを <code>production</code> に push します。</li>
+<li>git ホストで、その push の配信に応答 <code>200</code>、またはコンソールが応答した時点で deploy がまだ実行中なら <code>202</code> が表示されます。</li>
+<li>コンソールで <strong>Code</strong>、<strong>Deploy 履歴</strong>の順に開くと、<code>webhook</code> が開始し、push したコミットを含む deploy が表示されます。</li>
+</ol>
+<h2 id="if-it-goes-wrong">うまくいかない場合</h2>
+<p>git ホストの配信ログに、各 push に対するコンソールの応答が表示されます。</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>応答</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>200</code></td>
+<td>deploy 済み</td>
+</tr>
+<tr>
+<td><code>202</code></td>
+<td>deploy はまだ実行中です。終わると結果が <strong>Deploy 履歴</strong>に表示されます</td>
+</tr>
+<tr>
+<td><code>400</code></td>
+<td>ブランチへの push ではない: ping、タグ、または JSON ではないペイロード</td>
+</tr>
+<tr>
+<td><code>401</code></td>
+<td>署名が一致しない: git ホストとファイルでシークレットが異なるか、URL が存在しないソースを指しています</td>
+</tr>
+<tr>
+<td><code>409</code></td>
+<td>その Environment の deploy がすでに実行中。もう一度 push するか、手動で deploy してください</td>
+</tr>
+<tr>
+<td><code>502</code></td>
+<td>deploy が失敗しました。理由は <strong>Deploy 履歴</strong>タブに表示されます</td>
+</tr>
+<tr>
+<td>応答なし、またはタイムアウト</td>
+<td>git ホストがコンソールに到達できない: URL と、コンソールの前段にあるファイアウォールやプロキシを確認してください</td>
+</tr>
+</tbody>
+</table></div>
+<p>シークレットファイルはコンソールの起動時に読み込まれるため、変更したらコンソールを再起動してください。</p>
+
+    </div>
+
+    
+    <section class="guide-related" aria-labelledby="task-background">
+      <h2 id="task-background" class="vox-ts-xl">背景</h2>
+      <ul>
+        <li><a href="../guides/deploy-code.html">コードを deploy する</a></li>
+        </ul>
+    </section>
+    
+
+    <vox-series-nav label="Code" previous-text="前へ" next-text="次へ" previous-href="../tasks/connect-control-repo.html" previous-label="control リポジトリを接続して production を deploy する" next-href="../tasks/add-a-second-repository.html" next-label="2 つ目の control リポジトリを追加する"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="このページの内容">
+      <vox-toc-item href="#before-you-start"><span>始める前に</span>
+      </vox-toc-item>
+      <vox-toc-item href="#create-the-secret"><span>シークレットを作成する</span>
+      </vox-toc-item>
+      <vox-toc-item href="#give-the-secret-to-the-console"><span>コンソールにシークレットを渡す</span>
+      </vox-toc-item>
+      <vox-toc-item href="#add-the-webhook"><span>Webhook を追加する</span>
+      </vox-toc-item>
+      <vox-toc-item href="#confirm-it-worked"><span>うまくいったことを確認する</span>
+      </vox-toc-item>
+      <vox-toc-item href="#if-it-goes-wrong"><span>うまくいかない場合</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="自分で動かしてみる">
+      <p>OpenVox Console は、push のたびに amd64 と arm64 向けにビルドされるコンテナイメージと、単一のバイナリとして提供されます。インストールガイドでは、コンテナまたはパッケージを使って、空のホストから openvoxserver、openvoxdb、Postgres、コンソールからなる稼働するデプロイまでを案内します。</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">インストールガイド</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">GitHub のソース</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">コンテナイメージ</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="フルサイズのスクリーンショット">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">閉じる</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">概要</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">ソース</a>
+        <a href="../guides/index.html#install">インストールガイド</a>
+      </vox-footer-column>
+      <vox-footer-column heading="機能">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">分類</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">オーケストレーション</a>
+        <a href="../features/patching.html">パッチ適用</a>
+        <a href="../features/security.html">セキュリティ</a>
+        <a href="../features/access-control.html">アクセス制御</a>
+        <a href="../features/ai-agents.html">AI エージェント</a>
+        <a href="../features/scaling.html">スケーリング</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="言語">
+        <a href="../../tasks/deploy-on-push.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/tasks/deploy-on-push.html" hreflang="zh" lang="zh">中文</a>
+        <a href="../../hi/tasks/deploy-on-push.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../es/tasks/deploy-on-push.html" hreflang="es" lang="es">Español</a>
+        <a href="../../fr/tasks/deploy-on-push.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/tasks/deploy-on-push.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ar/tasks/deploy-on-push.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>ライセンス GPL-3.0</span>
+        <span>スクリーンショットは、合成されたデモ用フリートに対して稼働するコンソールのものです。</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

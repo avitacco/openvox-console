@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">Anleitungen</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>Node-Zertifikate verwalten</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Einen Node entfernen</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node-Agenten aktuell halten</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Den OpenVox-Agent aktualisieren</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Nodes von Puppet Enterprise umziehen</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Skalierung">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Betriebsmodi</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Betrieb</p>
     <h1 class="guide-title vox-ts-xxl">Die Container-Datenbanken auf Postgres 18 aktualisieren</h1>
+    
     <p class="guide-summary">Überführen Sie die beiden Datenbanken einer Container-Installation von Postgres 17 auf 18, indem Sie sie sichern und wiederherstellen.</p>
 
     
@@ -203,6 +207,9 @@ docker compose -f docker-compose.yml exec -T console-postgres \
 <p>Bei 17 zu bleiben erfordert zwei Änderungen, nicht eine: Setzen Sie <code>OPENVOXDB_POSTGRES_VERSION=17-alpine</code> (und das Gegenstück der Konsole, <code>CONSOLE_POSTGRES_VERSION</code>), <strong>und</strong> verlegen Sie den Mount jedes Volumes zurück nach <code>/var/lib/postgresql/data</code>. Nur die Version zu ändern führt zu dem oben genannten Fehler.</p>
 
     </div>
+
+    
+    
 
     <vox-series-nav label="Betrieb" previous-text="Zurück" next-text="Weiter" previous-href="../guides/rotate-signing-key.html" previous-label="Den Token-Signaturschlüssel rotieren"></vox-series-nav>
   </article>

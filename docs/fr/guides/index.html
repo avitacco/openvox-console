@@ -93,7 +93,8 @@
       </nav>
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
-      <a href="../guides/index.html" slot="actions">Guides</a>
+      <a aria-current="page" href="../guides/index.html" slot="actions">Guides</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -117,6 +118,12 @@
   <p>Pas à pas : installez la console, ajoutez vos Nodes, faites-la monter en charge et exploitez-la au quotidien. Chaque commande est présentée exactement telle que vous la tapez.</p>
 </vox-hero>
 
+
+<vox-callout variant="info" heading="Une tâche précise à accomplir ?">
+  <p>Chaque Task guide pas à pas une tâche d&#39;administration, de la mise en place de la console à sa mise à niveau, et renvoie à ces guides pour le contexte.</p>
+  <p><a href="../tasks/index.html">Parcourir les Tasks</a></p>
+</vox-callout>
+
 <section class="site-section" id="install">
   <h2 class="vox-ts-xxl">Installer</h2>
   <vox-grid min="16rem">
@@ -132,6 +139,8 @@
     <vox-card heading="Gérer les certificats des Nodes" href="../guides/certificates.html"><p>Signez, révoquez et nettoyez les certificats des Nodes depuis la console, et découvrez l&#39;effet de chaque action sur un Node connecté.</p></vox-card>
     <vox-card heading="Retirer un Node" href="../guides/remove.html"><p>Supprimer un Node depuis la console : ce que cela fait dans openvoxdb et dans la CA, et ce qui est conservé.</p></vox-card>
     <vox-card heading="Tenir les agents de Node à jour" href="../guides/agent-upgrades.html"><p>Comment la console met à jour d&#39;elle-même l&#39;agent de Node sur vos Nodes, comment voir quels Nodes sont en retard, et l&#39;étape unique pour les Nodes installés avant l&#39;existence de cette fonctionnalité.</p></vox-card>
+    <vox-card heading="Mettre à niveau l&#39;agent OpenVox" href="../guides/openvox-agent.html"><p>Voir quel paquet d&#39;agent Puppet chaque Node utilise, fixer la version que la flotte doit utiliser, et y mettre les Nodes à niveau par lots, en remplaçant le puppet-agent de Puppet par openvox-agent là où il le faut.</p></vox-card>
+    <vox-card heading="Quitter Puppet Enterprise" href="../guides/migrate-from-pe.html"><p>Garder l&#39;autorité de certification de Puppet Enterprise, placer ses Nodes sous cette console par SSH sans les réinscrire, puis remplacer puppet-agent par openvox-agent quelques Nodes à la fois.</p></vox-card>
     </vox-grid>
 </section>
 <section class="site-section" id="scale">

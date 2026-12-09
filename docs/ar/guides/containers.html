@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">الأدلة</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>إدارة شهادات الـ Nodes</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>إزالة Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>إبقاء وكلاء الـ Nodes محدَّثين</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>ترقية وكيل OpenVox</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>نقل الـ Nodes من Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="التوسّع">
       <vox-sidenav-item href="../guides/run-modes.html"><span>أوضاع التشغيل</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">التثبيت</p>
     <h1 class="guide-title vox-ts-xxl">التثبيت باستخدام الحاويات</h1>
+    
     <p class="guide-summary">شغّل openvoxserver وopenvoxdb وقاعدتَي البيانات ووحدة التحكم باستخدام Docker Compose، من مضيف فارغ إلى وحدة تحكم جاهزة لاستقبال الـ Nodes.</p>
 
     
@@ -196,10 +200,11 @@ CONSOLE_BOOTSTRAP_ADMIN_USERNAME=admin
 # the console&#34; below.
 CONSOLE_HTTP_PORT=127.0.0.1:8080
 </code></vox-code-block>
-<p>اختر صورة وحدة التحكم التي ستشغّلها. القيمة الافتراضية لـ <code>CONSOLE_IMAGE_TAG</code> هي <code>main</code>، التي تتبع أحدث commit. أما للنشر الذي تريده ثابتًا فثبّت بدلًا من ذلك الوسم غير القابل للتغيير الخاص بـ commit واحد:</p>
-<vox-code-block language="sh" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>CONSOLE_IMAGE_TAG=sha-a1b2c3d
+<p>اختر الإصدار الذي تريد تشغيله، واضبطه لكلتا الصورتين اللتين ينشرهما المشروع: وحدة التحكم وopenvoxserver الخاص بها. استخدم أحدث إصدار في <a href="https://github.com/avitacco/openvox-console/releases">صفحة الإصدارات</a> الخاصة بالمشروع:</p>
+<vox-code-block language="sh" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>CONSOLE_IMAGE_TAG=0.5.0
+OPENVOXSERVER_IMAGE_TAG=0.5.0
 </code></vox-code-block>
-<vox-callout variant="info" heading="ملاحظة"><p>وسوم الإصدارات مثل <code>v1.2.3</code>، وكذلك <code>latest</code>، لا تُنشر إلا عند إصدار نسخة رسمية. وحتى ذلك الحين يفشل طلب <code>latest</code> مع <code>manifest unknown</code>.</p>
+<vox-callout variant="warning" heading="تحذير"><p>وسوم الصور تحذف الحرف <code>v</code> في بداية الإصدار: الإصدار <code>v0.5.0</code> وسم صورته <code>0.5.0</code>، وطلب <code>v0.5.0</code> يفشل بـ <code>not found</code>. لا تُنشر الصور إلا عند صدور إصدار، فلا تترك أيًّا من الإعدادين دون ضبط: قيمتهما الافتراضية <code>main</code>، ولا يُحافَظ على تحديثها.</p>
 </vox-callout>
 <h2 id="write-the-secrets">اكتب الأسرار</h2>
 <p>الأسرار ملفات في <code>secrets/</code>، قيمة واحدة لكل ملف، بدل متغيرات البيئة، فلا تظهر أبدًا في <code>docker inspect</code>:</p>
@@ -274,7 +279,7 @@ docker compose -f docker-compose.yml cp \
 docker run --rm --entrypoint &#34;&#34; \
   -v openvox-console_openvoxserver-ssl:/etc/puppetlabs/puppet/ssl \
   -v openvox-console_openvoxserver-ca:/etc/puppetlabs/puppetserver/ca \
-  ghcr.io/avitacco/openvox-console-server:main \
+  ghcr.io/avitacco/openvox-console-server:0.5.0 \
   puppetserver ca generate --ca-client --force --certname console-ca-client
 
 docker compose -f docker-compose.yml start openvoxserver
@@ -410,7 +415,7 @@ environment: production
 <p>الخطأ هنا هو الفشل الذي ينبغي اكتشافه. تعني <code>permission denied</code> أن الرمز غير قابل للقراءة من المستخدم الذي يعمل openvoxserver باسمه، وتعني الاستجابة 401 أن الرمز خاطئ أو يفتقر إلى <code>enc:read</code>.</p>
 <vox-callout variant="tip" heading="نصيحة"><p>إذا فشل تشغيل Puppet التالي لـ Node ما بالرسالة <code>Could not find class &lt;name&gt;</code>، فالتصنيف يعمل: لقد طلبت وحدة التحكم من openvoxserver تضمين فئة لا يعرّفها كود Puppet الخاص بك بعد.</p>
 </vox-callout>
-<p>يخزّن openvoxserver الـ Environments مؤقتًا، لذا بعد إضافة كود Puppet أفرغ ذاكرته المؤقتة وإلا استمر الخطأ نفسه:</p>
+<p>يخزّن openvoxserver الـ Environments مؤقتًا. والشيفرة التي تُنشر من وحدة التحكم تفرّغ هذا التخزين تلقائيًا. أما الشيفرة التي توضع على الخادم بأي طريقة أخرى، كيدويًا أو بسكربت، فتحتاج إلى تفريغ يدوي، وإلا استمر الخطأ نفسه:</p>
 <vox-code-block language="sh" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>docker compose -f docker-compose.yml exec openvoxserver sh -c \
   &#39;curl -ksS -X DELETE \
      --cert /etc/puppetlabs/puppet/ssl/certs/openvoxserver.pem \
@@ -418,7 +423,7 @@ environment: production
      https://127.0.0.1:8140/puppet-admin-api/v1/environment-cache&#39;
 </code></vox-code-block>
 <h2 id="upgrade-later">الترقية لاحقًا</h2>
-<p>للانتقال إلى إصدار أحدث من وحدة التحكم، غيّر <code>CONSOLE_IMAGE_TAG</code> (أو اسحب الصورة مجددًا إن كنت تتبع <code>main</code>) ثم شغّل المنظومة مرة أخرى. يعيد Compose إنشاء ما تغيّر فقط:</p>
+<p>للانتقال إلى إصدار أحدث، اضبط كلًّا من <code>CONSOLE_IMAGE_TAG</code> و<code>OPENVOXSERVER_IMAGE_TAG</code> في <code>.env</code> عليه، دون <code>v</code>، ثم شغّل الحزمة من جديد. لا يعيد Compose إنشاء إلا ما تغيّر:</p>
 <vox-code-block language="sh" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>docker compose -f docker-compose.yml pull
 docker compose -f docker-compose.yml up -d
 </code></vox-code-block>
@@ -461,6 +466,16 @@ docker compose -f docker-compose.yml up -d
 <p>وحدة التحكم لديك جاهزة لاستقبال الـ Nodes. تابع مع <a href="add.html">إضافة Nodes</a> لتسجيل أول Node.</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">الـ Tasks التي تستخدم هذا الدليل</h2>
+      <ul>
+        <li><a href="../tasks/check-new-installation.html">فحص تثبيت جديد من طرف إلى طرف</a> <vox-badge variant="neutral">اليوم 0</vox-badge></li>
+        <li><a href="../tasks/back-up-the-console.html">النسخ الاحتياطي لوحدة التحكم</a> <vox-badge variant="neutral">اليوم 0</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="التثبيت" previous-text="السابق" next-text="التالي" previous-href="../guides/plan.html" previous-label="خطّط للنشر" next-href="../guides/packages.html" next-label="التثبيت من الحزم والملفات التنفيذية"></vox-series-nav>
   </article>

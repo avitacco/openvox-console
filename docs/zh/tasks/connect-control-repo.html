@@ -1,0 +1,313 @@
+<!DOCTYPE html><html lang="zh" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="将控制台指向你的 control 仓库，授予它所需的访问权限，并 deploy openvoxserver 用于编译的 production Environment。"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>连接你的 control 仓库并 deploy production - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">跳到内容</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="语言">
+        <vox-dropdown label="中文">
+          <a data-lang="en" href="../../tasks/connect-control-repo.html" hreflang="en" lang="en">English</a>
+          <a aria-current="page" data-lang="zh" href="../../zh/tasks/connect-control-repo.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/tasks/connect-control-repo.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/tasks/connect-control-repo.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/tasks/connect-control-repo.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/tasks/connect-control-repo.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/tasks/connect-control-repo.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/tasks/connect-control-repo.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a href="../guides/index.html" slot="actions">指南</a>
+      <a aria-current="page" href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="功能" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">分类</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">编排</a>
+      <a href="../features/patching.html">补丁管理</a>
+      <a href="../features/security.html">安全</a>
+      <a href="../features/access-control.html">访问控制</a>
+      <a href="../features/ai-agents.html">AI 代理</a>
+      <a href="../features/scaling.html">扩展</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  
+  <vox-sidenav class="guide-nav" label="Tasks" toggle-label="本组中的 Tasks">
+    <vox-sidenav-item href="../tasks/index.html"><span>全部 Tasks</span></vox-sidenav-item>
+    <vox-sidenav-group heading="Code" open="">
+      <vox-sidenav-item href="../tasks/connect-control-repo.html" current="" aria-current="page"><span>连接你的 control 仓库并 deploy production</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/deploy-on-push.html"><span>push 时自动 deploy</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/add-a-second-repository.html"><span>添加第二个 control 仓库</span></vox-sidenav-item>
+      <vox-sidenav-item href="../tasks/add-or-upgrade-a-module.html"><span>添加或升级模块</span></vox-sidenav-item>
+      </vox-sidenav-group>
+  </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">Code</p>
+    <h1 class="guide-title vox-ts-xxl">连接你的 control 仓库并 deploy production</h1>
+    <p class="task-day"><vox-badge variant="neutral">Day 0</vox-badge></p>
+    <p class="guide-summary">将控制台指向你的 control 仓库，授予它所需的访问权限，并 deploy openvoxserver 用于编译的 production Environment。</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>控制台使用 g10k deploy Puppet 代码：它读取 control 仓库的 Puppetfile，获取每个模块，然后将完成的 Environment 换入 openvoxserver 用于编译的目录。此 Task 连接一个 control 仓库并 deploy 其 <code>production</code> 分支，使第一个运行的 Node 能获得你的代码。</p>
+<h2 id="before-you-start">开始之前</h2>
+<ul>
+<li>一个 control 仓库，其 <code>production</code> 分支包含 Puppetfile，以及 Node 组将引用的 <code>manifests/site.pp</code> 或模块。</li>
+<li><code>code:deploy</code>，用于启动 deploy。</li>
+<li>控制台和 openvoxserver 共享一个代码目录。容器栈通过下面添加的共享卷来实现。使用软件包时，两者运行在同一台主机上，使用 <code>/etc/puppetlabs/code</code>。</li>
+<li>对于通过 SSH 访问的仓库：一个对其有读取权限的 deploy 密钥，以及仓库主机的 SSH 主机密钥。通过 HTTPS 访问的公开仓库两者都不需要。</li>
+</ul>
+<h2 id="describe-the-repository">描述仓库</h2>
+<p>写一个列出该仓库的来源文件。只有一个仓库时它很短；<code>control</code> 是控制台默认来源使用的名称，没有前缀的来源会将 <code>production</code> 分支 deploy 为 <code>production</code> Environment：</p>
+<vox-code-block language="yaml" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>sources:
+  control:
+    remote: git@github.com:example/control-repo.git
+    private_key: /etc/openvox-code/keys/control
+</code></vox-code-block>
+<p>对于公开的 HTTPS 仓库，省略 <code>private_key</code>。</p>
+<p><code>private_key</code> 是<strong>控制台运行环境内</strong>的路径：使用容器栈时为容器内路径，使用软件包时为主机上的路径。在下一步中按你放置密钥的位置调整它。</p>
+<h2 id="give-the-console-the-key-and-host-key">向控制台提供密钥和主机密钥</h2>
+<p>g10k 以控制台用户身份运行 <code>git</code> 和 <code>ssh</code>。<code>ssh</code> 会拒绝从未见过的主机以及可被他人读取的密钥文件，因此两者都必须在第一次 deploy 前就绪。</p>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab1-containers" data-tab-key="containers" selected="">容器</vox-tab><vox-tab-panel name="tab1-containers"><vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>cd /opt/openvox-console
+mkdir -p code/keys
+cp &lt;deploy key&gt; code/keys/control
+chmod 600 code/keys/control
+ssh-keyscan github.com &gt; code/known_hosts
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab1-packages" data-tab-key="packages">软件包</vox-tab><vox-tab-panel name="tab1-packages"><vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>sudo install -d -m 0750 -o root -g openvox-console /etc/openvox-console/code
+sudo install -m 0600 -o openvox-console -g openvox-console &lt;deploy key&gt; /etc/openvox-console/code/control
+ssh-keyscan github.com | sudo tee -a /etc/ssh/ssh_known_hosts
+</code></vox-code-block></vox-tab-panel></vox-tabs><p>用你的仓库主机名替换 <code>github.com</code>，并在信任之前，将 <code>ssh-keyscan</code> 输出的指纹与主机公布的指纹进行比较。</p>
+<p>使用软件包时，控制台用户没有主目录，因此其主机密钥放在系统范围的 <code>/etc/ssh/ssh_known_hosts</code> 中，来源文件中的 <code>private_key</code> 变为 <code>/etc/openvox-console/code/control</code>。</p>
+<h2 id="turn-code-deployment-on">开启代码 deploy</h2>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab2-containers" data-tab-key="containers" selected="">容器</vox-tab><vox-tab-panel name="tab2-containers"><vox-code-block language="yaml" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code># compose.code.yml, beside docker-compose.yml
+services:
+  console:
+    environment:
+      CONSOLE_CODE_SOURCES_PATH: /etc/openvox-code/sources.yml
+      CONSOLE_CODE_DIR_PATH: /etc/puppetlabs/code
+    volumes:
+      - openvoxserver-code:/etc/puppetlabs/code
+      - ./code/sources.yml:/etc/openvox-code/sources.yml:ro
+      - ./code/keys/control:/etc/openvox-code/keys/control:ro
+      - ./code/known_hosts:/root/.ssh/known_hosts:ro
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab2-packages" data-tab-key="packages">软件包</vox-tab><vox-tab-panel name="tab2-packages"><vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code># Save the sources file as /etc/openvox-console/code/sources.yml, then
+# let the console&#39;s user create its staging area and swap environments.
+sudo install -d -o openvox-console -g openvox-console /etc/puppetlabs/code/.deploys
+sudo chown openvox-console /etc/puppetlabs/code/environments
+
+# Add to /etc/openvox-console/console.env:
+#   CONSOLE_CODE_SOURCES_PATH=/etc/openvox-console/code/sources.yml
+#   CONSOLE_CODE_DIR_PATH=/etc/puppetlabs/code
+</code></vox-code-block></vox-tab-panel></vox-tabs><p>使用容器时，将第一步中的来源文件保存为 <code>code/sources.yml</code>。然后重启控制台，容器栈需同时指定两个 compose 文件，此后的每条命令都是如此：</p>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab3-containers" data-tab-key="containers" selected="">容器</vox-tab><vox-tab-panel name="tab3-containers"><vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>docker compose -f docker-compose.yml -f compose.code.yml up -d console
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab3-packages" data-tab-key="packages">软件包</vox-tab><vox-tab-panel name="tab3-packages"><vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>sudo systemctl restart openvox-console
+</code></vox-code-block></vox-tab-panel></vox-tabs><vox-callout variant="warning" heading="警告"><p>保持 <code>CONSOLE_PUPPET_SERVER_URL</code> 已设置。每次 deploy 之后，控制台都会用它通知 openvoxserver 丢弃该 Environment 的缓存副本。没有它，openvoxserver 会一直编译 deploy 前加载的代码，直到重启。两份安装指南都设置了它；容器栈的 compose 文件也会设置它，除非 <code>.env</code> 将其置空。</p>
+</vox-callout>
+<h2 id="deploy-production">Deploy production</h2>
+<ol>
+<li>打开 <strong>Code</strong>。<strong>仓库</strong>选项卡列出 <code>control</code>。</li>
+<li>在该行上选择 <strong>Deploy</strong>。deploy 会在你等待时运行。</li>
+<li>打开 <strong>Deploy 历史</strong>选项卡：该 deploy 显示为成功，并带有你的名字。</li>
+</ol>
+<p>第一次 deploy 会获取每个模块，因此最慢。之后的 deploy 会复用已获取的内容。</p>
+<p>使用软件包时，第一次 deploy 会用已 deploy 的 Environment 替换 openvoxserver 软件包安装的 <code>production</code> 目录。</p>
+<h2 id="confirm-it-worked">确认成功</h2>
+<ol>
+<li><strong>Deploy 历史</strong>显示 deploy 成功，且<strong>活动</strong>中其后没有 <code>deploy.cache_flush_failed</code> 条目。</li>
+<li>打开任意 Node 组并添加一个类：类列表会提供你的代码定义的类。该列表来自 openvoxserver，因此这证明它正在编译已 deploy 的代码。</li>
+<li>如果列表为空或不可用，请查看 openvoxserver 磁盘上的内容。列出的应是你的 control 仓库的文件：</li>
+</ol>
+<vox-tabs class="guide-tabs"><vox-tab slot="tab" panel="tab4-containers" data-tab-key="containers" selected="">容器</vox-tab><vox-tab-panel name="tab4-containers"><vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>docker compose -f docker-compose.yml exec openvoxserver \
+  ls /etc/puppetlabs/code/environments/production
+</code></vox-code-block></vox-tab-panel><vox-tab slot="tab" panel="tab4-packages" data-tab-key="packages">软件包</vox-tab><vox-tab-panel name="tab4-packages"><vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>ls /etc/puppetlabs/code/environments/production
+</code></vox-code-block></vox-tab-panel></vox-tabs><h2 id="if-it-goes-wrong">如果出了问题</h2>
+<ul>
+<li><strong><code>Host key verification failed</code>。</strong>控制台的 <code>ssh</code> 读取的 known hosts 文件中缺少该主机密钥：容器中为 <code>/root/.ssh/known_hosts</code>，软件包安装时为 <code>/etc/ssh/ssh_known_hosts</code>。</li>
+<li><strong><code>Permission denied (publickey)</code>，或关于私钥未受保护的警告。</strong>deploy 密钥不是仓库所信任的那个，或者其文件可被他人读取：其权限必须为 <code>0600</code>。</li>
+<li><strong>创建 <code>.deploys</code> 或 Environment 时出现权限错误。</strong>控制台用户无法写入代码目录。使用软件包时，请重复上面的 <code>install</code> 和 <code>chown</code>。</li>
+<li><strong>deploy 成功，但 Nodes 仍获取旧代码。</strong>请参阅上方警告，并在<strong>活动</strong>页面查找 <code>deploy.cache_flush_failed</code> 条目，其中写明了服务器和原因。</li>
+<li><strong><code>Trailing comma or invalid setting for module</code>，并引用以 <code>forge</code> 开头的一行。</strong>当前控制台镜像中的 g10k 不接受 r10k 的 <code>forge &#34;https://forgeapi.puppet.com&#34;</code> 声明。请从 Puppetfile 中删除这一行：模块本来就来自公共 Forge。若要使用其他 Forge，请改写为 g10k 接受的 <code>forge.baseUrl &#39;https://forge.example.com&#39;</code>。</li>
+<li><strong><code>unTar(): error while Create() file</code>，并指出某个 Forge 模块。</strong>该模块的发布归档缺少 g10k 需要的目录条目。请改为在 Puppetfile 中从其 git 仓库获取该模块，或使用能正常解压的版本。</li>
+</ul>
+
+    </div>
+
+    
+    <section class="guide-related" aria-labelledby="task-background">
+      <h2 id="task-background" class="vox-ts-xl">背景</h2>
+      <ul>
+        <li><a href="../guides/deploy-code.html">Deploy 代码</a></li>
+        </ul>
+    </section>
+    
+
+    <vox-series-nav label="Code" previous-text="上一篇" next-text="下一篇" next-href="../tasks/deploy-on-push.html" next-label="push 时自动 deploy"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="本页内容">
+      <vox-toc-item href="#before-you-start"><span>开始之前</span>
+      </vox-toc-item>
+      <vox-toc-item href="#describe-the-repository"><span>描述仓库</span>
+      </vox-toc-item>
+      <vox-toc-item href="#give-the-console-the-key-and-host-key"><span>向控制台提供密钥和主机密钥</span>
+      </vox-toc-item>
+      <vox-toc-item href="#turn-code-deployment-on"><span>开启代码 deploy</span>
+      </vox-toc-item>
+      <vox-toc-item href="#deploy-production"><span>Deploy production</span>
+      </vox-toc-item>
+      <vox-toc-item href="#confirm-it-worked"><span>确认成功</span>
+      </vox-toc-item>
+      <vox-toc-item href="#if-it-goes-wrong"><span>如果出了问题</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="自己动手运行">
+      <p>OpenVox Console 以容器镜像形式发布，每次 push 都会构建 amd64 和 arm64 版本，同时也提供单个二进制文件。安装指南将带你从一台空主机走到一套可用的部署——openvoxserver、openvoxdb、Postgres 和控制台——可以用容器，也可以用软件包。</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">安装指南</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">GitHub 上的源码</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">容器镜像</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="全尺寸截图">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">关闭</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">概览</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">源码</a>
+        <a href="../guides/index.html#install">安装指南</a>
+      </vox-footer-column>
+      <vox-footer-column heading="功能">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">分类</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">编排</a>
+        <a href="../features/patching.html">补丁管理</a>
+        <a href="../features/security.html">安全</a>
+        <a href="../features/access-control.html">访问控制</a>
+        <a href="../features/ai-agents.html">AI 代理</a>
+        <a href="../features/scaling.html">扩展</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="语言">
+        <a href="../../tasks/connect-control-repo.html" hreflang="en" lang="en">English</a>
+        <a href="../../hi/tasks/connect-control-repo.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../es/tasks/connect-control-repo.html" hreflang="es" lang="es">Español</a>
+        <a href="../../fr/tasks/connect-control-repo.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/tasks/connect-control-repo.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/tasks/connect-control-repo.html" hreflang="ja" lang="ja">日本語</a>
+        <a href="../../ar/tasks/connect-control-repo.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>依据 GPL-3.0 授权</span>
+        <span>截图取自控制台针对一个合成演示机群的运行画面。</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">الأدلة</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html"><span>إدارة شهادات الـ Nodes</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>إزالة Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>إبقاء وكلاء الـ Nodes محدَّثين</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>ترقية وكيل OpenVox</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>نقل الـ Nodes من Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="التوسّع">
       <vox-sidenav-item href="../guides/run-modes.html"><span>أوضاع التشغيل</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">الاستخدام</p>
     <h1 class="guide-title vox-ts-xxl">تصنيف الـ Nodes</h1>
+    
     <p class="guide-summary">قرّر الفئات والمعاملات والـ Environment التي يحصل عليها كل Node، بشجرة من مجموعات الـ Nodes تُطابَق بالـ Facts أو تُثبَّت بالاسم.</p>
 
     
@@ -206,11 +210,11 @@
 <h2 id="create-a-group">أنشئ مجموعة</h2>
 <ol>
 <li>افتح <strong>المجموعات</strong> وأنشئ مجموعة.</li>
-<li>سمّها، واختر <strong>مجموعتها الأم</strong>، واختر الـ <strong>Environment</strong> الخاص بها إن كان ينبغي أن تضبط واحدًا. الـ Environment قائمة منسدلة. يترك <strong>غير محدد</strong> (الذي يذكر ما ترثه المجموعة عندئذ من مجموعتها الأم) الاختيار للمجموعة الأم. وتُسرد تحته الـ Environments التي يُبلّغ عنها openvoxserver. ويفتح <strong>أخرى...</strong> حقلًا نصيًا لاسم غير مدرج بعد، مثل فرع أجريت له push للتو، أو حين يتعذّر تحميل القائمة.</li>
+<li>سمِّها، واختر <strong>المجموعة الأم</strong> لها، واختر <strong>الـ Environment</strong> إن كان عليها ضبط واحد. الـ Environment قائمة منسدلة. <strong>غير محدد</strong> (ويوضح ما ترثه المجموعة حينها من مجموعتها الأم) يترك الاختيار للمجموعة الأم. <strong>يختاره الـ Agent</strong> يجعل كل Node يعمل في الـ Environment الذي يطلبه؛ راجع <a href="#let-a-node-choose-its-environment">دع الـ Node يختار الـ Environment الخاص به</a>. تحتها تُسرد الـ Environments التي يُبلغ عنها openvoxserver. يفتح <strong>آخر...</strong> حقلًا نصيًا لاسم غير مُدرج بعد، مثل فرع دفعته للتو، أو عند تعذّر تحميل القائمة.</li>
 <li>أضف <strong>الفئات</strong>، كلٌّ منها مع ما تحتاج إليه من معاملات، وأي <strong>معاملات النطاق الأعلى</strong>. راجع <a href="#choose-classes">اختيار الفئات</a> أدناه.</li>
 <li>ابنِ <strong>قاعدة المطابقة</strong> الخاصة بها، شرط واحد في كل صف: مسار Fact، ومُعامل، وقيمة. واختر ما إذا كان على الـ Node أن يستوفي <strong>كل الشروط</strong> أو <strong>أيًّا منها</strong>. ويرفض المحرّر حفظ شرط بلا مسار Fact، أو تعبير نمطي لا يُترجَم، ويُظهر الصف الخاطئ.</li>
 <li>ثبّت بالـ certname أي Nodes ينبغي أن تنتمي إلى المجموعة أيًّا كانت الـ Facts الخاصة بها.</li>
-<li>امنحها <strong>أولوية</strong>، ثم احفظ.</li>
+<li>امنحها <strong>أولوية</strong>، أي رقمًا لا تملكه مجموعة أخرى، ثم احفظ.</li>
 </ol>
 <figure class="shot">
   <a class="shot-link" href="../../assets/screenshots/group-editor-light-ar.png">
@@ -231,7 +235,7 @@
 <li>لضبط أحد معاملاتها، اختره تحت <strong>ضبط معامل</strong>. ويلائم الحقل الذي يظهر نوعَ المعامل: اختيار لـ Boolean أو Enum، ورقم لـ Integer أو Float، ونص لـ String. وتعرض ملاحظته النوع والقيمة الافتراضية من الكود. وأي نوع آخر يُدخَل بصيغة JSON، لذا يحتاج النص إلى علامات اقتباس مزدوجة: <code>&#34;value&#34;</code>، <code>[&#34;a&#34;, &#34;b&#34;]</code>.</li>
 <li>احذف المعامل للإبقاء على القيمة التي يمنحها له الكود أو Hiera. وأزِل المعامل للعودة إلى ذلك.</li>
 </ol>
-<p>تأتي الفئات من الـ <strong>Environment</strong> الخاص بالمجموعة: الخاص بها، وإلا فالخاص بأقرب مجموعة أم تضبط واحدًا، وإلا فـ <code>production</code>. وتذكر الصفحة أيّها، ومتى قُرئت القائمة. والـ Node الذي يطابق أيضًا مجموعة أخرى تضبط Environment مختلفًا يُجمَّع على ذلك الـ Environment، وهو ما لا تستطيع المجموعة معرفته.</p>
+<p>تأتي الأصناف من <strong>Environment</strong> المجموعة: الخاص بها، وإلا فالخاص بأقرب مجموعة أم تضبط واحدًا، وإلا <code>production</code>. والمجموعة التي يكون الـ Environment فيها <strong>يختاره الـ Agent</strong> تأخذ هنا أيضًا ما لدى مجموعتها الأم. تذكر الصفحة أيّها، ومتى قُرئت القائمة. والـ Node الذي يطابق أيضًا مجموعة أخرى تضبط Environment مختلفًا يُترجَم وفق ذاك، وهو ما لا يمكن للمجموعة معرفته.</p>
 <p>يُعاد استخدام القائمة لمدة خمس دقائق وتُقرأ مجددًا بعد deploy للكود. ويقرؤها <strong>تحديث الفئات</strong> فورًا، ويحتاج إلى <code>classifier:write</code>.</p>
 <vox-callout variant="info" heading="ملاحظة"><p>يحتفظ openvoxserver بذاكرة مؤقتة خاصة به لكل Environment. وإذا كان مضبوطًا للاحتفاظ بالـ Environments إلى أجل غير مسمّى، كما هو الحال في صورة الحاوية، فإن الفئة التي يضيفها كود جديد لا تظهر حتى تُفرَغ تلك الذاكرة المؤقتة - وهو الإفراغ نفسه الذي يحتاج إليه الـ catalog لرؤية الكود الجديد. راجع <a href="containers.html">التثبيت باستخدام الحاويات</a>.</p>
 </vox-callout>
@@ -263,6 +267,16 @@
 <h3 id="when-a-child-overrides-a-higher-priority">حين تتجاوز مجموعة فرعية أولوية أعلى</h3>
 <p>إذا ضبطت مجموعة شيئًا ما بشكل مختلف عن مجموعة تعلوها ذات أولوية <strong>أعلى</strong>، تظل قيمة المجموعة الفرعية هي المستخدمة، لكن الأولويات وحدها كانت ستقول غير ذلك. وتخبرك وحدة التحكم بذلك: إذ تذكر صفحة المجموعة المجموعةَ الأم والقيم المعنية حين تفتحها أو تحفظها، وتَسِم قائمة المجموعات المجموعة بـ <strong>تتجاوز الأولوية</strong>، ويُدوَّن التغيير في صفحة <strong>النشاط</strong>. إنه تحذير لا خطأ. لا يُرفض شيء، وتُصنَّف الـ Nodes كالمعتاد. ولإزالته، امنح المجموعة الفرعية الأولوية الأعلى أو أزِل القيمة من إحدى المجموعتين.</p>
 <p>القيم المضبوطة على All Nodes لا تُطلقه أبدًا: إذ يُتوقع من كل مجموعة أن تتجاوزها.</p>
+<h2 id="let-a-node-choose-its-environment">دع الـ Node يختار الـ Environment الخاص به</h2>
+<p>بمجرد أن تضبط مجموعة ينتمي إليها Node قيمةً للـ Environment، يستخدمها openvoxserver لذلك الـ Node أيًّا كان ما يطلبه. حتى <code>puppet agent -t --environment=my_branch</code>، أو خيار <strong>Environment</strong> في تشغيل من الـ Console، يُتجاهَل. وهذا عادةً ما تريده، لكنه يمنعك من تجربة فرع على Node حقيقي.</p>
+<p>اضبط الـ Environment لمجموعة على <strong>يختاره الـ Agent</strong> لإعادة الاختيار. يخضع لقواعد <a href="#when-groups-overlap">حين تتداخل المجموعات</a> مثل أي Environment: يتغلب على المجموعات التي فوقه، وتتغلب عليه مجموعة تحته تسمّي Environment، وتحسم الأولوية أمام المجموعات غير المرتبطة. وعندما يتغلب لـ Node ما، لا تعطي الـ Console خادم openvoxserver أي Environment لذلك الـ Node، فيعمل الـ Node في الـ Environment الذي يطلبه: المُمرَّر عبر <code>--environment</code>، أو خيار <strong>Environment</strong> في تشغيل من الـ Console، وإلا فالمحدد في ملف <code>puppet.conf</code> الخاص به، وهو <code>production</code> ما لم يُغيَّر.</p>
+<p>الطريقة المعتادة هي مجموعة مباشرةً تحت <strong>All Nodes</strong>، مضبوطة على <strong>يختاره الـ Agent</strong>، تُثبَّت فيها الـ Nodes بالاسم أثناء الاختبار عليها:</p>
+<vox-code-block language="plaintext" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>All Nodes                    environment: production
+└─ Branch testing            environment: Chosen by the agent, pinned: dev-01
+</code></vox-code-block>
+<p>في الـ API وفي قائمة المجموعات، القيمة هي <code>agent-specified</code>، وهو الاسم نفسه الذي يستخدمه Puppet Enterprise.</p>
+<vox-callout variant="warning" heading="تحذير"><p>يُشغِّل الـ Node في مجموعة كهذه أي Environment منشور يطلبه شخص لديه صلاحيات root عليه. ثبّت الـ Nodes التي تختبر عليها بدلًا من مطابقتها بقاعدة، وأزل تثبيتها عند الانتهاء.</p>
+</vox-callout>
 <h2 id="set-configuration-data">ضبط بيانات التكوين</h2>
 <p><strong>بيانات التكوين</strong> بيانات يقرؤها الكود الخاص بك باستخدام <code>lookup()</code>: قيمة لـ <code>ntp::servers</code> أو <code>profile::dns::resolvers</code> أو أي مفتاح Hiera آخر. وضبطها على مجموعة Nodes يغيّرها لكل Node في المجموعة دون commit أو deploy للكود.</p>
 <ol>
@@ -290,6 +304,20 @@
 
     </div>
 
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">الـ Tasks التي تستخدم هذا الدليل</h2>
+      <ul>
+        <li><a href="../tasks/limit-a-team-to-its-nodes.html">منح فريق وصولًا مقصورًا على مجموعات Nodes الخاصة به</a> <vox-badge variant="neutral">اليوم 1</vox-badge></li>
+        <li><a href="../tasks/add-a-second-repository.html">إضافة مستودع control ثانٍ</a> <vox-badge variant="neutral">اليوم 1</vox-badge></li>
+        <li><a href="../tasks/lay-out-node-group-tree.html">صمّم شجرة مجموعات الـ Nodes</a> <vox-badge variant="neutral">اليوم 0</vox-badge></li>
+        <li><a href="../tasks/classify-a-new-kind-of-server.html">تصنيف نوع جديد من الخوادم</a> <vox-badge variant="neutral">اليوم 1</vox-badge></li>
+        <li><a href="../tasks/pin-a-node.html">إضافة Node إلى مجموعة باسمه</a> <vox-badge variant="neutral">اليوم 1</vox-badge></li>
+        <li><a href="../tasks/test-a-branch-on-one-node.html">اختبار فرع على Node واحد</a> <vox-badge variant="neutral">اليوم 1</vox-badge></li>
+        </ul>
+    </section>
+
     <vox-series-nav label="الاستخدام" previous-text="السابق" next-text="التالي" next-href="../guides/deploy-code.html" next-label="deploy الكود"></vox-series-nav>
   </article>
 
@@ -308,6 +336,8 @@
       </vox-toc-item>
       <vox-toc-item href="#when-groups-overlap"><span>حين تتداخل المجموعات</span>
         <vox-toc-item slot="children" href="#when-a-child-overrides-a-higher-priority"><span>حين تتجاوز مجموعة فرعية أولوية أعلى</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#let-a-node-choose-its-environment"><span>دع الـ Node يختار الـ Environment الخاص به</span>
       </vox-toc-item>
       <vox-toc-item href="#set-configuration-data"><span>ضبط بيانات التكوين</span>
         <vox-toc-item slot="children" href="#which-value-a-node-gets"><span>أي قيمة يحصل عليها الـ Node</span></vox-toc-item>

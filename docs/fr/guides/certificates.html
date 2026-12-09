@@ -94,6 +94,7 @@
       <vox-theme-toggle slot="actions"></vox-theme-toggle>
       
       <a aria-current="page" href="../guides/index.html" slot="actions">Guides</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
       <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
     </vox-header>
 
@@ -126,6 +127,8 @@
       <vox-sidenav-item href="../guides/certificates.html" current="" aria-current="page"><span>Gérer les certificats des Nodes</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/remove.html"><span>Retirer un Node</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Tenir les agents de Node à jour</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Mettre à niveau l&#39;agent OpenVox</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Quitter Puppet Enterprise</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Passer à l&#39;échelle">
       <vox-sidenav-item href="../guides/run-modes.html"><span>Modes d&#39;exécution</span></vox-sidenav-item>
@@ -154,6 +157,7 @@
   <article class="guide">
     <p class="guide-eyebrow">Nodes</p>
     <h1 class="guide-title vox-ts-xxl">Gérer les certificats des Nodes</h1>
+    
     <p class="guide-summary">Signez, révoquez et nettoyez les certificats des Nodes depuis la console, et découvrez l&#39;effet de chaque action sur un Node connecté.</p>
 
     
@@ -217,7 +221,7 @@
 <p>Un rôle accordé sur certains groupes de Nodes ne peut agir que sur les certificats des Nodes de ces groupes - voir <a href="access.html">Utilisateurs, rôles et jetons</a>. Un nouveau Node qui attend d&#39;être signé n&#39;a jamais exécuté Puppet : il n&#39;a donc pas de Facts et ne relève de la règle d&#39;aucun groupe. Pour qu&#39;une équipe puisse le signer, épinglez d&#39;abord son nom au groupe de l&#39;équipe :</p>
 <ol>
 <li>Ouvrez <strong>Groupes</strong>, puis le groupe de l&#39;équipe. Le groupe doit se trouver directement sous <strong>All Nodes</strong> ; un épinglage dans un groupe plus profond ne compte que si le Node est aussi épinglé à chacun des groupes situés au-dessus.</li>
-<li>Sous <strong>Nodes épinglés</strong>, ajoutez le nom du Node exactement tel qu&#39;il s&#39;enrôlera, puis enregistrez. Cela nécessite <code>classifier:write</code>.</li>
+<li>Sous <strong>Certnames de Nodes épinglés (tableau JSON)</strong>, ajoutez le nom du Node exactement tel qu&#39;il s&#39;enrôlera, comme <code>[&#34;web-01.example.com&#34;]</code>, et enregistrez. Cela nécessite <code>classifier:write</code>.</li>
 <li>Les membres de l&#39;équipe dotés de <code>nodes:certs:manage</code> voient désormais la demande sur la page <strong>Nodes</strong> et peuvent la signer.</li>
 </ol>
 <p>Une fois que le Node a exécuté Puppet, ses Facts le placent dans les groupes comme d&#39;habitude, et l&#39;épinglage peut être retiré. Toute personne dont le rôle est accordé sur <strong>All Nodes</strong> peut signer n&#39;importe quelle demande, comme auparavant.</p>
@@ -269,6 +273,16 @@
 <p>Retirez ensuite les quatre paramètres <code>CONSOLE_CA_CLIENT_*</code> de chaque console encore configurée avec lui. Une console qui détient encore l&#39;identifiant nettoyé indique simplement chaque certificat comme <code>unknown</code> ; rien d&#39;autre ne cesse de fonctionner.</p>
 
     </div>
+
+    
+    
+    <section class="guide-related" aria-labelledby="guide-tasks">
+      <h2 id="guide-tasks" class="vox-ts-xl">Tasks qui utilisent ce guide</h2>
+      <ul>
+        <li><a href="../tasks/pin-a-node.html">Ajouter un Node à un groupe par son nom</a> <vox-badge variant="neutral">Jour 1</vox-badge></li>
+        <li><a href="../tasks/approve-a-waiting-node.html">Approuver un Node en attente</a> <vox-badge variant="neutral">Jour 1</vox-badge></li>
+        </ul>
+    </section>
 
     <vox-series-nav label="Nodes" previous-text="Précédent" next-text="Suivant" previous-href="../guides/add.html" previous-label="Ajouter des Nodes" next-href="../guides/remove.html" next-label="Retirer un Node"></vox-series-nav>
   </article>
