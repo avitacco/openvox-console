@@ -124,6 +124,10 @@ on your git host:
 
 The console checks each delivery's signature (the `X-Hub-Signature-256`
 header) against the secret, and deploys the branch that was pushed.
+It answers within a few seconds: `200` when the deploy has finished,
+`202` when it is still running, which it then carries on doing after
+the git host stops waiting. Either way the outcome is in the deploy
+history.
 
 ## Read the Repositories tab
 

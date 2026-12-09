@@ -54,8 +54,9 @@ For a team to sign it, pin its name to the team's group first:
 1. Open **Groups** and the team's group. The group must sit directly
    under **All Nodes**; a pin in a deeper group counts only if the node
    is pinned to each group above it as well.
-2. Under **Pinned nodes**, add the node's name exactly as it will
-   enrol, and save. This needs `classifier:write`.
+2. Under **Pinned node certnames (JSON array)**, add the node's name
+   exactly as it will enrol, such as `["web-01.example.com"]`, and save.
+   This needs `classifier:write`.
 3. The team's `nodes:certs:manage` holders now see the request on the
    **Nodes** page and can sign it.
 

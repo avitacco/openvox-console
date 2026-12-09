@@ -255,7 +255,7 @@ code.
 ```sh
 # after editing any marked text
 cd frontend && go run ./i18n \
-  -source ../marketing/templates,../marketing/gen,../marketing/shots,../marketing/guides \
+  -source ../marketing/templates,../marketing/gen,../marketing/shots,../marketing/guides,../marketing/tasks \
   -locales ../marketing/locales -pot site.pot extract
 
 # fold the new strings into every .po, keeping existing translations
@@ -475,6 +475,46 @@ own, so `CONSOLE_CLUSTER_ADVERTISE` was set on each, as the guide says.
 Found and fixed: an instance with its own certificate cannot read the
 class list (`HTTP 403`) unless openvoxserver's rule names it; the guide
 now says so.
+
+**Day 0 tasks** - 2026-12-04. Not a fresh VM: a throwaway Compose project
+(`taskwalk`, its own volumes and ports) on the development workstation,
+torn down afterwards. Images built from the working tree, so they carried
+that day's console fixes; g10k built from upstream `b8309f4`. Followed
+**Install with containers** from an empty directory, then each Day 0
+task's container steps, through the API calls the pages' buttons make.
+Not walked: the package tabs, the TLS proxy, single sign-on (needs an
+identity provider), an SSH deploy key and `known_hosts` (the repository
+was mounted and fetched over `file://`), node matching (no nodes). The
+install guide's `sudo chgrp 0` on the enc-bridge token could not be run
+without a password; the token was made world-readable instead, on a stack
+that was deleted. Found:
+
+- **Lay out your node group tree:** a second group with the default
+  priority is refused (`a group with this priority already exists`). The
+  task now sets spaced priorities and lists the error; **Classify nodes**
+  now says a priority must be unused.
+- **Connect your control repository:** current upstream g10k rejects any
+  `forge` line in a Puppetfile (`Trailing comma or invalid setting for
+  module`); its rewritten parser only knows `forge.baseUrl`. The console
+  image builds g10k from upstream's head, so every image since early
+  November has it. Open: see the change's tasks.
+- **Set up roles:** deleting the bootstrap admin while it was the only
+  administrator is now refused (`409 last-admin`), the console fix made
+  that day; after a second admin existed it succeeded. A Viewer read
+  groups and was refused creating one (`403`); an Engineer's change was
+  attributed to them on the Activity page.
+- **Check a new installation:** every check passed as written. `nc` is not
+  installed on many hosts; the port check uses `curl telnet://` instead,
+  and the node transport's `INFO` greeting proves the console answers.
+- **Deploy automatically when you push:** with deliveries signed as
+  GitHub signs them, a ping was answered `400 unsupported ref`, a wrong
+  secret `401`, and a push `200`, recorded as triggered by `webhook` with
+  the pushed commit, as the task's table says.
+- **Back up the console:** every container command ran as written; the
+  dump listed with `pg_restore --list`, the CA copy held `ca_crt.pem`
+  and `ca_key.pem`, and the files archive excluded `backup/`.
+- After a second deploy adding a class, openvoxserver listed it at once,
+  without a restart: the post-deploy cache flush works on a fresh stack.
 
 ## Accessibility
 

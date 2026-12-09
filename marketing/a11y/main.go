@@ -51,13 +51,17 @@ var basePages = []string{
 	"features/access-control.html",
 	"features/scaling.html",
 	"guides/index.html",
+	"tasks/index.html",
 }
 
-// guidesRoot is where the guide sources live, relative to the repository
-// root this tool is run from.
-const guidesRoot = "marketing/guides"
+// guidesRoot and tasksRoot are where the guide and task sources live,
+// relative to the repository root this tool is run from.
+const (
+	guidesRoot = "marketing/guides"
+	tasksRoot  = "marketing/tasks"
+)
 
-// sitePages is basePages plus a page per guide. Guides are read from
+// sitePages is basePages plus a page per guide and written task. Both are read from
 // their sources rather than listed here, so a new guide is audited the
 // moment it exists instead of when somebody remembers to add it.
 func sitePages() ([]string, error) {
@@ -65,10 +69,19 @@ func sitePages() ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
+	tasks, err := guides.LoadTasks(tasksRoot, sections)
+	if err != nil {
+		return nil, err
+	}
 	out := append([]string(nil), basePages...)
-	for _, sec := range sections {
-		for _, g := range sec.Guides {
-			out = append(out, g.PageName())
+	for _, set := range [][]guides.Section{sections, tasks} {
+		for _, sec := range set {
+			for _, g := range sec.Guides {
+				// A listed task is its guide's page, already audited.
+				if !g.Listed() {
+					out = append(out, g.PageName())
+				}
+			}
 		}
 	}
 	return out, nil

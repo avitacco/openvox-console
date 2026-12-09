@@ -55,12 +55,53 @@ var Sections = []SectionDef{
 	{Name: "operate", Title: N_("Operate")},
 }
 
+// TaskGroups is the task set's fixed organization: one group per kind of
+// administrator work, in the order the Tasks landing page lists them.
+// Like Sections, a directory under the tasks root that is not listed
+// here is an error.
+var TaskGroups = []SectionDef{
+	{Name: "access", Title: N_("Access")},
+	{Name: "code", Title: N_("Code")},
+	{Name: "classification", Title: N_("Classification")},
+	{Name: "nodes", Title: N_("Nodes")},
+	{Name: "jobs", Title: N_("Jobs")},
+	{Name: "security", Title: N_("Patching and security")},
+	{Name: "platform", Title: N_("Platform")},
+}
+
+// Days are the deployment stages a task is tagged with, indexed by the
+// day number in its front matter. Label is the badge text; Description
+// heads the day's list on the Tasks landing page.
+var Days = []struct {
+	Label, Description string
+}{
+	{N_("Day 0"), N_("Set the console up after installing it, before nodes or people depend on it.")},
+	{N_("Day 1"), N_("Bring nodes, code and teams on board.")},
+	{N_("Day 2"), N_("Run it: routine change, troubleshooting, recovery and upgrades.")},
+}
+
 // Meta is a guide's front matter.
 type Meta struct {
 	Title   string
 	Summary string
 	// Order sorts guides within their section, ascending.
 	Order int
+
+	// The keys below are for tasks only; a guide carrying one is an
+	// error (see LoadTasks and Load).
+
+	// Day is the task's deployment day, an index into Days. HasDay
+	// tells "day: 0" from no day at all.
+	Day    int
+	HasDay bool
+	// See names, by slug, an existing guide that already is this task's
+	// whole procedure. The task is then listed, not written: its body
+	// must be empty and it links to that guide.
+	See string
+	// Uses names, by slug, the guides the task relies on for
+	// background. They are listed on the task's page, and each guide
+	// lists the tasks that use it.
+	Uses []string
 }
 
 // Guide is one guide's identity and metadata.
@@ -74,10 +115,41 @@ type Guide struct {
 	// Path is the source file.
 	Path string
 	Meta
+
+	// Task marks a page from the tasks tree, published under tasks/.
+	Task bool
+	// SeeGuide is the guide a listed task (Meta.See) points at.
+	SeeGuide *Guide
+	// Background is Meta.Uses resolved: the guides a task relies on.
+	Background []*Guide
+	// UsedBy is, on a guide, every task whose Uses names it.
+	UsedBy []*Guide
 }
 
-// PageName is the guide's output path relative to the site root.
-func (g *Guide) PageName() string { return "guides/" + g.Slug + ".html" }
+// PageName is the guide's output path relative to the site root. A
+// listed task has no page of its own, so its name is its guide's.
+func (g *Guide) PageName() string {
+	if g.SeeGuide != nil {
+		return g.SeeGuide.PageName()
+	}
+	if g.Task {
+		return "tasks/" + g.Slug + ".html"
+	}
+	return "guides/" + g.Slug + ".html"
+}
+
+// Listed reports whether the task is listed rather than written - it
+// has no page of its own.
+func (g *Guide) Listed() bool { return g.See != "" }
+
+// DayLabel is the task's day as its badge shows it ("Day 2"), or "" for
+// a guide.
+func (g *Guide) DayLabel() string {
+	if !g.Task {
+		return ""
+	}
+	return Days[g.Day].Label
+}
 
 // Section is a SectionDef with the guides found in it.
 type Section struct {
@@ -87,28 +159,99 @@ type Section struct {
 
 // Load finds every guide under root, grouped by section in Sections
 // order, each section's guides in Order order. A section with no guides
-// is omitted.
+// is omitted. A guide carrying a task-only front matter key is refused.
 func Load(root string) ([]Section, error) {
+	secs, err := load(root, Sections, "guide section", false)
+	if err != nil {
+		return nil, err
+	}
+	for _, sec := range secs {
+		for _, g := range sec.Guides {
+			if g.HasDay || g.See != "" || len(g.Uses) > 0 {
+				return nil, fmt.Errorf("%s: day, see and guides are for tasks, not guides", g.Path)
+			}
+		}
+	}
+	return secs, nil
+}
+
+// LoadTasks finds every task under root, grouped by TaskGroups, and
+// checks it against the guide set: every task has a day, a listed task
+// (see) has no body and names a guide that exists, every guide a task
+// uses exists, and no task shares a slug with a guide - pages link to
+// each other by slug, so one name must mean one page.
+//
+// It also fills each guide's UsedBy, so guides must be the sections
+// Load returned for the same build.
+func LoadTasks(root string, guideSecs []Section) ([]Section, error) {
+	secs, err := load(root, TaskGroups, "task group", true)
+	if err != nil {
+		return nil, err
+	}
+	guidesBySlug := map[string]*Guide{}
+	for _, sec := range guideSecs {
+		for _, g := range sec.Guides {
+			guidesBySlug[g.Slug] = g
+		}
+	}
+	for _, sec := range secs {
+		for _, t := range sec.Guides {
+			if !t.HasDay {
+				return nil, fmt.Errorf("%s: a task needs a day (day: 0, 1 or 2)", t.Path)
+			}
+			if g, dup := guidesBySlug[t.Slug]; dup {
+				return nil, fmt.Errorf("%s: slug %q is also the guide %s; tasks and guides link by slug, so it must be unique across both", t.Path, t.Slug, g.Path)
+			}
+			if t.See != "" {
+				g, ok := guidesBySlug[t.See]
+				if !ok {
+					return nil, fmt.Errorf("%s: see: %q is not a guide", t.Path, t.See)
+				}
+				_, body, err := readFile(t.Path)
+				if err != nil {
+					return nil, err
+				}
+				if strings.TrimSpace(string(body)) != "" {
+					return nil, fmt.Errorf("%s: a listed task (see: %s) has no body of its own - its procedure is the guide's", t.Path, t.See)
+				}
+				t.SeeGuide = g
+			}
+			for _, slug := range t.Uses {
+				g, ok := guidesBySlug[slug]
+				if !ok {
+					return nil, fmt.Errorf("%s: guides: %q is not a guide", t.Path, slug)
+				}
+				t.Background = append(t.Background, g)
+				g.UsedBy = append(g.UsedBy, t)
+			}
+		}
+	}
+	return secs, nil
+}
+
+// load reads one tree: root holds a directory per group in defs, and
+// every other directory is an error (kind names a group in that error).
+func load(root string, defs []SectionDef, kind string, tasks bool) ([]Section, error) {
 	entries, err := os.ReadDir(root)
 	if err != nil {
-		return nil, fmt.Errorf("read guides root: %w", err)
+		return nil, fmt.Errorf("read %s root: %w", kind, err)
 	}
 	// testdata holds this package's own test fixtures, which live beside
 	// the real guides.
 	known := map[string]bool{PartialsDir: true, "testdata": true}
-	for _, s := range Sections {
+	for _, s := range defs {
 		known[s.Name] = true
 	}
 	for _, e := range entries {
 		if e.IsDir() && !known[e.Name()] {
-			return nil, fmt.Errorf("%s: directory %q is not a guide section (sections: %s)",
-				root, e.Name(), sectionNames())
+			return nil, fmt.Errorf("%s: directory %q is not a %s (%s)",
+				root, e.Name(), kind, groupNames(defs))
 		}
 	}
 
 	slugs := map[string]string{}
 	var out []Section
-	for _, def := range Sections {
+	for _, def := range defs {
 		files, err := filepath.Glob(filepath.Join(root, def.Name, "*.md"))
 		if err != nil {
 			return nil, err
@@ -121,10 +264,10 @@ func Load(root string) ([]Section, error) {
 			}
 			slug := strings.TrimSuffix(filepath.Base(path), ".md")
 			if prev, dup := slugs[slug]; dup {
-				return nil, fmt.Errorf("%s: slug %q is also used by %s; guides are published flat, so slugs must be unique", path, slug, prev)
+				return nil, fmt.Errorf("%s: slug %q is also used by %s; pages are published flat, so slugs must be unique", path, slug, prev)
 			}
 			slugs[slug] = path
-			sec.Guides = append(sec.Guides, &Guide{Section: def.Name, Slug: slug, Path: path, Meta: meta})
+			sec.Guides = append(sec.Guides, &Guide{Section: def.Name, Slug: slug, Path: path, Meta: meta, Task: tasks})
 		}
 		sort.SliceStable(sec.Guides, func(i, j int) bool {
 			if sec.Guides[i].Order != sec.Guides[j].Order {
@@ -139,12 +282,23 @@ func Load(root string) ([]Section, error) {
 	return out, nil
 }
 
-func sectionNames() string {
-	names := make([]string, len(Sections))
-	for i, s := range Sections {
+func groupNames(defs []SectionDef) string {
+	names := make([]string, len(defs))
+	for i, s := range defs {
 		names[i] = s.Name
 	}
 	return strings.Join(names, ", ")
+}
+
+// PartialsRoot is the directory whose _partials a tree's includes
+// resolve against: the tree's own when it has one, otherwise the guides
+// tree beside it. The tasks tree has none of its own, so a task and a
+// guide include the very same fragment, and a fix to it reaches both.
+func PartialsRoot(root string) string {
+	if fi, err := os.Stat(filepath.Join(root, PartialsDir)); err == nil && fi.IsDir() {
+		return root
+	}
+	return filepath.Join(filepath.Dir(root), "guides")
 }
 
 // readFile splits a guide into its front matter and body. The body is
@@ -160,8 +314,9 @@ func readFile(path string) (Meta, []byte, error) {
 }
 
 // parseFrontMatter reads a leading block of "key: value" lines between
-// two "---" lines. Only title, summary and order are accepted; anything
-// else is an error, so a misspelt key cannot quietly do nothing.
+// two "---" lines. Only title, summary and order are accepted, plus a
+// task's day, see and guides; anything else is an error, so a misspelt
+// key cannot quietly do nothing.
 func parseFrontMatter(path string, data []byte) (Meta, []byte, error) {
 	var meta Meta
 	lines := strings.SplitAfter(string(data), "\n")
@@ -194,8 +349,25 @@ func parseFrontMatter(path string, data []byte) (Meta, []byte, error) {
 				return meta, nil, fmt.Errorf("%s:%d: order must be a number", path, i+1)
 			}
 			meta.Order = n
+		case "day":
+			n, err := strconv.Atoi(value)
+			if err != nil || n < 0 || n >= len(Days) {
+				return meta, nil, fmt.Errorf("%s:%d: day must be 0, 1 or 2", path, i+1)
+			}
+			meta.Day, meta.HasDay = n, true
+		case "see":
+			if value == "" {
+				return meta, nil, fmt.Errorf("%s:%d: see names a guide by slug", path, i+1)
+			}
+			meta.See = value
+		case "guides":
+			for _, slug := range strings.Split(value, ",") {
+				if slug = strings.TrimSpace(slug); slug != "" {
+					meta.Uses = append(meta.Uses, slug)
+				}
+			}
 		default:
-			return meta, nil, fmt.Errorf("%s:%d: unknown front matter key %q (title, summary, order)", path, i+1, key)
+			return meta, nil, fmt.Errorf("%s:%d: unknown front matter key %q (title, summary, order; tasks also day, see, guides)", path, i+1, key)
 		}
 	}
 	if end < 0 {
@@ -256,7 +428,7 @@ func expand(root, file string, body []byte, stack []string) ([]byte, []origin, e
 			if name == "" || strings.ContainsAny(name, `/\`) || !strings.HasSuffix(name, ".md") {
 				return nil, nil, fmt.Errorf("%s:%d: include names a file in %s, like <!-- include: name.md -->", file, n, PartialsDir)
 			}
-			path := filepath.Join(root, PartialsDir, name)
+			path := filepath.Join(PartialsRoot(root), PartialsDir, name)
 			partial, err := os.ReadFile(path)
 			if err != nil {
 				return nil, nil, fmt.Errorf("%s:%d: include %s: %w", file, n, name, err)
