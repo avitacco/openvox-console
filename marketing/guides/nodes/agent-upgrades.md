@@ -120,6 +120,13 @@ upgrades are on, and after the automatic attempts have stopped.
 The console also starts again by itself when you upgrade it to a version
 shipping a different node agent.
 
+## What an old agent cannot do
+
+A feature that works on the node needs an agent that knows it. For example,
+a node whose agent is older than [benchmark scans](benchmark-scans.html)
+is shown as not scanned, because its agent is too old, until it is upgraded.
+Everything the agent could do before still works.
+
 ## Turning automatic upgrades off
 
 To stop the console upgrading node agents by itself, set this on every

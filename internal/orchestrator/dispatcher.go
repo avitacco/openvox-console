@@ -153,6 +153,7 @@ func (d *Dispatcher) recordAuditEvent(action string, job Job) {
 	d.auditRecorder(auditlog.Event{
 		Action: action, Actor: job.TriggeredBy,
 		ResourceType: "job", ResourceID: strconv.FormatInt(job.ID, 10),
+		After: windowAudit(job),
 	})
 }
 

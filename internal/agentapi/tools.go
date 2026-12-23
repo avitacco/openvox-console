@@ -274,7 +274,7 @@ func buildTools() []tool {
 			param{name: "os", typ: "string", desc: "Only this operating system family."},
 			param{name: "package", typ: "string", desc: "Only nodes with an update for this package."}),
 		readTool("get_puppet_agent_versions", "Show which Puppet agent package each node you may see runs (puppet-agent or openvox-agent, and its version) against the console's target openvox-agent version, with counts.", "nodes:read", "/api/v1/puppet-agents"),
-		readTool("list_groups", "List node groups: their classes, environment and match rule. An environment of agent-specified means nodes the group wins for run whatever environment they ask for.", "classifier:read", "/api/v1/groups"),
+		readTool("list_groups", "List node groups: their classes, environment and match rule (ruleTree: conditions on facts, combined with all, any and not). An environment of agent-specified means nodes the group wins for run whatever environment they ask for.", "classifier:read", "/api/v1/groups"),
 		readTool("get_group", "Show one node group.", "classifier:read", "/api/v1/groups/{id}",
 			param{name: "id", typ: "integer", desc: "The group's id.", required: true, path: true}),
 		readTool("get_group_nodes", "List the nodes currently in a node group.", "classifier:read", "/api/v1/groups/{id}/nodes",

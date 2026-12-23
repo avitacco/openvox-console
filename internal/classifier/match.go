@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"regexp"
 	"strconv"
-	"strings"
 )
 
 // ownMatch reports whether g, judged on its own and ignoring its
@@ -13,12 +12,10 @@ import (
 // value is itself a nested map).
 //
 // The root matches every node. Any other group matches a node that is
-// explicitly pinned to it, or whose facts satisfy its rule: every
-// condition under RuleMatchAll (the default), at least one under
-// RuleMatchAny. A group with neither pins nor rule conditions matches
-// no node - an empty rule is not treated as "match everyone," since
-// that would make an accidentally-incomplete group dangerous by
-// default.
+// explicitly pinned to it, or that satisfies its rule. A group with
+// neither pins nor a rule matches no node - an empty rule is not treated
+// as "match everyone," since that would make an accidentally-incomplete
+// group dangerous by default.
 //
 // Unexported on purpose: whether a group really applies depends on its
 // ancestors too, which only Tree knows. A caller holding one group
@@ -33,57 +30,44 @@ func ownMatch(g Group, certname string, facts map[string]any) bool {
 		}
 	}
 
-	if len(g.Rule) == 0 {
-		return false
-	}
-	if g.RuleMatch == RuleMatchAny {
-		for _, cond := range g.Rule {
-			if cond.matches(facts) {
-				return true
-			}
-		}
-		return false
-	}
-	for _, cond := range g.Rule {
-		if !cond.matches(facts) {
-			return false
-		}
-	}
-	return true
+	rule := g.effectiveRule()
+	return rule != nil && rule.matches(certname, facts)
 }
 
-func (c Condition) matches(facts map[string]any) bool {
-	value, ok := lookupFactPath(facts, c.FactPath)
-
-	switch c.Operator {
+// compare judges a fact's value, or its absence (!ok): a missing fact
+// satisfies "!=" only.
+func compare(value any, ok bool, operator, want string) bool {
+	switch operator {
 	case "=":
-		return ok && factEquals(value, c.Value)
+		return ok && factEquals(value, want)
 	case "!=":
-		return !ok || !factEquals(value, c.Value)
+		return !ok || !factEquals(value, want)
 	case "~":
 		if !ok {
 			return false
 		}
-		re, err := regexp.Compile(c.Value)
+		re, err := regexp.Compile(want)
 		if err != nil {
 			return false
 		}
 		return re.MatchString(fmt.Sprint(value))
 	case ">", "<", ">=", "<=":
-		if !ok {
-			return false
-		}
-		return factCompare(value, c.Value, c.Operator)
+		return ok && factCompare(value, want, operator)
 	default:
 		return false
 	}
 }
 
-// lookupFactPath navigates a dotted path (e.g. "os.family") through
-// nested fact maps.
-func lookupFactPath(facts map[string]any, path string) (any, bool) {
+// lookupFact follows path through nested fact maps.
+//
+// trusted.certname is the certname being judged, whatever the facts say:
+// it is known without any, and cannot be claimed by a node.
+func lookupFact(certname string, facts map[string]any, path []string) (any, bool) {
+	if len(path) == 2 && path[0] == "trusted" && path[1] == "certname" {
+		return certname, true
+	}
 	var cur any = facts
-	for _, part := range strings.Split(path, ".") {
+	for _, part := range path {
 		m, ok := cur.(map[string]any)
 		if !ok {
 			return nil, false

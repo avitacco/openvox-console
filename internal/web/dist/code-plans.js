@@ -2,6 +2,7 @@
 // give a plan its parameters and run it, and the trace a run leaves.
 
 import { fetchJSON, sendJSON, escapeHtml, hasPermission, statusVariant, statusLabel, t, tn, formatDateTime } from './app.js';
+import { createWindowNotice } from './windows-common.js';
 import { createTargetPicker } from './target-picker.js';
 
 const STATE_VARIANT = { succeeded: 'success', failed: 'danger', running: 'info', not_run: 'neutral' };
@@ -153,6 +154,7 @@ export function openCodePlanDialog(plan, environment = 'production') {
       ${plan.description ? `<p>${escapeHtml(plan.description)}</p>` : ''}
       ${steps ? `<details class="vox-m-bottom-md"><summary>${escapeHtml(tn('{count} step', '{count} steps', plan.steps.length))}</summary><ol class="vox-ts-sm">${steps}</ol></details>` : ''}
       ${(plan.parameters || []).map((p) => fieldHTML(p, uid)).join('') || `<p class="vox-ts-sm vox-color-text-2">${escapeHtml(t('This plan takes no parameters.'))}</p>`}
+      <div data-windows class="vox-m-top-md"></div>
       <div data-error class="vox-m-top-md"></div>
     </div>
     <div slot="footer" class="dialog-footer-split">
@@ -166,9 +168,23 @@ export function openCodePlanDialog(plan, environment = 'production') {
   document.body.appendChild(dialog);
   dialog.show();
 
+  // Each target parameter previews by itself; the notice is about all.
+  const windows = createWindowNotice(dialog.querySelector('[data-windows]'));
+  const previews = {};
+  function showWindows() {
+    const seen = Object.values(previews);
+    const closing = seen.find((p) => p.windowsError || (p.closed?.length > 0 && (p.named || p.closed.length >= p.count)));
+    const closed = [...new Map(seen.flatMap((p) => p.closed || []).map((c) => [c.certname, c])).values()];
+    windows.show({ closed, windowsError: closing?.windowsError }, Boolean(closing));
+  }
   const pickers = {};
   dialog.querySelectorAll('[data-target-param]').forEach((el) => {
-    pickers[el.dataset.targetParam] = createTargetPicker(el);
+    pickers[el.dataset.targetParam] = createTargetPicker(el, {
+      onPreview: (preview, named) => {
+        previews[el.dataset.targetParam] = { ...preview, named };
+        showWindows();
+      },
+    });
   });
 
   // read turns what was entered into the parameters to send: a field left
@@ -227,13 +243,15 @@ export function openCodePlanDialog(plan, environment = 'production') {
       errorEl.innerHTML = `<vox-alert variant="danger">${escapeHtml(err.message)}</vox-alert>`;
       return;
     }
+    const request = { plan: plan.name, environment, parameters };
+    if (!windows.apply(request)) return;
     runButton.disabled = true;
     try {
-      const job = await sendJSON('/api/v1/orchestrator/code-plans', 'POST', { plan: plan.name, environment, parameters });
+      const job = await sendJSON('/api/v1/orchestrator/code-plans', 'POST', request);
       window.location.href = `/job.html?id=${job.id}`;
     } catch (err) {
       const message = err.message.charAt(0).toUpperCase() + err.message.slice(1);
-      errorEl.innerHTML = `<vox-alert variant="danger">${escapeHtml(message)}</vox-alert>`;
+      if (!windows.showRefusal(err)) errorEl.innerHTML = `<vox-alert variant="danger">${escapeHtml(message)}</vox-alert>`;
       runButton.disabled = false;
     }
   });

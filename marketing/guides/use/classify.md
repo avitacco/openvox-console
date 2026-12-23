@@ -41,8 +41,7 @@ A group applies to a node when the node is in the group's parent and
 either:
 
 - the node is **pinned** to it by name, or
-- the node's facts satisfy the group's match rule: **all** of its
-  conditions, or **any** one of them, whichever the group is set to.
+- the node's facts satisfy the group's [match rule](#match-rules).
 
 A group with no conditions and no pinned nodes applies to no node at all.
 An empty rule deliberately does not mean "everyone", so a half-finished
@@ -52,17 +51,67 @@ A pin overrides the group's own rule, not its parent. A node pinned to a
 group whose parent does not contain it is not in the group, and the
 group's page lists such pins so that one with no effect is not silent.
 
+### Match rules
+
+A rule is a block of conditions, and the block says how many of them a
+node must satisfy:
+
+| A node must satisfy | The block holds when |
+| --- | --- |
+| **all of these** | every one holds |
+| **any of these** | at least one holds |
+| **not all of these** | at least one does not hold |
+| **none of these** | not one holds |
+
+A block can hold other blocks as well as conditions. So "Red Hat, and
+either a web server or a proxy, but not in the lab" is:
+
+```text
+all of these
+├─ os.family = RedHat
+├─ any of these
+│  ├─ role = web
+│  └─ role = proxy
+└─ none of these
+   └─ networking.domain = lab.example.com
+```
+
+A rule can nest up to 10 levels, where **not all** and **none** count as
+two, and holds up to 500 conditions.
+
 Each condition compares one fact with a value:
 
 | Operator | Matches when the fact |
 | --- | --- |
 | `=` | equals the value |
-| `!=` | differs from the value |
+| `!=` | differs from the value, or the node has no such fact |
 | `~` | matches the value as a regular expression |
 | `>` `<` `>=` `<=` | compares that way, numerically where both sides are numbers |
 
 Facts are named by their path, with dots for structured facts:
-`os.family`, `os.release.major`, `networking.domain`.
+`os.family`, `os.release.major`, `networking.domain`. Put double quotes
+round a name that has dots of its own:
+`trusted.extensions."1.3.6.1.4.1.34380.1.2.1"`.
+
+### Match on a node's certificate
+
+`trusted.certname` is the node's certname, and `trusted.extensions` holds
+the extensions its certificate was signed with, such as
+`trusted.extensions.pp_role`. A node cannot change these by reporting a
+different fact: openvoxserver takes them from the certificate.
+
+A rule on `trusted.certname` applies to a node's very first run, before
+it has reported any facts. The group's page, its count and the preview
+list the node only after that run, once openvoxdb knows it. Conditions on
+other facts, extensions included, start to match then too.
+
+> [!WARNING]
+> That holds only while nodes cannot write to openvoxdb directly. Before
+> you decide classes, or a role's access, by a certificate extension,
+> check that openvoxdb accepts only openvoxserver's and the console's
+> certificates. The install guides set this up, for
+> [containers](containers.html) and [packages](packages.html), but an
+> older installation may not have it.
 
 ## Create a group
 
@@ -80,11 +129,14 @@ Facts are named by their path, with dots for structured facts:
 3. Add **classes**, each with any parameters it needs, and any
    **top-scope parameters**. See [Choose classes](#choose-classes)
    below.
-4. Build its **match rule**, one condition per row: a fact path, an
-   operator and a value. Choose whether a node must satisfy **all of the
-   conditions** or **any one** of them. The editor refuses to save a
-   condition with no fact path, or a regular expression that does not
-   compile, and shows which row is wrong.
+4. Build its **match rule**. **Add condition** adds a fact path, an
+   operator and a value; **Add block** adds a block inside the one you
+   are in. **Move up** and **Move down** carry a condition or a block
+   into and out of the blocks they pass. **Preview matching nodes** counts
+   the nodes the group would have, with its parent and pins as they are on
+   the page, before you save anything. A rule that could never work, such
+   as one with an empty block or a regular expression that does not
+   compile, is not saved, and the page shows which part is wrong.
 5. Pin any nodes by certname that should belong whatever their facts.
 6. Give it a **priority**, a number no other group has, then save.
 
@@ -95,11 +147,12 @@ many nodes each one matches right now, so a rule that matches nothing,
 or everything, is visible straight away.
 
 > [!NOTE]
-> **Edit as JSON** shows the rule as raw JSON, for pasting a rule in or
-> writing a shape the row editor does not offer. Its checks are the row
-> editor's: a rule saved as JSON, or through the API, with an empty fact
-> path or a broken regular expression is accepted, and simply never
-> matches.
+> **Edit as JSON** shows the rule as raw JSON, for copying it to another
+> group or pasting one in. A rule is `{"all": [...]}`, `{"any": [...]}`,
+> `{"not": ...}` or a condition such as
+> `{"factPath": "role", "operator": "=", "value": "web"}`. It is checked
+> in the same way, and so is a rule set through the API, where the field
+> is `ruleTree`.
 
 ## Choose classes
 
@@ -310,6 +363,25 @@ the group matches; see [Run jobs](run-jobs.html).
 
 Every change to a group is recorded on the **Activity** page, with who
 made it.
+
+## Upgrading from a version without nested rules
+
+Upgrading changes no node's classification: every rule keeps its
+conditions, and matches the same nodes. Two things are different
+afterwards:
+
+- A rule with an empty fact path, an unknown operator or a regular
+  expression that does not compile used to be accepted through JSON and
+  the API, where that condition never matched. It still matches as it did,
+  but the group cannot be saved again until the rule is corrected.
+- Scripts that read and write a group's `rule` and `ruleMatch` carry on
+  working for rules that are one list of conditions. A nested rule is
+  only in `ruleTree`, and an update that sends `rule` for such a group is
+  refused, so that a script cannot flatten it.
+
+If you run several console instances, stop all of them for this upgrade:
+an instance still on the old version cannot read the rules once they are
+converted.
 
 ## Upgrading from a version without the tree
 

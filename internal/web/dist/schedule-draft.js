@@ -32,3 +32,29 @@ export function takeDraft() {
     return null;
   }
 }
+
+const WARNING_KEY = 'console.scheduleWarning';
+
+/**
+ * Carries what the console warned of when a schedule was saved - that a
+ * coming start would be skipped - to the page it is then shown on.
+ */
+export function leaveWarning(id, text) {
+  try {
+    if (text) sessionStorage.setItem(WARNING_KEY, JSON.stringify({ id, text }));
+    else sessionStorage.removeItem(WARNING_KEY);
+  } catch {
+    // Without storage the skipped start still shows once it happens.
+  }
+}
+
+/** Returns the warning left for this schedule, once, or ''. */
+export function takeWarning(id) {
+  try {
+    const left = JSON.parse(sessionStorage.getItem(WARNING_KEY));
+    sessionStorage.removeItem(WARNING_KEY);
+    return left && String(left.id) === String(id) ? left.text : '';
+  } catch {
+    return '';
+  }
+}

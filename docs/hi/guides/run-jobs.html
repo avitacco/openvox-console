@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>बिना एजेंट वाले होस्टों पर Tasks चलाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>अपने कोड से Plans चलाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>AI एजेंटों को कंसोल का उपयोग करने दें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="संचालन">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>standby डेटाबेस पर failover करें</span></vox-sidenav-item>
@@ -161,13 +165,20 @@
     <p class="guide-summary">माँग पर Puppet या कोई Puppet Task चलाइए — एक Node पर, किसी चयन पर, किसी क्वेरी से मेल खाने वाले Nodes पर, या किसी Node समूह पर — और देखिए कि हर Node ने क्या किया।</p>
 
     
-    
+    <vox-callout variant="info" heading="अभी पूरी तरह अनूदित नहीं">
+      <p>इस गाइड के कुछ हिस्से अभी इस भाषा में अनूदित नहीं हुए हैं, और अंग्रेज़ी में दिखाए गए हैं।</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>कंसोल Nodes पर उनके अगले निर्धारित रन के बजाय अभी Puppet चला सकता है, और आपके deploy किए गए कोड के Puppet Tasks चला सकता है। हर अनुरोध एक <strong>Job</strong> है, जो उसके हर लक्षित Node और हर एक पर हुई घटना के साथ दर्ज होता है।</p>
 <p>Job शुरू करने के लिए <code>orchestrator:run</code> चाहिए; Jobs देखने के लिए <code>orchestrator:read</code>। किसी Node तक पहुँचने के लिए उसका कनेक्टेड होना ज़रूरी है: देखें <a href="add.html">Nodes जोड़ें</a>।</p>
 <p>यदि आपकी भूमिका विशेष Node समूहों पर दी गई है, तो आप केवल उन्हीं समूहों के Nodes पर Jobs शुरू कर सकते हैं, और आपको केवल उन्हीं के Jobs दिखते हैं। उनके बाहर के किसी Node का नाम देने वाला Job पूरा का पूरा अस्वीकार हो जाता है - बाक़ी Nodes पर भी कुछ नहीं चलता - और कंसोल बताता है कि किन Nodes को हटाना है। देखें <a href="access.html">उपयोगकर्ता, भूमिकाएँ और टोकन</a>।</p>
 <p>कई रन और Tasks क्रम से पूरे करने के लिए देखें <a href="run-plans.html">Plans चलाएँ</a>। किसी Job को बाद में, या बार-बार, शुरू करने के लिए देखें <a href="schedule-jobs.html">Jobs शेड्यूल करें</a>।</p>
+<p>A node group can have <a href="maintenance-windows.html">maintenance windows and
+blackouts</a>, outside or during which its nodes may
+not be changed. A job that names a closed node is refused, and one on a
+query or a group runs on the nodes that are open and lists the others.
+No-op runs are always allowed.</p>
 <h2 id="run-puppet">Puppet चलाएँ</h2>
 <p>जहाँ भी आप अपने मनचाहे Nodes देख रहे हों, वहीं से:</p>
 <ul>
@@ -224,7 +235,10 @@
   -d &#39;{&#34;query&#34;:&#34;inventory[certname] { facts.os.family = \&#34;Debian\&#34; }&#34;,
        &#34;options&#34;:{&#34;noop&#34;:true}}&#39;
 </code></vox-code-block>
-<p><code>POST /api/v1/orchestrator/targets/resolve</code> वही <code>targets</code>, <code>query</code> या <code>group</code> लेता है और कुछ भी शुरू किए बिना Nodes के साथ उत्तर देता है।</p>
+<p><code>POST /api/v1/orchestrator/targets/resolve</code> takes the same <code>targets</code>,
+<code>query</code> or <code>group</code> and answers with the nodes, starting nothing. It also
+lists those a <a href="maintenance-windows.html">maintenance window</a> closes, in
+<code>closed</code>.</p>
 <h2 id="run-a-task">एक Task चलाएँ</h2>
 <p>Task किसी module की <code>tasks</code> डायरेक्टरी में भेजी गई एक स्क्रिप्ट है, जिसके साथ उसके पैरामीटरों का वर्णन करने वाली metadata फ़ाइल होती है। कंसोल आपके deploy किए गए कोड के Tasks चलाता है - देखें <a href="deploy-code.html">कोड deploy करें</a> - इसलिए किसी Task के लिए उसे रखने वाले module को deploy करने के अलावा कुछ इंस्टॉल नहीं करना पड़ता।</p>
 <p>Tasks उन्हीं जगहों पर उपलब्ध हैं जहाँ Puppet रन: Node के पृष्ठ पर, <strong>Nodes</strong> पृष्ठ के चयन पर, किसी समूह के मिलते Nodes पर, और <strong>Jobs</strong> पृष्ठ पर <strong>Task चलाएँ</strong>। dialog में:</p>

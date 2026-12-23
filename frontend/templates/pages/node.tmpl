@@ -22,11 +22,16 @@
            (add-openvox-agent-migration), and upgrading it. -->
       <div id="puppet-agent-status" class="vox-m-bottom-md"></div>
 
+      <!-- Whether a maintenance window or blackout holds this node, and
+           when that changes. Empty when none applies to it. -->
+      <div id="window-status" class="vox-m-bottom-md"></div>
+
       <vox-tabs>
         <vox-tab slot="tab" panel="facts" selected data-i18n>Facts</vox-tab>
         <vox-tab slot="tab" panel="packages" data-i18n>Packages</vox-tab>
         <vox-tab slot="tab" panel="patches" data-i18n>Patches</vox-tab>
         <vox-tab slot="tab" panel="vulnerabilities" id="vulnerabilities-tab" style="display: none" data-i18n>Vulnerabilities</vox-tab>
+        <vox-tab slot="tab" panel="benchmarks" id="benchmarks-tab" style="display: none" data-i18n>Benchmarks</vox-tab>
         <vox-tab slot="tab" panel="runs" data-i18n>Runs</vox-tab>
 
         <vox-tab-panel name="facts">
@@ -62,6 +67,13 @@
           </div>
           <div id="vulnerabilities-coverage"></div>
           <div id="vulnerabilities"></div>
+        </vox-tab-panel>
+
+        <vox-tab-panel name="benchmarks">
+          <div class="vox-display-flex vox-justify-end vox-items-center vox-gap-md vox-m-bottom-md">
+            <vox-button id="benchmarks-scan" variant="alt" size="sm" style="display: none" data-i18n>Scan now…</vox-button>
+          </div>
+          <div id="benchmarks"></div>
         </vox-tab-panel>
 
         <vox-tab-panel name="runs">

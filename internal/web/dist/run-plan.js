@@ -8,6 +8,8 @@ import { sendJSON, escapeHtml, t } from './app.js';
 import { createTargetPicker } from './target-picker.js';
 import { createPlanSteps } from './plan-common.js';
 import { scheduleInstead } from './schedule-draft.js';
+import { createWindowNotice } from './windows-common.js';
+import { planIsHeld } from './window-rules.js';
 
 /**
  * Opens the dialog for running a saved plan.
@@ -21,7 +23,8 @@ export function openRunPlanDialog(plan) {
   dialog.setAttribute('light-dismiss', '');
   dialog.innerHTML = `
     <div class="run-task-scroll">
-      <div data-targets class="vox-m-bottom-lg"></div>
+      <div data-targets class="vox-m-bottom-md"></div>
+      <div data-windows class="vox-m-bottom-lg"></div>
       <h3 class="form-section-heading">${escapeHtml(t('Steps'))}</h3>
       <p class="vox-ts-sm vox-color-text-2 vox-m-top-none">${escapeHtml(
         t('Each step runs on every node, in this order. If a step fails on any node, the plan stops and the steps after it are not run.'),
@@ -41,7 +44,9 @@ export function openRunPlanDialog(plan) {
   document.body.appendChild(dialog);
   dialog.show();
 
-  const picker = createTargetPicker(dialog.querySelector('[data-targets]'));
+  const windows = createWindowNotice(dialog.querySelector('[data-windows]'));
+  windows.setExempt(!planIsHeld(plan.steps));
+  const picker = createTargetPicker(dialog.querySelector('[data-targets]'), { onPreview: windows.show });
   const steps = createPlanSteps(dialog.querySelector('[data-steps]'), plan.steps);
   if (steps.hasProblem) {
     runButton.disabled = true;
@@ -71,15 +76,17 @@ export function openRunPlanDialog(plan) {
   runButton.addEventListener('click', async () => {
     errorEl.innerHTML = '';
     steps.showStepError(0, '');
-    const request = steps.getSteps();
-    if (!request) return;
+    const stepRequests = steps.getSteps();
+    if (!stepRequests) return;
     if (!(await picker.confirm())) return;
+    const request = { name: plan.name, steps: stepRequests, ...picker.getTarget() };
+    if (!windows.apply(request)) return;
     runButton.disabled = true;
     try {
-      const job = await sendJSON('/api/v1/orchestrator/plans', 'POST', { name: plan.name, steps: request, ...picker.getTarget() });
+      const job = await sendJSON('/api/v1/orchestrator/plans', 'POST', request);
       window.location.href = `/job.html?id=${job.id}`;
     } catch (err) {
-      showError(err);
+      if (!windows.showRefusal(err)) showError(err);
       runButton.disabled = false;
     }
   });

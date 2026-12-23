@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>تشغيل Tasks على مضيفين بلا وكيل</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>تشغيل Plans من الكود الخاص بك</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>السماح لوكلاء الذكاء الاصطناعي باستخدام وحدة التحكم</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="التشغيل">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>الانتقال إلى قاعدة بيانات احتياطية عند الفشل</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">قرّر الفئات والمعاملات والـ Environment التي يحصل عليها كل Node، بشجرة من مجموعات الـ Nodes تُطابَق بالـ Facts أو تُثبَّت بالاسم.</p>
 
     
-    
+    <vox-callout variant="info" heading="لم تكتمل الترجمة بعد">
+      <p>لم تُترجم أجزاء من هذا الدليل إلى هذه اللغة بعد، وهي معروضة بالإنجليزية.</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>يسأل openvoxserver وحدة التحكم عمّا ينبغي أن يكون عليه كل Node: أي الفئات يتضمن، وبأي المعاملات، ومن أي Environment يأتي الكود الخاص به. وتجيب وحدة التحكم من <strong>مجموعات الـ Nodes</strong> الخاصة بها. ولا يصل التصنيف إلى openvoxserver إلا بعد ربطه، وهو ما يغطيه دليلا التثبيت كلاهما.</p>
@@ -175,10 +181,51 @@
 <p>تنطبق المجموعة على Node حين يكون الـ Node في المجموعة الأم للمجموعة، وإما:</p>
 <ul>
 <li>يكون الـ Node <strong>مثبّتًا</strong> فيها بالاسم، أو</li>
-<li>تستوفي الـ Facts الخاصة بالـ Node قاعدة المطابقة للمجموعة: <strong>كل</strong> شروطها، أو <strong>أيًّا</strong> منها، بحسب ما ضُبطت عليه المجموعة.</li>
+<li>the node&#39;s facts satisfy the group&#39;s <a href="#match-rules">match rule</a>.</li>
 </ul>
 <p>المجموعة التي لا شروط لها ولا Nodes مثبّتة فيها لا تنطبق على أي Node إطلاقًا. فالقاعدة الفارغة لا تعني «الجميع» عن قصد، حتى لا تستولي مجموعة نصف مكتملة على الأسطول.</p>
 <p>التثبيت يتجاوز قاعدة المجموعة نفسها، لا المجموعة الأم. فالـ Node المثبّت في مجموعة لا تحتويه مجموعتها الأم ليس في المجموعة، وتسرد صفحة المجموعة مثل هذه التثبيتات حتى لا يمر التثبيت عديم الأثر بصمت.</p>
+<h3 id="match-rules">Match rules</h3>
+<p>A rule is a block of conditions, and the block says how many of them a
+node must satisfy:</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>A node must satisfy</th>
+<th>The block holds when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>all of these</strong></td>
+<td>every one holds</td>
+</tr>
+<tr>
+<td><strong>any of these</strong></td>
+<td>at least one holds</td>
+</tr>
+<tr>
+<td><strong>not all of these</strong></td>
+<td>at least one does not hold</td>
+</tr>
+<tr>
+<td><strong>none of these</strong></td>
+<td>not one holds</td>
+</tr>
+</tbody>
+</table></div>
+<p>A block can hold other blocks as well as conditions. So &#34;Red Hat, and
+either a web server or a proxy, but not in the lab&#34; is:</p>
+<vox-code-block language="plaintext" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>all of these
+├─ os.family = RedHat
+├─ any of these
+│  ├─ role = web
+│  └─ role = proxy
+└─ none of these
+   └─ networking.domain = lab.example.com
+</code></vox-code-block>
+<p>A rule can nest up to 10 levels, where <strong>not all</strong> and <strong>none</strong> count as
+two, and holds up to 500 conditions.</p>
 <p>يقارن كل شرط Fact واحدًا بقيمة:</p>
 <div class="guide-table" tabindex="0"><table class="vox-table">
 <thead>
@@ -194,7 +241,7 @@
 </tr>
 <tr>
 <td><code>!=</code></td>
-<td>يختلف عن القيمة</td>
+<td>differs from the value, or the node has no such fact</td>
 </tr>
 <tr>
 <td><code>~</code></td>
@@ -206,13 +253,39 @@
 </tr>
 </tbody>
 </table></div>
-<p>تُسمّى الـ Facts بمساراتها، مع نقاط للـ Facts المهيكلة: <code>os.family</code> و<code>os.release.major</code> و<code>networking.domain</code>.</p>
+<p>Facts are named by their path, with dots for structured facts:
+<code>os.family</code>, <code>os.release.major</code>, <code>networking.domain</code>. Put double quotes
+round a name that has dots of its own:
+<code>trusted.extensions.&#34;1.3.6.1.4.1.34380.1.2.1&#34;</code>.</p>
+<h3 id="match-on-a-node-s-certificate">Match on a node&#39;s certificate</h3>
+<p><code>trusted.certname</code> is the node&#39;s certname, and <code>trusted.extensions</code> holds
+the extensions its certificate was signed with, such as
+<code>trusted.extensions.pp_role</code>. A node cannot change these by reporting a
+different fact: openvoxserver takes them from the certificate.</p>
+<p>A rule on <code>trusted.certname</code> applies to a node&#39;s very first run, before
+it has reported any facts. The group&#39;s page, its count and the preview
+list the node only after that run, once openvoxdb knows it. Conditions on
+other facts, extensions included, start to match then too.</p>
+<vox-callout variant="warning" heading="تحذير"><p>That holds only while nodes cannot write to openvoxdb directly. Before
+you decide classes, or a role&#39;s access, by a certificate extension,
+check that openvoxdb accepts only openvoxserver&#39;s and the console&#39;s
+certificates. The install guides set this up, for
+<a href="containers.html">containers</a> and <a href="packages.html">packages</a>, but an
+older installation may not have it.</p>
+</vox-callout>
 <h2 id="create-a-group">أنشئ مجموعة</h2>
 <ol>
 <li>افتح <strong>المجموعات</strong> وأنشئ مجموعة.</li>
 <li>سمِّها، واختر <strong>المجموعة الأم</strong> لها، واختر <strong>الـ Environment</strong> إن كان عليها ضبط واحد. الـ Environment قائمة منسدلة. <strong>غير محدد</strong> (ويوضح ما ترثه المجموعة حينها من مجموعتها الأم) يترك الاختيار للمجموعة الأم. <strong>يختاره الـ Agent</strong> يجعل كل Node يعمل في الـ Environment الذي يطلبه؛ راجع <a href="#let-a-node-choose-its-environment">دع الـ Node يختار الـ Environment الخاص به</a>. تحتها تُسرد الـ Environments التي يُبلغ عنها openvoxserver. يفتح <strong>آخر...</strong> حقلًا نصيًا لاسم غير مُدرج بعد، مثل فرع دفعته للتو، أو عند تعذّر تحميل القائمة.</li>
 <li>أضف <strong>الفئات</strong>، كلٌّ منها مع ما تحتاج إليه من معاملات، وأي <strong>معاملات النطاق الأعلى</strong>. راجع <a href="#choose-classes">اختيار الفئات</a> أدناه.</li>
-<li>ابنِ <strong>قاعدة المطابقة</strong> الخاصة بها، شرط واحد في كل صف: مسار Fact، ومُعامل، وقيمة. واختر ما إذا كان على الـ Node أن يستوفي <strong>كل الشروط</strong> أو <strong>أيًّا منها</strong>. ويرفض المحرّر حفظ شرط بلا مسار Fact، أو تعبير نمطي لا يُترجَم، ويُظهر الصف الخاطئ.</li>
+<li>Build its <strong>match rule</strong>. <strong>Add condition</strong> adds a fact path, an
+operator and a value; <strong>Add block</strong> adds a block inside the one you
+are in. <strong>Move up</strong> and <strong>Move down</strong> carry a condition or a block
+into and out of the blocks they pass. <strong>Preview matching nodes</strong> counts
+the nodes the group would have, with its parent and pins as they are on
+the page, before you save anything. A rule that could never work, such
+as one with an empty block or a regular expression that does not
+compile, is not saved, and the page shows which part is wrong.</li>
 <li>ثبّت بالـ certname أي Nodes ينبغي أن تنتمي إلى المجموعة أيًّا كانت الـ Facts الخاصة بها.</li>
 <li>امنحها <strong>أولوية</strong>، أي رقمًا لا تملكه مجموعة أخرى، ثم احفظ.</li>
 </ol>
@@ -220,13 +293,18 @@
   <a class="shot-link" href="../../assets/screenshots/group-editor-light-ar.png">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshots/group-editor-dark-ar.png" data-theme-dark="../../assets/screenshots/group-editor-dark-ar.png" data-theme-light="../../assets/screenshots/group-editor-light-ar.png"/>
-      <img src="../../assets/screenshots/group-editor-light-ar.png" alt="محرّر مجموعة Nodes، يعرض اسمها ومجموعتها الأم وأولويتها والـ Environment الخاص بها، والفئات التي تطبّقها مع معاملاتها، والقاعدة التي تحدّد الـ Nodes التي تطابقها" width="1440"/>
+      <img src="../../assets/screenshots/group-editor-light-ar.png" alt="الجزء العلوي من محرّر مجموعة Nodes، يعرض اسمها ومجموعتها الأم وأولويتها والـ Environment الخاص بها، وتحتها الفئات التي تطبّقها" width="1440"/>
     </picture>
     <span class="vox-sr-only">Open full size</span>
   </a>
 </figure>
 <p>تعرض قائمة المجموعات الشجرة، كل مجموعة تحت مجموعتها الأم، مع عدد الـ Nodes التي تطابقها كلٌّ منها الآن، فتظهر فورًا القاعدة التي لا تطابق شيئًا، أو تطابق كل شيء.</p>
-<vox-callout variant="info" heading="ملاحظة"><p>يعرض <strong>تحرير كـ JSON</strong> القاعدة بصيغة JSON خام، للصق قاعدة أو لكتابة بنية لا يتيحها محرّر الصفوف. وفحوصه هي فحوص محرّر الصفوف: القاعدة المحفوظة بصيغة JSON، أو عبر الـ API، ذات مسار Fact فارغ أو تعبير نمطي معطوب تُقبَل، وببساطة لا تطابق شيئًا أبدًا.</p>
+<vox-callout variant="info" heading="ملاحظة"><p><strong>Edit as JSON</strong> shows the rule as raw JSON, for copying it to another
+group or pasting one in. A rule is <code>{&#34;all&#34;: [...]}</code>, <code>{&#34;any&#34;: [...]}</code>,
+<code>{&#34;not&#34;: ...}</code> or a condition such as
+<code>{&#34;factPath&#34;: &#34;role&#34;, &#34;operator&#34;: &#34;=&#34;, &#34;value&#34;: &#34;web&#34;}</code>. It is checked
+in the same way, and so is a rule set through the API, where the field
+is <code>ruleTree</code>.</p>
 </vox-callout>
 <h2 id="choose-classes">اختيار الفئات</h2>
 <p>تقرأ وحدة التحكم من openvoxserver الفئات التي يعرّفها الكود الذي جرى له deploy، فتُختار فئات المجموعة ولا تُكتب.</p>
@@ -297,6 +375,23 @@
 <p>تسرد صفحة المجموعة الـ Nodes التي تطابقها الآن. وما يحصل عليه الـ Node في النهاية هو دمج كل المجموعات المطابقة، والمكان الوحيد الذي يعرض تلك الإجابة كاملة هو enc-bridge نفسه: اسأله على مضيف openvoxserver، كما تبيّن أدلة التثبيت، فيطبع بالضبط ما يُقال لـ openvoxserver. أما <a href="#set-configuration-data">بيانات التكوين</a> الخاصة بالـ Node فمنفصلة: يُرجعها <code>GET /api/v1/enc/&lt;certname&gt;/data</code>، بالرمز نفسه.</p>
 <p>يسري التصنيف عند تشغيل Puppet التالي للـ Node. ولتطبيقه الآن، ابدأ تشغيلًا من صفحة المجموعة، فينفّذ Puppet على كل Node تطابقه المجموعة؛ راجع <a href="run-jobs.html">تشغيل الـ Jobs</a>.</p>
 <p>يُسجَّل كل تغيير على مجموعة في صفحة <strong>النشاط</strong>، مع من أجراه.</p>
+<h2 id="upgrading-from-a-version-without-nested-rules">Upgrading from a version without nested rules</h2>
+<p>Upgrading changes no node&#39;s classification: every rule keeps its
+conditions, and matches the same nodes. Two things are different
+afterwards:</p>
+<ul>
+<li>A rule with an empty fact path, an unknown operator or a regular
+expression that does not compile used to be accepted through JSON and
+the API, where that condition never matched. It still matches as it did,
+but the group cannot be saved again until the rule is corrected.</li>
+<li>Scripts that read and write a group&#39;s <code>rule</code> and <code>ruleMatch</code> carry on
+working for rules that are one list of conditions. A nested rule is
+only in <code>ruleTree</code>, and an update that sends <code>rule</code> for such a group is
+refused, so that a script cannot flatten it.</li>
+</ul>
+<p>If you run several console instances, stop all of them for this upgrade:
+an instance still on the old version cannot read the rules once they are
+converted.</p>
 <h2 id="upgrading-from-a-version-without-the-tree">الترقية من إصدار لا يتضمن الشجرة</h2>
 <p>لا تغيّر الترقية تصنيف أي Node. تصبح كل مجموعة موجودة مجموعة فرعية مباشرة لـ All Nodes، وتحتفظ بقاعدتها وتثبيتاتها وأولويتها، وتطابق بناءً على كل شروطها كما في السابق.</p>
 <p>إذا كانت لديك بالفعل مجموعة باسم «All Nodes»، فإنها تُعاد تسميتها إلى <strong>All Nodes (previous)</strong> وتستمر تمامًا كما كانت، بقاعدتها الخاصة. ولا تتحول إلى المجموعة المدمجة، لأن ذلك سيطبّق فئاتها على Nodes لم تطابقها قاعدتها. وبعد أن تتحقق منها، يمكنك نقل فئاتها إلى All Nodes المدمجة وحذفها.</p>
@@ -327,6 +422,8 @@
       <vox-toc-item href="#groups-form-a-tree"><span>تشكّل المجموعات شجرة</span>
       </vox-toc-item>
       <vox-toc-item href="#how-a-group-decides-which-nodes-it-applies-to"><span>كيف تقرّر المجموعة الـ Nodes التي تنطبق عليها</span>
+        <vox-toc-item slot="children" href="#match-rules"><span>Match rules</span></vox-toc-item>
+        <vox-toc-item slot="children" href="#match-on-a-node-s-certificate"><span>Match on a node&#39;s certificate</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#create-a-group"><span>أنشئ مجموعة</span>
       </vox-toc-item>
@@ -346,6 +443,8 @@
         <vox-toc-item slot="children" href="#if-a-node-s-run-fails"><span>إذا فشل تشغيل Node</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#check-what-a-node-gets"><span>تحقّق مما يحصل عليه الـ Node</span>
+      </vox-toc-item>
+      <vox-toc-item href="#upgrading-from-a-version-without-nested-rules"><span>Upgrading from a version without nested rules</span>
       </vox-toc-item>
       <vox-toc-item href="#upgrading-from-a-version-without-the-tree"><span>الترقية من إصدار لا يتضمن الشجرة</span>
       </vox-toc-item>

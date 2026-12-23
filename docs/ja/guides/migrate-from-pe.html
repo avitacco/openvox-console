@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>エージェントのないホストで Task を実行する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>コード内の Plan を実行する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>AI エージェントにコンソールを使わせる</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="運用">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>スタンバイデータベースにフェイルオーバーする</span></vox-sidenav-item>
@@ -161,23 +165,31 @@
     <p class="guide-summary">Puppet Enterprise の認証局を保ったまま、再登録なしで Node を SSH でこのコンソールの管理下に移し、少数ずつ puppet-agent を openvox-agent に置き換えます。</p>
 
     
-    
+    <vox-callout variant="info" heading="まだ翻訳が完了していません">
+      <p>このガイドの一部はまだこの言語に翻訳されておらず、英語で表示されています。</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>Puppet Enterprise (PE) が管理する Node は、新しい証明書なしでこのコンソールに移行できます。手順は次のとおりです。</p>
 <ol>
 <li>openvoxserver に PE の認証局 (CA) を持たせ、各 PE Node の証明書がそのままここでも有効になるようにします。</li>
+<li>Import PE&#39;s node groups from a file.</li>
 <li>PE の Node を<a href="agentless.html">エージェントレスターゲット</a>として登録します。</li>
 <li>パイロット Node を<strong>登録</strong>します。コンソールはその Node を openvoxserver に向け、証明書と PE エージェントを保ったまま Node エージェントをインストールします。</li>
 <li>パイロット Node を確認し、残りを登録します。</li>
 <li>それらの Node で<a href="openvox-agent.html">Puppet エージェントをアップグレード</a>し、同じリリースコレクション内で PE の <code>puppet-agent</code> を <code>openvox-agent</code> に置き換えます。</li>
 <li>まずパイロットグループで、コレクション 7 から 8 に移行します。</li>
 </ol>
-<p>各 Node は最初から最後まで動き続けます。手順 5 までは <code>pxp-agent</code> を含む PE のエージェントが残っています。それがなくなる時点では、コンソールのオーケストレーションがすでにその Node で動いています。</p>
+<p>Each node keeps working throughout. Until step 6, it still has PE&#39;s
+agent, including its <code>pxp-agent</code>. By the time that goes, the console&#39;s
+orchestration already works on the node.</p>
 <h2 id="before-you-start">始める前に</h2>
 <ul>
 <li>コンソールと openvoxserver がインストールされているが、<strong>openvoxserver はまだ一度も起動していない</strong>こと。初回起動で CA が作成されますが、代わりに PE の CA を使わせたいからです。すでに独自の CA がある場合は、<a href="#if-openvoxserver-already-has-a-ca">openvoxserver にすでに CA がある場合</a>を参照してください。</li>
-<li>Puppet コードが openvoxserver に<a href="deploy-code.html">デプロイ</a>済みで、<a href="classify.html">Node グループ</a>が PE と同じように PE の Node を分類すること。Node は登録された瞬間から openvoxserver のカタログを使います。</li>
+<li>Your Puppet code is <a href="deploy-code.html">deployed</a> to openvoxserver. A
+node takes its catalog from openvoxserver from the moment it is
+enrolled, so its node groups have to be here before it is: see
+<a href="#bring-pe-s-node-groups-over">Bring PE&#39;s node groups over</a>.</li>
 <li><code>CONSOLE_PUPPET_SERVER_PUBLIC_ADDR</code> に Node が openvoxserver に到達するための名前が設定されており、openvoxserver の証明書にその名前が含まれていること。</li>
 <li>各 PE Node がコンソールのベース URL、Node トランスポート、openvoxserver に到達でき、<code>sudo</code> を使える SSH ログインがあること。</li>
 <li>対象の Node について <code>agentless:manage</code> と <code>nodes:manage</code> を持っていること。</li>
@@ -208,6 +220,55 @@ curl --cacert $($P config print localcacert) \
   https://openvox.example.com:8140/puppet/v3/environments
 </code></vox-code-block>
 <p>環境の一覧が返れば、双方が互いを信頼しています。Node 上では何も変わらず、レポートも送信されません。</p>
+<h2 id="bring-pe-s-node-groups-over">Bring PE&#39;s node groups over</h2>
+<p>On the PE primary server, as root, save PE&#39;s node groups to a file:</p>
+<vox-code-block language="sh" copy-label="コードをコピー" copied-label="コピーしました" copied-message="クリップボードにコピーしました"><code>P=/opt/puppetlabs/bin/puppet
+umask 077
+curl --fail --cacert $($P config print localcacert) \
+  --cert $($P config print hostcert) --key $($P config print hostprivkey) \
+  -o pe-groups.json https://$($P config print certname):4433/classifier-api/v1/groups
+</code></vox-code-block>
+<p>Do not add <code>?inherited=true</code> to the address: every group would then
+carry its parents&#39; settings as its own.</p>
+<vox-callout variant="danger" heading="注意"><p>The file holds every class parameter in PE, passwords included. Copy it
+over a channel you trust, and delete it afterwards. The console keeps
+only the groups you import. As for any node group, whoever may read
+node groups can read their parameters.</p>
+</vox-callout>
+<p>In the console, choose <strong>Import from Puppet Enterprise</strong> on <strong>Groups</strong>,
+then the file. You need <code>classifier:write</code> for every node, not only for
+some node groups. Nothing is created until you choose <strong>Import</strong>. Before
+that, the page shows:</p>
+<ul>
+<li><strong>The groups</strong>, in PE&#39;s hierarchy, with the nodes each would contain.
+Untick one to leave it out along with those beneath it, or give it
+another name. PE&#39;s own infrastructure groups start unticked.</li>
+<li><strong>What does not carry over exactly</strong>, beneath the group concerned.
+A finding marked <strong>Must be settled</strong> blocks the import, such as a name
+the console already has, or a rule with a regular expression only PE
+understands. Leave the group out, rename it, or edit its rule.</li>
+<li><strong>The nodes that would change</strong>, of those the console already knows. PE
+nodes that have not reported here yet are not among them.</li>
+</ul>
+<p>These things work differently here:</p>
+<ul>
+<li><strong>Priorities.</strong> PE reports an error when two unrelated groups set the
+same parameter differently for a node. Here the group with the higher
+priority wins. The import gives every group a priority, and says where
+groups disagree about a node it knows.</li>
+<li><strong>Groups without a rule.</strong> In PE, one passes its classes on to the
+groups beneath it. Here a group only contains nodes that are in its
+parent, so the import gives it a rule matching the same nodes as those
+groups. Change it when you add a group there.</li>
+<li><strong>Facts in values.</strong> PE fills in <code>$fact</code> and <code>${...}</code> in a parameter.
+The console sends them as written. Move such values to your code or
+Hiera.</li>
+<li><strong>Array facts.</strong> The console&#39;s rules cannot test what an array
+contains. Such a rule has to be replaced.</li>
+</ul>
+<p>The import has been tested with exports written to PE 2023.8&#39;s
+documentation, not with one from a running PE. Compare a few nodes&#39;
+classes with PE&#39;s before you enroll them.</p>
 <h2 id="register-the-pe-nodes-as-targets">PE の Node をターゲットとして登録する</h2>
 <p><strong>エージェントレスターゲット</strong>で、<a href="agentless.html">エージェントのないホストで Task を実行する</a>の説明どおりに各 PE Node を追加します。アドレス、SSH ログイン、実行ユーザーとして <code>root</code> を指定し、ホストキーを信頼して確認します。各ターゲットには certname を名前として付け、見慣れた名前にしておきます。<a href="agentless.html">共有認証情報</a>を使えば、同じログインを何度も入力せずに済みます。</p>
 <p>コンソールは、既存の Node と同じ名前のターゲットを拒否します。PE の Node はこのコンソールではなく PE の PuppetDB にレポートを送るため、これはその Node がすでにここにレポートを送った場合にしか起こりません。</p>
@@ -258,7 +319,10 @@ sudo dnf swap openvox-agent puppet-agent
 <p>その場合、openvoxserver の証明書とコンソールの証明書は別の CA が発行したもので、その CA は PE の Node を信頼していません。PE の CA で上書きするとその CA は置き換わり、それが発行したすべての証明書 (openvoxserver、openvoxdb、コンソールのものを含む) が無効になり、その CA で登録した Node はすべて登録し直す必要があります。</p>
 <p>これは、どの Node も新しい CA に依存していないうちだけ行ってください。openvoxserver を停止し、上記のとおり <code>/etc/puppetlabs/puppetserver/ca</code> を置き換え、次回起動時に新しい証明書を発行するよう openvoxserver 自身の証明書を削除してから、<a href="packages.html">インストールガイド</a>のとおり openvoxdb とコンソールの証明書を発行し直します。</p>
 <h2 id="not-covered">対象外のもの</h2>
-<p>PE の Node グループ、ロール、ユーザーの移行 (コンソールで設定し直します)、Windows と macOS の Node (コンソールは登録もアップグレードもできません。<a href="add.html">Node を追加する</a>のとおり、openvoxserver に向けてインストールスクリプトを手動で実行してください)、そして自動での切り戻し。</p>
+<p>Moving PE&#39;s roles and users, which you set up again in the
+console; Windows and macOS nodes, which the console can neither enroll
+nor upgrade (point them at openvoxserver and run their install script
+by hand, as in <a href="add.html">Add nodes</a>); and rolling back automatically.</p>
 
     </div>
 
@@ -275,6 +339,8 @@ sudo dnf swap openvox-agent puppet-agent
       </vox-toc-item>
       <vox-toc-item href="#give-openvoxserver-pe-s-ca"><span>openvoxserver に PE の CA を持たせる</span>
         <vox-toc-item slot="children" href="#check-it-before-any-node-moves"><span>Node を移す前に確認する</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#bring-pe-s-node-groups-over"><span>Bring PE&#39;s node groups over</span>
       </vox-toc-item>
       <vox-toc-item href="#register-the-pe-nodes-as-targets"><span>PE の Node をターゲットとして登録する</span>
       </vox-toc-item>

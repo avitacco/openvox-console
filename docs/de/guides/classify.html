@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>Tasks auf Hosts ohne Agent ausführen</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>Pläne aus Ihrem Code ausführen</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>KI-Agenten die Konsole nutzen lassen</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Betrieb">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>Auf eine Standby-Datenbank umschalten</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">Legen Sie fest, welche Klassen, Parameter und welches Environment jeder Node erhält, mit einem Baum aus Node-Gruppen, die per Facts zutreffen oder per Namen fest zugewiesen werden.</p>
 
     
-    
+    <vox-callout variant="info" heading="Noch nicht vollständig übersetzt">
+      <p>Teile dieser Anleitung sind noch nicht in diese Sprache übersetzt und werden auf Englisch angezeigt.</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>openvoxserver fragt die Konsole, was jeder Node sein soll: welche Klassen er einbindet, mit welchen Parametern, und aus welchem Environment sein Code stammt. Die Konsole antwortet aus ihren <strong>Node-Gruppen</strong>. Die Klassifizierung erreicht openvoxserver erst, wenn sie angebunden ist, was beide Installationsanleitungen beschreiben.</p>
@@ -175,10 +181,51 @@
 <p>Eine Gruppe gilt für einen Node, wenn der Node in der übergeordneten Gruppe ist und entweder:</p>
 <ul>
 <li>der Node ihr per Namen <strong>fest zugewiesen</strong> ist, oder</li>
-<li>die Facts des Nodes die Übereinstimmungsregel der Gruppe erfüllen: <strong>alle</strong> ihre Bedingungen oder <strong>mindestens eine</strong> davon, je nach Einstellung der Gruppe.</li>
+<li>the node&#39;s facts satisfy the group&#39;s <a href="#match-rules">match rule</a>.</li>
 </ul>
 <p>Eine Gruppe ohne Bedingungen und ohne fest zugewiesene Nodes gilt für überhaupt keinen Node. Eine leere Regel bedeutet bewusst nicht „alle“, damit eine halbfertige Gruppe nicht die Flotte übernehmen kann.</p>
 <p>Eine feste Zuweisung übersteuert die eigene Regel der Gruppe, nicht ihre übergeordnete Gruppe. Ein Node, der einer Gruppe fest zugewiesen ist, deren übergeordnete Gruppe ihn nicht enthält, ist nicht in der Gruppe, und die Seite der Gruppe listet solche Zuweisungen auf, damit eine wirkungslose nicht unbemerkt bleibt.</p>
+<h3 id="match-rules">Match rules</h3>
+<p>A rule is a block of conditions, and the block says how many of them a
+node must satisfy:</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>A node must satisfy</th>
+<th>The block holds when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>all of these</strong></td>
+<td>every one holds</td>
+</tr>
+<tr>
+<td><strong>any of these</strong></td>
+<td>at least one holds</td>
+</tr>
+<tr>
+<td><strong>not all of these</strong></td>
+<td>at least one does not hold</td>
+</tr>
+<tr>
+<td><strong>none of these</strong></td>
+<td>not one holds</td>
+</tr>
+</tbody>
+</table></div>
+<p>A block can hold other blocks as well as conditions. So &#34;Red Hat, and
+either a web server or a proxy, but not in the lab&#34; is:</p>
+<vox-code-block language="plaintext" copy-label="Code kopieren" copied-label="Kopiert" copied-message="In die Zwischenablage kopiert"><code>all of these
+├─ os.family = RedHat
+├─ any of these
+│  ├─ role = web
+│  └─ role = proxy
+└─ none of these
+   └─ networking.domain = lab.example.com
+</code></vox-code-block>
+<p>A rule can nest up to 10 levels, where <strong>not all</strong> and <strong>none</strong> count as
+two, and holds up to 500 conditions.</p>
 <p>Jede Bedingung vergleicht einen Fact mit einem Wert:</p>
 <div class="guide-table" tabindex="0"><table class="vox-table">
 <thead>
@@ -194,7 +241,7 @@
 </tr>
 <tr>
 <td><code>!=</code></td>
-<td>sich vom Wert unterscheidet</td>
+<td>differs from the value, or the node has no such fact</td>
 </tr>
 <tr>
 <td><code>~</code></td>
@@ -206,13 +253,39 @@
 </tr>
 </tbody>
 </table></div>
-<p>Facts werden über ihren Pfad benannt, mit Punkten für strukturierte Facts: <code>os.family</code>, <code>os.release.major</code>, <code>networking.domain</code>.</p>
+<p>Facts are named by their path, with dots for structured facts:
+<code>os.family</code>, <code>os.release.major</code>, <code>networking.domain</code>. Put double quotes
+round a name that has dots of its own:
+<code>trusted.extensions.&#34;1.3.6.1.4.1.34380.1.2.1&#34;</code>.</p>
+<h3 id="match-on-a-node-s-certificate">Match on a node&#39;s certificate</h3>
+<p><code>trusted.certname</code> is the node&#39;s certname, and <code>trusted.extensions</code> holds
+the extensions its certificate was signed with, such as
+<code>trusted.extensions.pp_role</code>. A node cannot change these by reporting a
+different fact: openvoxserver takes them from the certificate.</p>
+<p>A rule on <code>trusted.certname</code> applies to a node&#39;s very first run, before
+it has reported any facts. The group&#39;s page, its count and the preview
+list the node only after that run, once openvoxdb knows it. Conditions on
+other facts, extensions included, start to match then too.</p>
+<vox-callout variant="warning" heading="Warnung"><p>That holds only while nodes cannot write to openvoxdb directly. Before
+you decide classes, or a role&#39;s access, by a certificate extension,
+check that openvoxdb accepts only openvoxserver&#39;s and the console&#39;s
+certificates. The install guides set this up, for
+<a href="containers.html">containers</a> and <a href="packages.html">packages</a>, but an
+older installation may not have it.</p>
+</vox-callout>
 <h2 id="create-a-group">Eine Gruppe erstellen</h2>
 <ol>
 <li>Öffnen Sie <strong>Gruppen</strong> und erstellen Sie eine Gruppe.</li>
 <li>Benennen Sie sie, wählen Sie ihre <strong>übergeordnete Gruppe</strong> und ihr <strong>Environment</strong>, falls sie eines setzen soll. Das Environment ist eine Auswahlliste. <strong>Nicht gesetzt</strong> (mit dem Hinweis, was die Gruppe dann von ihrer übergeordneten Gruppe erbt) überlässt die Wahl der übergeordneten Gruppe. <strong>Vom Agent gewählt</strong> lässt jeden Node das Environment verwenden, das er anfordert; siehe <a href="#let-a-node-choose-its-environment">Einen Node sein Environment wählen lassen</a>. Darunter stehen die Environments, die openvoxserver meldet. <strong>Andere...</strong> öffnet ein Textfeld für einen Namen, der noch nicht aufgeführt ist, etwa einen gerade gepushten Branch, oder für den Fall, dass die Liste nicht geladen werden konnte.</li>
 <li>Fügen Sie <strong>Klassen</strong> hinzu, jeweils mit den benötigten Parametern, sowie etwaige <strong>Top-Scope-Parameter</strong>. Siehe unten <a href="#choose-classes">Klassen auswählen</a>.</li>
-<li>Erstellen Sie ihre <strong>Übereinstimmungsregel</strong>, eine Bedingung pro Zeile: ein Fact-Pfad, ein Operator und ein Wert. Wählen Sie, ob ein Node <strong>alle Bedingungen</strong> oder <strong>mindestens eine der Bedingungen</strong> erfüllen muss. Der Editor verweigert das Speichern einer Bedingung ohne Fact-Pfad oder mit einem regulären Ausdruck, der sich nicht kompilieren lässt, und zeigt, welche Zeile falsch ist.</li>
+<li>Build its <strong>match rule</strong>. <strong>Add condition</strong> adds a fact path, an
+operator and a value; <strong>Add block</strong> adds a block inside the one you
+are in. <strong>Move up</strong> and <strong>Move down</strong> carry a condition or a block
+into and out of the blocks they pass. <strong>Preview matching nodes</strong> counts
+the nodes the group would have, with its parent and pins as they are on
+the page, before you save anything. A rule that could never work, such
+as one with an empty block or a regular expression that does not
+compile, is not saved, and the page shows which part is wrong.</li>
 <li>Weisen Sie alle Nodes per Certname fest zu, die unabhängig von ihren Facts dazugehören sollen.</li>
 <li>Geben Sie ihr eine <strong>Priorität</strong>, eine Zahl, die keine andere Gruppe hat, und speichern Sie.</li>
 </ol>
@@ -220,13 +293,18 @@
   <a class="shot-link" href="../../assets/screenshots/group-editor-light-de.png">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshots/group-editor-dark-de.png" data-theme-dark="../../assets/screenshots/group-editor-dark-de.png" data-theme-light="../../assets/screenshots/group-editor-light-de.png"/>
-      <img src="../../assets/screenshots/group-editor-light-de.png" alt="Der Editor einer Node-Gruppe mit Name, übergeordneter Gruppe, Priorität und Environment, den zugewiesenen Klassen mit ihren Parametern und der Regel, die bestimmt, auf welche Nodes sie zutrifft" width="1440"/>
+      <img src="../../assets/screenshots/group-editor-light-de.png" alt="Der obere Teil des Editors einer Node-Gruppe mit Name, übergeordneter Gruppe, Priorität und Environment, darunter die zugewiesenen Klassen" width="1440"/>
     </picture>
     <span class="vox-sr-only">Open full size</span>
   </a>
 </figure>
 <p>Die Gruppenliste zeigt den Baum, jede Gruppe unter ihrer übergeordneten Gruppe, mit der Zahl der Nodes, auf die sie gerade zutrifft, sodass eine Regel, die auf nichts oder auf alles zutrifft, sofort sichtbar ist.</p>
-<vox-callout variant="info" heading="Hinweis"><p><strong>Als JSON bearbeiten</strong> zeigt die Regel als rohes JSON, um eine Regel einzufügen oder eine Form zu schreiben, die der Zeileneditor nicht anbietet. Die Prüfungen entsprechen denen des Zeileneditors: Eine als JSON oder über die API gespeicherte Regel mit leerem Fact-Pfad oder fehlerhaftem regulären Ausdruck wird angenommen und trifft einfach nie zu.</p>
+<vox-callout variant="info" heading="Hinweis"><p><strong>Edit as JSON</strong> shows the rule as raw JSON, for copying it to another
+group or pasting one in. A rule is <code>{&#34;all&#34;: [...]}</code>, <code>{&#34;any&#34;: [...]}</code>,
+<code>{&#34;not&#34;: ...}</code> or a condition such as
+<code>{&#34;factPath&#34;: &#34;role&#34;, &#34;operator&#34;: &#34;=&#34;, &#34;value&#34;: &#34;web&#34;}</code>. It is checked
+in the same way, and so is a rule set through the API, where the field
+is <code>ruleTree</code>.</p>
 </vox-callout>
 <h2 id="choose-classes">Klassen auswählen</h2>
 <p>Die Konsole liest die Klassen, die Ihr deployter Code definiert, von openvoxserver, sodass die Klassen einer Gruppe ausgewählt und nicht eingetippt werden.</p>
@@ -297,6 +375,23 @@
 <p>Die Seite einer Gruppe listet die Nodes auf, auf die sie gerade zutrifft. Was ein Node letztlich erhält, ist die Zusammenführung aller zutreffenden Gruppen, und die einzige Stelle, die diese vollständige Antwort zeigt, ist enc-bridge selbst: Fragen Sie es auf dem openvoxserver-Host ab, wie es die Installationsanleitungen zeigen, und es gibt genau das aus, was openvoxserver mitgeteilt wird. Die <a href="#set-configuration-data">Konfigurationsdaten</a> eines Nodes sind getrennt: <code>GET /api/v1/enc/&lt;certname&gt;/data</code> liefert sie mit demselben Token.</p>
 <p>Die Klassifizierung wird beim nächsten Puppet-Lauf des Nodes wirksam. Um sie sofort anzuwenden, starten Sie einen Lauf von der Seite der Gruppe, der Puppet auf jedem Node ausführt, auf den die Gruppe zutrifft; siehe <a href="run-jobs.html">Jobs ausführen</a>.</p>
 <p>Jede Änderung an einer Gruppe wird auf der Seite <strong>Aktivität</strong> verzeichnet, mit der Person, die sie vorgenommen hat.</p>
+<h2 id="upgrading-from-a-version-without-nested-rules">Upgrading from a version without nested rules</h2>
+<p>Upgrading changes no node&#39;s classification: every rule keeps its
+conditions, and matches the same nodes. Two things are different
+afterwards:</p>
+<ul>
+<li>A rule with an empty fact path, an unknown operator or a regular
+expression that does not compile used to be accepted through JSON and
+the API, where that condition never matched. It still matches as it did,
+but the group cannot be saved again until the rule is corrected.</li>
+<li>Scripts that read and write a group&#39;s <code>rule</code> and <code>ruleMatch</code> carry on
+working for rules that are one list of conditions. A nested rule is
+only in <code>ruleTree</code>, and an update that sends <code>rule</code> for such a group is
+refused, so that a script cannot flatten it.</li>
+</ul>
+<p>If you run several console instances, stop all of them for this upgrade:
+an instance still on the old version cannot read the rules once they are
+converted.</p>
 <h2 id="upgrading-from-a-version-without-the-tree">Upgrade von einer Version ohne Baum</h2>
 <p>Das Upgrade ändert die Klassifizierung keines Nodes. Jede bestehende Gruppe wird ein direktes Kind von All Nodes, behält ihre Regel, festen Zuweisungen und Priorität und trifft wie bisher bei Erfüllung aller ihrer Bedingungen zu.</p>
 <p>Hatten Sie bereits eine Gruppe namens „All Nodes“, wird sie in <strong>All Nodes (previous)</strong> umbenannt und läuft genau wie bisher weiter, mit ihrer eigenen Regel. Sie wird nicht zur eingebauten Gruppe, denn das würde ihre Klassen auf Nodes anwenden, auf die ihre Regel nicht zutraf. Sobald Sie sie geprüft haben, können Sie ihre Klassen auf die eingebaute All Nodes verschieben und sie löschen.</p>
@@ -327,6 +422,8 @@
       <vox-toc-item href="#groups-form-a-tree"><span>Gruppen bilden einen Baum</span>
       </vox-toc-item>
       <vox-toc-item href="#how-a-group-decides-which-nodes-it-applies-to"><span>Wie eine Gruppe entscheidet, für welche Nodes sie gilt</span>
+        <vox-toc-item slot="children" href="#match-rules"><span>Match rules</span></vox-toc-item>
+        <vox-toc-item slot="children" href="#match-on-a-node-s-certificate"><span>Match on a node&#39;s certificate</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#create-a-group"><span>Eine Gruppe erstellen</span>
       </vox-toc-item>
@@ -346,6 +443,8 @@
         <vox-toc-item slot="children" href="#if-a-node-s-run-fails"><span>Wenn der Lauf eines Nodes fehlschlägt</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#check-what-a-node-gets"><span>Prüfen, was ein Node erhält</span>
+      </vox-toc-item>
+      <vox-toc-item href="#upgrading-from-a-version-without-nested-rules"><span>Upgrading from a version without nested rules</span>
       </vox-toc-item>
       <vox-toc-item href="#upgrading-from-a-version-without-the-tree"><span>Upgrade von einer Version ohne Baum</span>
       </vox-toc-item>

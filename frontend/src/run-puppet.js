@@ -1,6 +1,7 @@
 import { fetchJSON, sendJSON, escapeHtml, t, tn } from './app.js';
 import { createTargetPicker } from './target-picker.js';
 import { scheduleInstead } from './schedule-draft.js';
+import { createWindowNotice } from './windows-common.js';
 
 // How many node names the dialog lists before it summarises the rest.
 const PREVIEW = 5;
@@ -102,6 +103,7 @@ export function openRunPuppetDialog({ targets, group } = {}) {
   dialog.innerHTML = `
     <div class="run-task-scroll">
       ${intro}
+      <div data-windows class="vox-m-top-md"></div>
       <div data-options></div>
       <div data-error class="vox-m-top-md"></div>
     </div>
@@ -118,8 +120,11 @@ export function openRunPuppetDialog({ targets, group } = {}) {
   document.body.appendChild(dialog);
   dialog.show();
 
-  const picker = targets ? null : createTargetPicker(dialog.querySelector('[data-targets]'));
+  const windows = createWindowNotice(dialog.querySelector('[data-windows]'));
+  const picker = targets ? null : createTargetPicker(dialog.querySelector('[data-targets]'), { onPreview: windows.show });
   const runOptions = createRunOptions(dialog.querySelector('[data-options]'));
+  dialog.querySelector('[data-option="noop"]').addEventListener('change', () => windows.setExempt(Boolean(runOptions.getOptions().noop)));
+  if (targets) windows.check({ targets });
 
   function target() {
     return picker ? picker.getTarget() : { targets };
@@ -135,13 +140,14 @@ export function openRunPuppetDialog({ targets, group } = {}) {
     const options = runOptions.getOptions();
     const request = { ...target() };
     if (Object.keys(options).length > 0) request.options = options;
+    if (!windows.apply(request)) return;
 
     runButton.disabled = true;
     try {
       const job = await sendJSON('/api/v1/orchestrator/runs', 'POST', request);
       window.location.href = `/job.html?id=${job.id}`;
     } catch (err) {
-      errorEl.innerHTML = `<vox-alert variant="danger">${escapeHtml(err.message)}</vox-alert>`;
+      if (!windows.showRefusal(err)) errorEl.innerHTML = `<vox-alert variant="danger">${escapeHtml(err.message)}</vox-alert>`;
       runButton.disabled = false;
     }
   });

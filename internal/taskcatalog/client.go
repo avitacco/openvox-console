@@ -23,6 +23,7 @@ import (
 	"os"
 	"sort"
 	"strings"
+	"time"
 )
 
 // ErrNotConfigured is returned by every method of a nil *Client: the
@@ -67,6 +68,10 @@ type Config struct {
 type Client struct {
 	baseURL string
 	http    *http.Client
+
+	// Limits on one compile, lowered in tests - see catalog.go.
+	compileTimeout time.Duration
+	maxCatalog     int64
 }
 
 // New builds a Client from cfg, loading its TLS credentials.
@@ -95,7 +100,7 @@ func New(cfg Config) (*Client, error) {
 }
 
 func newClient(baseURL string, httpClient *http.Client) *Client {
-	return &Client{baseURL: strings.TrimRight(baseURL, "/"), http: httpClient}
+	return &Client{baseURL: strings.TrimRight(baseURL, "/"), http: httpClient, compileTimeout: compileTimeout, maxCatalog: maxCatalog}
 }
 
 // WithURL returns a Client for the Puppet server at baseURL that uses

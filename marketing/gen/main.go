@@ -87,7 +87,7 @@ var pages = []page{
 		NavLabel:   N_("Code"),
 		Summary:    N_("Deploy Puppet code from one or many control repositories, and see which nodes each repository's code actually reaches."),
 		Capability: "code",
-		DoIt:       []string{"deploy-code"},
+		DoIt:       []string{"deploy-code", "change-previews"},
 	},
 	{
 		Name:       "features/orchestration.html",
@@ -95,7 +95,7 @@ var pages = []page{
 		NavLabel:   N_("Orchestration"),
 		Summary:    N_("Run Puppet, tasks and plans on demand or on a schedule, on nodes or agentless hosts, and see what each node did."),
 		Capability: "orchestration",
-		DoIt:       []string{"run-jobs", "run-plans", "schedule-jobs", "code-plans"},
+		DoIt:       []string{"run-jobs", "run-plans", "schedule-jobs", "maintenance-windows", "code-plans"},
 	},
 	{
 		Name:       "features/patching.html",
@@ -103,7 +103,7 @@ var pages = []page{
 		NavLabel:   N_("Patching"),
 		Summary:    N_("Scan Linux nodes for pending updates and patch them in batches, with a dry run, a stop threshold and an optional reboot."),
 		Capability: "patching",
-		DoIt:       []string{"patching"},
+		DoIt:       []string{"patching", "maintenance-windows"},
 	},
 	{
 		Name:       "features/security.html",
@@ -111,7 +111,7 @@ var pages = []page{
 		NavLabel:   N_("Security"),
 		Summary:    N_("Know what is installed across the fleet and which known vulnerabilities affect it."),
 		Capability: "security",
-		DoIt:       []string{"vulnerabilities"},
+		DoIt:       []string{"vulnerabilities", "compliance", "benchmark-scans"},
 	},
 	{
 		Name:       "features/access-control.html",

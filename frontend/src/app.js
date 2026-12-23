@@ -89,6 +89,19 @@ export function onDocumentReady(fn) {
 
 onDocumentReady(applyTranslations);
 
+// A row of tabs wider than the screen scrolls, as vox-subnav's does.
+// vox-tabs has no setting for it and does not expose the row to CSS.
+onDocumentReady(async () => {
+  const rows = document.querySelectorAll('vox-tabs');
+  if (rows.length === 0) return;
+  await customElements.whenDefined('vox-tabs');
+  for (const el of rows) {
+    await el.updateComplete;
+    const list = el.shadowRoot.querySelector('.tablist');
+    if (list) list.style.overflowX = 'auto';
+  }
+});
+
 const ACCESS_TOKEN_KEY = 'console.accessToken';
 const REFRESH_TOKEN_KEY = 'console.refreshToken';
 const REFRESH_MARGIN_MS = 60_000; // refresh this long before actual expiry
@@ -236,6 +249,8 @@ export async function fetchJSON(url, options = {}) {
     let field;
     let step;
     let rules;
+    let closed;
+    let option;
     try {
       const body = await res.json();
       if (body && body.error) message = body.error;
@@ -248,6 +263,11 @@ export async function fetchJSON(url, options = {}) {
       // Which part of a form a refusal concerns, where an endpoint
       // says (a schedule: name, startAt, repeat, target, options, task).
       if (body && typeof body.field === 'string') field = body.field;
+      // Which of a patch run's options, when the field is a schedule's
+      // options as a whole.
+      if (body && typeof body.option === 'string') option = body.option;
+      // The nodes a maintenance window or blackout holds.
+      if (body && Array.isArray(body.closed)) closed = body.closed;
       // Which step of a plan a refusal concerns, counted from 1.
       if (body && typeof body.step === 'number') step = body.step;
       // Which rules of the account policy a refused password fails
@@ -268,12 +288,30 @@ export async function fetchJSON(url, options = {}) {
     if (reason) err.reason = reason;
     if (field) err.field = field;
     if (step) err.step = step;
+    if (option) err.option = option;
+    if (closed) err.closed = closed;
     if (rules) err.rules = rules;
     if (outOfScope) err.outOfScope = outOfScope;
     throw err;
   }
+  if (options.raw) return res;
   if (res.status === 204) return null;
   return res.json();
+}
+
+// Saves an endpoint's file. Not a plain link: a link carries no access
+// token. The file is only offered once it has all arrived, so one that
+// breaks off part way is an error and not a short file.
+export async function downloadFile(url) {
+  const res = await fetchJSON(url, { raw: true });
+  const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(await res.blob());
+  link.download = name ? name[1] : '';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
 }
 
 // What to tell someone whose action was refused because it named nodes
@@ -369,6 +407,11 @@ export const ALL_PERMISSIONS = [
   'agentless:manage',
   'agent-requests:read',
   'agent-requests:approve',
+  'windows:manage',
+  'windows:override',
+  'code:preview',
+  'compliance:read',
+  'compliance:manage',
 ];
 
 // Redirects to / if the current session lacks the given permission - used
@@ -470,6 +513,15 @@ export function confirmDialog({ heading, body, confirmLabel = 'Confirm', danger 
     document.body.appendChild(dialog);
     dialog.show();
   });
+}
+
+// focusControl moves the keyboard focus to a control. The voxblocks
+// components do not pass focus() on to the control they draw, and draw it
+// (and disable or enable it) only after a moment.
+export async function focusControl(el) {
+  await el?.updateComplete;
+  const controls = 'button, input, select, textarea, a[href]';
+  (el?.shadowRoot?.querySelector(controls) ?? el?.querySelector(controls) ?? el)?.focus();
 }
 
 export function escapeHtml(s) {
@@ -655,9 +707,13 @@ onDocumentReady(() => {
     const activityLink = document.getElementById('nav-activity-link');
     if (activityLink) activityLink.style.display = '';
   }
-  if (hasPermission('code:read')) {
+  if (hasPermission('code:read') || hasPermission('code:preview')) {
     const codeLink = document.getElementById('nav-code-link');
-    if (codeLink) codeLink.style.display = '';
+    if (codeLink) {
+      codeLink.style.display = '';
+      // Previews are all of the section this role can open.
+      if (!hasPermission('code:read')) codeLink.setAttribute('href', '/previews.html');
+    }
   }
   if (hasPermission('orchestrator:read') || hasPermission('agent-requests:read')) {
     const jobsLink = document.getElementById('nav-jobs-link');
@@ -732,6 +788,7 @@ const SEVERITY_LABELS = {
   high: N_('High'),
   medium: N_('Medium'),
   low: N_('Low'),
+  info: N_('Info'),
   unknown: N_('Unknown'),
 };
 

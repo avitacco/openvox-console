@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>在没有代理的主机上运行 Tasks</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>运行代码中的 Plans</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>让 AI 代理使用控制台</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="运维">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>故障切换到备用数据库</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">控制台的每种运行模式提供和运行什么，以及每种模式需要配置什么。</p>
 
     
-    
+    <vox-callout variant="info" heading="尚未完全翻译">
+      <p>本指南的部分内容尚未翻译成此语言，以英文显示。</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>同一个镜像，同一个二进制文件。<code>CONSOLE_RUN_MODE</code> 决定一个实例运行控制台的哪些部分，这样负载差异很大的部分就可以分别扩展和部署。不设置时为 <code>all</code>：所有部分都在同一个实例中，单实例部署始终如此运行。</p>
@@ -198,13 +204,13 @@
 <td><code>orchestrator</code></td>
 <td>仅健康检查和指标</td>
 <td>HTTP、Node 传输</td>
-<td>Job 派发、计划的 Jobs、新 Nodes 的首次运行，以及 Node 代理升级</td>
+<td>job dispatch, scheduled jobs, the first run of new nodes, node agent upgrades, and automatic <a href="benchmark-scans.html">benchmark scans</a></td>
 </tr>
 <tr>
 <td><code>worker</code></td>
 <td>仅健康检查和指标</td>
 <td>HTTP</td>
-<td>漏洞同步，以及清理被遗弃的 Jobs</td>
+<td>vulnerability syncs, update scans, the daily <a href="compliance.html">compliance</a> record, and cleanup of abandoned jobs</td>
 </tr>
 </tbody>
 </table></div>

@@ -8,7 +8,7 @@
 // not be deployed yet - and is marked rather than refused. When the list
 // cannot be had at all, everything is entered by name and nothing is
 // marked.
-import { fetchJSON, sendJSON, escapeHtml, hasPermission, t, tn, formatDateTime } from './app.js';
+import { fetchJSON, sendJSON, escapeHtml, hasPermission, focusControl, t, tn, formatDateTime } from './app.js';
 
 // How a parameter's value is entered, from its declared Puppet type.
 // The server stays the judge of whether a value fits; this only picks a
@@ -322,7 +322,7 @@ export function createClassEditor({ root }) {
       }
       row.params.push(makeParam(row.name, name, initial));
       render();
-      builderEl.querySelector(`.class-param-value[data-ci="${ci}"][data-pi="${row.params.length - 1}"]`)?.focus();
+      focusControl(builderEl.querySelector(`.class-param-value[data-ci="${ci}"][data-pi="${row.params.length - 1}"]`));
     };
     builderEl.querySelectorAll('[data-add-param]').forEach((el) => {
       el.addEventListener('click', () => addParam(Number(el.dataset.ci)));

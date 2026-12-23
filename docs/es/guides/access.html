@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>Ejecutar Tasks en hosts sin agente</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>Ejecutar Plans de su código</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>Permitir que los agentes de IA usen la consola</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Operar">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>Hacer failover a una base de datos de reserva</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">Dé acceso a las personas mediante roles y permisos, inicie sesión con su proveedor de identidad y emita tokens para programas.</p>
 
     
-    
+    <vox-callout variant="info" heading="Traducción aún incompleta">
+      <p>Algunas partes de esta guía aún no se han traducido a este idioma y se muestran en inglés.</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>Todo en la consola está detrás de un permiso, y cada permiso llega a una persona a través de un <strong>rol</strong>. Los programas, como enc-bridge, usan en su lugar <strong>tokens de servicio</strong>.</p>
@@ -208,12 +214,24 @@
 <td>iniciar deploys</td>
 </tr>
 <tr>
+<td><code>code:preview</code></td>
+<td>starting, following and cancelling <a href="change-previews.html">change previews</a>; reading their results needs <code>nodes:read</code> as well</td>
+</tr>
+<tr>
 <td><code>orchestrator:read</code></td>
 <td>ver los Jobs</td>
 </tr>
 <tr>
 <td><code>orchestrator:run</code></td>
-<td>iniciar Jobs (ejecuciones de Puppet, Tasks, Plans y ejecuciones de parches), activar o desactivar el reporte de paquetes de un Node y analizar Nodes en busca de actualizaciones pendientes</td>
+<td>starting jobs (Puppet runs, tasks, plans and patch runs), switching a node&#39;s package reporting, and scanning nodes for pending updates or a <a href="benchmark-scans.html">security benchmark</a></td>
+</tr>
+<tr>
+<td><code>windows:manage</code></td>
+<td>creating, changing and deleting <a href="maintenance-windows.html">maintenance windows and blackouts</a></td>
+</tr>
+<tr>
+<td><code>windows:override</code></td>
+<td>starting a job on a node a window closes, with a reason that is audited</td>
 </tr>
 <tr>
 <td><code>vulnerabilities:read</code></td>
@@ -222,6 +240,14 @@
 <tr>
 <td><code>vulnerabilities:manage</code></td>
 <td>configurar proveedores de vulnerabilidades</td>
+</tr>
+<tr>
+<td><code>compliance:read</code></td>
+<td>seeing how nodes do against <a href="benchmark-scans.html">security benchmarks</a></td>
+</tr>
+<tr>
+<td><code>compliance:manage</code></td>
+<td>having node groups scanned for a benchmark, and accepting failures until a date</td>
 </tr>
 <tr>
 <td><code>agentless:manage</code></td>
@@ -375,6 +401,10 @@
 <li><strong>Las definiciones de los grupos de Nodes.</strong> Todo el que tenga <code>classifier:read</code> ve todos los grupos, incluidos los nombres de los Nodes fijados en ellos, y <code>classifier:write</code> puede cambiar cualquier grupo.</li>
 <li><strong>Los tokens de servicio</strong>, que siempre abarcan toda la flota. Pueden limitarse a algunos Tasks, igual que un rol; consulte <a href="#issue-a-token-for-a-program">Emitir un token para un programa</a>.</li>
 <li><strong>Los Plans guardados.</strong> Todo el que tenga <code>orchestrator:read</code> ve todos los <a href="run-plans.html">Plans</a>, y todo el que tenga <code>orchestrator:run</code> puede cambiar cualquiera de ellos. Ejecutar uno se limita a sus Nodes.</li>
+<li><strong>Seeing maintenance windows.</strong> Everyone with <code>orchestrator:read</code> sees
+every <a href="maintenance-windows.html">window</a> and the groups it is on.
+Changing one is limited to the groups of the role that grants
+<code>windows:manage</code>, and overriding one to its nodes.</li>
 <li><strong>Los deploys de código</strong>, que no se refieren a un Node.</li>
 </ul>
 <h3 id="things-to-know">Lo que conviene saber</h3>
@@ -544,7 +574,7 @@
 </tr>
 <tr>
 <td><code>CONSOLE_AUDIT_ORCHESTRATOR</code></td>
-<td>Jobs, y Tasks rechazados a alguien cuyos roles no los permiten</td>
+<td>jobs, maintenance windows and overrides of them, and tasks refused to someone whose roles do not allow them</td>
 </tr>
 <tr>
 <td><code>CONSOLE_AUDIT_VULNERABILITIES</code></td>

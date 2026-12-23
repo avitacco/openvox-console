@@ -24,7 +24,15 @@ type Node struct {
 	// and false when it changed with no corrective drift involved. This
 	// field is already present on every real nodes{} response - no PQL
 	// query change was needed to add it, only this struct field.
+	//
+	// Open source openvoxdb discards the value, so there it is always nil:
+	// CorrectedNodes is what tells drift.
 	LatestReportCorrectiveChange *bool `json:"latest_report_corrective_change"`
+	// LatestReportNoop is true when the whole latest run was no-op, and
+	// LatestReportNoopPending when it left changes unmade because it, or
+	// some of its resources, were no-op.
+	LatestReportNoop        *bool `json:"latest_report_noop"`
+	LatestReportNoopPending *bool `json:"latest_report_noop_pending"`
 	// Deactivated and Expired are always nil on a row returned by Nodes -
 	// openvoxdb's nodes query entity unconditionally excludes deactivated
 	// and expired nodes with no documented way to override that from a
@@ -273,6 +281,43 @@ func (c *Client) FleetFacts(ctx context.Context) ([]NodeAllFacts, error) {
 		return nil, err
 	}
 	return facts, nil
+}
+
+// FleetFactsNamed returns every node FleetFacts does, with only the named
+// facts, each whole. All the facts of a large fleet are a hundred
+// megabytes and take seconds; the few that node groups' rules look at are
+// a small part of that.
+func (c *Client) FleetFactsNamed(ctx context.Context, names []string) ([]NodeAllFacts, error) {
+	var nodes []NodeAllFacts
+	if err := c.query(ctx, "inventory[certname] {}", &nodes); err != nil {
+		return nil, err
+	}
+	index := make(map[string]int, len(nodes))
+	for i := range nodes {
+		nodes[i].Facts = map[string]any{}
+		index[nodes[i].Certname] = i
+	}
+	if len(names) == 0 {
+		return nodes, nil
+	}
+	quoted := make([]string, len(names))
+	for i, n := range names {
+		quoted[i] = pqlString(n)
+	}
+	var rows []struct {
+		Certname string `json:"certname"`
+		Name     string `json:"name"`
+		Value    any    `json:"value"`
+	}
+	if err := c.query(ctx, fmt.Sprintf("facts[certname, name, value] { name in [%s] }", strings.Join(quoted, ", ")), &rows); err != nil {
+		return nil, err
+	}
+	for _, r := range rows {
+		if i, ok := index[r.Certname]; ok {
+			nodes[i].Facts[r.Name] = r.Value
+		}
+	}
+	return nodes, nil
 }
 
 // PackageVersion is one distinct package-name/version pair openvoxdb

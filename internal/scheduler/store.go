@@ -35,7 +35,7 @@ func (s *Store) Now(ctx context.Context) (time.Time, error) {
 	return now, nil
 }
 
-const scheduleColumns = `id, name, kind, run_options, COALESCE(task_name, ''), COALESCE(environment, ''), COALESCE(timeout_seconds, 0),
+const scheduleColumns = `id, name, kind, COALESCE(run_options, patch_options), COALESCE(task_name, ''), COALESCE(environment, ''), COALESCE(timeout_seconds, 0),
 	params, sealed_params, target, start_at, repeat_every, repeat_unit, next_run_at, enabled, owner, owner_kind, created_at, updated_at,
 	COALESCE(plan_name, ''), steps`
 
@@ -90,10 +90,14 @@ func writeArgs(s Schedule) ([]any, error) {
 			return nil, fmt.Errorf("encode steps: %w", err)
 		}
 	}
+	runOptions, patchOptions := s.Options, json.RawMessage(nil)
+	if s.Kind == orchestrator.JobKindPatch {
+		runOptions, patchOptions = nil, s.Options
+	}
 	return []any{
-		s.Name, string(s.Kind), nullJSON(s.Options), nullString(s.Task), nullString(s.Environment), nullInt(s.TimeoutSeconds),
+		s.Name, string(s.Kind), nullJSON(runOptions), nullString(s.Task), nullString(s.Environment), nullInt(s.TimeoutSeconds),
 		nullJSON(s.Params), target, s.StartAt, every, unit, s.NextRunAt, s.Owner, s.OwnerKind,
-		nullString(s.PlanName), nullJSON(steps),
+		nullString(s.PlanName), nullJSON(steps), nullJSON(patchOptions),
 	}, nil
 }
 
@@ -112,8 +116,8 @@ func (st *Store) Create(ctx context.Context, s Schedule, seal SealFunc) (Schedul
 	var id int64
 	if err := tx.QueryRow(ctx, `
 		INSERT INTO scheduled_jobs (name, kind, run_options, task_name, environment, timeout_seconds, params, target,
-		                            start_at, repeat_every, repeat_unit, next_run_at, owner, owner_kind, plan_name, steps)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16) RETURNING id`, args...).Scan(&id); err != nil {
+		                            start_at, repeat_every, repeat_unit, next_run_at, owner, owner_kind, plan_name, steps, patch_options)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17) RETURNING id`, args...).Scan(&id); err != nil {
 		return Schedule{}, fmt.Errorf("create schedule: %w", err)
 	}
 	if err := sealInto(ctx, tx, id, seal); err != nil {
@@ -141,8 +145,8 @@ func (st *Store) Replace(ctx context.Context, id int64, s Schedule, seal SealFun
 	tag, err := tx.Exec(ctx, `
 		UPDATE scheduled_jobs SET name = $1, kind = $2, run_options = $3, task_name = $4, environment = $5, timeout_seconds = $6,
 		       params = $7, target = $8, start_at = $9, repeat_every = $10, repeat_unit = $11, next_run_at = $12,
-		       owner = $13, owner_kind = $14, plan_name = $15, steps = $16, sealed_params = NULL, updated_at = now()
-		WHERE id = $17`, append(args, id)...)
+		       owner = $13, owner_kind = $14, plan_name = $15, steps = $16, patch_options = $17, sealed_params = NULL, updated_at = now()
+		WHERE id = $18`, append(args, id)...)
 	if err != nil {
 		return Schedule{}, fmt.Errorf("replace schedule: %w", err)
 	}

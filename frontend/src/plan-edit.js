@@ -7,7 +7,7 @@
 // as running each one would be; a refusal is shown on the step it
 // concerns and nothing typed is lost.
 
-import { fetchJSON, sendJSON, escapeHtml, requirePermission, qs, t } from './app.js';
+import { fetchJSON, sendJSON, escapeHtml, requirePermission, qs, focusControl, t } from './app.js';
 import { createRunOptions } from './run-puppet.js';
 import { createTaskForm } from './task-form.js';
 import { stepLabel } from './plan-common.js';
@@ -53,7 +53,10 @@ if (requirePermission('orchestrator:run')) {
     const next = steps[to + 1];
     stepsEl.insertBefore(step.el, next ? next.el : null);
     refresh();
-    step.el.querySelector(`[data-move="${delta < 0 ? 'up' : 'down'}"]`).focus();
+    // Stay on the button pressed, or on the other one where the step can
+    // go no further and that one is disabled.
+    const up = delta < 0 ? to > 0 : to === steps.length - 1;
+    focusControl(step.el.querySelector(`[data-move="${up ? 'up' : 'down'}"]`));
   }
 
   function addStep(kind, initial = null) {
@@ -61,7 +64,7 @@ if (requirePermission('orchestrator:run')) {
     el.className = 'plan-step plan-step--editing';
     el.innerHTML = `
       <div class="plan-step-bar">
-        <h3 class="plan-step-title" data-step-title></h3>
+        <h3 class="plan-step-title" data-step-title tabindex="-1"></h3>
         <div class="plan-step-buttons">
           <vox-button size="sm" variant="alt" data-move="up">${escapeHtml(t('Move up'))}</vox-button>
           <vox-button size="sm" variant="alt" data-move="down">${escapeHtml(t('Move down'))}</vox-button>
@@ -86,9 +89,14 @@ if (requirePermission('orchestrator:run')) {
     el.querySelector('[data-move="up"]').addEventListener('click', () => move(step, -1));
     el.querySelector('[data-move="down"]').addEventListener('click', () => move(step, 1));
     el.querySelector('[data-remove]').addEventListener('click', () => {
-      steps.splice(steps.indexOf(step), 1);
+      const at = steps.indexOf(step);
+      steps.splice(at, 1);
       el.remove();
       refresh();
+      // The step's title rather than its Remove button, so that pressing
+      // the key again does not remove another.
+      const near = steps[Math.min(at, steps.length - 1)];
+      focusControl(near ? near.el.querySelector('[data-step-title]') : addRun);
     });
     steps.push(step);
     refresh();

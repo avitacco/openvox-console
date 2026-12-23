@@ -101,7 +101,7 @@ func TestCreate_IsCheckedAsTheOnDemandRequestWouldBe(t *testing.T) {
 		t.Errorf("a plan with no steps = %v, want it refused for having none", err)
 	}
 	_, err = h.svc.Create(ctx, Input{Name: "n", Targets: []string{"web1"}, StartAt: h.in(time.Hour)}, h.caller())
-	wantField(t, err, "kind", `"run", "task" or "plan"`)
+	wantField(t, err, "kind", `"run", "task", "plan" or "patch"`)
 
 	// Timing.
 	_, err = h.svc.Create(ctx, Input{Name: "n", Kind: orchestrator.JobKindRun, Targets: []string{"web1"}, StartAt: h.in(-time.Minute)}, h.caller())

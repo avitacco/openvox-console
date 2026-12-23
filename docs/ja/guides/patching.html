@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>エージェントのないホストで Task を実行する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>コード内の Plan を実行する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>AI エージェントにコンソールを使わせる</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="運用">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>スタンバイデータベースにフェイルオーバーする</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">Linux の Node をスキャンして保留中のパッケージ更新を見つけ、ドライラン、停止しきい値、任意の再起動を備えたバッチ単位でパッチを適用します。</p>
 
     
-    
+    <vox-callout variant="info" heading="まだ翻訳が完了していません">
+      <p>このガイドの一部はまだこの言語に翻訳されておらず、英語で表示されています。</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p><strong>パッチ適用</strong>ページには、各 Node のパッケージマネージャー自身が報告する、各 Node に不足している更新が表示されます。スキャンは確認するだけです。<a href="#patch-nodes">パッチ実行</a>でそれらをインストールします。</p>
@@ -218,8 +224,21 @@
 <p>Node が完了すると、パッチ適用ページにはその Node でまだ保留中のパッケージが表示されます: Node 自身のスキャンは実行の最後に行われます。再起動した Node は、再接続した時点で (最大 10 分間) 再びスキャンされます。その時間内に戻らない場合、スナップショットにはスキャンが失敗したと記録されますが、それを理由に実行自体が失敗となることはありません。</p>
 <p>各実行は、開始時に、開始した人、Node の指定元、選んだすべてのオプションとともに監査され、終了時にも再び監査されます。どちらもアクティビティログに表示されます。</p>
 <p>エージェントが古すぎてパッチを適用できない Node は、その旨の理由とともに失敗となり、何もインストールされません。<a href="agent-upgrades.html">Node エージェントを最新に保つ</a>を参照してください。</p>
+<h2 id="patch-at-night-in-a-window">Patch at night, in a window</h2>
+<p><strong>Schedule…</strong> on the Patching page, or <strong>Schedule instead</strong> in the patch
+dialog, saves a patch run to start later, once or repeatedly, with the same
+options. See <a href="schedule-jobs.html">Schedule jobs</a>.</p>
+<p>To say when a group&#39;s nodes may be patched at all, give it a
+<a href="maintenance-windows.html">maintenance window</a>, which can cover patch runs
+only. A patch run is refused on a node outside its window or in a blackout,
+and a group is patched on the nodes that are open. The window is checked
+again before each batch: when it closes, the nodes being patched finish and
+the others are recorded as <strong>not started</strong>. A dry run is always allowed.</p>
 <h2 id="not-covered">対象外のもの</h2>
-<p>このバージョンでは、パッチ適用時間帯やブラックアウト期間のスケジュール、パッチ適用用の Node のグループ化、パッチのロールバック、Windows や macOS へのパッチ適用、保留中の更新と既知の脆弱性の関連付けは行いません: 既知のアドバイザリに対してインストール済みのものを確認するには<a href="vulnerabilities.html">脆弱性を追跡する</a>を参照してください。</p>
+<p>This version does not group nodes for patching, roll a patch back, patch Windows or macOS, or relate pending
+updates to known vulnerabilities: see
+<a href="vulnerabilities.html">Track vulnerabilities</a> for what is installed
+against known advisories.</p>
 
     </div>
 
@@ -244,6 +263,8 @@
         <vox-toc-item slot="children" href="#batches-and-stopping"><span>バッチと停止</span></vox-toc-item>
         <vox-toc-item slot="children" href="#watch-a-run"><span>実行を見守る</span></vox-toc-item>
         <vox-toc-item slot="children" href="#afterwards"><span>その後</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#patch-at-night-in-a-window"><span>Patch at night, in a window</span>
       </vox-toc-item>
       <vox-toc-item href="#not-covered"><span>対象外のもの</span>
       </vox-toc-item>

@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>बिना एजेंट वाले होस्टों पर Tasks चलाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>अपने कोड से Plans चलाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>AI एजेंटों को कंसोल का उपयोग करने दें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="संचालन">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>standby डेटाबेस पर failover करें</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">Linux Nodes को लंबित पैकेज अपडेट के लिए स्कैन कीजिए, फिर उन्हें ड्राई रन, रुकने की सीमा और वैकल्पिक रीबूट के साथ बैचों में पैच कीजिए।</p>
 
     
-    
+    <vox-callout variant="info" heading="अभी पूरी तरह अनूदित नहीं">
+      <p>इस गाइड के कुछ हिस्से अभी इस भाषा में अनूदित नहीं हुए हैं, और अंग्रेज़ी में दिखाए गए हैं।</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p><strong>पैचिंग</strong> पृष्ठ दिखाता है कि हर Node में कौन-से अपडेट छूटे हुए हैं, जैसे Node का अपना package manager उन्हें बताता है। स्कैन केवल देखता है। <a href="#patch-nodes">patch रन</a> उन्हें इंस्टॉल करता है।</p>
@@ -218,8 +224,21 @@
 <p>जब कोई Node पूरा कर लेता है, तो पैचिंग पृष्ठ वही पैकेज दिखाता है जो उसके पास अभी भी लंबित हैं: Node का अपना स्कैन उसके रन के अंत में लिया जाता है। रीबूट हुए Node को दोबारा कनेक्ट होने पर, दस मिनट तक, फिर से स्कैन किया जाता है। यदि वह उस समय में वापस नहीं आता, तो उसका snapshot बताता है कि स्कैन विफल हुआ, और इसके कारण रन स्वयं विफल नहीं होता।</p>
 <p>हर रन का ऑडिट शुरू होते समय होता है — किसने शुरू किया, Nodes का स्रोत और चुना गया हर विकल्प — और फिर समाप्त होते समय। दोनों गतिविधि लॉग में दिखते हैं।</p>
 <p>जिस Node का agent पैच करने के लिए बहुत पुराना है, उसे यही कारण बताते हुए विफल कर दिया जाता है और उस पर कुछ भी इंस्टॉल नहीं होता: देखें <a href="agent-upgrades.html">node agents को नवीनतम रखें</a>।</p>
+<h2 id="patch-at-night-in-a-window">Patch at night, in a window</h2>
+<p><strong>Schedule…</strong> on the Patching page, or <strong>Schedule instead</strong> in the patch
+dialog, saves a patch run to start later, once or repeatedly, with the same
+options. See <a href="schedule-jobs.html">Schedule jobs</a>.</p>
+<p>To say when a group&#39;s nodes may be patched at all, give it a
+<a href="maintenance-windows.html">maintenance window</a>, which can cover patch runs
+only. A patch run is refused on a node outside its window or in a blackout,
+and a group is patched on the nodes that are open. The window is checked
+again before each batch: when it closes, the nodes being patched finish and
+the others are recorded as <strong>not started</strong>. A dry run is always allowed.</p>
 <h2 id="not-covered">शामिल नहीं</h2>
-<p>यह संस्करण patch windows या blackouts शेड्यूल नहीं करता, पैचिंग के लिए Nodes को समूहित नहीं करता, पैच वापस नहीं लेता, Windows या macOS को पैच नहीं करता, और लंबित अपडेट को ज्ञात कमज़ोरियों से नहीं जोड़ता: ज्ञात सलाहों के विरुद्ध क्या इंस्टॉल है, इसके लिए देखें <a href="vulnerabilities.html">कमज़ोरियों पर नज़र रखें</a>।</p>
+<p>This version does not group nodes for patching, roll a patch back, patch Windows or macOS, or relate pending
+updates to known vulnerabilities: see
+<a href="vulnerabilities.html">Track vulnerabilities</a> for what is installed
+against known advisories.</p>
 
     </div>
 
@@ -244,6 +263,8 @@
         <vox-toc-item slot="children" href="#batches-and-stopping"><span>बैच और रुकना</span></vox-toc-item>
         <vox-toc-item slot="children" href="#watch-a-run"><span>रन पर नज़र रखें</span></vox-toc-item>
         <vox-toc-item slot="children" href="#afterwards"><span>बाद में</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#patch-at-night-in-a-window"><span>Patch at night, in a window</span>
       </vox-toc-item>
       <vox-toc-item href="#not-covered"><span>शामिल नहीं</span>
       </vox-toc-item>

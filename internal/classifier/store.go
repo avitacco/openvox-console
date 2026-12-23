@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -118,6 +119,18 @@ type queryer interface {
 	Exec(ctx context.Context, sql string, args ...any) (pgconn.CommandTag, error)
 }
 
+// GroupHasWindowsError refuses deleting a group that maintenance windows
+// or blackouts are attached to: its nodes would silently stop being held
+// to them. Windows are their names.
+type GroupHasWindowsError struct{ Windows []string }
+
+func (e *GroupHasWindowsError) Error() string {
+	if len(e.Windows) == 0 {
+		return "this group has a maintenance window or blackout: remove it from that first"
+	}
+	return "this group has maintenance windows or blackouts: remove it from " + strings.Join(e.Windows, ", ") + " first"
+}
+
 // Store persists node groups in Postgres.
 type Store struct {
 	pool *pgxpool.Pool
@@ -132,23 +145,72 @@ func NewStore(pool *pgxpool.Pool) *Store {
 // (the root, if g named none) and its rule match mode filled in. A
 // request cannot create a second root: IsRoot is ignored.
 func (s *Store) CreateGroup(ctx context.Context, g Group) (Group, error) {
-	mode, err := normaliseRuleMatch(g.RuleMatch)
+	created, err := s.CreateGroups(ctx, []Group{g}, nil)
 	if err != nil {
 		return Group{}, err
 	}
-	g.RuleMatch = mode
-	g.IsRoot = false
-	if err := ValidateConfigData(g.ConfigData); err != nil {
-		return Group{}, err
-	}
+	return created[0], nil
+}
 
+// CreateGroups inserts every one of groups, or none. A ParentID may be
+// another's ID when that one comes earlier; those IDs are only for this,
+// and are negative so as not to name a stored group.
+//
+// check, when given, sees the stored groups first, with no other group
+// write possible until these are in, and stops it all by returning an
+// error.
+func (s *Store) CreateGroups(ctx context.Context, groups []Group, check func(stored []Group) error) ([]Group, error) {
 	tx, err := s.pool.Begin(ctx)
 	if err != nil {
-		return Group{}, fmt.Errorf("begin transaction: %w", err)
+		return nil, fmt.Errorf("begin transaction: %w", err)
 	}
 	defer tx.Rollback(ctx)
 
 	if err := lockHierarchy(ctx, tx); err != nil {
+		return nil, err
+	}
+	if check != nil {
+		ids, err := groupIDs(ctx, tx, listAllGroups)
+		if err != nil {
+			return nil, err
+		}
+		stored, err := hydrateGroups(ctx, tx, ids)
+		if err != nil {
+			return nil, err
+		}
+		if err := check(stored); err != nil {
+			return nil, err
+		}
+	}
+	created := make([]Group, len(groups))
+	ids := map[int64]int64{}
+	for i, g := range groups {
+		if g.ParentID != nil {
+			if id, ok := ids[*g.ParentID]; ok {
+				g.ParentID = &id
+			}
+		}
+		if created[i], err = createGroup(ctx, tx, g); err != nil {
+			return nil, err
+		}
+		if g.ID < 0 {
+			ids[g.ID] = created[i].ID
+		}
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return nil, fmt.Errorf("commit: %w", err)
+	}
+	return created, nil
+}
+
+func createGroup(ctx context.Context, tx queryer, g Group) (Group, error) {
+	rule, err := g.requestedRule(nil)
+	if err != nil {
+		return Group{}, err
+	}
+	g.setRule(rule)
+	g.IsRoot = false
+	if err := ValidateConfigData(g.ConfigData); err != nil {
 		return Group{}, err
 	}
 	parent, err := resolveParent(ctx, tx, 0, g.ParentID)
@@ -159,8 +221,8 @@ func (s *Store) CreateGroup(ctx context.Context, g Group) (Group, error) {
 
 	var id int64
 	err = tx.QueryRow(ctx,
-		`INSERT INTO node_groups (name, environment, priority, parent_id, rule_match) VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-		g.Name, g.Environment, g.Priority, parent, g.RuleMatch,
+		`INSERT INTO node_groups (name, environment, priority, parent_id, rule) VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+		g.Name, g.Environment, g.Priority, parent, g.RuleTree,
 	).Scan(&id)
 	if err != nil {
 		return Group{}, translateError(err)
@@ -176,15 +238,8 @@ func (s *Store) CreateGroup(ctx context.Context, g Group) (Group, error) {
 	if err := insertConfigData(ctx, tx, id, g.ConfigData); err != nil {
 		return Group{}, err
 	}
-	if err := insertRule(ctx, tx, id, g.Rule); err != nil {
-		return Group{}, err
-	}
 	if err := insertPins(ctx, tx, id, g.Pins); err != nil {
 		return Group{}, err
-	}
-
-	if err := tx.Commit(ctx); err != nil {
-		return Group{}, fmt.Errorf("commit: %w", err)
 	}
 	if g.ConfigData == nil {
 		g.ConfigData = map[string]any{}
@@ -219,12 +274,14 @@ func (s *Store) ListGroups(ctx context.Context, page, pageSize int) ([]Group, in
 	return groups, total, nil
 }
 
+const listAllGroups = `SELECT id FROM node_groups ORDER BY is_root DESC, priority`
+
 // ListAllGroups returns every node group, unpaginated, root first. For
 // anything that needs the whole tree: the ENC classifier
 // (internal/encapi), which must evaluate every group against a node,
 // and the groups page, which cannot draw a tree from one page of it.
 func (s *Store) ListAllGroups(ctx context.Context) ([]Group, error) {
-	ids, err := groupIDs(ctx, s.pool, `SELECT id FROM node_groups ORDER BY is_root DESC, priority`)
+	ids, err := groupIDs(ctx, s.pool, listAllGroups)
 	if err != nil {
 		return nil, err
 	}
@@ -271,10 +328,6 @@ func hydrateGroups(ctx context.Context, q queryer, ids []int64) ([]Group, error)
 // only: a request that names a different name, a parent, a rule or pins
 // for it is refused rather than partly applied.
 func (s *Store) UpdateGroup(ctx context.Context, g Group) error {
-	mode, err := normaliseRuleMatch(g.RuleMatch)
-	if err != nil {
-		return err
-	}
 	if err := ValidateConfigData(g.ConfigData); err != nil {
 		return err
 	}
@@ -291,16 +344,21 @@ func (s *Store) UpdateGroup(ctx context.Context, g Group) error {
 
 	var isRoot bool
 	var name string
-	err = tx.QueryRow(ctx, `SELECT is_root, name FROM node_groups WHERE id = $1`, g.ID).Scan(&isRoot, &name)
+	var stored *Rule
+	err = tx.QueryRow(ctx, `SELECT is_root, name, rule FROM node_groups WHERE id = $1`, g.ID).Scan(&isRoot, &name, &stored)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return ErrNotFound
 	}
 	if err != nil {
 		return fmt.Errorf("get group: %w", err)
 	}
+	rule, err := g.requestedRule(stored)
+	if err != nil {
+		return err
+	}
 
 	if isRoot {
-		if (g.Name != "" && g.Name != name) || g.ParentID != nil || len(g.Rule) > 0 || len(g.Pins) > 0 {
+		if (g.Name != "" && g.Name != name) || g.ParentID != nil || rule != nil || len(g.Pins) > 0 {
 			return ErrRootImmutable
 		}
 		if _, err := tx.Exec(ctx,
@@ -315,8 +373,8 @@ func (s *Store) UpdateGroup(ctx context.Context, g Group) error {
 			return err
 		}
 		if _, err := tx.Exec(ctx,
-			`UPDATE node_groups SET name = $1, environment = $2, priority = $3, parent_id = $4, rule_match = $5, updated_at = now() WHERE id = $6`,
-			g.Name, g.Environment, g.Priority, parent, mode, g.ID,
+			`UPDATE node_groups SET name = $1, environment = $2, priority = $3, parent_id = $4, rule = $5, updated_at = now() WHERE id = $6`,
+			g.Name, g.Environment, g.Priority, parent, rule, g.ID,
 		); err != nil {
 			return translateError(err)
 		}
@@ -325,7 +383,6 @@ func (s *Store) UpdateGroup(ctx context.Context, g Group) error {
 	for _, stmt := range []string{
 		`DELETE FROM node_group_classes WHERE group_id = $1`, // cascades to class_parameters
 		`DELETE FROM node_group_parameters WHERE group_id = $1`,
-		`DELETE FROM node_group_rule_conditions WHERE group_id = $1`,
 		`DELETE FROM node_group_pins WHERE group_id = $1`,
 	} {
 		if _, err := tx.Exec(ctx, stmt, g.ID); err != nil {
@@ -349,9 +406,6 @@ func (s *Store) UpdateGroup(ctx context.Context, g Group) error {
 		if err := insertConfigData(ctx, tx, g.ID, g.ConfigData); err != nil {
 			return err
 		}
-	}
-	if err := insertRule(ctx, tx, g.ID, g.Rule); err != nil {
-		return err
 	}
 	if err := insertPins(ctx, tx, g.ID, g.Pins); err != nil {
 		return err
@@ -378,13 +432,16 @@ func (s *Store) DeleteGroup(ctx context.Context, id int64) error {
 	}
 
 	var isRoot, hasChildren, granted bool
+	var windows []string
 	err = tx.QueryRow(ctx,
 		`SELECT is_root,
 		        EXISTS (SELECT 1 FROM node_groups c WHERE c.parent_id = g.id),
-		        EXISTS (SELECT 1 FROM role_node_groups rng WHERE rng.group_id = g.id)
+		        EXISTS (SELECT 1 FROM role_node_groups rng WHERE rng.group_id = g.id),
+		        ARRAY(SELECT w.name FROM maintenance_windows w JOIN maintenance_window_groups m ON m.window_id = w.id
+		               WHERE m.group_id = g.id ORDER BY w.name)
 		   FROM node_groups g WHERE g.id = $1`,
 		id,
-	).Scan(&isRoot, &hasChildren, &granted)
+	).Scan(&isRoot, &hasChildren, &granted, &windows)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return ErrNotFound
 	}
@@ -400,6 +457,9 @@ func (s *Store) DeleteGroup(ctx context.Context, id int64) error {
 	if granted {
 		return ErrGroupGranted
 	}
+	if len(windows) > 0 {
+		return &GroupHasWindowsError{Windows: windows}
+	}
 
 	if _, err := tx.Exec(ctx, `DELETE FROM node_groups WHERE id = $1`, id); err != nil {
 		// A role granted on the group between the check above and here:
@@ -407,6 +467,9 @@ func (s *Store) DeleteGroup(ctx context.Context, id int64) error {
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) && pgErr.Code == "23503" && pgErr.TableName == "role_node_groups" {
 			return ErrGroupGranted
+		}
+		if errors.As(err, &pgErr) && pgErr.Code == "23503" && pgErr.TableName == "maintenance_window_groups" {
+			return &GroupHasWindowsError{}
 		}
 		return fmt.Errorf("delete group: %w", err)
 	}
@@ -419,8 +482,8 @@ func (s *Store) DeleteGroup(ctx context.Context, id int64) error {
 func getGroup(ctx context.Context, q queryer, id int64) (Group, error) {
 	var g Group
 	err := q.QueryRow(ctx,
-		`SELECT id, name, environment, COALESCE(priority, 0), parent_id, is_root, rule_match FROM node_groups WHERE id = $1`, id).
-		Scan(&g.ID, &g.Name, &g.Environment, &g.Priority, &g.ParentID, &g.IsRoot, &g.RuleMatch)
+		`SELECT id, name, environment, COALESCE(priority, 0), parent_id, is_root, rule FROM node_groups WHERE id = $1`, id).
+		Scan(&g.ID, &g.Name, &g.Environment, &g.Priority, &g.ParentID, &g.IsRoot, &g.RuleTree)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Group{}, ErrNotFound
 	}
@@ -446,11 +509,7 @@ func getGroup(ctx context.Context, q queryer, id int64) (Group, error) {
 	}
 	g.ConfigData = configData
 
-	rule, err := loadRule(ctx, q, id)
-	if err != nil {
-		return Group{}, err
-	}
-	g.Rule = rule
+	g.setRule(g.RuleTree)
 
 	pins, err := loadPins(ctx, q, id)
 	if err != nil {
@@ -487,19 +546,6 @@ func insertParameters(ctx context.Context, q queryer, table, fkColumn string, id
 		sql := fmt.Sprintf(`INSERT INTO %s (%s, param_name, param_value) VALUES ($1, $2, $3)`, table, fkColumn)
 		if _, err := q.Exec(ctx, sql, id, name, encoded); err != nil {
 			return fmt.Errorf("insert parameter %q: %w", name, err)
-		}
-	}
-	return nil
-}
-
-func insertRule(ctx context.Context, q queryer, groupID int64, rule []Condition) error {
-	for _, cond := range rule {
-		_, err := q.Exec(ctx,
-			`INSERT INTO node_group_rule_conditions (group_id, fact_path, operator, value) VALUES ($1, $2, $3, $4)`,
-			groupID, cond.FactPath, cond.Operator, cond.Value,
-		)
-		if err != nil {
-			return fmt.Errorf("insert rule condition: %w", err)
 		}
 	}
 	return nil
@@ -574,27 +620,6 @@ func loadParameters(ctx context.Context, q queryer, table, fkColumn string, id i
 		return nil, fmt.Errorf("load parameters: %w", err)
 	}
 	return params, nil
-}
-
-func loadRule(ctx context.Context, q queryer, groupID int64) ([]Condition, error) {
-	rows, err := q.Query(ctx,
-		`SELECT fact_path, operator, value FROM node_group_rule_conditions WHERE group_id = $1 ORDER BY id`,
-		groupID,
-	)
-	if err != nil {
-		return nil, fmt.Errorf("load rule: %w", err)
-	}
-	defer rows.Close()
-
-	rule := make([]Condition, 0)
-	for rows.Next() {
-		var c Condition
-		if err := rows.Scan(&c.FactPath, &c.Operator, &c.Value); err != nil {
-			return nil, fmt.Errorf("load rule: %w", err)
-		}
-		rule = append(rule, c)
-	}
-	return rule, rows.Err()
 }
 
 func loadPins(ctx context.Context, q queryer, groupID int64) ([]string, error) {

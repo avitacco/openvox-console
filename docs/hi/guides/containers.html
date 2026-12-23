@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>बिना एजेंट वाले होस्टों पर Tasks चलाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>अपने कोड से Plans चलाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>AI एजेंटों को कंसोल का उपयोग करने दें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="संचालन">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>standby डेटाबेस पर failover करें</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">openvoxserver, openvoxdb, दोनों डेटाबेस और कंसोल को Docker Compose से चलाइए — खाली होस्ट से Nodes के लिए तैयार कंसोल तक।</p>
 
     
-    
+    <vox-callout variant="info" heading="अभी पूरी तरह अनूदित नहीं">
+      <p>इस गाइड के कुछ हिस्से अभी इस भाषा में अनूदित नहीं हुए हैं, और अंग्रेज़ी में दिखाए गए हैं।</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>यह गाइड पूरे स्टैक को प्रोजेक्ट की प्रोडक्शन compose फ़ाइल और प्रकाशित इमेजों से चलाता है। होस्ट पर कुछ भी build नहीं होता। शुरू करने से पहले <a href="plan.html">परिनियोजन की योजना बनाएँ</a> में नाम तय कर लीजिए।</p>
@@ -245,6 +251,14 @@ docker compose -f docker-compose.yml cp \
 </code></vox-code-block>
 <vox-callout variant="info" heading="नोट"><p><code>puppetserver ca generate</code> शुरुआत में <code>Error: Signed certificate console could not be found on the CA</code> छापता है। यह विफलता नहीं, बल्कि इस बात की जाँच है कि नाम उपलब्ध है। महत्वपूर्ण वे पंक्तियाँ हैं जो इसके बाद आती हैं और <code>Successfully saved certificate</code> पर समाप्त होती हैं।</p>
 </vox-callout>
+<p>The compose file lets only this certificate and openvoxserver&#39;s use
+openvoxdb. A node&#39;s certificate is refused, so a node cannot store false
+facts there. If you issue the certificate under another name, set
+<code>OPENVOXDB_CLIENT_CERTNAME</code> to it.</p>
+<p>An installation made before the compose file had this list gets it when
+openvoxdb is next recreated:</p>
+<vox-code-block language="sh" copy-label="कोड कॉपी करें" copied-label="कॉपी हो गया" copied-message="क्लिपबोर्ड पर कॉपी हो गया"><code>docker compose -f docker-compose.yml up -d openvoxdb
+</code></vox-code-block>
 <h3 id="the-node-transport-certificate">Node ट्रांसपोर्ट प्रमाणपत्र</h3>
 <p>Nodes कंसोल से जुड़ते समय इस प्रमाणपत्र की जाँच करते हैं, इसलिए इसमें ठीक वही नाम होना चाहिए जिस पर वे कनेक्ट करते हैं: <code>CONSOLE_NODE_TRANSPORT_PUBLIC_ADDR</code> का होस्ट वाला हिस्सा।</p>
 <vox-code-block language="sh" copy-label="कोड कॉपी करें" copied-label="कॉपी हो गया" copied-message="क्लिपबोर्ड पर कॉपी हो गया"><code>docker compose -f docker-compose.yml exec openvoxserver \
@@ -323,6 +337,24 @@ docker compose -f docker-compose.yml cp \
   &#39;https://openvoxserver:8140/puppet/v3/environment_classes?environment=production&#39;
 </code></vox-code-block>
 <p><code>HTTP 403</code> का अर्थ है कि नियम में इस प्रमाणपत्र का नाम नहीं है। और कुछ इस पर निर्भर नहीं है: तब समूह पृष्ठ बताता है कि सूची उपलब्ध नहीं है, और क्लासें नाम से दर्ज की जाती हैं, जैसे सूची के आने से पहले होती थीं। देखें <a href="classify.html">Nodes का वर्गीकरण करें</a>।</p>
+<h3 id="change-previews-optional">Change previews (optional)</h3>
+<p>The console can show what a branch of your Puppet code would change on
+your nodes before you merge it. It does that by having openvoxserver
+compile their catalogs, which openvoxserver allows nobody by default.
+To allow the console&#39;s certificate, name it in <code>.env</code>:</p>
+<vox-code-block language="sh" copy-label="कोड कॉपी करें" copied-label="कॉपी हो गया" copied-message="क्लिपबोर्ड पर कॉपी हो गया"><code>CATALOG_PREVIEW_CERTNAME=console
+</code></vox-code-block>
+<vox-callout variant="warning" heading="चेतावनी"><p>Whoever holds that certificate&#39;s private key can then compile the
+catalog of any node, and read the secrets in it. Leave this unset if
+you do not use previews.</p>
+</vox-callout>
+<p>The rule is added when the openvoxserver container is created. If it is
+running already, recreate it, which interrupts agent runs for about a
+minute:</p>
+<vox-code-block language="sh" copy-label="कोड कॉपी करें" copied-label="कॉपी हो गया" copied-message="क्लिपबोर्ड पर कॉपी हो गया"><code>docker compose -f docker-compose.yml up -d openvoxserver
+</code></vox-code-block>
+<p>To take the permission away again, remove the setting and recreate the
+container the same way. See <a href="change-previews.html">Preview a code change</a>.</p>
 <h2 id="start-everything-else">बाक़ी सब कुछ शुरू करें</h2>
 <vox-code-block language="sh" copy-label="कोड कॉपी करें" copied-label="कॉपी हो गया" copied-message="क्लिपबोर्ड पर कॉपी हो गया"><code>docker compose -f docker-compose.yml pull
 docker compose -f docker-compose.yml up -d
@@ -498,6 +530,7 @@ docker compose -f docker-compose.yml up -d
         <vox-toc-item slot="children" href="#the-certificate-admin-credential-optional"><span>certificate-admin क्रेडेंशियल (वैकल्पिक)</span></vox-toc-item>
         <vox-toc-item slot="children" href="#tasks"><span>Tasks</span></vox-toc-item>
         <vox-toc-item slot="children" href="#the-class-list"><span>क्लास सूची</span></vox-toc-item>
+        <vox-toc-item slot="children" href="#change-previews-optional"><span>Change previews (optional)</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#start-everything-else"><span>बाक़ी सब कुछ शुरू करें</span>
         <vox-toc-item slot="children" href="#if-openvoxdb-never-becomes-healthy"><span>यदि openvoxdb कभी स्वस्थ न हो</span></vox-toc-item>

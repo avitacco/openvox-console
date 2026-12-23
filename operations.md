@@ -146,40 +146,28 @@ reason-specific confirmation text on a real Revoke click against one of
 them - while a real managed node's Revoke confirmation stayed
 unchanged.
 
-## Dashboard fleet-status stats: the "Corrected" limitation
+## Dashboard fleet-status stats: how "Corrected" is told
 
 The Dashboard's four fleet-status stats (`GET /api/v1/nodes/summary`,
 rendered by `frontend/src/index.js`) are: **Failed**, **Corrected**,
-**Intentional changes**, **Unchanged** - every node with a report is
-classified into exactly one, based on `latest_report_status` plus (for
-a `changed` report) whether openvoxdb's `latest_report_corrective_change`
-field confirms the change was Puppet correcting unexpected drift, versus
-an intentional catalog change.
+**Intentional changes**, **Unchanged** - every node whose latest report is
+one of these is counted in exactly one. A node whose report is `changed` is
+"Corrected" if Puppet put back something changed outside it, and
+"Intentional changes" otherwise.
 
-**"Corrected" will read 0 in this dev environment, permanently, until
-the vendored openvoxserver/openvoxdb images change** - not a bug in this
-project's code. Puppet's agent genuinely detects corrective changes on
-its own (confirmed live: a real drift-and-correct cycle produced
-`corrective_change: true` in the agent's own `last_run_report.yaml` and
-an explicit `(corrective)` note in its log), but that flag never
-reaches openvoxdb: `openvoxserver` submits reports using PDB command
-`store_report` version 8, which doesn't carry `corrective_change`
-through, even though openvoxdb's own query schema already has a column
-for it. Confirmed via direct PQL queries at the event, report, and node
-level, with a wait to rule out ingestion lag - always `null`.
+**openvoxdb's own corrective-change flag cannot be used.** The agent detects
+corrective changes and openvoxserver sends them, but open source openvoxdb
+discards the value on arrival: `store-corrective-change?` in its
+`scf/storage.clj` is `false`, a setting that was for Puppet Enterprise. The
+column is therefore null on every node, report and event, in every version
+so far, and upgrading the images does not help.
 
-An upgrade to the newest published tags at the time
-(`openvoxserver:8.8.1-latest`, `openvoxdb:8.9.1-latest`) was tried and
-reverted - it did not resolve the command-version gap, and introduced a
-different break first: that build's entrypoint regenerates `puppet.conf`
-*after* this project's ENC-configuration init script
-(`openvoxserver-init/10-configure-enc.sh`) runs rather than before, so
-`node_terminus`/`external_nodes` silently stop being set and ENC
-classification breaks server-side. If a future upgrade is attempted,
-expect to need that ordering issue fixed too, and budget time to verify
-the `store_report` command version actually changes (checkable via
-`openvoxdb`'s access log - look for `command=store_report&version=`)
-before assuming it's fixed.
+What does survive is the text " (corrective)" that the agent puts at the end
+of a corrected event's message. The Dashboard and the Compliance page both
+tell drift by it: `Client.CorrectedNodes` in `internal/openvoxdb`. If that
+query fails, so does the request, rather than counting every changed node as
+intentional. The two pages can still differ: only Compliance sets aside
+nodes that have stopped reporting.
 
 **A real, unrelated bug surfaced during this investigation and is worth
 knowing about separately**: `openvox-code/environments/production` (the
@@ -1470,8 +1458,8 @@ Added by `add-patch-runs`.
   `patch.succeeded` / `patch.failed`, plus activity entries.
 - **Limits.** The agent must be built from this version; an older one fails
   the node as too old. One run per node at a time (checked under an advisory
-  lock when the run is created, and by the agent being busy). No schedules,
-  windows or rollback.
+  lock when the run is created, and by the agent being busy). No rollback.
+  Schedules and windows: see [Maintenance windows](#maintenance-windows).
 
 ## Agentless SSH targets
 
@@ -1652,3 +1640,173 @@ through an MCP endpoint at `/mcp`. The user-facing flow is in
   role on the Roles page.
 - **Not included.** A stdio binary, auto-approving rules, notifications of new
   requests, MCP resources and prompts, OAuth for MCP clients.
+
+## Maintenance windows
+
+Added by `add-maintenance-windows`.
+
+- **One gate.** Every `Starter.Start*` method calls `Starter.hold`
+  (`internal/orchestrator/hold.go`) last before it records the job, except
+  `StartEnroll`. A test reads the source and fails for a start method that
+  does not. No-op runs, all-no-op plans and dry runs are exempt. Scans, a new
+  node's first run and the console's node agent upgrades do not pass
+  through it. Neither do Puppet's own periodic runs: the node starts those.
+- **Deciding.** `internal/windows` reads the windows, the node groups and
+  openvoxdb's facts into one snapshot and judges it by the **database's
+  clock**, so instances whose clocks differ agree. With no windows defined
+  nothing is read from openvoxdb.
+- **Fails closed.** With windows defined, a job is refused when the snapshot
+  cannot be read, and a batched job's next batch is recorded as not started.
+  An openvoxdb outage therefore stops every held job while any window
+  exists. To run one anyway, start a no-op or wait: an override also needs
+  the snapshot.
+- **Time zones** are embedded in the binary (`time/tzdata`). A zone's rules
+  change with the Go toolchain the console was built with, not with the
+  host's packages.
+- **Plans** are judged at the time they started, on every step, so a window
+  closing does not stop one partway. Batched jobs (patch runs, Puppet agent
+  upgrades) are judged again before each batch, by the clock at that moment.
+- **Skipped, not deferred.** A schedule due on closed nodes records a skipped
+  firing. Nothing starts it when the window opens.
+- **Permissions.** `windows:manage` (limited to the role's groups, and to
+  windows attached to no others) and `windows:override` (limited to its
+  nodes). An agent token can carry neither. An override is refused for a
+  schedule and for an agent request.
+- **Records.** `window.created` / `.updated` / `.deleted` in the audit and
+  activity logs. A job stores `left_out` and `override_reason`, and both are
+  in its `triggered` audit entry.
+- **Upgrading.** Migration 44. The bootstrap administrator of an existing
+  installation does not have the two permissions; add them to a role on the
+  Roles page. Going back down removes the windows and the patch schedules.
+
+## Node group rules (add-nested-group-rules)
+
+- **Storage.** `node_groups.rule`, JSONB (migration 45), in place of
+  `rule_match` and `node_group_rule_conditions`. NULL is no rule, which
+  matches nobody. The shape is `classifier.Rule`: exactly one of `all`,
+  `any`, `not` or a condition, at most 10 levels and 500 conditions.
+- **Upgrading.** Stop **every** instance first. An instance on the old
+  version reads the table and column this migration drops, so it cannot
+  classify, and its ENC and permission checks fail until it is replaced.
+- **Going back down** refuses, and changes nothing, while any group has a
+  rule the old form cannot hold: a nested one, a `not`, or a fact named by
+  a list (`path`). The error names the groups. Flat rules go back as they
+  were.
+- **Broken rules match nobody, as a whole.** A `not` round a part that says
+  nothing would otherwise match the whole fleet, and a group's rule also
+  decides who may act on its nodes. Rules that were saved with an empty path,
+  an unknown operator or a bad regular expression keep matching as they did,
+  and are refused at the next save.
+- **API.** `ruleTree` is the rule. `rule` and `ruleMatch` are still returned
+  for a flat rule and accepted for one; sent for a nested rule they get a
+  409. `POST /api/v1/groups/preview` needs `classifier:write`, because
+  trying rules out can reveal facts, and answers only about nodes in the
+  caller's scope.
+- **Trusted facts.** `trusted.*` in openvoxdb is only as good as who can
+  write there. openvoxserver always replaces what a node sends as `trusted`,
+  but openvoxdb by itself accepts any certificate of the CA, a node's
+  included. `docker-compose.yml` mounts an allowlist with openvoxserver's
+  and the console's certnames, and the package guide has the same step. An
+  existing openvoxdb container is unrestricted until it is recreated. The
+  image's `OPENVOXDB_CERTIFICATE_ALLOWLIST` does not work: its script
+  calls a `hocon` program the image does not contain. The plain HTTP port,
+  8080, checks no certificate and is reachable inside the compose network.
+
+## Change previews (add-change-previews)
+
+- **What it is.** `internal/preview` compiles each chosen node's catalog
+  from two environments through `POST /puppet/v4/catalog`, with the same
+  facts and with both `persistence` flags off, and stores the differences.
+  No node is contacted. Compiled catalogs exist in memory only.
+- **The rule.** openvoxserver's stock `auth.conf` denies that endpoint to
+  everyone. `openvoxserver-init/40-allow-catalog-previews.sh` adds a rule
+  for `CATALOG_PREVIEW_CERTNAME` on every boot, corrects it when the name
+  changes, and removes it when the setting is gone; unset by default. The
+  certificate named can compile any node's catalog, secrets included. The
+  console finds out by posting an empty request: 403 is refused, 400 is
+  allowed, and neither compiles anything.
+- **Facts and trusted facts** come from openvoxdb. The server takes trusted
+  facts only from their own field of the request, so the console sends them
+  apart. A node whose stored set has no certname gets a minimal one.
+- **Load.** `CONSOLE_PREVIEW_CONCURRENCY`, default 2, per preview; one
+  preview runs at a time across all instances (a unique index). Measured on
+  a server with four JRuby instances and catalogs of 400 files: at 2,
+  another compile took 1.5 times as long as on an idle server; at 4, 2.3
+  times, for 12% less time overall. Keep it below `max-active-instances`.
+- **Following.** The instance that was asked runs the preview and writes a
+  heartbeat. One silent for ten minutes is marked failed by whichever
+  instance holds the job-reaper lease, which also deletes previews older
+  than 30 days. Stopping the console ends its preview as failed. Five nodes
+  in a row the server does not answer for end it too.
+- **Secrets.** Values that are sensitive, named like a secret, a private
+  key, or the password in a URL are dropped before anything is stored, and
+  so is any other text that contains such a value. A secret in an ordinary
+  parameter is not recognised.
+- **Records.** Audit and activity entries for starting, cancelling and
+  finishing; reading a result is audited as `preview.viewed`.
+- **Upgrading.** Migration 46, three tables. Nobody has `code:preview` until
+  it is given to a role, except the administrator of a new installation.
+  Going back down removes the previews.
+
+## Policy compliance (add-policy-compliance)
+
+- **What it is.** `internal/compliance` gives each node one state from its
+  latest report: not reporting, failed, pending, corrected or compliant, the
+  first that applies. "Compliant" means that it matches its Puppet code.
+- **Drift** is told by the " (corrective)" at the end of an event's message,
+  because openvoxdb discards the flag: see "Dashboard fleet-status stats". A
+  future openvoxdb that keeps the flag is used as well.
+- **No partial figures.** If openvoxdb cannot answer any part, the request
+  fails (502) and no day is recorded.
+- **Daily record.** Worker `compliance-recorder` (modes `all` and `worker`)
+  looks every minute for whether today, in UTC, has been recorded, and
+  records it under the lease `policy-compliance-snapshot`. The key on
+  `policy_compliance_days` allows a day once even without the lease. A day
+  that fails is tried every minute until it is over, and is then a gap.
+  Today can be recorded again after `DELETE FROM policy_compliance_states
+  WHERE day = current_date` and the same for `policy_compliance_days`, with
+  the database's time zone at UTC.
+- **Storage.** One row per node per day in `policy_compliance_states`,
+  partitioned by month. The console makes each month's partition as it needs
+  it and drops it once 13 months have passed, so its database role must be
+  able to create tables while running, as it must for migrations.
+- **Settings.** The reporting limit is one row, 24 hours by default, changed
+  on the page with `nodes:manage` and audited as
+  `compliance.settings.updated`. There is no setting in the environment.
+- **Exports** are streamed. If the database fails part way the connection is
+  broken off, so that the download fails rather than looking complete.
+- **Upgrading.** Migration 47, three tables. The first day is recorded within
+  a minute of starting. Going back down removes the history.
+
+## Benchmark scans (add-benchmark-scans)
+
+- **What it is.** The node agent runs the `oscap` installed on the node
+  against the SCAP Security Guide content for the node's own release, reduces
+  the result to an outcome for each rule, and `internal/benchmark` keeps it.
+  The command is fixed: no remediation and no fetching, which a test checks.
+  The console sends a profile's name, and the agent accepts only names it
+  lists.
+- **Permissions.** `compliance:read` and `compliance:manage` are new. No role
+  has them after an upgrade until someone grants them. Starting a scan needs
+  `orchestrator:run`.
+- **Automatic scans.** Worker `benchmark-scanner` (modes `all` and
+  `orchestrator`) makes a pass a minute after it starts, once nodes have
+  connected again, and every 15 minutes after that, under the lease
+  `benchmark-scan`. A row in `benchmark_attempts` claims a node for a profile,
+  so that it is scanned once even without the lease. A claim whose scan failed
+  or never ended is free again after a day; one whose node was away or busy,
+  at once. A pass takes a node for one profile only.
+- **Jobs.** Kind `benchmark`, by `system:benchmark-scan` when automatic.
+  Those leave no activity or audit entry. Not held to maintenance windows.
+  A job's result says that a node was scanned and not how it did, because
+  `orchestrator:read` is not `compliance:read`.
+- **What nodes have** is asked daily, hourly of one that lacks something, and
+  after each scan someone starts. It is in `benchmark_nodes`.
+- **Storage.** The latest outcomes per node and profile (at most about 24 KB),
+  one summary row per scan for 13 months, and the rules' texts once for each
+  content digest and profile. Texts nothing refers to are removed daily.
+- **Exceptions** are compared with the clock when a page is read; nothing has
+  to run for one to end.
+- **Upgrading.** Migration 48. Node agents must be upgraded before they can
+  scan; an old one is shown as such. Going back down removes the results,
+  assignments and exceptions, and the jobs of this kind.

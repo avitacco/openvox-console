@@ -18,6 +18,7 @@ import (
 	"github.com/voxpupuli/enterprise-console/internal/taskcatalog"
 	"github.com/voxpupuli/enterprise-console/internal/taskscope"
 	"github.com/voxpupuli/enterprise-console/internal/testdb"
+	"github.com/voxpupuli/enterprise-console/internal/windows/windowstest"
 )
 
 // fakeTransport answers every dispatch as a node that ran it
@@ -112,6 +113,9 @@ type harness struct {
 	jobs      *orchestrator.Store
 	transport *fakeTransport
 	catalog   *fakeCatalog
+	windows   *windowstest.Fake
+	// starterWindows replaces windows.
+	starterWindows func(orchestrator.WindowSource)
 
 	// owner is unique to the test, so its schedules and jobs can be
 	// told from everything else in the shared database.
@@ -138,7 +142,7 @@ func newHarness(t *testing.T) *harness {
 	pool := testdb.Pool(t)
 	h := &harness{
 		t: t, store: NewStore(pool), jobs: orchestrator.NewStore(pool),
-		transport: &fakeTransport{}, catalog: &fakeCatalog{},
+		transport: &fakeTransport{}, catalog: &fakeCatalog{}, windows: windowstest.New(),
 		owner:     Owner{Name: "sched-test-" + time.Now().Format("150405.000000000"), Kind: OwnerUser},
 		base:      time.Now().UTC().Truncate(time.Second),
 		groups:    map[int64][]string{},
@@ -175,6 +179,11 @@ func newHarness(t *testing.T) *harness {
 			}
 			return "Web Servers", certnames, nil
 		})
+
+	patches := orchestrator.NewPatchCoordinator(h.jobs, h.transport, nil)
+	handlers.SetPatches(patches)
+	h.starterWindows = func(w orchestrator.WindowSource) { handlers.SetWindows(w, nil) }
+	h.starterWindows(h.windows)
 
 	key, err := sealer.New(testKey())
 	if err != nil {

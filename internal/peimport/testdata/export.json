@@ -1,0 +1,361 @@
+[
+ {
+  "name": "All Nodes",
+  "id": "00000000-0000-4000-8000-000000000000",
+  "parent": "00000000-0000-4000-8000-000000000000",
+  "environment": "production",
+  "environment_trumps": false,
+  "rule": [
+   "and",
+   [
+    "~",
+    "name",
+    ".*"
+   ]
+  ],
+  "classes": {},
+  "variables": {},
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3
+ },
+ {
+  "name": "PE Infrastructure",
+  "id": "00000001-0000-4000-9000-000000000000",
+  "parent": "00000000-0000-4000-8000-000000000000",
+  "environment": "production",
+  "environment_trumps": false,
+  "rule": null,
+  "classes": {
+   "puppet_enterprise": {
+    "puppet_master_host": "pe.example.com",
+    "database_ssl": true
+   }
+  },
+  "variables": {},
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3
+ },
+ {
+  "name": "PE Master",
+  "id": "00000002-0000-4000-9000-000000000000",
+  "parent": "00000001-0000-4000-9000-000000000000",
+  "environment": "production",
+  "environment_trumps": false,
+  "rule": [
+   "or",
+   [
+    "=",
+    "name",
+    "pe.example.com"
+   ]
+  ],
+  "classes": {
+   "puppet_enterprise::profile::master": {}
+  },
+  "variables": {},
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3
+ },
+ {
+  "name": "All Environments",
+  "id": "00000003-0000-4000-9000-000000000000",
+  "parent": "00000000-0000-4000-8000-000000000000",
+  "environment": "production",
+  "environment_trumps": false,
+  "rule": [
+   "and",
+   [
+    "~",
+    "name",
+    ".*"
+   ]
+  ],
+  "classes": {},
+  "variables": {},
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3,
+  "description": "Environment group parent and default"
+ },
+ {
+  "name": "Production environment",
+  "id": "00000004-0000-4000-9000-000000000000",
+  "parent": "00000003-0000-4000-9000-000000000000",
+  "environment": "production",
+  "environment_trumps": true,
+  "rule": [
+   "and",
+   [
+    "~",
+    "name",
+    ".*"
+   ]
+  ],
+  "classes": {},
+  "variables": {},
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3,
+  "description": "Production nodes"
+ },
+ {
+  "name": "Development environment",
+  "id": "00000005-0000-4000-9000-000000000000",
+  "parent": "00000003-0000-4000-9000-000000000000",
+  "environment": "development",
+  "environment_trumps": true,
+  "rule": [
+   "and",
+   [
+    "=",
+    [
+     "trusted",
+     "extensions",
+     "pp_environment"
+    ],
+    "development"
+   ]
+  ],
+  "classes": {},
+  "variables": {},
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3
+ },
+ {
+  "name": "Development one-time run exception",
+  "id": "00000006-0000-4000-9000-000000000000",
+  "parent": "00000005-0000-4000-9000-000000000000",
+  "environment": "agent-specified",
+  "environment_trumps": true,
+  "rule": [
+   "and",
+   [
+    "~",
+    [
+     "fact",
+     "agent_specified_environment"
+    ],
+    ".+"
+   ]
+  ],
+  "classes": {},
+  "variables": {},
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3
+ },
+ {
+  "name": "Webservers",
+  "id": "0000000a-0000-4000-9000-000000000000",
+  "parent": "00000000-0000-4000-8000-000000000000",
+  "environment": "production",
+  "environment_trumps": false,
+  "rule": [
+   "and",
+   [
+    "~",
+    [
+     "trusted",
+     "certname"
+    ],
+    "www"
+   ],
+   [
+    ">=",
+    [
+     "fact",
+     "total_ram"
+    ],
+    "512"
+   ]
+  ],
+  "classes": {
+   "apache": {
+    "serveradmin": "bofh@example.com",
+    "keepalive_timeout": "5"
+   }
+  },
+  "variables": {
+   "ntp_servers": [
+    "0.us.pool.ntp.org",
+    "1.us.pool.ntp.org"
+   ]
+  },
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3,
+  "description": "All web-facing servers",
+  "config_data": {
+   "nginx": {
+    "port": 8080
+   }
+  }
+ },
+ {
+  "name": "Web and proxies",
+  "id": "0000000b-0000-4000-9000-000000000000",
+  "parent": "00000000-0000-4000-8000-000000000000",
+  "environment": "production",
+  "environment_trumps": false,
+  "rule": [
+   "or",
+   [
+    "and",
+    [
+     "=",
+     [
+      "fact",
+      "os",
+      "family"
+     ],
+     "RedHat"
+    ],
+    [
+     "or",
+     [
+      "=",
+      [
+       "fact",
+       "role"
+      ],
+      "web"
+     ],
+     [
+      "=",
+      [
+       "fact",
+       "role"
+      ],
+      "proxy"
+     ]
+    ],
+    [
+     "not",
+     [
+      "=",
+      [
+       "trusted",
+       "extensions",
+       "1.3.6.1.4.1.34380.1.2.1"
+      ],
+      "lab"
+     ]
+    ]
+   ],
+   [
+    "=",
+    "name",
+    "db1.example.com"
+   ],
+   [
+    "=",
+    "name",
+    "spare.example.com"
+   ]
+  ],
+  "classes": {
+   "profile::web": {
+    "password": "\\$1\\$hunter2secret",
+    "motd": "I am ${trusted[certname]}"
+   }
+  },
+  "variables": {},
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3
+ },
+ {
+  "name": "Databases",
+  "id": "00000014-0000-4000-9000-000000000000",
+  "parent": "00000000-0000-4000-8000-000000000000",
+  "environment": "production",
+  "environment_trumps": false,
+  "rule": null,
+  "classes": {
+   "profile::db": {}
+  },
+  "variables": {
+   "tier": "db"
+  },
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3
+ },
+ {
+  "name": "Postgres",
+  "id": "00000015-0000-4000-9000-000000000000",
+  "parent": "00000014-0000-4000-9000-000000000000",
+  "environment": "production",
+  "environment_trumps": false,
+  "rule": [
+   "and",
+   [
+    "=",
+    [
+     "fact",
+     "role"
+    ],
+    "postgres"
+   ]
+  ],
+  "classes": {
+   "ntp": {
+    "servers": [
+     "a"
+    ]
+   }
+  },
+  "variables": {},
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3
+ },
+ {
+  "name": "MySQL",
+  "id": "00000016-0000-4000-9000-000000000000",
+  "parent": "00000014-0000-4000-9000-000000000000",
+  "environment": "staging",
+  "environment_trumps": false,
+  "rule": [
+   "or",
+   [
+    "or",
+    [
+     "=",
+     [
+      "fact",
+      "role"
+     ],
+     "mysql"
+    ]
+   ],
+   [
+    "=",
+    "name",
+    "db1.example.com"
+   ]
+  ],
+  "classes": {},
+  "variables": {},
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3
+ },
+ {
+  "name": "Time",
+  "id": "0000001e-0000-4000-9000-000000000000",
+  "parent": "00000000-0000-4000-8000-000000000000",
+  "environment": "production",
+  "environment_trumps": false,
+  "rule": [
+   "and",
+   [
+    "~",
+    "name",
+    "^db"
+   ]
+  ],
+  "classes": {
+   "ntp": {
+    "servers": [
+     "b"
+    ]
+   }
+  },
+  "variables": {},
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3
+ }
+]

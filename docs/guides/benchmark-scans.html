@@ -1,0 +1,566 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="Check Linux nodes against CIS, STIG and other published benchmarks with OpenSCAP, accept risks until a date, and export the evidence."/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>Scan nodes against a security benchmark - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+        
+        
+        
+        
+        function detect() {
+          var wanted = navigator.languages || [navigator.language];
+          for (var i = 0; i < wanted.length; i++) {
+            var tag = String(wanted[i] || '').toLowerCase().split('-')[0];
+            if (LOCALES.indexOf(tag) !== -1) return tag;
+          }
+          return null;
+        }
+
+        
+        
+        
+        
+        var want = stored() || detect();
+        if (want && want !== 'en' && LOCALES.indexOf(want) !== -1) {
+          
+          
+          location.replace(".." + '/' + want + '/' + "guides/benchmark-scans.html" + location.search + location.hash);
+        }
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../site.css"/>
+    <script type="module" src="../vendor/voxblocks.js"></script>
+    <script type="module" src="../theme.js"></script>
+    <script type="module" src="../lightbox.js"></script>
+    <script type="module" src="../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="Language">
+        <vox-dropdown label="English">
+          <a aria-current="page" data-lang="en" href="../guides/benchmark-scans.html" hreflang="en" lang="en">English</a>
+          <a data-lang="zh" href="../zh/guides/benchmark-scans.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../hi/guides/benchmark-scans.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../es/guides/benchmark-scans.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../fr/guides/benchmark-scans.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../de/guides/benchmark-scans.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../ja/guides/benchmark-scans.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../ar/guides/benchmark-scans.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a aria-current="page" href="../guides/index.html" slot="actions">Guides</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="Capabilities" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">Classification</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">Orchestration</a>
+      <a href="../features/patching.html">Patching</a>
+      <a href="../features/security.html">Security</a>
+      <a href="../features/access-control.html">Access control</a>
+      <a href="../features/ai-agents.html">AI agents</a>
+      <a href="../features/scaling.html">Scaling</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  <vox-sidenav class="guide-nav" label="Guides" toggle-label="All guides">
+    <vox-sidenav-group heading="Install">
+      <vox-sidenav-item href="../guides/plan.html"><span>Plan a deployment</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/containers.html"><span>Install with containers</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/packages.html"><span>Install from packages and binaries</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="Nodes">
+      <vox-sidenav-item href="../guides/add.html"><span>Add nodes</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/certificates.html"><span>Manage node certificates</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/remove.html"><span>Remove a node</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Keep node agents current</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>Upgrade the OpenVox agent</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Move nodes off Puppet Enterprise</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="Scale">
+      <vox-sidenav-item href="../guides/run-modes.html"><span>Run modes</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/cluster.html"><span>Run more instances</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="Use" open="">
+      <vox-sidenav-item href="../guides/classify.html"><span>Classify nodes</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/deploy-code.html"><span>Deploy code</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/run-jobs.html"><span>Run jobs</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/run-plans.html"><span>Run plans</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/schedule-jobs.html"><span>Schedule jobs</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/access.html"><span>Users, roles and tokens</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/vulnerabilities.html"><span>Track vulnerabilities</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/patching.html"><span>Find and apply missing updates</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agentless.html"><span>Run tasks on hosts without an agent</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/code-plans.html"><span>Run plans from your code</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agents.html"><span>Let AI agents use the console</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html" current="" aria-current="page"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="Operate">
+      <vox-sidenav-item href="../guides/postgres-failover.html"><span>Fail over to a standby database</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/rotate-signing-key.html"><span>Rotate the token signing key</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/upgrade-postgres.html"><span>Upgrade the container databases to Postgres 18</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">Use</p>
+    <h1 class="guide-title vox-ts-xxl">Scan nodes against a security benchmark</h1>
+    
+    <p class="guide-summary">Check Linux nodes against CIS, STIG and other published benchmarks with OpenSCAP, accept risks until a date, and export the evidence.</p>
+
+    
+    
+
+    <div class="guide-body vox-prose">
+<p>The <strong>Benchmarks</strong> tab of the <strong>Compliance</strong> page shows how your Linux nodes
+measure up to published security benchmarks, such as the CIS benchmarks and
+the DISA STIGs. The checks run on each node with
+<a href="https://www.open-scap.org/">OpenSCAP</a>, using the profiles of the
+<a href="https://github.com/ComplianceAsCode/content">SCAP Security Guide</a>.</p>
+<p>A scan only looks. It never fixes a rule that fails, downloads nothing, and
+changes nothing on the node. To fix what it finds, change your Puppet code.</p>
+<vox-callout variant="info" heading="Note"><p>The profiles are <em>aligned with</em> a benchmark. Passing one is not a
+certification by CIS, DISA or anyone else.</p>
+</vox-callout>
+<p>For whether nodes match their own Puppet code, see
+<a href="compliance.html">Report on compliance</a>.</p>
+<h2 id="before-you-start">Before you start</h2>
+<p><strong>Permissions.</strong> Nobody but the bootstrap admin can use this until you grant
+these on the <strong>Roles</strong> page. See <a href="access.html">Users and permissions</a>.</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>Permission</th>
+<th>Allows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>compliance:read</code></td>
+<td>seeing results, for the nodes in the role&#39;s node groups</td>
+</tr>
+<tr>
+<td><code>compliance:manage</code></td>
+<td>having node groups scanned, and accepting failures</td>
+</tr>
+<tr>
+<td><code>orchestrator:run</code></td>
+<td>starting a scan by hand</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>compliance:read</code> is separate from <code>nodes:read</code> because a list of what is
+weak on a node is worth more to an attacker than a list of nodes. Assigning
+a benchmark also needs <code>classifier:read</code>, to choose a group.</p>
+<p><strong>Node agents.</strong> A node&#39;s agent must be as new as this console. Agents
+<a href="agent-upgrades.html">upgrade themselves</a> unless you turned that off.</p>
+<p><strong>Operating systems.</strong> Each node needs the scanner, and content written for
+its own release:</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>System</th>
+<th>Scanner</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rocky 8, 9 and 10</td>
+<td><code>openscap-scanner</code></td>
+<td><code>scap-security-guide</code>, from the same repositories</td>
+</tr>
+<tr>
+<td>Debian 12 and 13, Ubuntu 24.04</td>
+<td><code>openscap-scanner</code></td>
+<td>A file you provide: the system&#39;s own packages stop at an older release</td>
+</tr>
+<tr>
+<td>Ubuntu 22.04</td>
+<td><code>libopenscap8</code></td>
+<td>A file you provide: there is no package</td>
+</tr>
+</tbody>
+</table></div>
+<p>RHEL, AlmaLinux, CentOS Stream and Oracle Linux should work as Rocky does,
+but have not been tested. Other systems, Windows and macOS are not supported.</p>
+<p><strong>Memory.</strong> A scan can use a little over 400 MB on the node while it runs.
+On a node with less than that free, leave it out.</p>
+<h2 id="install-the-scanner-with-puppet">Install the scanner with Puppet</h2>
+<h3 id="get-the-content-for-debian-and-ubuntu">Get the content for Debian and Ubuntu</h3>
+<p>Skip this if you only have the RHEL family.</p>
+<ol>
+<li>Download <code>scap-security-guide-0.1.83.zip</code> from the
+<a href="https://github.com/ComplianceAsCode/content/releases/tag/v0.1.83">project&#39;s releases</a>.
+It is about 210 MB.</li>
+<li>Take out the file for each release you run: <code>ssg-debian12-ds.xml</code>,
+<code>ssg-debian13-ds.xml</code>, <code>ssg-ubuntu2204-ds.xml</code> or
+<code>ssg-ubuntu2404-ds.xml</code>.</li>
+<li>Put them on a web server your nodes can reach.</li>
+<li>Note the checksum of each, with <code>sha256sum ssg-*-ds.xml</code>.</li>
+</ol>
+<p>The checksum matters: the scanner runs as root and does what the content
+says.</p>
+<h3 id="add-the-class">Add the class</h3>
+<vox-code-block language="puppet" copy-label="Copy code" copied-label="Copied" copied-message="Copied to clipboard"><code>class profile::benchmark_scanner (
+  Optional[String]     $content_url    = undef,
+  Hash[String, String] $content_sha256 = {},
+) {
+  case $facts[&#39;os&#39;][&#39;family&#39;] {
+    &#39;RedHat&#39;: {
+      package { [&#39;openscap-scanner&#39;, &#39;scap-security-guide&#39;]:
+        ensure =&gt; installed,
+      }
+    }
+    &#39;Debian&#39;: {
+      # Ubuntu 22.04 has the scanner in a package of another name.
+      $scanner = $facts[&#39;os&#39;][&#39;release&#39;][&#39;full&#39;] ? {
+        &#39;22.04&#39; =&gt; &#39;libopenscap8&#39;,
+        default =&gt; &#39;openscap-scanner&#39;,
+      }
+      package { $scanner:
+        ensure =&gt; installed,
+      }
+
+      # ssg-debian12-ds.xml, ssg-ubuntu2404-ds.xml
+      $release = regsubst($facts[&#39;os&#39;][&#39;release&#39;][&#39;major&#39;], &#39;\.&#39;, &#39;&#39;)
+      $file    = &#34;ssg-${facts[&#39;os&#39;][&#39;name&#39;].downcase}${release}-ds.xml&#34;
+
+      file { [&#39;/usr/share/xml&#39;, &#39;/usr/share/xml/scap&#39;, &#39;/usr/share/xml/scap/ssg&#39;, &#39;/usr/share/xml/scap/ssg/content&#39;]:
+        ensure =&gt; directory,
+      }
+      file { &#34;/usr/share/xml/scap/ssg/content/${file}&#34;:
+        ensure         =&gt; file,
+        owner          =&gt; &#39;root&#39;,
+        group          =&gt; &#39;root&#39;,
+        mode           =&gt; &#39;0644&#39;,
+        source         =&gt; &#34;${content_url}/${file}&#34;,
+        checksum       =&gt; &#39;sha256&#39;,
+        checksum_value =&gt; $content_sha256[$file],
+      }
+    }
+    default: {
+      notice(&#34;No benchmark scanner for ${facts[&#39;os&#39;][&#39;name&#39;]}&#34;)
+    }
+  }
+}
+</code></vox-code-block>
+<p>Set the address and the checksums in Hiera:</p>
+<vox-code-block language="yaml" copy-label="Copy code" copied-label="Copied" copied-message="Copied to clipboard"><code>profile::benchmark_scanner::content_url: https://mirror.example.com/scap
+profile::benchmark_scanner::content_sha256:
+  ssg-debian12-ds.xml: &lt;the file&#39;s checksum&gt;
+  ssg-ubuntu2404-ds.xml: &lt;the file&#39;s checksum&gt;
+</code></vox-code-block>
+<p><a href="deploy-code.html">Deploy it</a> and <a href="classify.html">give the class</a> to the
+nodes you want to scan. The console asks each node what it can be scanned
+for once a day, and once an hour while something is missing. A node that has
+just been set up can therefore take an hour to appear. Scanning it by hand
+updates it at once.</p>
+<h2 id="have-a-group-scanned">Have a group scanned</h2>
+<ol>
+<li>Open <strong>Compliance</strong>, then <strong>Benchmarks</strong>, and choose
+<strong>Assign a benchmark</strong>.</li>
+<li>Choose the node group and a profile. The form says how many of the
+group&#39;s nodes have that profile, and why others do not.</li>
+<li>Choose how often, from every day to every 30 days, and save.</li>
+</ol>
+<p>Profiles have different names on different systems, so a mixed fleet needs
+one group, and one assignment, for each:</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>Profile</th>
+<th>RHEL family</th>
+<th>Debian and Ubuntu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CIS Level 1, server</td>
+<td><code>cis_server_l1</code></td>
+<td><code>cis_level1_server</code></td>
+</tr>
+<tr>
+<td>CIS Level 2, server</td>
+<td><code>cis</code></td>
+<td><code>cis_level2_server</code></td>
+</tr>
+<tr>
+<td>STIG</td>
+<td><code>stig</code></td>
+<td><code>stig</code>, on Ubuntu only</td>
+</tr>
+</tbody>
+</table></div>
+<p>The console looks every 15 minutes for nodes whose last scan is older than
+the interval. A small fleet is scanned within the first pass or two; a large
+one is spread over the interval. A node that is offline or busy is scanned
+when it is free. One whose scan failed is tried again after a day. When
+several assignments give a node the same profile, the shortest interval
+counts.</p>
+<p>Scans run at low priority and are not held back by
+<a href="maintenance-windows.html">maintenance windows</a>, since they change nothing.
+Automatic scans appear under <strong>Jobs</strong> but not in the activity log.</p>
+<h2 id="scan-now">Scan now</h2>
+<p>Choose <strong>Scan now</strong> on the Benchmarks tab, on a benchmark&#39;s page, or on a
+node&#39;s own <strong>Benchmarks</strong> tab. It starts a job, 10 nodes at a time unless you
+change that. The job says which nodes were scanned; how they did is on the
+benchmark&#39;s page, for those with <code>compliance:read</code>.</p>
+<p>If a scan fails or is cut short, the node keeps its earlier results, with
+their date.</p>
+<h2 id="read-the-results">Read the results</h2>
+<p>Choose a benchmark to see its page.</p>
+<ul>
+<li><strong>The percentage</strong> is of the rules that passed or failed. Rules that do
+not apply are left out.</li>
+<li><strong>Errors</strong> and <strong>Not checked</strong> are rules that gave no answer. They are
+never counted as passes, so look at them before you quote the percentage.</li>
+<li><strong>Nodes not scanned</strong> are listed with the reason, and are not in the
+figures.</li>
+<li><strong>Rules that did not pass</strong> has the worst first. <strong>Show</strong> says what the
+rule checks, why it matters and which nodes fail it.</li>
+<li><strong>Rules passed, by day</strong> keeps 13 months. A dashed line is a day on which
+nodes were first scanned with other content. New content can have other
+rules, so a jump there may not be a change on your nodes.</li>
+</ul>
+<p>The group filter covers the whole page.</p>
+<h2 id="accept-a-failure">Accept a failure</h2>
+<p>Some rules cannot be met, or not yet. Accepting a failure records that
+someone decided so.</p>
+<ol>
+<li>Under <strong>Rules that did not pass</strong>, choose <strong>Show</strong> on the rule.</li>
+<li>Choose <strong>Accept</strong> beside a node, or <strong>Accept for a node group</strong>.</li>
+<li>Give the reason, and the last day it applies: at most a year away.</li>
+</ol>
+<p>The rule still shows as failing, marked as accepted with the reason, and the
+page gives the percentage both with and without accepted failures. The chart
+always counts them as failures.</p>
+<p>An exception ends with its last day, in UTC. The rule then counts as an
+ordinary failure again, without anyone having to remember.</p>
+<h2 id="export-the-evidence">Export the evidence</h2>
+<p><strong>Export results</strong> on a benchmark&#39;s page gives a CSV file with a row for each
+node and rule: outcome, severity, exception and its end, when the node was
+scanned, and the version of the content. It covers the nodes you may see and
+the group chosen. A node that was not scanned has one row that says why.</p>
+<p>To fetch it from a script, use a <a href="access.html">service token</a> whose role has
+<code>compliance:read</code>:</p>
+<vox-code-block language="sh" copy-label="Copy code" copied-label="Copied" copied-message="Copied to clipboard"><code>curl -fsS -H &#34;Authorization: Bearer $COMPLIANCE_TOKEN&#34; \
+  -o benchmark.csv \
+  &#34;https://console.example.com/api/v1/compliance/benchmarks/results/cis_server_l1/export&#34;
+</code></vox-code-block>
+<p>Add <code>?group=</code> and a node group&#39;s ID for one group.</p>
+<p>Assignments, exceptions and scans started by hand are in the
+<a href="access.html">activity log</a>, with who made them.</p>
+<h2 id="if-a-node-is-not-scanned">If a node is not scanned</h2>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>The page says</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenSCAP is not installed on it</td>
+<td><a href="#install-the-scanner-with-puppet">Install the scanner</a>.</td>
+</tr>
+<tr>
+<td>No benchmark content for its operating system is installed on it</td>
+<td>Install the content for its release. Content for another release is never used in its place.</td>
+</tr>
+<tr>
+<td>Its benchmark content does not have this profile</td>
+<td>Assign the profile its system has. See <a href="#have-a-group-scanned">Have a group scanned</a>.</td>
+</tr>
+<tr>
+<td>Its node agent is too old to scan</td>
+<td><a href="agent-upgrades.html">Upgrade the agent</a>.</td>
+</tr>
+<tr>
+<td>It has not been connected yet</td>
+<td>It has not been connected since you installed this version of the console.</td>
+</tr>
+<tr>
+<td>The last scan failed</td>
+<td>The reason follows. The scan stops after an hour at most.</td>
+</tr>
+</tbody>
+</table></div>
+
+    </div>
+
+    
+    
+
+    <vox-series-nav label="Use" previous-text="Previous" next-text="Next" previous-href="../guides/compliance.html" previous-label="Report on compliance"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="On this page">
+      <vox-toc-item href="#before-you-start"><span>Before you start</span>
+      </vox-toc-item>
+      <vox-toc-item href="#install-the-scanner-with-puppet"><span>Install the scanner with Puppet</span>
+        <vox-toc-item slot="children" href="#get-the-content-for-debian-and-ubuntu"><span>Get the content for Debian and Ubuntu</span></vox-toc-item>
+        <vox-toc-item slot="children" href="#add-the-class"><span>Add the class</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#have-a-group-scanned"><span>Have a group scanned</span>
+      </vox-toc-item>
+      <vox-toc-item href="#scan-now"><span>Scan now</span>
+      </vox-toc-item>
+      <vox-toc-item href="#read-the-results"><span>Read the results</span>
+      </vox-toc-item>
+      <vox-toc-item href="#accept-a-failure"><span>Accept a failure</span>
+      </vox-toc-item>
+      <vox-toc-item href="#export-the-evidence"><span>Export the evidence</span>
+      </vox-toc-item>
+      <vox-toc-item href="#if-a-node-is-not-scanned"><span>If a node is not scanned</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="Run it yourself">
+      <p>
+        OpenVox Console ships as container images, built for amd64 and
+        arm64 on every push, and as a single binary. The install guides
+        take you from an empty host to a working deployment -
+        openvoxserver, openvoxdb, Postgres and the console - with
+        containers or with packages.
+      </p>
+      <vox-cta slot="actions" href="../guides/index.html#install">Install guides</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">Source on GitHub</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">Container images</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="Full-size screenshot">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">Close</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">Overview</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">Source</a>
+        <a href="../guides/index.html#install">Install guides</a>
+      </vox-footer-column>
+      <vox-footer-column heading="Capabilities">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">Classification</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">Orchestration</a>
+        <a href="../features/patching.html">Patching</a>
+        <a href="../features/security.html">Security</a>
+        <a href="../features/access-control.html">Access control</a>
+        <a href="../features/ai-agents.html">AI agents</a>
+        <a href="../features/scaling.html">Scaling</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="Language">
+        <a href="../zh/guides/benchmark-scans.html" hreflang="zh" lang="zh">中文</a>
+        <a href="../hi/guides/benchmark-scans.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../es/guides/benchmark-scans.html" hreflang="es" lang="es">Español</a>
+        <a href="../fr/guides/benchmark-scans.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../de/guides/benchmark-scans.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../ja/guides/benchmark-scans.html" hreflang="ja" lang="ja">日本語</a>
+        <a href="../ar/guides/benchmark-scans.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>Licensed GPL-3.0</span>
+        <span>Screenshots are of the console running against a synthetic demo fleet.</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

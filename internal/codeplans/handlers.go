@@ -23,7 +23,13 @@ type Handlers struct {
 	actor       func(r *http.Request) string
 	scope       nodescope.Func
 	taskScope   taskscope.Func
+	override    OverrideFunc
 }
+
+// OverrideFunc is a request's override of maintenance windows, on its
+// caller's authority; nil when reason is. *orchestrator.Handlers' Override
+// is one.
+type OverrideFunc func(r *http.Request, reason *string) (*orchestrator.WindowOverride, error)
 
 // NewHandlers builds Handlers. scope is the caller's node scope for
 // orchestrator:run and taskScope the tasks they may run; both are asked
@@ -37,6 +43,10 @@ func (h *Handlers) SetScope(s nodescope.Func) { h.scope = s }
 
 // SetTaskScope limits each caller to the tasks their roles allow.
 func (h *Handlers) SetTaskScope(s taskscope.Func) { h.taskScope = s }
+
+// SetOverride lets a caller allowed to override maintenance windows.
+// Without it an override is refused.
+func (h *Handlers) SetOverride(f OverrideFunc) { h.override = f }
 
 // Register wires the routes. See internal/rbac.Verifier.Authorize.
 func (h *Handlers) Register(mux *http.ServeMux, authorize func(permission string, next http.HandlerFunc) http.HandlerFunc) {
@@ -163,6 +173,9 @@ type startRequest struct {
 	Plan        string         `json:"plan"`
 	Environment string         `json:"environment"`
 	Parameters  map[string]any `json:"parameters"`
+	// OverrideReason starts the plan although maintenance windows hold
+	// some of its nodes, as on the orchestrator's own requests.
+	OverrideReason *string `json:"overrideReason"`
 }
 
 func (h *Handlers) start(w http.ResponseWriter, r *http.Request) {
@@ -184,13 +197,22 @@ func (h *Handlers) start(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadGateway, "could not determine which tasks you may run: "+err.Error())
 		return
 	}
+	var override *orchestrator.WindowOverride
+	if h.override == nil && body.OverrideReason != nil {
+		override = &orchestrator.WindowOverride{Reason: *body.OverrideReason}
+	} else if h.override != nil {
+		if override, err = h.override(r, body.OverrideReason); err != nil {
+			writeError(w, http.StatusBadGateway, err.Error())
+			return
+		}
+	}
 	env := body.Environment
 	if env == "" {
 		env = orchestrator.DefaultTaskEnvironment
 	}
 	job, err := h.coordinator.Start(r.Context(), Request{
 		Plan: body.Plan, Environment: env, Parameters: body.Parameters,
-		Start: orchestrator.StartRequest{Scope: scope, Tasks: tasks, Actor: h.actor(r)},
+		Start: orchestrator.StartRequest{Scope: scope, Tasks: tasks, Actor: h.actor(r), Override: override},
 	})
 	if err != nil {
 		var run *RunError

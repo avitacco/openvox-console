@@ -35,6 +35,18 @@ func scopeFor(nodeScope nodescope.Func, permission string) nodescope.Func {
 	}
 }
 
+// managedGroups is the node groups a caller holds permission for: the ones
+// they may attach maintenance windows to, or assign benchmark scans to.
+func managedGroups(permission string) func(r *http.Request) (groups []int64, fleetWide bool) {
+	return func(r *http.Request) ([]int64, bool) {
+		claims, ok := rbac.ClaimsFromContext(r.Context())
+		if !ok || !claims.HasPermission(permission) {
+			return nil, false
+		}
+		return claims.NodeGroupsFor(permission)
+	}
+}
+
 // scheduleOwners is the part of *rbac.Store a schedule's owner is
 // looked up with.
 type scheduleOwners interface {

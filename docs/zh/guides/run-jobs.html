@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>在没有代理的主机上运行 Tasks</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>运行代码中的 Plans</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>让 AI 代理使用控制台</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="运维">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>故障切换到备用数据库</span></vox-sidenav-item>
@@ -161,13 +165,20 @@
     <p class="guide-summary">在单个 Node、一组选中的 Nodes、查询匹配的 Nodes 或某个 Node 组上按需运行 Puppet 或 Puppet Task，并查看每个 Node 做了什么。</p>
 
     
-    
+    <vox-callout variant="info" heading="尚未完全翻译">
+      <p>本指南的部分内容尚未翻译成此语言，以英文显示。</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>控制台可以立即在 Nodes 上运行 Puppet，而不必等待其下一次计划运行，还可以运行你已 deploy 的代码中包含的 Puppet Tasks。每个请求都是一个 <strong>Job</strong>，会记录它针对的每个 Node 以及每个 Node 上发生了什么。</p>
 <p>启动 Job 需要 <code>orchestrator:run</code>；查看 Jobs 需要 <code>orchestrator:read</code>。Node 必须已连接才能被访问：参见<a href="add.html">添加 Nodes</a>。</p>
 <p>如果你的角色是在特定 Node 组上被授予的，你只能在这些组中的 Nodes 上启动 Jobs，而且只能看到它们的 Jobs。指定了组外 Node 的 Job 会被整体拒绝——其他 Nodes 上也不会运行任何东西——控制台会告诉你应排除哪些 Nodes。参见<a href="access.html">用户、角色与令牌</a>。</p>
 <p>要按顺序执行多次运行和多个 Tasks，参见<a href="run-plans.html">运行 Plans</a>。要稍后启动或重复启动 Job，参见<a href="schedule-jobs.html">计划 Jobs</a>。</p>
+<p>A node group can have <a href="maintenance-windows.html">maintenance windows and
+blackouts</a>, outside or during which its nodes may
+not be changed. A job that names a closed node is refused, and one on a
+query or a group runs on the nodes that are open and lists the others.
+No-op runs are always allowed.</p>
 <h2 id="run-puppet">运行 Puppet</h2>
 <p>无论你在哪里查看想要操作的 Nodes：</p>
 <ul>
@@ -224,7 +235,10 @@
   -d &#39;{&#34;query&#34;:&#34;inventory[certname] { facts.os.family = \&#34;Debian\&#34; }&#34;,
        &#34;options&#34;:{&#34;noop&#34;:true}}&#39;
 </code></vox-code-block>
-<p><code>POST /api/v1/orchestrator/targets/resolve</code> 接受相同的 <code>targets</code>、<code>query</code> 或 <code>group</code>，返回对应的 Nodes，但不启动任何东西。</p>
+<p><code>POST /api/v1/orchestrator/targets/resolve</code> takes the same <code>targets</code>,
+<code>query</code> or <code>group</code> and answers with the nodes, starting nothing. It also
+lists those a <a href="maintenance-windows.html">maintenance window</a> closes, in
+<code>closed</code>.</p>
 <h2 id="run-a-task">运行 Task</h2>
 <p>Task 是随模块 <code>tasks</code> 目录一起提供的脚本，附带一个描述其参数的元数据文件。控制台运行你已 deploy 的代码中的 Tasks——参见 <a href="deploy-code.html">Deploy 代码</a>——因此，除了 deploy 包含该 Task 的模块之外，无需为 Task 安装任何东西。</p>
 <p>Tasks 出现在与 Puppet 运行相同的地方：Node 页面上的<strong>运行 Task</strong>、<strong>Nodes</strong> 页面上的选中项、组的匹配 Nodes，以及 <strong>Jobs</strong> 页面。在对话框中：</p>

@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>बिना एजेंट वाले होस्टों पर Tasks चलाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>अपने कोड से Plans चलाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>AI एजेंटों को कंसोल का उपयोग करने दें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="संचालन">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>standby डेटाबेस पर failover करें</span></vox-sidenav-item>
@@ -161,23 +165,31 @@
     <p class="guide-summary">Puppet Enterprise का प्रमाणपत्र प्राधिकरण बनाए रखें, उसके Nodes को बिना दोबारा नामांकन के SSH से इस कंसोल के अधीन लाएँ, फिर एक बार में कुछ Nodes पर puppet-agent को openvox-agent से बदलें।</p>
 
     
-    
+    <vox-callout variant="info" heading="अभी पूरी तरह अनूदित नहीं">
+      <p>इस गाइड के कुछ हिस्से अभी इस भाषा में अनूदित नहीं हुए हैं, और अंग्रेज़ी में दिखाए गए हैं।</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>Puppet Enterprise (PE) द्वारा प्रबंधित Nodes बिना नए प्रमाणपत्रों के इस कंसोल पर आ सकते हैं। चरण, क्रम से:</p>
 <ol>
 <li>openvoxserver को PE का प्रमाणपत्र प्राधिकरण (CA) दें, ताकि हर PE Node का प्रमाणपत्र यहाँ वैसे ही मान्य हो।</li>
+<li>Import PE&#39;s node groups from a file.</li>
 <li>PE Nodes को <a href="agentless.html">एजेंट-रहित टारगेट</a> के रूप में पंजीकृत करें।</li>
 <li>एक पायलट Node <strong>नामांकित करें</strong>: कंसोल उसे openvoxserver की ओर मोड़ता है और उसका Node एजेंट स्थापित करता है, उसका प्रमाणपत्र और PE एजेंट बनाए रखते हुए।</li>
 <li>पायलट Node जाँचें, फिर बाकी नामांकित करें।</li>
 <li>उन पर <a href="openvox-agent.html">Puppet एजेंट अपग्रेड करें</a>, उसी रिलीज़ कलेक्शन में PE के <code>puppet-agent</code> को <code>openvox-agent</code> से बदलते हुए।</li>
 <li>कलेक्शन 7 से 8 पर जाएँ, पहले एक पायलट समूह पर।</li>
 </ol>
-<p>हर Node पूरे समय काम करता रहता है। चरण 5 तक उसके पास PE का एजेंट रहता है, जिसमें उसका <code>pxp-agent</code> भी शामिल है। जब तक वह हटता है, तब तक कंसोल का ऑर्केस्ट्रेशन उस Node पर पहले से काम कर रहा होता है।</p>
+<p>Each node keeps working throughout. Until step 6, it still has PE&#39;s
+agent, including its <code>pxp-agent</code>. By the time that goes, the console&#39;s
+orchestration already works on the node.</p>
 <h2 id="before-you-start">शुरू करने से पहले</h2>
 <ul>
 <li>कंसोल और openvoxserver स्थापित हैं, पर <strong>openvoxserver अभी तक पहली बार शुरू नहीं हुआ है</strong>। उसकी पहली शुरुआत एक CA बनाती है, और आप चाहते हैं कि वह इसके बजाय PE का CA उपयोग करे। अगर उसके पास पहले से अपना CA है, तो <a href="#if-openvoxserver-already-has-a-ca">अगर openvoxserver के पास पहले से CA है</a> देखें।</li>
-<li>आपका Puppet कोड openvoxserver पर <a href="deploy-code.html">डिप्लॉय</a> है और आपके <a href="classify.html">Node समूह</a> PE Nodes को वैसे ही वर्गीकृत करते हैं जैसे PE करता है। Node नामांकित होते ही openvoxserver से अपना कैटलॉग लेता है।</li>
+<li>Your Puppet code is <a href="deploy-code.html">deployed</a> to openvoxserver. A
+node takes its catalog from openvoxserver from the moment it is
+enrolled, so its node groups have to be here before it is: see
+<a href="#bring-pe-s-node-groups-over">Bring PE&#39;s node groups over</a>.</li>
 <li><code>CONSOLE_PUPPET_SERVER_PUBLIC_ADDR</code> उस नाम पर सेट है जिससे Nodes openvoxserver तक पहुँचते हैं, और openvoxserver के प्रमाणपत्र में वह नाम है।</li>
 <li>हर PE Node कंसोल के बेस URL, उसके Node ट्रांसपोर्ट और openvoxserver तक पहुँच सकता है, और उस पर आपका ऐसा SSH लॉगिन है जो <code>sudo</code> का उपयोग कर सकता है।</li>
 <li>आपके पास Nodes के लिए <code>agentless:manage</code> और <code>nodes:manage</code> है।</li>
@@ -208,6 +220,55 @@ curl --cacert $($P config print localcacert) \
   https://openvox.example.com:8140/puppet/v3/environments
 </code></vox-code-block>
 <p>परिवेशों की सूची का अर्थ है कि दोनों पक्ष एक-दूसरे पर भरोसा करते हैं। इससे Node पर कुछ नहीं बदलता और कोई रिपोर्ट नहीं भेजी जाती।</p>
+<h2 id="bring-pe-s-node-groups-over">Bring PE&#39;s node groups over</h2>
+<p>On the PE primary server, as root, save PE&#39;s node groups to a file:</p>
+<vox-code-block language="sh" copy-label="कोड कॉपी करें" copied-label="कॉपी हो गया" copied-message="क्लिपबोर्ड पर कॉपी हो गया"><code>P=/opt/puppetlabs/bin/puppet
+umask 077
+curl --fail --cacert $($P config print localcacert) \
+  --cert $($P config print hostcert) --key $($P config print hostprivkey) \
+  -o pe-groups.json https://$($P config print certname):4433/classifier-api/v1/groups
+</code></vox-code-block>
+<p>Do not add <code>?inherited=true</code> to the address: every group would then
+carry its parents&#39; settings as its own.</p>
+<vox-callout variant="danger" heading="सावधानी"><p>The file holds every class parameter in PE, passwords included. Copy it
+over a channel you trust, and delete it afterwards. The console keeps
+only the groups you import. As for any node group, whoever may read
+node groups can read their parameters.</p>
+</vox-callout>
+<p>In the console, choose <strong>Import from Puppet Enterprise</strong> on <strong>Groups</strong>,
+then the file. You need <code>classifier:write</code> for every node, not only for
+some node groups. Nothing is created until you choose <strong>Import</strong>. Before
+that, the page shows:</p>
+<ul>
+<li><strong>The groups</strong>, in PE&#39;s hierarchy, with the nodes each would contain.
+Untick one to leave it out along with those beneath it, or give it
+another name. PE&#39;s own infrastructure groups start unticked.</li>
+<li><strong>What does not carry over exactly</strong>, beneath the group concerned.
+A finding marked <strong>Must be settled</strong> blocks the import, such as a name
+the console already has, or a rule with a regular expression only PE
+understands. Leave the group out, rename it, or edit its rule.</li>
+<li><strong>The nodes that would change</strong>, of those the console already knows. PE
+nodes that have not reported here yet are not among them.</li>
+</ul>
+<p>These things work differently here:</p>
+<ul>
+<li><strong>Priorities.</strong> PE reports an error when two unrelated groups set the
+same parameter differently for a node. Here the group with the higher
+priority wins. The import gives every group a priority, and says where
+groups disagree about a node it knows.</li>
+<li><strong>Groups without a rule.</strong> In PE, one passes its classes on to the
+groups beneath it. Here a group only contains nodes that are in its
+parent, so the import gives it a rule matching the same nodes as those
+groups. Change it when you add a group there.</li>
+<li><strong>Facts in values.</strong> PE fills in <code>$fact</code> and <code>${...}</code> in a parameter.
+The console sends them as written. Move such values to your code or
+Hiera.</li>
+<li><strong>Array facts.</strong> The console&#39;s rules cannot test what an array
+contains. Such a rule has to be replaced.</li>
+</ul>
+<p>The import has been tested with exports written to PE 2023.8&#39;s
+documentation, not with one from a running PE. Compare a few nodes&#39;
+classes with PE&#39;s before you enroll them.</p>
 <h2 id="register-the-pe-nodes-as-targets">PE Nodes को टारगेट के रूप में पंजीकृत करें</h2>
 <p><strong>एजेंट-रहित टारगेट</strong> पर हर PE Node को वैसे जोड़ें जैसा <a href="agentless.html">बिना एजेंट वाले होस्टों पर Tasks चलाएँ</a> में बताया गया है: उसका पता, SSH लॉगिन, रन-ऐज़ उपयोगकर्ता के रूप में <code>root</code>, फिर उसकी होस्ट कुंजी पर भरोसा करें और उसे जाँचें। हर टारगेट को उसके certname से नाम दें, ताकि वह वही नाम हो जिसे आप जानते हैं। <a href="agentless.html">साझा क्रेडेंशियल</a> एक ही लॉगिन बार-बार दर्ज करने से बचाते हैं।</p>
 <p>कंसोल ऐसे टारगेट को अस्वीकार करता है जिसका नाम उसके किसी मौजूदा Node जैसा हो। PE Node, PE के PuppetDB को रिपोर्ट करता है, इस कंसोल के नहीं, इसलिए ऐसा तभी होता है जब Node ने यहाँ पहले रिपोर्ट किया हो।</p>
@@ -258,7 +319,10 @@ sudo dnf swap openvox-agent puppet-agent
 <p>तब उसके प्रमाणपत्र, और कंसोल के, किसी दूसरे CA ने जारी किए थे, और वह PE के Nodes पर भरोसा नहीं करता। उस पर PE का CA कॉपी करने से वह CA बदल जाता है: उसके जारी किए सभी प्रमाणपत्र अमान्य हो जाते हैं, जिनमें openvoxserver, openvoxdb और कंसोल के भी शामिल हैं, और उससे नामांकित हर Node को फिर से नामांकन करना होगा।</p>
 <p>ऐसा केवल तब करें जब कोई Node नए CA पर निर्भर न हो। openvoxserver रोकें, ऊपर की तरह <code>/etc/puppetlabs/puppetserver/ca</code> बदलें, openvoxserver का अपना प्रमाणपत्र हटाएँ ताकि वह अगली शुरुआत पर नया जारी करे, फिर <a href="packages.html">इंस्टॉलेशन गाइड</a> की तरह openvoxdb और कंसोल के प्रमाणपत्र फिर से जारी करें।</p>
 <h2 id="not-covered">शामिल नहीं</h2>
-<p>PE के Node समूहों, भूमिकाओं और उपयोगकर्ताओं को लाना, जिन्हें आप कंसोल में फिर से सेट करते हैं; Windows और macOS Nodes, जिन्हें कंसोल न नामांकित कर सकता है न अपग्रेड (उन्हें openvoxserver की ओर मोड़ें और उनकी इंस्टॉल स्क्रिप्ट हाथ से चलाएँ, जैसा <a href="add.html">Nodes जोड़ें</a> में है); और अपने आप रोलबैक।</p>
+<p>Moving PE&#39;s roles and users, which you set up again in the
+console; Windows and macOS nodes, which the console can neither enroll
+nor upgrade (point them at openvoxserver and run their install script
+by hand, as in <a href="add.html">Add nodes</a>); and rolling back automatically.</p>
 
     </div>
 
@@ -275,6 +339,8 @@ sudo dnf swap openvox-agent puppet-agent
       </vox-toc-item>
       <vox-toc-item href="#give-openvoxserver-pe-s-ca"><span>openvoxserver को PE का CA दें</span>
         <vox-toc-item slot="children" href="#check-it-before-any-node-moves"><span>किसी Node के जाने से पहले जाँचें</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#bring-pe-s-node-groups-over"><span>Bring PE&#39;s node groups over</span>
       </vox-toc-item>
       <vox-toc-item href="#register-the-pe-nodes-as-targets"><span>PE Nodes को टारगेट के रूप में पंजीकृत करें</span>
       </vox-toc-item>

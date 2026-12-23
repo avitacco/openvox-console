@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>تشغيل Tasks على مضيفين بلا وكيل</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>تشغيل Plans من الكود الخاص بك</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>السماح لوكلاء الذكاء الاصطناعي باستخدام وحدة التحكم</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="التشغيل">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>الانتقال إلى قاعدة بيانات احتياطية عند الفشل</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">امسح Nodes الـ Linux بحثًا عن تحديثات الحزم المعلّقة، ثم صحّحها على دفعات مع تشغيل تجريبي، وحدّ للتوقف، وإعادة تشغيل اختيارية.</p>
 
     
-    
+    <vox-callout variant="info" heading="لم تكتمل الترجمة بعد">
+      <p>لم تُترجم أجزاء من هذا الدليل إلى هذه اللغة بعد، وهي معروضة بالإنجليزية.</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>تعرض صفحة <strong>تثبيت التصحيحات</strong> التحديثات الناقصة لدى كل Node، كما يُبلّغ عنها مدير الحزم في الـ Node نفسه. المسح ينظر فقط. أما <a href="#patch-nodes">تشغيل التصحيح</a> فيثبّتها.</p>
@@ -218,8 +224,21 @@
 <p>حين ينتهي Node، فإن الحزم التي لا تزال معلّقة لديه هي ما تعرضه صفحة تثبيت التصحيحات: إذ يُؤخذ مسح الـ Node نفسه في نهاية تشغيله. والـ Node الذي أُعيد تشغيله يُمسح مجددًا بعد أن يعاود الاتصال، خلال مدة تصل إلى عشر دقائق. وإذا لم يعد خلال تلك المدة، تذكر لقطته أن المسح فشل، ولا يُوسَم التشغيل نفسه بالفشل بسببه.</p>
 <p>يُدقَّق كل تشغيل عند بدئه، مع من بدأه، ومصدر الـ Nodes، وكل خيار اختير، ومرة أخرى عند انتهائه. ويظهر كلاهما في سجل النشاط.</p>
 <p>الـ Node الذي يكون وكيله أقدم من أن يُجرى عليه التصحيح يُوسَم بالفشل مع سبب يذكر ذلك ولا يُثبَّت عليه شيء: راجع <a href="agent-upgrades.html">إبقاء وكلاء الـ Nodes محدَّثين</a>.</p>
+<h2 id="patch-at-night-in-a-window">Patch at night, in a window</h2>
+<p><strong>Schedule…</strong> on the Patching page, or <strong>Schedule instead</strong> in the patch
+dialog, saves a patch run to start later, once or repeatedly, with the same
+options. See <a href="schedule-jobs.html">Schedule jobs</a>.</p>
+<p>To say when a group&#39;s nodes may be patched at all, give it a
+<a href="maintenance-windows.html">maintenance window</a>, which can cover patch runs
+only. A patch run is refused on a node outside its window or in a blackout,
+and a group is patched on the nodes that are open. The window is checked
+again before each batch: when it closes, the nodes being patched finish and
+the others are recorded as <strong>not started</strong>. A dry run is always allowed.</p>
 <h2 id="not-covered">ما لا يشمله</h2>
-<p>لا يجدول هذا الإصدار نوافذ التصحيح أو فترات الحظر، ولا يجمّع الـ Nodes للتصحيح، ولا يتراجع عن تصحيح، ولا يصحّح Windows أو macOS، ولا يربط التحديثات المعلّقة بالثغرات المعروفة: راجع <a href="vulnerabilities.html">تتبّع الثغرات</a> لمعرفة ما هو مثبَّت مقابل التنبيهات الأمنية المعروفة.</p>
+<p>This version does not group nodes for patching, roll a patch back, patch Windows or macOS, or relate pending
+updates to known vulnerabilities: see
+<a href="vulnerabilities.html">Track vulnerabilities</a> for what is installed
+against known advisories.</p>
 
     </div>
 
@@ -244,6 +263,8 @@
         <vox-toc-item slot="children" href="#batches-and-stopping"><span>الدفعات والتوقف</span></vox-toc-item>
         <vox-toc-item slot="children" href="#watch-a-run"><span>راقب تشغيلًا</span></vox-toc-item>
         <vox-toc-item slot="children" href="#afterwards"><span>بعد ذلك</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#patch-at-night-in-a-window"><span>Patch at night, in a window</span>
       </vox-toc-item>
       <vox-toc-item href="#not-covered"><span>ما لا يشمله</span>
       </vox-toc-item>

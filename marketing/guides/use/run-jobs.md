@@ -23,6 +23,12 @@ To carry out several runs and tasks in order, see
 [Run plans](run-plans.html). To start a job later, or repeatedly, see
 [Schedule jobs](schedule-jobs.html).
 
+A node group can have [maintenance windows and
+blackouts](maintenance-windows.html), outside or during which its nodes may
+not be changed. A job that names a closed node is refused, and one on a
+query or a group runs on the nodes that are open and lists the others.
+No-op runs are always allowed.
+
 ## Run Puppet
 
 From wherever you are looking at the nodes you want:
@@ -134,7 +140,9 @@ curl -X POST https://console.example.com/api/v1/orchestrator/runs \
 ```
 
 `POST /api/v1/orchestrator/targets/resolve` takes the same `targets`,
-`query` or `group` and answers with the nodes, starting nothing.
+`query` or `group` and answers with the nodes, starting nothing. It also
+lists those a [maintenance window](maintenance-windows.html) closes, in
+`closed`.
 
 ## Run a task
 

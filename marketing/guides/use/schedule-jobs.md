@@ -1,11 +1,12 @@
 ---
 title: Schedule jobs
-summary: Save a Puppet run, a task or a plan to start later, once or repeatedly, on nodes that are worked out each time it starts.
+summary: Save a Puppet run, a task, a plan or a patch run to start later, once or repeatedly, on nodes that are worked out each time it starts.
 order: 5
 ---
 
-A **schedule** is a Puppet run, a task or a [plan](run-plans.html) saved to start by itself: once,
-at a time you choose, or repeatedly. It does what the same job would do
+A **schedule** is a Puppet run, a task, a [plan](run-plans.html) or a
+[patch run](patching.html#patch-nodes) saved to start by itself: once, at a
+time you choose, or repeatedly. It does what the same job would do
 if you started it by hand at that moment - see [Run jobs](run-jobs.html) -
 and each time it starts, it is recorded as a job like any other.
 
@@ -15,15 +16,16 @@ needs `orchestrator:read`.
 ## Create a schedule
 
 Open **Jobs**, then **Scheduled jobs**, then **New schedule**. Or fill
-in **Run Puppet**, **Run task** or **Run plan** anywhere and choose **Schedule
-instead**, which opens the same form with what you had filled in. From
+in **Run Puppet**, **Run task**, **Run plan** or the patch dialog anywhere
+and choose **Schedule instead**, which opens the same form with what you had filled in. From
 a node group's page, that schedules the group, not the nodes in it
 today.
 
 1. Give it a **Name**. Jobs it starts are labelled with it.
 2. Choose **What to run**: Puppet, with any
    [run options](run-jobs.html#run-options); a task, with its
-   parameters; or a plan, chosen from the saved plans.
+   parameters; a plan, chosen from the saved plans; or a patch run, with
+   its [options](patching.html#patch-nodes).
 3. Choose **Which nodes**: a list, a query, or a node group, as in
    [Choose the nodes](run-jobs.html#choose-the-nodes). **Preview nodes**
    shows what it would run on now.
@@ -34,6 +36,10 @@ The console checks a schedule when you save it exactly as it would
 check the job if you started it now, and refuses it with the reason
 beside the part that is wrong. One difference: a query or a group that
 matches no nodes yet can be saved.
+
+If one of its coming starts falls while its nodes are closed by a
+[maintenance window or a blackout](maintenance-windows.html), the schedule
+is saved with a warning. A schedule never overrides a window.
 
 ### Nodes are worked out each time
 
@@ -55,7 +61,10 @@ repeat is 5 minutes.
 > A repeat is a fixed length of time: a day is 24 hours and a week is
 > seven of them. Where the clocks change for daylight saving, a daily
 > schedule keeps its time in UTC and moves by an hour on the local
-> clock. There are no calendar rules such as "the first Monday".
+> clock, so it can drift out of a
+> [maintenance window](maintenance-windows.html#schedules-and-windows),
+> which keeps its local time. There are no calendar rules such as "the
+> first Monday".
 
 A repeating schedule may be given a start time in the past. It next
 starts at its first repeat that is still ahead.
@@ -98,6 +107,10 @@ A schedule's page lists what happened each time it came due.
 A schedule is skipped when:
 
 - its query or group matches no nodes, or none the owner can act on;
+- every node its query or group matches is closed by a
+  [maintenance window or a blackout](maintenance-windows.html), or a node
+  it names is. When only some of a query's or group's nodes are closed,
+  the job starts on the others;
 - its owner can no longer run jobs, or a node it names has left the
   owner's node groups;
 - its task, or one of its plan's tasks, is one its owner's roles no
@@ -194,8 +207,8 @@ curl -X POST https://console.example.com/api/v1/orchestrator/schedules \
 ```
 
 `kind` is `run` (with `options`), `task` (with `task`, `params`,
-`environment` and `timeoutSeconds`, as in a task request) or `plan`
-(with `planName` and `steps`, as in a
+`environment` and `timeoutSeconds`, as in a task request), `patch` (with
+`options`, as in a patch run) or `plan` (with `planName` and `steps`, as in a
 [plan request](run-plans.html#through-the-api)). The nodes
 are `targets`, `query` or `group`. `repeat.unit` is `minute`, `hour`,
 `day` or `week`; leave `repeat` out for a schedule that starts once.
@@ -210,7 +223,8 @@ are `targets`, `query` or `group`. `repeat.unit` is `minute`, `hour`,
 
 A refused request answers `400` (or `403` for a node outside your node
 groups) with an `error`, and a `field` naming the part of the schedule
-it concerns - and, for a plan, the `step` that was refused. A schedule owned by a service token runs for as long as
+it concerns - and, for a plan, the `step` that was refused, or for a patch
+run, the `option`. A schedule saved with a warning has it in `warning`. A schedule owned by a service token runs for as long as
 that token exists and holds `orchestrator:run`.
 
 ## Where schedules are started

@@ -49,6 +49,8 @@ func (s *Store) createBatchedJob(ctx context.Context, kind JobKind, params json.
 		if err := refuseTargetsBeingEnrolled(ctx, tx, sorted); err != nil {
 			return Job{}, err
 		}
+	} else if kind == JobKindBenchmark {
+		// Nodes it finds busy say so themselves, one by one.
 	} else if err := refuseBusyNodes(ctx, tx, sorted); err != nil {
 		return Job{}, err
 	}
@@ -125,6 +127,17 @@ func (s *Store) CloseNotStarted(ctx context.Context, jobID int64, reason string)
 		return 0, fmt.Errorf("close targets not started: %w", err)
 	}
 	return tag.RowsAffected(), nil
+}
+
+// CloseTargetNotStarted is CloseNotStarted for one target.
+func (s *Store) CloseTargetNotStarted(ctx context.Context, jobID int64, certname, reason string) error {
+	if _, err := s.pool.Exec(ctx,
+		`UPDATE job_targets SET status = $1, finished_at = $2, error_detail = $3
+		 WHERE job_id = $4 AND certname = $5 AND status = $6`,
+		StatusFailed, s.now(), reason, jobID, certname, StatusPending); err != nil {
+		return fmt.Errorf("close target not started: %w", err)
+	}
+	return nil
 }
 
 // patchStartLock is the advisory lock that serializes starting patch runs.

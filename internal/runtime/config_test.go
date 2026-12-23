@@ -937,3 +937,19 @@ func TestLoadConfig_AgentAPISettings(t *testing.T) {
 		}
 	}
 }
+
+func TestLoadConfig_PreviewConcurrency(t *testing.T) {
+	cfg, err := LoadConfig(envMap(validEnv(nil)))
+	if err != nil || cfg.PreviewConcurrency != 2 {
+		t.Fatalf("default = %d, %v; want 2", cfg.PreviewConcurrency, err)
+	}
+	cfg, err = LoadConfig(envMap(validEnv(map[string]string{"CONSOLE_PREVIEW_CONCURRENCY": "6"})))
+	if err != nil || cfg.PreviewConcurrency != 6 {
+		t.Fatalf("set to 6 = %d, %v", cfg.PreviewConcurrency, err)
+	}
+	for _, bad := range []string{"0", "-1", "many"} {
+		if _, err := LoadConfig(envMap(validEnv(map[string]string{"CONSOLE_PREVIEW_CONCURRENCY": bad}))); err == nil {
+			t.Errorf("%q was accepted", bad)
+		}
+	}
+}

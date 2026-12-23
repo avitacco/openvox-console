@@ -104,19 +104,20 @@
             <vox-switch id="rule-json-toggle" data-i18n>Edit as JSON</vox-switch>
           </div>
           <p class="vox-ts-sm vox-color-text-2 vox-m-top-none vox-m-bottom-md" data-i18n-html>
-            A node joins this group when it is in the parent group and its facts satisfy the conditions
-            below. Fact path is a dotted path into the node's facts, like <code>os.family</code> or
-            <code>networking.fqdn</code> — open a node's page to see the facts it reports. With no
-            conditions and no pinned nodes, the group matches nothing.
+            A node joins this group when it is in the parent group and its facts satisfy this rule.
+            Name a fact by its path, like <code>os.family</code> or <code>networking.fqdn</code>; open
+            a node's page to see the facts it reports. <code>trusted.certname</code> is the node's
+            certname, and <code>trusted.extensions.pp_role</code> a value from its certificate. A block
+            combines conditions, and can hold other blocks. With no conditions and no pinned nodes,
+            the group matches nothing.
           </p>
-          <div class="vox-m-bottom-md">
-            <vox-select id="rule-match" label="A node must satisfy" data-i18n-attr="label"></vox-select>
-          </div>
           <div id="rule-builder"></div>
-          <vox-button id="rule-add-condition" size="sm" data-i18n>Add condition</vox-button>
+          <vox-textarea id="rule" rows="10" class="vox-width-full" style="display: none"
+            placeholder='{"all": [{"factPath": "os.family", "operator": "=", "value": "Debian"}]}'></vox-textarea>
           <div id="rule-error" class="vox-m-top-sm"></div>
-          <vox-textarea id="rule" rows="6" class="vox-width-full" style="display: none"
-            placeholder='[{"factPath": "os.family", "operator": "=", "value": "Debian"}]'></vox-textarea>
+          <vox-button id="rule-preview" size="sm" variant="alt" class="vox-m-top-md" data-i18n>Preview matching nodes</vox-button>
+          <div id="rule-preview-result" class="vox-m-top-sm"></div>
+          <div id="rule-announce" class="vox-sr-only" role="status"></div>
 
           <vox-disclosure id="pins-disclosure" class="vox-m-top-lg" summary="Pinned node certnames (JSON array)" data-i18n-attr="summary">
             <vox-textarea id="pins" rows="3" class="vox-width-full"

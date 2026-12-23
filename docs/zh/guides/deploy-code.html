@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>在没有代理的主机上运行 Tasks</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>运行代码中的 Plans</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>让 AI 代理使用控制台</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="运维">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>故障切换到备用数据库</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">从一个或多个 control 仓库把 Puppet 代码 deploy 到 openvoxserver 用于编译的 Environments 中。</p>
 
     
-    
+    <vox-callout variant="info" heading="尚未完全翻译">
+      <p>本指南的部分内容尚未翻译成此语言，以英文显示。</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>控制台使用 g10k，把 control 仓库（git 中的 Puppetfile 和 manifests）中的 Puppet 代码 deploy 到 openvoxserver 读取的 environments 目录中。control 仓库的每个分支都成为一个 Environment。</p>
@@ -253,6 +259,11 @@ secrets:
     <span class="vox-sr-only">Open full size</span>
   </a>
 </figure>
+<h2 id="see-what-a-change-does-first">See what a change does first</h2>
+<p>Push the change to a branch of its own and deploy that branch. No node
+uses its environment until a node group assigns it, so you can compare it
+with production for as many nodes as you like: see
+<a href="change-previews.html">Preview a code change</a>.</p>
 <h2 id="deploy-on-every-push">每次 push 时 deploy</h2>
 <p>要在每次 push 分支时 deploy，请在你的 git 托管平台上为该仓库添加 webhook：</p>
 <ul>
@@ -301,6 +312,8 @@ secrets:
       <vox-toc-item href="#deploy-from-several-control-repositories"><span>从多个 control 仓库 deploy</span>
       </vox-toc-item>
       <vox-toc-item href="#deploy"><span>Deploy</span>
+      </vox-toc-item>
+      <vox-toc-item href="#see-what-a-change-does-first"><span>See what a change does first</span>
       </vox-toc-item>
       <vox-toc-item href="#deploy-on-every-push"><span>每次 push 时 deploy</span>
       </vox-toc-item>

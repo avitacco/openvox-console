@@ -3,6 +3,7 @@
 
 import { escapeHtml, t, tn, N_, formatDateTime } from './app.js';
 import { runOptionBadges } from './run-puppet.js';
+import { patchOptionBadges } from './run-patch.js';
 import { stepCountText } from './plan-common.js';
 
 /** The browser's time zone, as "Europe/Berlin", or '' if unknown. */
@@ -40,6 +41,9 @@ export function actionHTML(schedule) {
   }
   if (schedule.kind === 'task') {
     return `${escapeHtml(t('Task'))} <code>${escapeHtml(schedule.task || '')}</code>`;
+  }
+  if (schedule.kind === 'patch') {
+    return `${escapeHtml(t('Patch run'))} ${patchOptionBadges(schedule.options)}`;
   }
   return `${escapeHtml(t('Puppet run'))} ${runOptionBadges(schedule.options)}`;
 }

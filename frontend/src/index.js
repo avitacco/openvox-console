@@ -61,7 +61,7 @@ function renderStatusSummary() {
     statusSummaryEl.innerHTML = `
       <div class="vox-display-flex vox-flex-wrap vox-justify-between vox-gap-lg">
         ${reportSummaryState.html}
-        <div style="flex: 0 0 auto; align-self: stretch; width: 1px; background-color: var(--vox-color-divider)"></div>
+        <div class="status-divider" style="flex: 0 0 auto; align-self: stretch; width: 1px; background-color: var(--vox-color-divider)"></div>
         ${connectivityCardsHTML}
       </div>`;
   } else if (reportSummaryState.mode !== 'loading') {

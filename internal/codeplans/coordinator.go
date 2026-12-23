@@ -16,6 +16,7 @@ import (
 	"github.com/voxpupuli/enterprise-console/internal/auditlog"
 	"github.com/voxpupuli/enterprise-console/internal/orchestrator"
 	"github.com/voxpupuli/enterprise-console/internal/taskscope"
+	"github.com/voxpupuli/enterprise-console/internal/windows"
 )
 
 // Limits on a run.
@@ -34,6 +35,8 @@ type TaskStarter interface {
 	StartTask(ctx context.Context, req orchestrator.TaskRequest) (orchestrator.Job, error)
 	CheckTaskName(ctx context.Context, tasks taskscope.Scope, environment, name string) error
 	Targets() *orchestrator.TargetResolver
+	HoldPlanTargets(ctx context.Context, req orchestrator.StartRequest, certnames []string, source *orchestrator.TargetSource) ([]string, orchestrator.JobOrigin, error)
+	PlanStart(ctx context.Context) (time.Time, error)
 }
 
 // Jobs is the store a run is recorded in. *orchestrator.Store is one.
@@ -194,10 +197,15 @@ type prepared struct {
 	plans map[string]*Plan
 	plan  *Plan
 	env   map[string]any
+	// leftOut are nodes of target parameters that windows keep out.
+	leftOut []windows.Closed
 }
 
-// prepare runs every check Start makes, creating nothing.
-func (c *Coordinator) prepare(ctx context.Context, req Request) (prepared, error) {
+// prepare runs every check Start makes, creating nothing. Target
+// parameters are held to maintenance windows only when the plan is
+// starting: a request checked now may start when its window is open.
+func (c *Coordinator) prepare(ctx context.Context, req Request, starting bool) (prepared, error) {
+	var leftOut []windows.Closed
 	if !environmentName.MatchString(req.Environment) {
 		return prepared{}, &RunError{Reason: fmt.Sprintf("invalid environment name %q: only letters, digits and underscores are allowed", req.Environment)}
 	}
@@ -215,9 +223,16 @@ func (c *Coordinator) prepare(ctx context.Context, req Request) (prepared, error
 		if !p.Target || env[p.Name] == nil {
 			continue
 		}
-		names, err := c.resolveTargets(ctx, req, p.Name, env[p.Name])
+		names, source, err := c.resolveTargets(ctx, req, p.Name, env[p.Name])
 		if err != nil {
 			return prepared{}, err
+		}
+		if starting {
+			var origin orchestrator.JobOrigin
+			if names, origin, err = c.starter.HoldPlanTargets(ctx, req.Start, names, source); err != nil {
+				return prepared{}, err
+			}
+			leftOut = append(leftOut, origin.LeftOut...)
 		}
 		list := make([]any, len(names))
 		for i, n := range names {
@@ -229,7 +244,7 @@ func (c *Coordinator) prepare(ctx context.Context, req Request) (prepared, error
 	if err := c.checkTasks(ctx, req, plans); err != nil {
 		return prepared{}, err
 	}
-	return prepared{plans: plans, plan: plan, env: env}, nil
+	return prepared{plans: plans, plan: plan, env: env, leftOut: leftOut}, nil
 }
 
 // Checked is what checking a request found, for a caller that keeps it to
@@ -240,9 +255,10 @@ type Checked struct {
 	Sensitive  map[string]any
 }
 
-// Check refuses a request exactly as Start would, and starts nothing.
+// Check refuses a request as Start would, but for maintenance windows,
+// and starts nothing.
 func (c *Coordinator) Check(ctx context.Context, req Request) (Checked, error) {
-	p, err := c.prepare(ctx, req)
+	p, err := c.prepare(ctx, req, false)
 	if err != nil {
 		return Checked{}, err
 	}
@@ -260,7 +276,14 @@ func (c *Coordinator) Check(ctx context.Context, req Request) (Checked, error) {
 // *orchestrator.OutOfScopeError, *orchestrator.InvalidTargetError and
 // *orchestrator.PlanStepError.
 func (c *Coordinator) Start(ctx context.Context, req Request) (orchestrator.Job, error) {
-	p, err := c.prepare(ctx, req)
+	// Every step, however late, is judged by the windows as they stand
+	// now: stopping halfway could leave a service half changed.
+	judgedAt, err := c.starter.PlanStart(ctx)
+	if err != nil {
+		return orchestrator.Job{}, err
+	}
+	req.Start.JudgedAt = judgedAt
+	p, err := c.prepare(ctx, req, true)
 	if err != nil {
 		return orchestrator.Job{}, err
 	}
@@ -268,7 +291,11 @@ func (c *Coordinator) Start(ctx context.Context, req Request) (orchestrator.Job,
 
 	given := redactedParameters(plan, req.Parameters)
 	params, _ := json.Marshal(map[string]any{"parameters": given, "sha256": plan.SHA256})
-	job, err := c.jobs.CreateCodePlanJob(ctx, req.Plan, req.Environment, params, req.Start.Actor, orchestrator.JobOrigin{Agent: req.Start.Agent})
+	origin := orchestrator.JobOrigin{Agent: req.Start.Agent, LeftOut: p.leftOut}
+	if req.Start.Override != nil {
+		origin.OverrideReason = strings.TrimSpace(req.Start.Override.Reason)
+	}
+	job, err := c.jobs.CreateCodePlanJob(ctx, req.Plan, req.Environment, params, req.Start.Actor, origin)
 	if err != nil {
 		return orchestrator.Job{}, err
 	}
@@ -281,7 +308,8 @@ func (c *Coordinator) Start(ctx context.Context, req Request) (orchestrator.Job,
 	if c.recorder != nil {
 		c.recorder("codeplan.triggered", req.Start.Actor, fmt.Sprintf("started plan %s in %s", req.Plan, req.Environment))
 	}
-	c.audit("codeplan.triggered", job, req.Start.Actor, map[string]any{"plan": req.Plan, "environment": req.Environment, "parameters": names, "sha256": plan.SHA256})
+	c.audit("codeplan.triggered", job, req.Start.Actor, map[string]any{"plan": req.Plan, "environment": req.Environment, "parameters": names, "sha256": plan.SHA256,
+		"overrideReason": origin.OverrideReason, "leftOut": origin.LeftOut})
 
 	runCtx := c.context()
 	c.wg.Add(1)
@@ -319,20 +347,20 @@ func redactedParameters(plan *Plan, given map[string]any) map[string]any {
 }
 
 // resolveTargets turns a target parameter into node names for the caller.
-func (c *Coordinator) resolveTargets(ctx context.Context, req Request, param string, v any) ([]string, error) {
+func (c *Coordinator) resolveTargets(ctx context.Context, req Request, param string, v any) ([]string, *orchestrator.TargetSource, error) {
 	spec, err := ParseTargetSpec(v)
 	if err != nil {
-		return nil, &ParamError{Name: param, Reason: "is not a valid target: " + err.Error()}
+		return nil, nil, &ParamError{Name: param, Reason: "is not a valid target: " + err.Error()}
 	}
 	target := orchestrator.Target{Nodes: spec.Nodes, Query: spec.Query, Group: spec.Group}
-	names, _, err := c.starter.Targets().Resolve(ctx, target, req.Start.Scope)
+	names, source, err := c.starter.Targets().Resolve(ctx, target, req.Start.Scope)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if len(names) == 0 {
-		return nil, &ParamError{Name: param, Reason: "matched no nodes you may act on"}
+		return nil, nil, &ParamError{Name: param, Reason: "matched no nodes you may act on"}
 	}
-	return names, nil
+	return names, source, nil
 }
 
 // run is one plan run being followed.
@@ -501,8 +529,9 @@ func (r *run) runStep(plan *Plan, step Step, env Env, depth int, path []int) err
 		}
 		r.jobStep++
 		job, err := r.c.starter.StartTask(r.ctx, orchestrator.TaskRequest{
-			StartRequest: orchestrator.StartRequest{Target: orchestrator.Target{Nodes: names}, Scope: r.req.Start.Scope, Tasks: r.req.Start.Tasks, Actor: r.req.Start.Actor},
-			Task:         step.Task, Environment: r.req.Environment, Params: raw,
+			StartRequest: orchestrator.StartRequest{Target: orchestrator.Target{Nodes: names}, Scope: r.req.Start.Scope, Tasks: r.req.Start.Tasks, Actor: r.req.Start.Actor,
+				Override: r.req.Start.Override, JudgedAt: r.req.Start.JudgedAt},
+			Task: step.Task, Environment: r.req.Environment, Params: raw,
 			Parent: &orchestrator.StepOf{JobID: r.job.ID, Step: r.jobStep},
 		})
 		if err != nil {

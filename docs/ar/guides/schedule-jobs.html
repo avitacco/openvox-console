@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <meta name="description" content="احفظ تشغيلًا لـ Puppet أو Task أو Plan ليبدأ لاحقًا، مرة واحدة أو بشكل متكرر، على Nodes تُحسب في كل مرة يبدأ فيها."/>
+    <meta name="description" content="Save a Puppet run, a task, a plan or a patch run to start later, once or repeatedly, on nodes that are worked out each time it starts."/>
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
     <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>تشغيل Tasks على مضيفين بلا وكيل</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>تشغيل Plans من الكود الخاص بك</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>السماح لوكلاء الذكاء الاصطناعي باستخدام وحدة التحكم</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="التشغيل">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>الانتقال إلى قاعدة بيانات احتياطية عند الفشل</span></vox-sidenav-item>
@@ -158,30 +162,52 @@
     <p class="guide-eyebrow">الاستخدام</p>
     <h1 class="guide-title vox-ts-xxl">جدولة الـ Jobs</h1>
     
-    <p class="guide-summary">احفظ تشغيلًا لـ Puppet أو Task أو Plan ليبدأ لاحقًا، مرة واحدة أو بشكل متكرر، على Nodes تُحسب في كل مرة يبدأ فيها.</p>
+    <p class="guide-summary">Save a Puppet run, a task, a plan or a patch run to start later, once or repeatedly, on nodes that are worked out each time it starts.</p>
 
     
-    
+    <vox-callout variant="info" heading="لم تكتمل الترجمة بعد">
+      <p>لم تُترجم أجزاء من هذا الدليل إلى هذه اللغة بعد، وهي معروضة بالإنجليزية.</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
-<p><strong>الجدولة</strong> تشغيل لـ Puppet أو Task أو <a href="run-plans.html">Plan</a> محفوظ ليبدأ من تلقاء نفسه: مرة واحدة، في وقت تختاره، أو بشكل متكرر. وهي تفعل ما كان الـ Job نفسه سيفعله لو بدأته يدويًا في تلك اللحظة - راجع <a href="run-jobs.html">تشغيل الـ Jobs</a> - وفي كل مرة تبدأ، تُسجَّل كـ Job مثل أي Job آخر.</p>
+<p>A <strong>schedule</strong> is a Puppet run, a task, a <a href="run-plans.html">plan</a> or a
+<a href="patching.html#patch-nodes">patch run</a> saved to start by itself: once, at a
+time you choose, or repeatedly. It does what the same job would do
+if you started it by hand at that moment - see <a href="run-jobs.html">Run jobs</a> -
+and each time it starts, it is recorded as a job like any other.</p>
 <p>يتطلب إنشاء الجدولات وتغييرها <code>orchestrator:run</code>؛ وتتطلب رؤيتها <code>orchestrator:read</code>.</p>
 <h2 id="create-a-schedule">أنشئ جدولة</h2>
-<p>افتح <strong>Jobs</strong>، ثم <strong>Jobs المجدولة</strong>، ثم <strong>جدولة جديدة</strong>. أو املأ <strong>تنفيذ Puppet</strong> أو <strong>تنفيذ Task</strong> أو <strong>تنفيذ الـ Plan</strong> في أي مكان واختر <strong>جدولة بدلًا من ذلك</strong>، فيفتح النموذج نفسه بما كنت قد ملأته. ومن صفحة مجموعة Nodes، يجدول ذلك المجموعةَ، لا الـ Nodes الموجودة فيها اليوم.</p>
+<p>Open <strong>Jobs</strong>, then <strong>Scheduled jobs</strong>, then <strong>New schedule</strong>. Or fill
+in <strong>Run Puppet</strong>, <strong>Run task</strong>, <strong>Run plan</strong> or the patch dialog anywhere
+and choose <strong>Schedule instead</strong>, which opens the same form with what you had filled in. From
+a node group&#39;s page, that schedules the group, not the nodes in it
+today.</p>
 <ol>
 <li>امنحها <strong>الاسم</strong>. وتُوسَم الـ Jobs التي تبدؤها به.</li>
-<li>اختر <strong>ما الذي يُنفَّذ</strong>: Puppet، مع أي <a href="run-jobs.html#run-options">خيارات تشغيل</a>؛ أو Task، مع معاملاتها؛ أو Plan، يُختار من الـ Plans المحفوظة.</li>
+<li>Choose <strong>What to run</strong>: Puppet, with any
+<a href="run-jobs.html#run-options">run options</a>; a task, with its
+parameters; a plan, chosen from the saved plans; or a patch run, with
+its <a href="patching.html#patch-nodes">options</a>.</li>
 <li>اختر <strong>أي Nodes</strong>: قائمة، أو استعلام، أو مجموعة Nodes، كما في <a href="run-jobs.html#choose-the-nodes">اختيار الـ Nodes</a>. ويعرض <strong>معاينة الـ Nodes</strong> ما ستعمل عليه الآن.</li>
 <li>اختر <strong>الوقت</strong>: وقت البدء، وعدد مرات التكرار إن كان ينبغي أن تتكرر.</li>
 <li><strong>حفظ الجدولة</strong>.</li>
 </ol>
 <p>تفحص وحدة التحكم الجدولة حين تحفظها تمامًا كما كانت ستفحص الـ Job لو بدأته الآن، وترفضها مع ذكر السبب بجوار الجزء الخاطئ. ثمة فرق واحد: الاستعلام أو المجموعة التي لا تطابق أي Nodes بعد يمكن حفظها.</p>
+<p>If one of its coming starts falls while its nodes are closed by a
+<a href="maintenance-windows.html">maintenance window or a blackout</a>, the schedule
+is saved with a warning. A schedule never overrides a window.</p>
 <h3 id="nodes-are-worked-out-each-time">تُحسب الـ Nodes في كل مرة</h3>
 <p>يُعاد حساب الاستعلام أو مجموعة الـ Nodes في كل مرة تبدأ فيها الجدولة. فالـ Node الذي ينضم إلى المجموعة الأسبوع المقبل يُضمَّن الأسبوع المقبل؛ والـ Node الذي يكفّ عن مطابقة الاستعلام يُستبعد.</p>
 <h3 id="times-and-repeating">الأوقات والتكرار</h3>
 <p>تُدخل الأوقات وتُعرض بالمنطقة الزمنية لمتصفحك، التي يذكرها النموذج. ومن يكون في منطقة أخرى يرى اللحظة نفسها بمنطقته.</p>
 <p>الجدولة غير المتكررة تبدأ مرة واحدة، ثم تُعرض على أنها <strong>اكتمل</strong>. والجدولة المتكررة تبدأ في وقت بدئها ثم كل عدد معيّن من الدقائق أو الساعات أو الأيام أو الأسابيع بعده. وأقصر تكرار 5 دقائق.</p>
-<vox-callout variant="info" heading="ملاحظة"><p>التكرار مدة زمنية ثابتة: اليوم 24 ساعة والأسبوع سبعة أيام منها. وحيث تتغيّر الساعات للتوقيت الصيفي، تحافظ الجدولة اليومية على وقتها بتوقيت UTC وتتحرك ساعة على الساعة المحلية. ولا توجد قواعد تقويمية مثل «أول يوم اثنين».</p>
+<vox-callout variant="info" heading="ملاحظة"><p>A repeat is a fixed length of time: a day is 24 hours and a week is
+seven of them. Where the clocks change for daylight saving, a daily
+schedule keeps its time in UTC and moves by an hour on the local
+clock, so it can drift out of a
+<a href="maintenance-windows.html#schedules-and-windows">maintenance window</a>,
+which keeps its local time. There are no calendar rules such as &#34;the
+first Monday&#34;.</p>
 </vox-callout>
 <p>يجوز إعطاء الجدولة المتكررة وقت بدء في الماضي. فتبدأ في المرة التالية عند أول تكرار لها لم يأتِ بعد.</p>
 <h2 id="what-a-schedule-runs-as">الهوية التي تعمل بها الجدولة</h2>
@@ -224,6 +250,10 @@
 <p>تُتخطّى الجدولة حين:</p>
 <ul>
 <li>لا يطابق استعلامها أو مجموعتها أي Nodes، أو لا يطابق أيًّا يستطيع المالك التصرف فيه؛</li>
+<li>every node its query or group matches is closed by a
+<a href="maintenance-windows.html">maintenance window or a blackout</a>, or a node
+it names is. When only some of a query&#39;s or group&#39;s nodes are closed,
+the job starts on the others;</li>
 <li>لا يعود مالكها قادرًا على تشغيل الـ Jobs، أو يغادر Node تذكره مجموعاتِ الـ Nodes الخاصة بالمالك؛</li>
 <li>تكون الـ Task الخاصة بها، أو إحدى Tasks الـ Plan الخاص بها، مما لم تعد أدوار مالكها تسمح به (يذكر الإطلاق الـ Task، والخطوة في حالة الـ Plan) - راجع <a href="access.html#limit-a-role-to-some-tasks">قصر الدور على بعض الـ Tasks</a>؛</li>
 <li>لم تعد الـ Task الخاصة بها، أو أحد معاملات الـ Task، أو الـ Environment الخاص بها، أو مجموعة الـ Nodes الخاصة بها، موجودة كما تصفها الجدولة؛</li>
@@ -265,7 +295,12 @@
        &#34;startAt&#34;:&#34;2026-01-04T03:00:00Z&#34;,
        &#34;repeat&#34;:{&#34;every&#34;:1,&#34;unit&#34;:&#34;week&#34;}}&#39;
 </code></vox-code-block>
-<p>قيمة <code>kind</code> هي <code>run</code> (مع <code>options</code>)، أو <code>task</code> (مع <code>task</code> و<code>params</code> و<code>environment</code> و<code>timeoutSeconds</code>، كما في طلب Task)، أو <code>plan</code> (مع <code>planName</code> و<code>steps</code>، كما في <a href="run-plans.html#through-the-api">طلب Plan</a>). وتُحدَّد الـ Nodes بـ <code>targets</code> أو <code>query</code> أو <code>group</code>. وقيمة <code>repeat.unit</code> هي <code>minute</code> أو <code>hour</code> أو <code>day</code> أو <code>week</code>؛ واحذف <code>repeat</code> لجدولة تبدأ مرة واحدة.</p>
+<p><code>kind</code> is <code>run</code> (with <code>options</code>), <code>task</code> (with <code>task</code>, <code>params</code>,
+<code>environment</code> and <code>timeoutSeconds</code>, as in a task request), <code>patch</code> (with
+<code>options</code>, as in a patch run) or <code>plan</code> (with <code>planName</code> and <code>steps</code>, as in a
+<a href="run-plans.html#through-the-api">plan request</a>). The nodes
+are <code>targets</code>, <code>query</code> or <code>group</code>. <code>repeat.unit</code> is <code>minute</code>, <code>hour</code>,
+<code>day</code> or <code>week</code>; leave <code>repeat</code> out for a schedule that starts once.</p>
 <div class="guide-table" tabindex="0"><table class="vox-table">
 <thead>
 <tr>
@@ -296,7 +331,11 @@
 </tr>
 </tbody>
 </table></div>
-<p>يُجاب الطلب المرفوض بـ <code>400</code> (أو <code>403</code> لـ Node خارج مجموعات الـ Nodes الخاصة بك) مع <code>error</code>، و<code>field</code> يذكر جزء الجدولة المعني - وفي حالة الـ Plan، الـ <code>step</code> التي رُفضت. والجدولة التي يملكها رمز خدمة تعمل ما دام ذلك الرمز موجودًا ويحمل <code>orchestrator:run</code>.</p>
+<p>A refused request answers <code>400</code> (or <code>403</code> for a node outside your node
+groups) with an <code>error</code>, and a <code>field</code> naming the part of the schedule
+it concerns - and, for a plan, the <code>step</code> that was refused, or for a patch
+run, the <code>option</code>. A schedule saved with a warning has it in <code>warning</code>. A schedule owned by a service token runs for as long as
+that token exists and holds <code>orchestrator:run</code>.</p>
 <h2 id="where-schedules-are-started">أين تبدأ الجدولات</h2>
 <p>تبدأ الجدولاتِ مثيلاتٌ في <a href="run-modes.html">وضعَي التشغيل</a> <code>all</code> و<code>orchestrator</code>. وحين يعمل عدد منها، يبدأ كلَّ موعد مثيلٌ واحد منها بالضبط.</p>
 

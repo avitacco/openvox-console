@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>エージェントのないホストで Task を実行する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>コード内の Plan を実行する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>AI エージェントにコンソールを使わせる</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="運用">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>スタンバイデータベースにフェイルオーバーする</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">Facts による一致または名前による固定で構成される Node グループのツリーを使い、各 Node に割り当てるクラス、パラメーター、Environment を決めます。</p>
 
     
-    
+    <vox-callout variant="info" heading="まだ翻訳が完了していません">
+      <p>このガイドの一部はまだこの言語に翻訳されておらず、英語で表示されています。</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>openvoxserver は各 Node がどうあるべきか、つまりどのクラスをどのパラメーターで含め、コードをどの Environment から取得するかをコンソールに問い合わせます。コンソールは <strong>Node グループ</strong>から答えます。分類が openvoxserver に届くのは接続が完了してからで、その方法はどちらのインストールガイドでも説明しています。</p>
@@ -175,10 +181,51 @@
 <p>グループが Node に適用されるのは、Node がグループの親に含まれており、かつ次のいずれかに当てはまる場合です:</p>
 <ul>
 <li>Node が名前でそのグループに<strong>固定</strong>されている、または</li>
-<li>Node の Facts がグループの一致ルールを満たしている: グループの設定に応じて、条件の<strong>すべて</strong>、または<strong>いずれか</strong> 1 つ。</li>
+<li>the node&#39;s facts satisfy the group&#39;s <a href="#match-rules">match rule</a>.</li>
 </ul>
 <p>条件も固定された Node もないグループは、どの Node にも適用されません。空のルールは意図的に「全員」を意味しないようになっているため、作りかけのグループがフリートを乗っ取ることはありません。</p>
 <p>固定はグループ自身のルールに優先しますが、親には優先しません。親に含まれていない Node をグループに固定しても、その Node はグループに含まれません。グループのページにはそうした固定が一覧表示されるため、効果のない固定が見過ごされることはありません。</p>
+<h3 id="match-rules">Match rules</h3>
+<p>A rule is a block of conditions, and the block says how many of them a
+node must satisfy:</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>A node must satisfy</th>
+<th>The block holds when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>all of these</strong></td>
+<td>every one holds</td>
+</tr>
+<tr>
+<td><strong>any of these</strong></td>
+<td>at least one holds</td>
+</tr>
+<tr>
+<td><strong>not all of these</strong></td>
+<td>at least one does not hold</td>
+</tr>
+<tr>
+<td><strong>none of these</strong></td>
+<td>not one holds</td>
+</tr>
+</tbody>
+</table></div>
+<p>A block can hold other blocks as well as conditions. So &#34;Red Hat, and
+either a web server or a proxy, but not in the lab&#34; is:</p>
+<vox-code-block language="plaintext" copy-label="コードをコピー" copied-label="コピーしました" copied-message="クリップボードにコピーしました"><code>all of these
+├─ os.family = RedHat
+├─ any of these
+│  ├─ role = web
+│  └─ role = proxy
+└─ none of these
+   └─ networking.domain = lab.example.com
+</code></vox-code-block>
+<p>A rule can nest up to 10 levels, where <strong>not all</strong> and <strong>none</strong> count as
+two, and holds up to 500 conditions.</p>
 <p>各条件は 1 つの Fact を値と比較します:</p>
 <div class="guide-table" tabindex="0"><table class="vox-table">
 <thead>
@@ -194,7 +241,7 @@
 </tr>
 <tr>
 <td><code>!=</code></td>
-<td>値と異なる</td>
+<td>differs from the value, or the node has no such fact</td>
 </tr>
 <tr>
 <td><code>~</code></td>
@@ -206,13 +253,39 @@
 </tr>
 </tbody>
 </table></div>
-<p>Facts はパスで名前を指定し、構造化された Facts にはドットを使います: <code>os.family</code>、<code>os.release.major</code>、<code>networking.domain</code>。</p>
+<p>Facts are named by their path, with dots for structured facts:
+<code>os.family</code>, <code>os.release.major</code>, <code>networking.domain</code>. Put double quotes
+round a name that has dots of its own:
+<code>trusted.extensions.&#34;1.3.6.1.4.1.34380.1.2.1&#34;</code>.</p>
+<h3 id="match-on-a-node-s-certificate">Match on a node&#39;s certificate</h3>
+<p><code>trusted.certname</code> is the node&#39;s certname, and <code>trusted.extensions</code> holds
+the extensions its certificate was signed with, such as
+<code>trusted.extensions.pp_role</code>. A node cannot change these by reporting a
+different fact: openvoxserver takes them from the certificate.</p>
+<p>A rule on <code>trusted.certname</code> applies to a node&#39;s very first run, before
+it has reported any facts. The group&#39;s page, its count and the preview
+list the node only after that run, once openvoxdb knows it. Conditions on
+other facts, extensions included, start to match then too.</p>
+<vox-callout variant="warning" heading="警告"><p>That holds only while nodes cannot write to openvoxdb directly. Before
+you decide classes, or a role&#39;s access, by a certificate extension,
+check that openvoxdb accepts only openvoxserver&#39;s and the console&#39;s
+certificates. The install guides set this up, for
+<a href="containers.html">containers</a> and <a href="packages.html">packages</a>, but an
+older installation may not have it.</p>
+</vox-callout>
 <h2 id="create-a-group">グループを作成する</h2>
 <ol>
 <li><strong>グループ</strong>を開き、グループを作成します。</li>
 <li>名前を付け、<strong>親グループ</strong>を選び、設定する場合は <strong>Environment</strong> を選びます。Environment はドロップダウンです。<strong>未設定</strong>（その場合にグループが親から継承するものが表示されます）は親に選択を任せます。<strong>エージェントが選択</strong>にすると、各 Node は自身が要求する Environment で実行されます。<a href="#let-a-node-choose-its-environment">Node に Environment を選ばせる</a>を参照してください。その下に openvoxserver が報告する Environment が並びます。<strong>その他...</strong> は、プッシュしたばかりのブランチなどまだ一覧にない名前や、一覧を読み込めなかった場合のためのテキスト欄を開きます。</li>
 <li><strong>クラス</strong>を、それぞれ必要なパラメーターとともに追加し、必要なら<strong>トップスコープパラメーター</strong>も追加します。後述の<a href="#choose-classes">クラスを選ぶ</a>を参照してください。</li>
-<li><strong>一致ルール</strong>を、1 行に 1 つの条件で組み立てます: Fact パス、演算子、値。Node が<strong>すべての条件</strong>を満たす必要があるか、<strong>いずれか 1 つ</strong>を満たせばよいかを選びます。エディターは、Fact パスのない条件や、コンパイルできない正規表現を含む条件の保存を拒否し、どの行が誤っているかを示します。</li>
+<li>Build its <strong>match rule</strong>. <strong>Add condition</strong> adds a fact path, an
+operator and a value; <strong>Add block</strong> adds a block inside the one you
+are in. <strong>Move up</strong> and <strong>Move down</strong> carry a condition or a block
+into and out of the blocks they pass. <strong>Preview matching nodes</strong> counts
+the nodes the group would have, with its parent and pins as they are on
+the page, before you save anything. A rule that could never work, such
+as one with an empty block or a regular expression that does not
+compile, is not saved, and the page shows which part is wrong.</li>
 <li>Facts に関係なく所属させたい Node があれば、certname で固定します。</li>
 <li>他のグループにない数値を<strong>優先度</strong>に設定し、保存します。</li>
 </ol>
@@ -220,13 +293,18 @@
   <a class="shot-link" href="../../assets/screenshots/group-editor-light-ja.png">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshots/group-editor-dark-ja.png" data-theme-dark="../../assets/screenshots/group-editor-dark-ja.png" data-theme-light="../../assets/screenshots/group-editor-light-ja.png"/>
-      <img src="../../assets/screenshots/group-editor-light-ja.png" alt="Node グループのエディター。名前、親グループ、優先度、Environment、適用するクラスとそのパラメーター、どの Node に一致するかを決めるルールが表示されている" width="1440"/>
+      <img src="../../assets/screenshots/group-editor-light-ja.png" alt="Node グループのエディターの上部。名前、親グループ、優先度、Environment が表示され、その下に適用するクラスが続いている" width="1440"/>
     </picture>
     <span class="vox-sr-only">Open full size</span>
   </a>
 </figure>
 <p>グループ一覧にはツリーが表示され、各グループは親の下に、それぞれが現時点で一致している Node の数とともに表示されるため、何にも一致しないルールや、すべてに一致するルールがすぐにわかります。</p>
-<vox-callout variant="info" heading="メモ"><p><strong>JSON として編集</strong>はルールを生の JSON として表示します。ルールを貼り付けたり、行エディターにない形を書いたりするためのものです。検査内容は行エディターと同じです: JSON として、または API 経由で保存されたルールに空の Fact パスや壊れた正規表現が含まれていても受け入れられ、単に一致することがないだけです。</p>
+<vox-callout variant="info" heading="メモ"><p><strong>Edit as JSON</strong> shows the rule as raw JSON, for copying it to another
+group or pasting one in. A rule is <code>{&#34;all&#34;: [...]}</code>, <code>{&#34;any&#34;: [...]}</code>,
+<code>{&#34;not&#34;: ...}</code> or a condition such as
+<code>{&#34;factPath&#34;: &#34;role&#34;, &#34;operator&#34;: &#34;=&#34;, &#34;value&#34;: &#34;web&#34;}</code>. It is checked
+in the same way, and so is a rule set through the API, where the field
+is <code>ruleTree</code>.</p>
 </vox-callout>
 <h2 id="choose-classes">クラスを選ぶ</h2>
 <p>コンソールは deploy したコードが定義するクラスを openvoxserver から読み込むため、グループのクラスは入力するのではなく選択できます。</p>
@@ -297,6 +375,23 @@
 <p>グループのページには、現時点で一致している Node が一覧表示されます。Node が最終的に受け取るのは一致するすべてのグループを統合したもので、その答え全体を示す唯一の場所が enc-bridge 自身です: インストールガイドにあるように openvoxserver のホスト上で問い合わせると、openvoxserver に伝えられる内容がそのまま表示されます。Node の<a href="#set-configuration-data">設定データ</a>は別で、同じトークンを使った <code>GET /api/v1/enc/&lt;certname&gt;/data</code> で取得できます。</p>
 <p>分類は Node の次の Puppet run で反映されます。すぐに適用するには、グループのページから実行を開始してください。グループが一致するすべての Node で Puppet が実行されます。<a href="run-jobs.html">Jobs を実行する</a>を参照してください。</p>
 <p>グループへのすべての変更は、変更したユーザーとともに<strong>アクティビティ</strong>ページに記録されます。</p>
+<h2 id="upgrading-from-a-version-without-nested-rules">Upgrading from a version without nested rules</h2>
+<p>Upgrading changes no node&#39;s classification: every rule keeps its
+conditions, and matches the same nodes. Two things are different
+afterwards:</p>
+<ul>
+<li>A rule with an empty fact path, an unknown operator or a regular
+expression that does not compile used to be accepted through JSON and
+the API, where that condition never matched. It still matches as it did,
+but the group cannot be saved again until the rule is corrected.</li>
+<li>Scripts that read and write a group&#39;s <code>rule</code> and <code>ruleMatch</code> carry on
+working for rules that are one list of conditions. A nested rule is
+only in <code>ruleTree</code>, and an update that sends <code>rule</code> for such a group is
+refused, so that a script cannot flatten it.</li>
+</ul>
+<p>If you run several console instances, stop all of them for this upgrade:
+an instance still on the old version cannot read the rules once they are
+converted.</p>
 <h2 id="upgrading-from-a-version-without-the-tree">ツリーのないバージョンからのアップグレード</h2>
 <p>アップグレードによって Node の分類が変わることはありません。既存のグループはすべて All Nodes の直接の子になり、ルール、固定、優先度を保持し、これまでどおりすべての条件で一致します。</p>
 <p>すでに「All Nodes」という名前のグループがあった場合、それは <strong>All Nodes (previous)</strong> に名前が変更され、独自のルールとともにそれまでとまったく同じように動作し続けます。組み込みのグループには変換されません。変換すると、そのルールが一致しなかった Node にもそのクラスが適用されてしまうためです。確認が済んだら、そのクラスを組み込みの All Nodes に移して削除できます。</p>
@@ -327,6 +422,8 @@
       <vox-toc-item href="#groups-form-a-tree"><span>グループはツリーを形成する</span>
       </vox-toc-item>
       <vox-toc-item href="#how-a-group-decides-which-nodes-it-applies-to"><span>グループが適用する Node をどう決めるか</span>
+        <vox-toc-item slot="children" href="#match-rules"><span>Match rules</span></vox-toc-item>
+        <vox-toc-item slot="children" href="#match-on-a-node-s-certificate"><span>Match on a node&#39;s certificate</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#create-a-group"><span>グループを作成する</span>
       </vox-toc-item>
@@ -346,6 +443,8 @@
         <vox-toc-item slot="children" href="#if-a-node-s-run-fails"><span>Node の実行が失敗する場合</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#check-what-a-node-gets"><span>Node に何が割り当てられるかを確認する</span>
+      </vox-toc-item>
+      <vox-toc-item href="#upgrading-from-a-version-without-nested-rules"><span>Upgrading from a version without nested rules</span>
       </vox-toc-item>
       <vox-toc-item href="#upgrading-from-a-version-without-the-tree"><span>ツリーのないバージョンからのアップグレード</span>
       </vox-toc-item>

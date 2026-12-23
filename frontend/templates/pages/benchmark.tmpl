@@ -1,0 +1,66 @@
+{{define "content" -}}
+    <main class="vox-container vox-p-y-xl">
+      <vox-breadcrumbs>
+        <a href="/benchmarks.html" data-i18n>Benchmarks</a>
+        <span id="breadcrumb-current" aria-current="page">…</span>
+      </vox-breadcrumbs>
+      <div class="vox-display-flex vox-justify-between vox-items-center vox-gap-md vox-flex-wrap vox-m-bottom-md">
+        <h1 id="heading" class="vox-ts-xl vox-m-y-none">…</h1>
+        <div class="vox-display-flex vox-gap-sm">
+          <vox-button id="export" variant="alt" data-i18n>Export results</vox-button>
+          <vox-button id="scan" variant="brand" style="display: none" data-i18n>Scan now…</vox-button>
+        </div>
+      </div>
+      <div id="titles" class="vox-m-bottom-md"></div>
+      <div id="page-error"></div>
+
+      <div id="group-row" class="filters vox-display-flex vox-items-end vox-gap-md vox-flex-wrap vox-m-bottom-md" style="display: none">
+        <vox-select id="group-filter" label="Group" data-i18n-attr="label">
+          <option value="" data-i18n>All</option>
+        </vox-select>
+      </div>
+
+      <section id="figures" aria-live="polite"></section>
+
+      <section class="vox-m-top-xl">
+        <div class="vox-display-flex vox-items-end vox-gap-md vox-flex-wrap compliance-heading">
+          <h2 class="vox-ts-lg vox-m-none" data-i18n>Rules passed, by day</h2>
+          <vox-select id="trend-days" label="Period" data-i18n-attr="label">
+            <option value="30" data-i18n>30 days</option>
+            <option value="90" selected data-i18n>90 days</option>
+            <option value="400" data-i18n>13 months</option>
+          </vox-select>
+        </div>
+        <div id="trend"></div>
+      </section>
+
+      <section class="vox-m-top-xl">
+        <h2 class="vox-ts-lg vox-m-bottom-sm" data-i18n>Rules that did not pass</h2>
+        <div id="rules"></div>
+      </section>
+
+      <section class="vox-m-top-xl">
+        <h2 class="vox-ts-lg vox-m-bottom-sm" data-i18n>Exceptions</h2>
+        <p class="vox-ts-sm vox-color-text-2 vox-m-top-none" data-i18n>
+          Failures someone has accepted until a date. The rule still shows as failing. When the date has
+          passed it counts as an ordinary failure again.
+        </p>
+        <div id="exceptions-error"></div>
+        <div id="exceptions"></div>
+      </section>
+
+      <section class="vox-m-top-xl">
+        <h2 class="vox-ts-lg vox-m-bottom-sm" data-i18n>Nodes</h2>
+        <div class="filters vox-display-flex vox-items-end vox-gap-md vox-flex-wrap vox-m-bottom-md">
+          <vox-select id="show-filter" label="Show" data-i18n-attr="label">
+            <option value="" data-i18n>All</option>
+            <option value="failing" data-i18n>With failures</option>
+            <option value="unaccepted" data-i18n>With failures no exception covers</option>
+            <option value="scanned" data-i18n>Scanned</option>
+            <option value="not_scanned" data-i18n>Not scanned</option>
+          </vox-select>
+        </div>
+        <div id="nodes"></div>
+      </section>
+    </main>
+{{- end}}

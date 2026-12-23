@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="zh" dir="ltr"><head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <meta name="description" content="保存一次 Puppet 运行、一个 Task 或一个 Plan，以便稍后启动——一次或重复启动——其 Nodes 会在每次启动时重新确定。"/>
+    <meta name="description" content="Save a Puppet run, a task, a plan or a patch run to start later, once or repeatedly, on nodes that are worked out each time it starts."/>
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
     <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>在没有代理的主机上运行 Tasks</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>运行代码中的 Plans</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>让 AI 代理使用控制台</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="运维">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>故障切换到备用数据库</span></vox-sidenav-item>
@@ -158,30 +162,52 @@
     <p class="guide-eyebrow">使用</p>
     <h1 class="guide-title vox-ts-xxl">计划 Jobs</h1>
     
-    <p class="guide-summary">保存一次 Puppet 运行、一个 Task 或一个 Plan，以便稍后启动——一次或重复启动——其 Nodes 会在每次启动时重新确定。</p>
+    <p class="guide-summary">Save a Puppet run, a task, a plan or a patch run to start later, once or repeatedly, on nodes that are worked out each time it starts.</p>
 
     
-    
+    <vox-callout variant="info" heading="尚未完全翻译">
+      <p>本指南的部分内容尚未翻译成此语言，以英文显示。</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
-<p><strong>计划</strong>是一个被保存下来、会自行启动的 Puppet 运行、Task 或 <a href="run-plans.html">Plan</a>：可以在你选定的时间启动一次，也可以重复启动。它所做的与你在那一刻手动启动同一个 Job 完全相同——参见<a href="run-jobs.html">运行 Jobs</a>——而且每次启动时，都会像其他 Job 一样被记录下来。</p>
+<p>A <strong>schedule</strong> is a Puppet run, a task, a <a href="run-plans.html">plan</a> or a
+<a href="patching.html#patch-nodes">patch run</a> saved to start by itself: once, at a
+time you choose, or repeatedly. It does what the same job would do
+if you started it by hand at that moment - see <a href="run-jobs.html">Run jobs</a> -
+and each time it starts, it is recorded as a job like any other.</p>
 <p>创建和更改计划需要 <code>orchestrator:run</code>；查看计划需要 <code>orchestrator:read</code>。</p>
 <h2 id="create-a-schedule">创建计划</h2>
-<p>打开 <strong>Jobs</strong>，然后打开<strong>计划的 Jobs</strong>，再选择<strong>新建计划</strong>。或者在任意位置填写<strong>运行 Puppet</strong>、<strong>运行 Task</strong> 或<strong>运行 Plan</strong>，然后选择<strong>改为计划</strong>，这会打开同一个表单，并带上你已填写的内容。如果是从 Node 组的页面操作，计划的对象是该组，而不是该组当前包含的 Nodes。</p>
+<p>Open <strong>Jobs</strong>, then <strong>Scheduled jobs</strong>, then <strong>New schedule</strong>. Or fill
+in <strong>Run Puppet</strong>, <strong>Run task</strong>, <strong>Run plan</strong> or the patch dialog anywhere
+and choose <strong>Schedule instead</strong>, which opens the same form with what you had filled in. From
+a node group&#39;s page, that schedules the group, not the nodes in it
+today.</p>
 <ol>
 <li>为它设置<strong>名称</strong>。它启动的 Jobs 都会标上这个名称。</li>
-<li>选择<strong>运行内容</strong>：Puppet（可带任意<a href="run-jobs.html#run-options">运行选项</a>）；Task（带上其参数）；或者从已保存的 Plans 中选择一个 Plan。</li>
+<li>Choose <strong>What to run</strong>: Puppet, with any
+<a href="run-jobs.html#run-options">run options</a>; a task, with its
+parameters; a plan, chosen from the saved plans; or a patch run, with
+its <a href="patching.html#patch-nodes">options</a>.</li>
 <li>选择<strong>哪些 Nodes</strong>：列表、查询或 Node 组，与<a href="run-jobs.html#choose-the-nodes">选择 Nodes</a> 中相同。<strong>预览 Nodes</strong> 会显示它此刻将在哪些 Nodes 上运行。</li>
 <li>选择<strong>时间</strong>：开始时间，以及如需重复，重复的频率。</li>
 <li><strong>保存计划</strong>。</li>
 </ol>
 <p>保存计划时，控制台会像你此刻启动该 Job 那样对它进行完全相同的检查，并在出错的部分旁边给出拒绝原因。只有一点不同：尚未匹配任何 Node 的查询或组也可以保存。</p>
+<p>If one of its coming starts falls while its nodes are closed by a
+<a href="maintenance-windows.html">maintenance window or a blackout</a>, the schedule
+is saved with a warning. A schedule never overrides a window.</p>
 <h3 id="nodes-are-worked-out-each-time">每次都会重新确定 Nodes</h3>
 <p>每次计划启动时，查询或 Node 组都会被重新计算。下周加入该组的 Node 会在下周被包括进来；不再匹配查询的 Node 会被排除在外。</p>
 <h3 id="times-and-repeating">时间与重复</h3>
 <p>时间按你浏览器的时区输入和显示，表单会注明该时区。处于其他时区的人看到的是同一时刻在其时区中的时间。</p>
 <p>不重复的计划只启动一次，之后显示为<strong>完成</strong>。重复计划在其开始时间启动，之后每隔若干分钟、小时、天或周启动一次。最短的重复间隔为 5 分钟。</p>
-<vox-callout variant="info" heading="说明"><p>重复间隔是一段固定的时长：一天是 24 小时，一周是七个这样的一天。在实行夏令时调整时钟的地方，每日计划会按 UTC 保持其时间，因此在本地时钟上会移动一小时。没有诸如「第一个星期一」之类的日历规则。</p>
+<vox-callout variant="info" heading="说明"><p>A repeat is a fixed length of time: a day is 24 hours and a week is
+seven of them. Where the clocks change for daylight saving, a daily
+schedule keeps its time in UTC and moves by an hour on the local
+clock, so it can drift out of a
+<a href="maintenance-windows.html#schedules-and-windows">maintenance window</a>,
+which keeps its local time. There are no calendar rules such as &#34;the
+first Monday&#34;.</p>
 </vox-callout>
 <p>重复计划可以设置一个过去的开始时间。它下一次会在仍在未来的第一个重复时间启动。</p>
 <h2 id="what-a-schedule-runs-as">计划以什么身份运行</h2>
@@ -224,6 +250,10 @@
 <p>在以下情况下，计划会被跳过：</p>
 <ul>
 <li>其查询或组没有匹配到任何 Node，或者没有匹配到所有者有权操作的 Node；</li>
+<li>every node its query or group matches is closed by a
+<a href="maintenance-windows.html">maintenance window or a blackout</a>, or a node
+it names is. When only some of a query&#39;s or group&#39;s nodes are closed,
+the job starts on the others;</li>
 <li>其所有者已不能再运行 Jobs，或者它指定的某个 Node 已离开所有者的 Node 组；</li>
 <li>其 Task 或其 Plan 中的某个 Task 已不再被所有者的角色允许（本次触发会注明该 Task，如果是 Plan 还会注明步骤）——参见<a href="access.html#limit-a-role-to-some-tasks">将角色限制为部分 Tasks</a>；</li>
 <li>其 Task、某个 Task 参数、其 Environment 或其 Node 组已不再如计划所描述的那样存在；</li>
@@ -265,7 +295,12 @@
        &#34;startAt&#34;:&#34;2026-01-04T03:00:00Z&#34;,
        &#34;repeat&#34;:{&#34;every&#34;:1,&#34;unit&#34;:&#34;week&#34;}}&#39;
 </code></vox-code-block>
-<p><code>kind</code> 为 <code>run</code>（带 <code>options</code>）、<code>task</code>（带 <code>task</code>、<code>params</code>、<code>environment</code> 和 <code>timeoutSeconds</code>，与 Task 请求相同）或 <code>plan</code>（带 <code>planName</code> 和 <code>steps</code>，与 <a href="run-plans.html#through-the-api">Plan 请求</a>相同）。Nodes 由 <code>targets</code>、<code>query</code> 或 <code>group</code> 指定。<code>repeat.unit</code> 为 <code>minute</code>、<code>hour</code>、<code>day</code> 或 <code>week</code>；对于只启动一次的计划，省略 <code>repeat</code>。</p>
+<p><code>kind</code> is <code>run</code> (with <code>options</code>), <code>task</code> (with <code>task</code>, <code>params</code>,
+<code>environment</code> and <code>timeoutSeconds</code>, as in a task request), <code>patch</code> (with
+<code>options</code>, as in a patch run) or <code>plan</code> (with <code>planName</code> and <code>steps</code>, as in a
+<a href="run-plans.html#through-the-api">plan request</a>). The nodes
+are <code>targets</code>, <code>query</code> or <code>group</code>. <code>repeat.unit</code> is <code>minute</code>, <code>hour</code>,
+<code>day</code> or <code>week</code>; leave <code>repeat</code> out for a schedule that starts once.</p>
 <div class="guide-table" tabindex="0"><table class="vox-table">
 <thead>
 <tr>
@@ -296,7 +331,11 @@
 </tr>
 </tbody>
 </table></div>
-<p>被拒绝的请求会以 <code>400</code>（如果是你的 Node 组之外的 Node，则为 <code>403</code>）响应，并附带 <code>error</code>，以及指出与计划的哪一部分有关的 <code>field</code>——如果是 Plan，还会附带被拒绝的 <code>step</code>。由服务令牌拥有的计划，只要该令牌存在且持有 <code>orchestrator:run</code>，就会一直运行。</p>
+<p>A refused request answers <code>400</code> (or <code>403</code> for a node outside your node
+groups) with an <code>error</code>, and a <code>field</code> naming the part of the schedule
+it concerns - and, for a plan, the <code>step</code> that was refused, or for a patch
+run, the <code>option</code>. A schedule saved with a warning has it in <code>warning</code>. A schedule owned by a service token runs for as long as
+that token exists and holds <code>orchestrator:run</code>.</p>
 <h2 id="where-schedules-are-started">计划在哪里启动</h2>
 <p>计划由 <code>all</code> 和 <code>orchestrator</code> <a href="run-modes.html">运行模式</a>的实例启动。当有多个实例在运行时，每个到期时间都只由其中一个实例启动。</p>
 

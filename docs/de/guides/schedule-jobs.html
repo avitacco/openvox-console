@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="de" dir="ltr"><head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <meta name="description" content="Speichern Sie einen Puppet-Lauf, einen Task oder einen Plan, um ihn später zu starten, einmal oder wiederholt, auf Nodes, die bei jedem Start neu ermittelt werden."/>
+    <meta name="description" content="Save a Puppet run, a task, a plan or a patch run to start later, once or repeatedly, on nodes that are worked out each time it starts."/>
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
     <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>Tasks auf Hosts ohne Agent ausführen</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>Pläne aus Ihrem Code ausführen</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>KI-Agenten die Konsole nutzen lassen</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Betrieb">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>Auf eine Standby-Datenbank umschalten</span></vox-sidenav-item>
@@ -158,30 +162,52 @@
     <p class="guide-eyebrow">Nutzung</p>
     <h1 class="guide-title vox-ts-xxl">Jobs planen</h1>
     
-    <p class="guide-summary">Speichern Sie einen Puppet-Lauf, einen Task oder einen Plan, um ihn später zu starten, einmal oder wiederholt, auf Nodes, die bei jedem Start neu ermittelt werden.</p>
+    <p class="guide-summary">Save a Puppet run, a task, a plan or a patch run to start later, once or repeatedly, on nodes that are worked out each time it starts.</p>
 
     
-    
+    <vox-callout variant="info" heading="Noch nicht vollständig übersetzt">
+      <p>Teile dieser Anleitung sind noch nicht in diese Sprache übersetzt und werden auf Englisch angezeigt.</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
-<p>Ein <strong>Zeitplan</strong> ist ein Puppet-Lauf, ein Task oder ein <a href="run-plans.html">Plan</a>, der so gespeichert ist, dass er von selbst startet: einmal, zu einer von Ihnen gewählten Zeit, oder wiederholt. Er tut, was derselbe Job täte, wenn Sie ihn in diesem Moment von Hand starten würden – siehe <a href="run-jobs.html">Jobs ausführen</a> –, und bei jedem Start wird er wie jeder andere als Job verzeichnet.</p>
+<p>A <strong>schedule</strong> is a Puppet run, a task, a <a href="run-plans.html">plan</a> or a
+<a href="patching.html#patch-nodes">patch run</a> saved to start by itself: once, at a
+time you choose, or repeatedly. It does what the same job would do
+if you started it by hand at that moment - see <a href="run-jobs.html">Run jobs</a> -
+and each time it starts, it is recorded as a job like any other.</p>
 <p>Zeitpläne zu erstellen und zu ändern erfordert <code>orchestrator:run</code>; sie zu sehen erfordert <code>orchestrator:read</code>.</p>
 <h2 id="create-a-schedule">Einen Zeitplan erstellen</h2>
-<p>Öffnen Sie <strong>Jobs</strong>, dann <strong>Geplante Jobs</strong> und dann <strong>Neuer Zeitplan</strong>. Oder füllen Sie irgendwo <strong>Puppet ausführen</strong>, <strong>Task ausführen</strong> oder <strong>Plan ausführen</strong> aus und wählen Sie <strong>Stattdessen planen</strong>, was dasselbe Formular mit Ihren Eingaben öffnet. Von der Seite einer Node-Gruppe aus plant das die Gruppe ein, nicht die Nodes, die heute darin sind.</p>
+<p>Open <strong>Jobs</strong>, then <strong>Scheduled jobs</strong>, then <strong>New schedule</strong>. Or fill
+in <strong>Run Puppet</strong>, <strong>Run task</strong>, <strong>Run plan</strong> or the patch dialog anywhere
+and choose <strong>Schedule instead</strong>, which opens the same form with what you had filled in. From
+a node group&#39;s page, that schedules the group, not the nodes in it
+today.</p>
 <ol>
 <li>Geben Sie ihm einen <strong>Namen</strong>. Von ihm gestartete Jobs werden damit beschriftet.</li>
-<li>Wählen Sie <strong>Was ausgeführt wird</strong>: Puppet, mit beliebigen <a href="run-jobs.html#run-options">Laufoptionen</a>; einen Task mit seinen Parametern; oder einen Plan, ausgewählt aus den gespeicherten Plänen.</li>
+<li>Choose <strong>What to run</strong>: Puppet, with any
+<a href="run-jobs.html#run-options">run options</a>; a task, with its
+parameters; a plan, chosen from the saved plans; or a patch run, with
+its <a href="patching.html#patch-nodes">options</a>.</li>
 <li>Wählen Sie <strong>Welche Nodes</strong>: eine Liste, eine Abfrage oder eine Node-Gruppe, wie in <a href="run-jobs.html#choose-the-nodes">Die Nodes wählen</a>. <strong>Nodes anzeigen</strong> zeigt, worauf er jetzt laufen würde.</li>
 <li>Wählen Sie <strong>Wann</strong>: die Startzeit und, falls er sich wiederholen soll, wie oft.</li>
 <li><strong>Zeitplan speichern</strong>.</li>
 </ol>
 <p>Die Konsole prüft einen Zeitplan beim Speichern genau so, wie sie den Job prüfen würde, wenn Sie ihn jetzt starteten, und lehnt ihn mit der Begründung neben dem fehlerhaften Teil ab. Ein Unterschied: Eine Abfrage oder Gruppe, die noch auf keine Nodes zutrifft, kann gespeichert werden.</p>
+<p>If one of its coming starts falls while its nodes are closed by a
+<a href="maintenance-windows.html">maintenance window or a blackout</a>, the schedule
+is saved with a warning. A schedule never overrides a window.</p>
 <h3 id="nodes-are-worked-out-each-time">Nodes werden jedes Mal neu ermittelt</h3>
 <p>Eine Abfrage oder eine Node-Gruppe wird bei jedem Start des Zeitplans neu ausgewertet. Ein Node, der der Gruppe nächste Woche beitritt, ist nächste Woche dabei; ein Node, der nicht mehr auf die Abfrage passt, bleibt außen vor.</p>
 <h3 id="times-and-repeating">Zeiten und Wiederholung</h3>
 <p>Zeiten werden in der Zeitzone Ihres Browsers eingegeben und angezeigt, die das Formular nennt. Jemand in einer anderen Zone sieht denselben Zeitpunkt in seiner.</p>
 <p>Ein Zeitplan ohne Wiederholung startet einmal und wird danach als <strong>Abgeschlossen</strong> angezeigt. Ein wiederkehrender Zeitplan startet zu seiner Startzeit und danach alle so und so viele Minuten, Stunden, Tage oder Wochen. Die kürzeste Wiederholung beträgt 5 Minuten.</p>
-<vox-callout variant="info" heading="Hinweis"><p>Eine Wiederholung ist eine feste Zeitspanne: Ein Tag sind 24 Stunden und eine Woche sieben davon. Wo die Uhren für die Sommerzeit umgestellt werden, hält ein täglicher Zeitplan seine Zeit in UTC und verschiebt sich auf der lokalen Uhr um eine Stunde. Kalenderregeln wie „der erste Montag“ gibt es nicht.</p>
+<vox-callout variant="info" heading="Hinweis"><p>A repeat is a fixed length of time: a day is 24 hours and a week is
+seven of them. Where the clocks change for daylight saving, a daily
+schedule keeps its time in UTC and moves by an hour on the local
+clock, so it can drift out of a
+<a href="maintenance-windows.html#schedules-and-windows">maintenance window</a>,
+which keeps its local time. There are no calendar rules such as &#34;the
+first Monday&#34;.</p>
 </vox-callout>
 <p>Einem wiederkehrenden Zeitplan kann eine Startzeit in der Vergangenheit gegeben werden. Er startet dann bei seiner ersten noch bevorstehenden Wiederholung.</p>
 <h2 id="what-a-schedule-runs-as">Als wer ein Zeitplan läuft</h2>
@@ -224,6 +250,10 @@
 <p>Ein Zeitplan wird übersprungen, wenn:</p>
 <ul>
 <li>seine Abfrage oder Gruppe auf keine Nodes zutrifft oder auf keine, auf die der Besitzer wirken darf;</li>
+<li>every node its query or group matches is closed by a
+<a href="maintenance-windows.html">maintenance window or a blackout</a>, or a node
+it names is. When only some of a query&#39;s or group&#39;s nodes are closed,
+the job starts on the others;</li>
 <li>sein Besitzer keine Jobs mehr ausführen darf oder ein von ihm genannter Node die Node-Gruppen des Besitzers verlassen hat;</li>
 <li>sein Task oder einer der Tasks seines Plans von den Rollen seines Besitzers nicht mehr erlaubt wird (die Auslösung nennt den Task und bei einem Plan den Schritt) – siehe <a href="access.html#limit-a-role-to-some-tasks">Eine Rolle auf einige Tasks beschränken</a>;</li>
 <li>sein Task, ein Task-Parameter, sein Environment oder seine Node-Gruppe nicht mehr so existiert, wie der Zeitplan sie beschreibt;</li>
@@ -265,7 +295,12 @@
        &#34;startAt&#34;:&#34;2026-01-04T03:00:00Z&#34;,
        &#34;repeat&#34;:{&#34;every&#34;:1,&#34;unit&#34;:&#34;week&#34;}}&#39;
 </code></vox-code-block>
-<p><code>kind</code> ist <code>run</code> (mit <code>options</code>), <code>task</code> (mit <code>task</code>, <code>params</code>, <code>environment</code> und <code>timeoutSeconds</code>, wie in einer Task-Anfrage) oder <code>plan</code> (mit <code>planName</code> und <code>steps</code>, wie in einer <a href="run-plans.html#through-the-api">Plan-Anfrage</a>). Die Nodes sind <code>targets</code>, <code>query</code> oder <code>group</code>. <code>repeat.unit</code> ist <code>minute</code>, <code>hour</code>, <code>day</code> oder <code>week</code>; lassen Sie <code>repeat</code> für einen Zeitplan weg, der einmal startet.</p>
+<p><code>kind</code> is <code>run</code> (with <code>options</code>), <code>task</code> (with <code>task</code>, <code>params</code>,
+<code>environment</code> and <code>timeoutSeconds</code>, as in a task request), <code>patch</code> (with
+<code>options</code>, as in a patch run) or <code>plan</code> (with <code>planName</code> and <code>steps</code>, as in a
+<a href="run-plans.html#through-the-api">plan request</a>). The nodes
+are <code>targets</code>, <code>query</code> or <code>group</code>. <code>repeat.unit</code> is <code>minute</code>, <code>hour</code>,
+<code>day</code> or <code>week</code>; leave <code>repeat</code> out for a schedule that starts once.</p>
 <div class="guide-table" tabindex="0"><table class="vox-table">
 <thead>
 <tr>
@@ -296,7 +331,11 @@
 </tr>
 </tbody>
 </table></div>
-<p>Eine abgelehnte Anfrage antwortet mit <code>400</code> (oder <code>403</code> für einen Node außerhalb Ihrer Node-Gruppen), einem <code>error</code> und einem <code>field</code>, das den betroffenen Teil des Zeitplans nennt – und bei einem Plan mit dem abgelehnten <code>step</code>. Ein Zeitplan, der einem Service-Token gehört, läuft, solange dieses Token existiert und <code>orchestrator:run</code> hält.</p>
+<p>A refused request answers <code>400</code> (or <code>403</code> for a node outside your node
+groups) with an <code>error</code>, and a <code>field</code> naming the part of the schedule
+it concerns - and, for a plan, the <code>step</code> that was refused, or for a patch
+run, the <code>option</code>. A schedule saved with a warning has it in <code>warning</code>. A schedule owned by a service token runs for as long as
+that token exists and holds <code>orchestrator:run</code>.</p>
 <h2 id="where-schedules-are-started">Wo Zeitpläne gestartet werden</h2>
 <p>Zeitpläne werden von Instanzen in den <a href="run-modes.html">Betriebsmodi</a> <code>all</code> und <code>orchestrator</code> gestartet. Laufen mehrere, wird jeder Fälligkeitszeitpunkt von genau einer davon gestartet.</p>
 

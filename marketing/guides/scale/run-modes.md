@@ -16,8 +16,8 @@ instance, which is what a single-instance deployment always runs.
 | `all` (the default) | everything | HTTP, node transport | every background task |
 | `web` | the console, its API, code-deploy webhooks and classification | HTTP | following the jobs started through it |
 | `enc` | classification only | HTTP | nothing |
-| `orchestrator` | nothing beyond health and metrics | HTTP, node transport | job dispatch, scheduled jobs, the first run of new nodes, and node agent upgrades |
-| `worker` | nothing beyond health and metrics | HTTP | vulnerability syncs, and cleanup of abandoned jobs |
+| `orchestrator` | nothing beyond health and metrics | HTTP, node transport | job dispatch, scheduled jobs, the first run of new nodes, node agent upgrades, and automatic [benchmark scans](benchmark-scans.html) |
+| `worker` | nothing beyond health and metrics | HTTP | vulnerability syncs, update scans, the daily [compliance](compliance.html) record, and cleanup of abandoned jobs |
 
 Every mode serves `/health` and `/metrics`, so any instance can be
 checked without knowing its mode, and `/health` reports the mode it is

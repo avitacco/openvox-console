@@ -1,5 +1,6 @@
 import { fetchJSON, sendJSON, escapeHtml, requirePermission, hasPermission, confirmDialog, qs, withLoading, t } from './app.js';
 import { sentence, actionHTML, targetHTML, repeatText, stateBadge, outcomeBadge, formatWhen, timeZoneName } from './schedule-common.js';
+import { takeWarning } from './schedule-draft.js';
 import { stepLabel, stepActionHTML, stepDetailHTML } from './plan-common.js';
 
 if (requirePermission('orchestrator:read')) {
@@ -161,6 +162,8 @@ if (requirePermission('orchestrator:read')) {
   if (!id) {
     summaryEl.innerHTML = `<vox-alert variant="danger">${t('No schedule specified.')}</vox-alert>`;
   } else {
+    const warning = takeWarning(id);
+    if (warning) actionError.innerHTML = `<vox-alert variant="warning" class="vox-m-bottom-md">${escapeHtml(sentence(warning))}</vox-alert>`;
     load();
   }
 }

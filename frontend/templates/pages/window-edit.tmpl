@@ -1,0 +1,105 @@
+{{define "content" -}}
+    <main class="vox-container vox-p-y-xl">
+      <vox-breadcrumbs>
+        <a href="/jobs.html" data-i18n>Jobs</a>
+        <a href="/windows.html" data-i18n>Maintenance windows</a>
+        <span id="breadcrumb-current" aria-current="page" data-i18n>New window</span>
+      </vox-breadcrumbs>
+      <h1 id="heading" class="vox-ts-xl vox-m-bottom-lg" data-i18n>New window</h1>
+
+      <div id="window-form" class="group-form schedule-form">
+        <div id="form-error" data-error-for="form"></div>
+
+        <section>
+          <h2 class="form-section-heading" data-i18n>Details</h2>
+          <vox-input id="name" label="Name" required data-i18n-attr="label"></vox-input>
+          <div data-error-for="name"></div>
+          <div class="vox-m-top-md">
+            <vox-select id="kind" label="Kind" data-i18n-attr="label">
+              <option value="maintenance" data-i18n>Maintenance window: nodes may be changed only during it</option>
+              <option value="blackout" data-i18n>Blackout: nodes may not be changed during it</option>
+            </vox-select>
+          </div>
+          <div data-error-for="kind"></div>
+          <div class="vox-m-top-md">
+            <vox-select id="covers" label="Holds" data-i18n-attr="label">
+              <option value="all" data-i18n>Every job that can change a node</option>
+              <option value="patch" data-i18n>Patch runs only</option>
+            </vox-select>
+          </div>
+          <div data-error-for="covers"></div>
+        </section>
+
+        <section>
+          <h2 class="form-section-heading" data-i18n>Node groups</h2>
+          <p class="vox-ts-sm vox-color-text-2 vox-m-top-none vox-m-bottom-md" data-i18n>
+            A group's own maintenance windows replace those of the groups above it. A node in two
+            unrelated groups that both have them must be inside one for each. Any blackout closes it.
+          </p>
+          <div id="groups" class="window-groups"></div>
+          <div data-error-for="groupIds" class="vox-m-top-sm"></div>
+        </section>
+
+        <section>
+          <h2 class="form-section-heading" data-i18n>When</h2>
+          <vox-select id="recurrence" label="Repeats" data-i18n-attr="label">
+            <option value="weekly" data-i18n>Every week</option>
+            <option value="monthly" data-i18n>Every month</option>
+            <option value="once" data-i18n>Once</option>
+          </vox-select>
+          <div data-error-for="recurrence"></div>
+
+          <div id="weekly-pane" class="vox-m-top-md">
+            <div id="weekdays" class="vox-display-flex vox-gap-md vox-flex-wrap"></div>
+            <div data-error-for="weekdays" class="vox-m-top-sm"></div>
+          </div>
+          <div id="monthly-pane" class="vox-m-top-md" style="display: none">
+            <div class="vox-display-flex vox-gap-md vox-flex-wrap vox-items-end">
+              <vox-select id="month-week" label="Week" data-i18n-attr="label"></vox-select>
+              <vox-select id="month-weekday" label="Day" data-i18n-attr="label"></vox-select>
+            </div>
+            <div data-error-for="week weekdays" class="vox-m-top-sm"></div>
+          </div>
+          <div id="once-pane" class="vox-m-top-md" style="display: none">
+            <div class="native-field">
+              <label for="date" data-i18n>Date</label>
+              <input id="date" class="native-control" type="date">
+            </div>
+            <div data-error-for="date" class="vox-m-top-sm"></div>
+            <div id="once-note" class="vox-m-top-md">
+              <vox-alert variant="warning" data-i18n>Once this window is over, its nodes stay closed until you change or delete it.</vox-alert>
+            </div>
+          </div>
+
+          <div class="vox-display-flex vox-gap-md vox-flex-wrap vox-items-end vox-m-top-lg">
+            <div class="native-field">
+              <label for="start-time" data-i18n>Start time</label>
+              <input id="start-time" class="native-control" type="time">
+            </div>
+            <vox-input id="duration" class="field-narrow" type="number" min="1" step="1" label="Lasts" data-i18n-attr="label"></vox-input>
+            <vox-select id="duration-unit" label="Unit" data-i18n-attr="label">
+              <option value="minute" data-i18n>minutes</option>
+              <option value="hour" data-i18n>hours</option>
+              <option value="day" data-i18n>days</option>
+            </vox-select>
+          </div>
+          <div data-error-for="startTime" class="vox-m-top-sm"></div>
+          <div data-error-for="durationMinutes" class="vox-m-top-sm"></div>
+
+          <div class="native-field vox-m-top-lg">
+            <label for="time-zone" data-i18n>Time zone</label>
+            <input id="time-zone" class="native-control" list="time-zones" autocomplete="off" spellcheck="false">
+            <datalist id="time-zones"></datalist>
+            <p class="native-note" data-i18n>The start time is local to this zone, and stays the same when its clocks change.</p>
+          </div>
+          <div data-error-for="timeZone" class="vox-m-top-sm"></div>
+        </section>
+
+        <div class="vox-display-flex vox-gap-sm vox-m-top-xl">
+          <vox-button id="save" variant="brand" data-i18n>Save window</vox-button>
+          <vox-button id="cancel" variant="alt" href="/windows.html" data-i18n>Cancel</vox-button>
+          <vox-button id="delete" variant="danger" style="display: none" data-i18n>Delete</vox-button>
+        </div>
+      </div>
+    </main>
+{{- end}}

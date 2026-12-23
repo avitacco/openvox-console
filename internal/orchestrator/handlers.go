@@ -13,6 +13,7 @@ import (
 	"github.com/voxpupuli/enterprise-console/internal/pagination"
 	"github.com/voxpupuli/enterprise-console/internal/taskcatalog"
 	"github.com/voxpupuli/enterprise-console/internal/taskscope"
+	"github.com/voxpupuli/enterprise-console/internal/windows"
 )
 
 // Handlers serves the orchestrator HTTP API.
@@ -43,6 +44,9 @@ type Handlers struct {
 	// enrollServer is the node-facing Puppet server enrolled targets are
 	// pointed at.
 	enrollServer string
+
+	// overrideScope is a caller's windows:override scope - see SetWindows.
+	overrideScope nodescope.Func
 
 	// recordAudit writes audit events for what these handlers refuse -
 	// see SetAuditWrite. Optional.
@@ -93,6 +97,10 @@ func (h *Handlers) SetPuppetAgentUpgrades(c *PuppetAgentUpgradeCoordinator) {
 	h.starter.puppetAgents = c
 }
 
+// SetBenchmarks gives the handlers the coordinator benchmark scans are
+// followed by. Without one they are refused.
+func (h *Handlers) SetBenchmarks(c *BenchmarkCoordinator) { h.starter.benchmarks = c }
+
 // SetScope limits each caller to the nodes in their node group scope -
 // see internal/nodescope. Without it every caller is fleet-wide.
 func (h *Handlers) SetScope(scope nodescope.Func) { h.scope = scope }
@@ -139,6 +147,7 @@ func (h *Handlers) Register(mux *http.ServeMux, authorize func(permission string
 	mux.HandleFunc("POST /api/v1/orchestrator/plans", authorize("orchestrator:run", h.triggerPlan))
 	// Upgrading the Puppet agent installs software, so it takes
 	// nodes:manage, as upgrading a node's client does.
+	mux.HandleFunc("POST /api/v1/orchestrator/benchmark-scans", authorize("orchestrator:run", h.triggerBenchmark))
 	mux.HandleFunc("POST /api/v1/orchestrator/puppet-agent-upgrades", authorize("nodes:manage", h.triggerPuppetAgentUpgrade))
 	mux.HandleFunc("POST /api/v1/orchestrator/puppet-agent-upgrades/preview", authorize("nodes:manage", h.previewPuppetAgentUpgrade))
 	// Enrolling installs software on agentless targets and then removes
@@ -155,6 +164,9 @@ type targetFields struct {
 	Targets []string `json:"targets"`
 	Query   string   `json:"query,omitempty"`
 	Group   *int64   `json:"group,omitempty"`
+	// OverrideReason starts the job although a maintenance window holds
+	// some of the nodes. Blank is refused; absent does not override.
+	OverrideReason *string `json:"overrideReason,omitempty"`
 }
 
 func (t targetFields) target() Target {
@@ -165,7 +177,7 @@ func (t targetFields) target() Target {
 // and a task. It reports false, having answered, when the caller's
 // scope cannot be worked out: an action never proceeds on an unknown
 // scope.
-func (h *Handlers) startRequest(w http.ResponseWriter, r *http.Request, target Target) (StartRequest, bool) {
+func (h *Handlers) startRequest(w http.ResponseWriter, r *http.Request, fields targetFields) (StartRequest, bool) {
 	scope, err := h.scope(r)
 	if err != nil {
 		writeError(w, http.StatusBadGateway, errors.New("could not determine which nodes you may act on: "+err.Error()))
@@ -176,7 +188,30 @@ func (h *Handlers) startRequest(w http.ResponseWriter, r *http.Request, target T
 		writeError(w, http.StatusBadGateway, errors.New("could not determine which tasks you may run: "+err.Error()))
 		return StartRequest{}, false
 	}
-	return StartRequest{Target: target, Scope: scope, Tasks: tasks, Actor: h.actor(r)}, true
+	override, err := h.Override(r, fields.OverrideReason)
+	if err != nil {
+		writeError(w, http.StatusBadGateway, err)
+		return StartRequest{}, false
+	}
+	return StartRequest{Target: fields.target(), Scope: scope, Tasks: tasks, Actor: h.actor(r), Override: override}, true
+}
+
+// Override is a request's override of maintenance windows for the reason
+// given, on the caller's authority to make one; nil for no reason. Whether
+// it is allowed is decided when the job starts.
+func (h *Handlers) Override(r *http.Request, reason *string) (*WindowOverride, error) {
+	if reason == nil {
+		return nil, nil
+	}
+	override := &WindowOverride{Reason: *reason}
+	if h.overrideScope != nil {
+		scope, err := h.overrideScope(r)
+		if err != nil {
+			return nil, errors.New("could not determine where you may override maintenance windows: " + err.Error())
+		}
+		override.Scope = scope
+	}
+	return override, nil
 }
 
 // writeStartError answers a run, task or plan request that was not
@@ -226,7 +261,17 @@ func refusalResponse(err error) (int, map[string]any) {
 	var notAgentless *NotAgentlessError
 	var untrusted *UntrustedHostKeysError
 	var enrolling *TargetsBeingEnrolledError
+	var closed *WindowClosedError
+	var override *OverrideNotPermittedError
+	var overrideReason *InvalidOverrideError
+	var benchmark *InvalidBenchmarkError
 	switch {
+	case errors.As(err, &closed):
+		return http.StatusConflict, map[string]any{"error": err.Error(), "reason": "window-closed", "closed": closed.Closed}
+	case errors.As(err, &override):
+		return http.StatusForbidden, map[string]any{"error": err.Error(), "reason": "override-not-permitted", "nodes": override.Nodes}
+	case errors.As(err, &overrideReason):
+		return http.StatusBadRequest, map[string]any{"error": err.Error(), "field": "overrideReason"}
 	case errors.As(err, &notAgentless):
 		return http.StatusBadRequest, map[string]any{"error": err.Error(), "nodes": notAgentless.Names}
 	case errors.As(err, &untrusted):
@@ -243,6 +288,12 @@ func refusalResponse(err error) (int, map[string]any) {
 		body := map[string]any{"error": err.Error()}
 		if patchOptions.Field != "" {
 			body["field"] = patchOptions.Field
+		}
+		return http.StatusBadRequest, body
+	case errors.As(err, &benchmark):
+		body := map[string]any{"error": err.Error()}
+		if benchmark.Field != "" {
+			body["field"] = benchmark.Field
 		}
 		return http.StatusBadRequest, body
 	case errors.As(err, &beingPatched):
@@ -287,7 +338,7 @@ func (h *Handlers) triggerRun(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, errors.New("invalid request body"))
 		return
 	}
-	start, ok := h.startRequest(w, r, req.target())
+	start, ok := h.startRequest(w, r, req.targetFields)
 	if !ok {
 		return
 	}
@@ -311,11 +362,34 @@ func (h *Handlers) triggerPatch(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, errors.New("invalid request body"))
 		return
 	}
-	start, ok := h.startRequest(w, r, req.target())
+	start, ok := h.startRequest(w, r, req.targetFields)
 	if !ok {
 		return
 	}
 	job, err := h.starter.StartPatch(r.Context(), PatchRequest{StartRequest: start, Options: req.Options})
+	if err != nil {
+		h.writeStartError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, job)
+}
+
+type triggerBenchmarkRequest struct {
+	targetFields
+	Options json.RawMessage `json:"options,omitempty"`
+}
+
+func (h *Handlers) triggerBenchmark(w http.ResponseWriter, r *http.Request) {
+	var req triggerBenchmarkRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, errors.New("invalid request body"))
+		return
+	}
+	start, ok := h.startRequest(w, r, req.targetFields)
+	if !ok {
+		return
+	}
+	job, err := h.starter.StartBenchmark(r.Context(), BenchmarkRequest{StartRequest: start, Options: req.Options})
 	if err != nil {
 		h.writeStartError(w, r, err)
 		return
@@ -334,7 +408,7 @@ func (h *Handlers) triggerEnroll(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, errors.New("invalid request body"))
 		return
 	}
-	start, ok := h.startRequest(w, r, req.target())
+	start, ok := h.startRequest(w, r, req.targetFields)
 	if !ok {
 		return
 	}
@@ -365,7 +439,7 @@ func (h *Handlers) puppetAgentUpgradeRequest(w http.ResponseWriter, r *http.Requ
 		writeError(w, http.StatusBadRequest, errors.New("invalid request body"))
 		return PuppetAgentUpgradeRequest{}, false
 	}
-	start, ok := h.startRequest(w, r, req.target())
+	start, ok := h.startRequest(w, r, req.targetFields)
 	if !ok {
 		return PuppetAgentUpgradeRequest{}, false
 	}
@@ -417,7 +491,7 @@ func (h *Handlers) triggerTask(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, errors.New("invalid request body"))
 		return
 	}
-	start, ok := h.startRequest(w, r, req.target())
+	start, ok := h.startRequest(w, r, req.targetFields)
 	if !ok {
 		return
 	}
@@ -435,6 +509,11 @@ func (h *Handlers) triggerTask(w http.ResponseWriter, r *http.Request) {
 type resolveTargetsResponse struct {
 	Nodes []string `json:"nodes"`
 	Count int      `json:"count"`
+	// Closed are the nodes a maintenance window or blackout holds now.
+	Closed []windows.Closed `json:"closed,omitempty"`
+	// WindowsError says windows could not be checked: a job would be
+	// refused.
+	WindowsError string `json:"windowsError,omitempty"`
 }
 
 // resolveTargets is the preview: the nodes a job the caller started now
@@ -442,12 +521,16 @@ type resolveTargetsResponse struct {
 // empty answer is an answer here, not a refusal - a preview should be
 // able to say that nothing matches.
 func (h *Handlers) resolveTargets(w http.ResponseWriter, r *http.Request) {
-	var req targetFields
+	var req struct {
+		targetFields
+		// Patching asks about a patch run: some windows hold only those.
+		Patching bool `json:"patching"`
+	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		writeError(w, http.StatusBadRequest, errors.New("invalid request body"))
 		return
 	}
-	start, ok := h.startRequest(w, r, req.target())
+	start, ok := h.startRequest(w, r, req.targetFields)
 	if !ok {
 		return
 	}
@@ -456,7 +539,15 @@ func (h *Handlers) resolveTargets(w http.ResponseWriter, r *http.Request) {
 		h.writeStartError(w, r, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, resolveTargetsResponse{Nodes: nodes, Count: len(nodes)})
+	response := resolveTargetsResponse{Nodes: nodes, Count: len(nodes)}
+	if h.starter.windows != nil {
+		if snap, err := h.starter.windows.Snapshot(r.Context()); err != nil {
+			response.WindowsError = err.Error()
+		} else {
+			response.Closed = snap.Closed(nodes, req.Patching, snap.Now)
+		}
+	}
+	writeJSON(w, http.StatusOK, response)
 }
 
 type triggerPlanRequest struct {
@@ -471,7 +562,7 @@ func (h *Handlers) triggerPlan(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, errors.New("invalid request body"))
 		return
 	}
-	start, ok := h.startRequest(w, r, req.target())
+	start, ok := h.startRequest(w, r, req.targetFields)
 	if !ok {
 		return
 	}
@@ -537,10 +628,10 @@ func (h *Handlers) listJobs(w http.ResponseWriter, r *http.Request) {
 	}
 	if kind := r.URL.Query().Get("kind"); kind != "" {
 		switch JobKind(kind) {
-		case JobKindRun, JobKindTask, JobKindPlan, JobKindPatch, JobKindCodePlan, JobKindPuppetAgentUpgrade, JobKindEnroll:
+		case JobKindRun, JobKindTask, JobKindPlan, JobKindPatch, JobKindCodePlan, JobKindPuppetAgentUpgrade, JobKindEnroll, JobKindBenchmark:
 			filter.Kind = kind
 		default:
-			writeError(w, http.StatusBadRequest, fmt.Errorf("invalid kind %q: must be %q, %q, %q, %q, %q, %q or %q", kind, JobKindRun, JobKindTask, JobKindPlan, JobKindPatch, JobKindCodePlan, JobKindPuppetAgentUpgrade, JobKindEnroll))
+			writeError(w, http.StatusBadRequest, fmt.Errorf("invalid kind %q: must be %q, %q, %q, %q, %q, %q, %q or %q", kind, JobKindRun, JobKindTask, JobKindPlan, JobKindPatch, JobKindCodePlan, JobKindPuppetAgentUpgrade, JobKindEnroll, JobKindBenchmark))
 			return
 		}
 	}

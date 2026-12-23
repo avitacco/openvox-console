@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>Tasks auf Hosts ohne Agent ausführen</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>Pläne aus Ihrem Code ausführen</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>KI-Agenten die Konsole nutzen lassen</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Betrieb">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>Auf eine Standby-Datenbank umschalten</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">Betreiben Sie openvoxserver, openvoxdb, beide Datenbanken und die Konsole mit Docker Compose – vom leeren Host bis zu einer Konsole, die bereit für Nodes ist.</p>
 
     
-    
+    <vox-callout variant="info" heading="Noch nicht vollständig übersetzt">
+      <p>Teile dieser Anleitung sind noch nicht in diese Sprache übersetzt und werden auf Englisch angezeigt.</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>Diese Anleitung betreibt den gesamten Stack aus der Produktions-Compose-Datei und den veröffentlichten Images des Projekts. Auf dem Host wird nichts gebaut. Klären Sie die Namen in <a href="plan.html">Eine Installation planen</a>, bevor Sie beginnen.</p>
@@ -245,6 +251,14 @@ docker compose -f docker-compose.yml cp \
 </code></vox-code-block>
 <vox-callout variant="info" heading="Hinweis"><p><code>puppetserver ca generate</code> gibt zu Beginn <code>Error: Signed certificate console could not be found on the CA</code> aus. Damit prüft der Befehl, ob der Name frei ist; das ist kein Fehlschlag. Entscheidend sind die Zeilen danach, die mit <code>Successfully saved certificate</code> enden.</p>
 </vox-callout>
+<p>The compose file lets only this certificate and openvoxserver&#39;s use
+openvoxdb. A node&#39;s certificate is refused, so a node cannot store false
+facts there. If you issue the certificate under another name, set
+<code>OPENVOXDB_CLIENT_CERTNAME</code> to it.</p>
+<p>An installation made before the compose file had this list gets it when
+openvoxdb is next recreated:</p>
+<vox-code-block language="sh" copy-label="Code kopieren" copied-label="Kopiert" copied-message="In die Zwischenablage kopiert"><code>docker compose -f docker-compose.yml up -d openvoxdb
+</code></vox-code-block>
 <h3 id="the-node-transport-certificate">Das Zertifikat für den Node-Transport</h3>
 <p>Nodes prüfen dieses Zertifikat, wenn sie sich mit der Konsole verbinden. Es muss daher genau den Namen tragen, den sie anwählen: den Host-Teil von <code>CONSOLE_NODE_TRANSPORT_PUBLIC_ADDR</code>.</p>
 <vox-code-block language="sh" copy-label="Code kopieren" copied-label="Kopiert" copied-message="In die Zwischenablage kopiert"><code>docker compose -f docker-compose.yml exec openvoxserver \
@@ -323,6 +337,24 @@ docker compose -f docker-compose.yml cp \
   &#39;https://openvoxserver:8140/puppet/v3/environment_classes?environment=production&#39;
 </code></vox-code-block>
 <p><code>HTTP 403</code> bedeutet, dass die Regel dieses Zertifikat nicht nennt. Nichts anderes hängt davon ab: Die Gruppenseite meldet dann, dass die Liste nicht verfügbar ist, und Klassen werden per Namen eingegeben, wie vor der Einführung der Liste. Siehe <a href="classify.html">Nodes klassifizieren</a>.</p>
+<h3 id="change-previews-optional">Change previews (optional)</h3>
+<p>The console can show what a branch of your Puppet code would change on
+your nodes before you merge it. It does that by having openvoxserver
+compile their catalogs, which openvoxserver allows nobody by default.
+To allow the console&#39;s certificate, name it in <code>.env</code>:</p>
+<vox-code-block language="sh" copy-label="Code kopieren" copied-label="Kopiert" copied-message="In die Zwischenablage kopiert"><code>CATALOG_PREVIEW_CERTNAME=console
+</code></vox-code-block>
+<vox-callout variant="warning" heading="Warnung"><p>Whoever holds that certificate&#39;s private key can then compile the
+catalog of any node, and read the secrets in it. Leave this unset if
+you do not use previews.</p>
+</vox-callout>
+<p>The rule is added when the openvoxserver container is created. If it is
+running already, recreate it, which interrupts agent runs for about a
+minute:</p>
+<vox-code-block language="sh" copy-label="Code kopieren" copied-label="Kopiert" copied-message="In die Zwischenablage kopiert"><code>docker compose -f docker-compose.yml up -d openvoxserver
+</code></vox-code-block>
+<p>To take the permission away again, remove the setting and recreate the
+container the same way. See <a href="change-previews.html">Preview a code change</a>.</p>
 <h2 id="start-everything-else">Alles Übrige starten</h2>
 <vox-code-block language="sh" copy-label="Code kopieren" copied-label="Kopiert" copied-message="In die Zwischenablage kopiert"><code>docker compose -f docker-compose.yml pull
 docker compose -f docker-compose.yml up -d
@@ -498,6 +530,7 @@ docker compose -f docker-compose.yml up -d
         <vox-toc-item slot="children" href="#the-certificate-admin-credential-optional"><span>Die Zertifikatsadministrator-Berechtigung (optional)</span></vox-toc-item>
         <vox-toc-item slot="children" href="#tasks"><span>Tasks</span></vox-toc-item>
         <vox-toc-item slot="children" href="#the-class-list"><span>Die Klassenliste</span></vox-toc-item>
+        <vox-toc-item slot="children" href="#change-previews-optional"><span>Change previews (optional)</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#start-everything-else"><span>Alles Übrige starten</span>
         <vox-toc-item slot="children" href="#if-openvoxdb-never-becomes-healthy"><span>Wenn openvoxdb nie gesund wird</span></vox-toc-item>

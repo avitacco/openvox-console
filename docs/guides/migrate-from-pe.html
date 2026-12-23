@@ -170,6 +170,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>Run tasks on hosts without an agent</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>Run plans from your code</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>Let AI agents use the console</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Operate">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>Fail over to a standby database</span></vox-sidenav-item>
@@ -193,6 +197,7 @@ without new certificates. The steps, in order:</p>
 <ol>
 <li>Give openvoxserver PE&#39;s certificate authority (CA), so every PE
 node&#39;s certificate is valid here as it is.</li>
+<li>Import PE&#39;s node groups from a file.</li>
 <li>Register the PE nodes as <a href="agentless.html">agentless targets</a>.</li>
 <li><strong>Enroll</strong> a canary: the console points it at openvoxserver and
 installs its node agent, keeping its certificate and its PE agent.</li>
@@ -202,7 +207,7 @@ PE&#39;s <code>puppet-agent</code> with <code>openvox-agent</code> in the same r
 collection.</li>
 <li>Move from collection 7 to 8, on a canary group first.</li>
 </ol>
-<p>Each node keeps working throughout. Until step 5, it still has PE&#39;s
+<p>Each node keeps working throughout. Until step 6, it still has PE&#39;s
 agent, including its <code>pxp-agent</code>. By the time that goes, the console&#39;s
 orchestration already works on the node.</p>
 <h2 id="before-you-start">Before you start</h2>
@@ -211,10 +216,10 @@ orchestration already works on the node.</p>
 not been started for the first time yet</strong>. Its first start creates a
 CA, and you want it to use PE&#39;s instead. If it already has its own CA,
 see <a href="#if-openvoxserver-already-has-a-ca">If openvoxserver already has a CA</a>.</li>
-<li>Your Puppet code is <a href="deploy-code.html">deployed</a> to openvoxserver and
-your <a href="classify.html">node groups</a> classify the PE nodes as PE does. A
+<li>Your Puppet code is <a href="deploy-code.html">deployed</a> to openvoxserver. A
 node takes its catalog from openvoxserver from the moment it is
-enrolled.</li>
+enrolled, so its node groups have to be here before it is: see
+<a href="#bring-pe-s-node-groups-over">Bring PE&#39;s node groups over</a>.</li>
 <li><code>CONSOLE_PUPPET_SERVER_PUBLIC_ADDR</code> is set to the name nodes use to
 reach openvoxserver, and openvoxserver&#39;s certificate carries that name.</li>
 <li>Each PE node can reach the console&#39;s base URL, its node transport and
@@ -257,6 +262,55 @@ curl --cacert $($P config print localcacert) \
 </code></vox-code-block>
 <p>A list of environments means each side trusts the other. This changes
 nothing on the node and sends no report.</p>
+<h2 id="bring-pe-s-node-groups-over">Bring PE&#39;s node groups over</h2>
+<p>On the PE primary server, as root, save PE&#39;s node groups to a file:</p>
+<vox-code-block language="sh" copy-label="Copy code" copied-label="Copied" copied-message="Copied to clipboard"><code>P=/opt/puppetlabs/bin/puppet
+umask 077
+curl --fail --cacert $($P config print localcacert) \
+  --cert $($P config print hostcert) --key $($P config print hostprivkey) \
+  -o pe-groups.json https://$($P config print certname):4433/classifier-api/v1/groups
+</code></vox-code-block>
+<p>Do not add <code>?inherited=true</code> to the address: every group would then
+carry its parents&#39; settings as its own.</p>
+<vox-callout variant="danger" heading="Caution"><p>The file holds every class parameter in PE, passwords included. Copy it
+over a channel you trust, and delete it afterwards. The console keeps
+only the groups you import. As for any node group, whoever may read
+node groups can read their parameters.</p>
+</vox-callout>
+<p>In the console, choose <strong>Import from Puppet Enterprise</strong> on <strong>Groups</strong>,
+then the file. You need <code>classifier:write</code> for every node, not only for
+some node groups. Nothing is created until you choose <strong>Import</strong>. Before
+that, the page shows:</p>
+<ul>
+<li><strong>The groups</strong>, in PE&#39;s hierarchy, with the nodes each would contain.
+Untick one to leave it out along with those beneath it, or give it
+another name. PE&#39;s own infrastructure groups start unticked.</li>
+<li><strong>What does not carry over exactly</strong>, beneath the group concerned.
+A finding marked <strong>Must be settled</strong> blocks the import, such as a name
+the console already has, or a rule with a regular expression only PE
+understands. Leave the group out, rename it, or edit its rule.</li>
+<li><strong>The nodes that would change</strong>, of those the console already knows. PE
+nodes that have not reported here yet are not among them.</li>
+</ul>
+<p>These things work differently here:</p>
+<ul>
+<li><strong>Priorities.</strong> PE reports an error when two unrelated groups set the
+same parameter differently for a node. Here the group with the higher
+priority wins. The import gives every group a priority, and says where
+groups disagree about a node it knows.</li>
+<li><strong>Groups without a rule.</strong> In PE, one passes its classes on to the
+groups beneath it. Here a group only contains nodes that are in its
+parent, so the import gives it a rule matching the same nodes as those
+groups. Change it when you add a group there.</li>
+<li><strong>Facts in values.</strong> PE fills in <code>$fact</code> and <code>${...}</code> in a parameter.
+The console sends them as written. Move such values to your code or
+Hiera.</li>
+<li><strong>Array facts.</strong> The console&#39;s rules cannot test what an array
+contains. Such a rule has to be replaced.</li>
+</ul>
+<p>The import has been tested with exports written to PE 2023.8&#39;s
+documentation, not with one from a running PE. Compare a few nodes&#39;
+classes with PE&#39;s before you enroll them.</p>
 <h2 id="register-the-pe-nodes-as-targets">Register the PE nodes as targets</h2>
 <p>On <strong>Agentless targets</strong>, add each PE node as described in
 <a href="agentless.html">Run tasks on hosts without an agent</a>: its address, the
@@ -347,7 +401,7 @@ openvoxserver&#39;s own certificate so that it issues a new one on its next
 start, then issue openvoxdb&#39;s and the console&#39;s certificates again as in
 <a href="packages.html">the installation guide</a>.</p>
 <h2 id="not-covered">Not covered</h2>
-<p>Moving PE&#39;s node groups, roles and users, which you set up again in the
+<p>Moving PE&#39;s roles and users, which you set up again in the
 console; Windows and macOS nodes, which the console can neither enroll
 nor upgrade (point them at openvoxserver and run their install script
 by hand, as in <a href="add.html">Add nodes</a>); and rolling back automatically.</p>
@@ -367,6 +421,8 @@ by hand, as in <a href="add.html">Add nodes</a>); and rolling back automatically
       </vox-toc-item>
       <vox-toc-item href="#give-openvoxserver-pe-s-ca"><span>Give openvoxserver PE&#39;s CA</span>
         <vox-toc-item slot="children" href="#check-it-before-any-node-moves"><span>Check it before any node moves</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#bring-pe-s-node-groups-over"><span>Bring PE&#39;s node groups over</span>
       </vox-toc-item>
       <vox-toc-item href="#register-the-pe-nodes-as-targets"><span>Register the PE nodes as targets</span>
       </vox-toc-item>

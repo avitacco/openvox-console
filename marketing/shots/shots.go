@@ -293,7 +293,7 @@ var All = withDefaults([]Shot{
 		// groups are seeded in a fixed order after the root, so Web Tier
 		// is always the sixth (see internal/demodata/console.go).
 		Path:    "/group.html?id=6",
-		Caption: N_("A node group's editor, showing its name, parent group, priority and environment, the classes it applies with their parameters, and the rule that decides which nodes it matches"),
+		Caption: N_("The top of a node group's editor, showing its name, parent group, priority and environment, with the classes it applies below"),
 		// The class names sit in inputs, which page text does not
 		// include; the matching nodes are rendered text, and only the
 		// demo fleet has web nodes under prod.example.com.

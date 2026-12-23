@@ -109,13 +109,13 @@ type Firing struct {
 	JobID   *int64    `json:"jobId,omitempty"`
 }
 
-// Schedule is a run, a task or a plan saved to start later.
+// Schedule is a run, a task, a plan or a patch run saved to start later.
 type Schedule struct {
 	ID   int64                `json:"id"`
 	Name string               `json:"name"`
 	Kind orchestrator.JobKind `json:"kind"`
 
-	// Options are a run's options, as given.
+	// Options are a run's or a patch run's options, as given.
 	Options json.RawMessage `json:"options,omitempty"`
 
 	Task           string `json:"task,omitempty"`
@@ -155,6 +155,10 @@ type Schedule struct {
 	// first, when one is read.
 	LastFiring *Firing  `json:"lastFiring,omitempty"`
 	Firings    []Firing `json:"firings,omitempty"`
+
+	// Warning is set when a schedule is saved that maintenance windows
+	// would keep from starting.
+	Warning string `json:"warning,omitempty"`
 }
 
 // Target is the schedule's target as the orchestrator takes it.

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/voxpupuli/enterprise-console/internal/nodescope"
 	"github.com/voxpupuli/enterprise-console/internal/taskcatalog"
@@ -46,6 +47,12 @@ type StartRequest struct {
 	Schedule *ScheduleRef
 	// Agent is set when an approved agent request is starting the job.
 	Agent *AgentRef
+	// Override asks to start although a maintenance window or blackout
+	// holds some of the nodes. Nil does not ask.
+	Override *WindowOverride
+	// JudgedAt is the moment the nodes' windows are judged at: zero for
+	// now, and a plan's start for a step of a plan from code.
+	JudgedAt time.Time
 }
 
 // RunRequest is a request to run Puppet.
@@ -99,7 +106,10 @@ type Starter struct {
 	patches      *PatchCoordinator
 	puppetAgents *PuppetAgentUpgradeCoordinator
 	enrollments  *EnrollCoordinator
+	benchmarks   *BenchmarkCoordinator
 	agentless    AgentlessLookup
+	// windows holds jobs to maintenance windows - see hold. Optional.
+	windows WindowSource
 }
 
 // PatchRequest is a request to patch nodes.
@@ -142,10 +152,15 @@ func (s *Starter) StartPatch(ctx context.Context, req PatchRequest) (Job, error)
 	if s.patches == nil {
 		return Job{}, errors.New("patching is not available on this console instance")
 	}
-	job, err := s.store.CreatePatchJob(ctx, options, certnames, req.Actor, JobOrigin{Source: source, Schedule: req.Schedule, Agent: req.Agent})
+	certnames, origin, err := s.hold(ctx, req.StartRequest, certnames, source, options.work())
 	if err != nil {
 		return Job{}, err
 	}
+	job, err := s.store.CreatePatchJob(ctx, options, certnames, req.Actor, origin)
+	if err != nil {
+		return Job{}, err
+	}
+	job.overrides = origin.overrides
 	s.patches.Start(job)
 	return job, nil
 }
@@ -203,7 +218,11 @@ func (s *Starter) StartRun(ctx context.Context, req RunRequest) (Job, error) {
 	if err != nil {
 		return Job{}, err
 	}
-	job, err := s.store.CreateRunJobFrom(ctx, options, certnames, req.Actor, JobOrigin{Source: source, Schedule: req.Schedule, Agent: req.Agent})
+	certnames, origin, err := s.hold(ctx, req.StartRequest, certnames, source, runWork(options))
+	if err != nil {
+		return Job{}, err
+	}
+	job, err := s.store.CreateRunJobFrom(ctx, options, certnames, req.Actor, origin)
 	if err != nil {
 		return Job{}, err
 	}
@@ -262,12 +281,16 @@ func (s *Starter) StartTask(ctx context.Context, req TaskRequest) (Job, error) {
 	if err != nil {
 		return Job{}, err
 	}
+	certnames, origin, err := s.hold(ctx, req.StartRequest, certnames, source, heldWork{})
+	if err != nil {
+		return Job{}, err
+	}
 	var parent *int64
 	var step *int
 	if req.Parent != nil {
 		parent, step = &req.Parent.JobID, &req.Parent.Step
 	}
-	job, err := s.store.CreateTaskJobChild(ctx, req.Task, prepared.payload.Environment, prepared.storedParams, certnames, req.Actor, JobOrigin{Source: source, Schedule: req.Schedule, Agent: req.Agent}, parent, step)
+	job, err := s.store.CreateTaskJobChild(ctx, req.Task, prepared.payload.Environment, prepared.storedParams, certnames, req.Actor, origin, parent, step)
 	if err != nil {
 		return Job{}, err
 	}
@@ -309,6 +332,13 @@ func IsRefusal(err error) bool {
 	var notAgentless *NotAgentlessError
 	var untrusted *UntrustedHostKeysError
 	var enrolling *TargetsBeingEnrolledError
+	var closed *WindowClosedError
+	var override *OverrideNotPermittedError
+	var overrideReason *InvalidOverrideError
+	var benchmark *InvalidBenchmarkError
+	if errors.As(err, &benchmark) || errors.As(err, &closed) || errors.As(err, &override) || errors.As(err, &overrideReason) {
+		return true
+	}
 	if errors.Is(err, ErrNoPuppetAgentTarget) || errors.As(err, &collection) || errors.As(err, &notAgentless) || errors.As(err, &untrusted) || errors.As(err, &enrolling) {
 		return true
 	}

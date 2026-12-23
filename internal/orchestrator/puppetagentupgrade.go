@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/voxpupuli/enterprise-console/internal/agentpackage"
+	"github.com/voxpupuli/enterprise-console/internal/windows"
 )
 
 // Puppet agent upgrade runs (add-openvox-agent-migration): replace
@@ -60,6 +61,10 @@ type PuppetAgentUpgradeOptions struct {
 
 func (o PuppetAgentUpgradeOptions) target() agentpackage.Target {
 	return agentpackage.Target{Collection: o.Collection, Version: o.Version}
+}
+
+func (o PuppetAgentUpgradeOptions) work() heldWork {
+	return heldWork{exempt: o.DryRun, batched: true}
 }
 
 func (o PuppetAgentUpgradeOptions) describe() string {
@@ -157,6 +162,8 @@ type PuppetAgentUpgradePreview struct {
 	CollectionChange int                      `json:"collectionChange"`
 	// Busy are nodes already in a patch or upgrade run.
 	Busy []string `json:"busy,omitempty"`
+	// Closed are nodes a maintenance window or blackout holds now.
+	Closed []windows.Closed `json:"closed,omitempty"`
 }
 
 func (s *Starter) preparePuppetAgentUpgrade(ctx context.Context, req PuppetAgentUpgradeRequest, allowEmpty bool) ([]string, *TargetSource, PuppetAgentUpgradeOptions, []agentpackage.NodeState, error) {
@@ -214,7 +221,15 @@ func (s *Starter) PreviewPuppetAgentUpgrade(ctx context.Context, req PuppetAgent
 	if err != nil {
 		return PuppetAgentUpgradePreview{}, err
 	}
-	return PuppetAgentUpgradePreview{Target: options.target(), Nodes: states, CollectionChange: len(collectionChanges(states)), Busy: busy}, nil
+	preview := PuppetAgentUpgradePreview{Target: options.target(), Nodes: states, CollectionChange: len(collectionChanges(states)), Busy: busy}
+	if s.windows != nil && !options.work().exempt {
+		snap, err := s.windows.Snapshot(ctx)
+		if err != nil {
+			return PuppetAgentUpgradePreview{}, &WindowsUnknownError{Err: err}
+		}
+		preview.Closed = snap.Closed(certnames, false, snap.Now)
+	}
+	return preview, nil
 }
 
 // CheckPuppetAgentUpgrade reports whether req would be started, without
@@ -247,10 +262,15 @@ func (s *Starter) StartPuppetAgentUpgrade(ctx context.Context, req PuppetAgentUp
 	if err != nil {
 		return Job{}, err
 	}
-	job, err := s.store.createBatchedJob(ctx, JobKindPuppetAgentUpgrade, params, options.BatchSize, certnames, req.Actor, JobOrigin{Source: source, Schedule: req.Schedule, Agent: req.Agent})
+	certnames, origin, err := s.hold(ctx, req.StartRequest, certnames, source, options.work())
 	if err != nil {
 		return Job{}, err
 	}
+	job, err := s.store.createBatchedJob(ctx, JobKindPuppetAgentUpgrade, params, options.BatchSize, certnames, req.Actor, origin)
+	if err != nil {
+		return Job{}, err
+	}
+	job.overrides = origin.overrides
 	s.puppetAgents.Start(job)
 	return job, nil
 }
@@ -280,6 +300,7 @@ func (c *PuppetAgentUpgradeCoordinator) Start(job Job) {
 		"collection": opts.Collection, "version": opts.Version, "dryRun": opts.DryRun,
 		"batchSize": opts.BatchSize, "stopAfterFailures": opts.StopAfterFailures,
 		"confirmCollectionChange": opts.ConfirmCollectionChange, "nodes": len(job.Targets), "source": job.TargetSource,
+		"overrideReason": job.OverrideReason, "leftOut": job.LeftOut,
 	})
 	c.launch(job, puppetAgentUpgradeKind{c: c, opts: opts})
 }
@@ -378,6 +399,7 @@ type puppetAgentUpgradeKind struct {
 func (puppetAgentUpgradeKind) label() string        { return "puppet_agent_upgrade" }
 func (puppetAgentUpgradeKind) runNoun() string      { return "Puppet agent upgrade run" }
 func (puppetAgentUpgradeKind) verb() string         { return "upgrading the Puppet agent" }
+func (k puppetAgentUpgradeKind) work() heldWork     { return k.opts.work() }
 func (k puppetAgentUpgradeKind) stopAfter() int     { return k.opts.StopAfterFailures }
 func (puppetAgentUpgradeKind) startAction() string  { return actionPuppetAgentUpgrade }
 func (puppetAgentUpgradeKind) statusAction() string { return actionPuppetAgentUpgradeStatus }

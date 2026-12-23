@@ -1,0 +1,449 @@
+<!DOCTYPE html><html lang="zh" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="See which nodes a branch of your Puppet code would change, how, and which it would break, before any node uses it."/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>Preview a code change - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">跳到内容</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="语言">
+        <vox-dropdown label="中文">
+          <a data-lang="en" href="../../guides/change-previews.html" hreflang="en" lang="en">English</a>
+          <a aria-current="page" data-lang="zh" href="../../zh/guides/change-previews.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/guides/change-previews.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/guides/change-previews.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/guides/change-previews.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/guides/change-previews.html" hreflang="de" lang="de">Deutsch</a>
+          <a data-lang="ja" href="../../ja/guides/change-previews.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/guides/change-previews.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a aria-current="page" href="../guides/index.html" slot="actions">指南</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="功能" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">分类</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">编排</a>
+      <a href="../features/patching.html">补丁管理</a>
+      <a href="../features/security.html">安全</a>
+      <a href="../features/access-control.html">访问控制</a>
+      <a href="../features/ai-agents.html">AI 代理</a>
+      <a href="../features/scaling.html">扩展</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  <vox-sidenav class="guide-nav" label="指南" toggle-label="所有指南">
+    <vox-sidenav-group heading="安装">
+      <vox-sidenav-item href="../guides/plan.html"><span>规划部署</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/containers.html"><span>使用容器安装</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/packages.html"><span>从软件包和二进制文件安装</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="Nodes">
+      <vox-sidenav-item href="../guides/add.html"><span>添加 Nodes</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/certificates.html"><span>管理 Node 证书</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/remove.html"><span>移除 Node</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agent-upgrades.html"><span>保持 Node 代理为最新</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>升级 OpenVox 代理</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>从 Puppet Enterprise 迁出 Node</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="扩展">
+      <vox-sidenav-item href="../guides/run-modes.html"><span>运行模式</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/cluster.html"><span>运行更多实例</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="使用" open="">
+      <vox-sidenav-item href="../guides/classify.html"><span>为 Nodes 分类</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/deploy-code.html"><span>Deploy 代码</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/run-jobs.html"><span>运行 Jobs</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/run-plans.html"><span>运行 Plans</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/schedule-jobs.html"><span>计划 Jobs</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/access.html"><span>用户、角色与令牌</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/vulnerabilities.html"><span>跟踪漏洞</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/patching.html"><span>查找并应用缺失的更新</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agentless.html"><span>在没有代理的主机上运行 Tasks</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/code-plans.html"><span>运行代码中的 Plans</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agents.html"><span>让 AI 代理使用控制台</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html" current="" aria-current="page"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="运维">
+      <vox-sidenav-item href="../guides/postgres-failover.html"><span>故障切换到备用数据库</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/rotate-signing-key.html"><span>轮换令牌签名密钥</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/upgrade-postgres.html"><span>将容器数据库升级到 Postgres 18</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">使用</p>
+    <h1 class="guide-title vox-ts-xxl">Preview a code change</h1>
+    
+    <p class="guide-summary">See which nodes a branch of your Puppet code would change, how, and which it would break, before any node uses it.</p>
+
+    
+    <vox-callout variant="info" heading="尚未完全翻译">
+      <p>本指南的部分内容尚未翻译成此语言，以英文显示。</p>
+    </vox-callout>
+
+    <div class="guide-body vox-prose">
+<p>A change preview compiles each node&#39;s catalog twice, from the environment
+with your change and from the one it will be merged into, and shows what
+differs. No node is contacted, nothing is applied, and openvoxdb keeps
+the catalogs and facts it had.</p>
+<p>Both sides are compiled now, with the facts the node last reported and
+the same node groups. What differs therefore comes from the code, not
+from a node that changed in the meantime.</p>
+<p>Starting a preview needs <code>code:preview</code>. Reading its results needs
+<code>nodes:read</code> as well. A role limited to some node groups previews, and
+sees, only the nodes in them.</p>
+<h2 id="before-you-start">开始之前</h2>
+<ul>
+<li>openvoxserver has to let the console compile catalogs. It does not from
+the start, and the <strong>Change previews</strong> page shows the rule to add while
+it is missing. See the guide for
+<a href="containers.html#change-previews-optional">containers</a> or
+<a href="packages.html#let-the-console-preview-code-changes-optional">packages</a>.</li>
+<li>Your change has to be deployed as an environment of its own. Push it to
+a branch and <a href="deploy-code.html">deploy that branch</a>. Do not assign the
+environment to a node group: nodes would start to use it.</li>
+</ul>
+<h2 id="start-a-preview">Start a preview</h2>
+<ol>
+<li>Open <strong>Code</strong> and choose <strong>Preview a change</strong>.</li>
+<li>Under <strong>Environment with the change</strong>, choose your branch&#39;s
+environment. <strong>Compare with</strong> is <code>production</code> unless you change it.</li>
+<li>Choose the nodes: a list, a PQL query or a node group.</li>
+<li>Choose <strong>Preview nodes</strong> to see which nodes that means, then <strong>Start
+preview</strong>.</li>
+</ol>
+<p>A preview covers up to 2,000 nodes. For more, or to have an answer
+sooner, tick the sample: it compares one node for each combination of
+node groups. Two nodes in the same groups can still differ through their
+facts, so a sample can miss something a full preview shows.</p>
+<p>One preview runs at a time. A second one waits, and says so.
+<strong>Cancel preview</strong> stops one after the catalogs being compiled at that
+moment, and keeps the results so far.</p>
+<h2 id="read-the-result">Read the result</h2>
+<p>Nodes with the same differences are shown together, the ones that matter
+most first:</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>结果</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Broken by the change</td>
+<td>the catalog compiles now and would not with the change; the error is openvoxserver&#39;s</td>
+</tr>
+<tr>
+<td>Changed</td>
+<td>something on the node would change</td>
+</tr>
+<tr>
+<td>Repaired by the change</td>
+<td>the catalog does not compile now and would with the change</td>
+</tr>
+<tr>
+<td>Failing in both</td>
+<td>the catalog compiles with neither, so the change is not the cause</td>
+</tr>
+<tr>
+<td>Not compared</td>
+<td>the console could not find out, for the reason shown</td>
+</tr>
+<tr>
+<td>Unchanged</td>
+<td>the catalog compiles and is the same</td>
+</tr>
+</tbody>
+</table></div>
+<p>For each changed resource you see the parameters that differ, <code>-</code> for the
+old value and <code>+</code> for the new one. A file sent by openvoxserver
+(<code>source =&gt; &#39;puppet:///modules/…&#39;</code>) is shown as changed when its contents
+differ, even if no manifest did.</p>
+<p>Results are kept for 30 days.</p>
+<h3 id="what-is-not-counted-as-a-change">What is not counted as a change</h3>
+<p>The end of the page lists what was left out, so that &#34;unchanged&#34; is not
+taken for more than it says:</p>
+<ul>
+<li><strong>Values that change with every compile</strong>, such as a random password or
+the time. The console compiles some nodes twice from the same code to
+find them.</li>
+<li><strong>The environment&#39;s own name.</strong> A file that contains <code>production</code> in one
+and <code>my_branch</code> in the other will be the same once the code is merged.</li>
+<li><strong>Directories copied whole</strong> (<code>recurse =&gt; true</code> with a <code>source</code>). Their
+contents are not compared.</li>
+</ul>
+<h3 id="secrets">Secrets</h3>
+<p>A value that Puppet marks as sensitive, or whose name says it is a secret
+(<code>password</code>, <code>token</code>, <code>private_key</code> and the like), is never shown or
+stored. You see only that it differs. A secret in an ordinary parameter
+with an ordinary name cannot be recognised, so mark such parameters
+<code>Sensitive</code>.</p>
+<h2 id="what-a-preview-does-not-show">What a preview does not show</h2>
+<ul>
+<li>What an agent would do on the node. A catalog says what should be so,
+not what already is. For that, <a href="run-jobs.html">run Puppet in no-op mode</a>.</li>
+<li>Changes to node groups. Both sides use the groups as they are now.</li>
+<li>New facts. A fact your change adds does not exist until an agent has
+run with it.</li>
+</ul>
+<p>Functions that act while a catalog is compiled, such as <code>generate</code>, do run
+on openvoxserver, as in any compile.</p>
+<h2 id="the-load-on-openvoxserver">The load on openvoxserver</h2>
+<p>Compiling is the most expensive thing openvoxserver does, and a preview
+compiles every node at least twice. The console asks for two catalogs at
+a time. A stock openvoxserver compiles at most four at once, and fewer on
+a small machine, so agents and previews share it.</p>
+<p>Set <code>CONSOLE_PREVIEW_CONCURRENCY</code> on the console to change that. Keep it
+below the server&#39;s <code>max-active-instances</code>: at the same number, agents&#39;
+runs wait while a preview is under way.</p>
+<h2 id="from-a-pipeline">From a pipeline</h2>
+<p>A pipeline can preview each branch and fail when the change would break a
+node. <a href="access.html#issue-a-token-for-a-program">Issue a service token</a>
+with <code>code:preview</code> and <code>nodes:read</code>. This script needs <code>curl</code> and
+<code>jq</code>, and the token in <code>PREVIEW_TOKEN</code>:</p>
+<vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>#!/bin/sh
+# preview.sh &lt;environment&gt;
+set -eu
+api=https://console.example.com/api/v1/previews
+auth=&#34;Authorization: Bearer $PREVIEW_TOKEN&#34;
+
+id=$(curl -fsS -X POST &#34;$api&#34; -H &#34;$auth&#34; \
+  -H &#39;Content-Type: application/json&#39; \
+  -d &#34;{\&#34;base\&#34;:\&#34;production\&#34;,\&#34;candidate\&#34;:\&#34;$1\&#34;,
+       \&#34;query\&#34;:\&#34;nodes[certname] { }\&#34;,\&#34;sample\&#34;:true}&#34; | jq -r .id)
+
+while :; do
+  result=$(curl -fsS &#34;$api/$id&#34; -H &#34;$auth&#34;)
+  case $(echo &#34;$result&#34; | jq -r .status) in
+    queued | running) sleep 5 ;;
+    *) break ;;
+  esac
+done
+
+echo &#34;$result&#34; | jq &#39;{status, error, counts}&#39;
+echo &#34;https://console.example.com/preview.html?id=$id&#34;
+echo &#34;$result&#34; | jq -e \
+  &#39;.status == &#34;finished&#34; and .counts.broken == 0 and .counts.notCompared == 0&#39; \
+  &gt;/dev/null
+</code></vox-code-block>
+<p>The environment has to be deployed before the script runs; a preview of
+one that is not on openvoxserver is refused.</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>请求</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /api/v1/previews</code></td>
+<td>starts a preview. <code>base</code> and <code>candidate</code> name the environments; the nodes are <code>targets</code> (a list), <code>query</code> or <code>group</code> (an id); <code>sample</code> is optional</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/previews/targets</code></td>
+<td>says which nodes a choice means, without starting anything</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/previews</code></td>
+<td>lists previews, newest first</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/previews/&lt;id&gt;</code></td>
+<td>its <code>status</code>, its <code>counts</code> and its nodes in <code>groups</code> that share a difference</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/previews/&lt;id&gt;/differences/&lt;digest&gt;</code></td>
+<td>one difference in full; the digest is in the group</td>
+</tr>
+<tr>
+<td><code>POST /api/v1/previews/&lt;id&gt;/cancel</code></td>
+<td>stops it</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/previews/availability</code></td>
+<td>whether openvoxserver allows previews, and the environments it has</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>status</code> is <code>queued</code>, <code>running</code>, <code>finished</code>, <code>cancelled</code> or <code>failed</code>. A
+request that is refused has a <code>reason</code>: <code>not_allowed</code> (the rule is
+missing), <code>unavailable</code> (openvoxserver does not answer), <code>environment</code>,
+<code>target</code> or <code>too_many_nodes</code>.</p>
+
+    </div>
+
+    
+    
+
+    <vox-series-nav label="使用" previous-text="上一篇" next-text="下一篇" previous-href="../guides/maintenance-windows.html" previous-label="Set maintenance windows and blackouts" next-href="../guides/compliance.html" next-label="Report on compliance"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="本页内容">
+      <vox-toc-item href="#before-you-start"><span>开始之前</span>
+      </vox-toc-item>
+      <vox-toc-item href="#start-a-preview"><span>Start a preview</span>
+      </vox-toc-item>
+      <vox-toc-item href="#read-the-result"><span>Read the result</span>
+        <vox-toc-item slot="children" href="#what-is-not-counted-as-a-change"><span>What is not counted as a change</span></vox-toc-item>
+        <vox-toc-item slot="children" href="#secrets"><span>Secrets</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#what-a-preview-does-not-show"><span>What a preview does not show</span>
+      </vox-toc-item>
+      <vox-toc-item href="#the-load-on-openvoxserver"><span>The load on openvoxserver</span>
+      </vox-toc-item>
+      <vox-toc-item href="#from-a-pipeline"><span>From a pipeline</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="自己动手运行">
+      <p>OpenVox Console 以容器镜像形式发布，每次 push 都会构建 amd64 和 arm64 版本，同时也提供单个二进制文件。安装指南将带你从一台空主机走到一套可用的部署——openvoxserver、openvoxdb、Postgres 和控制台——可以用容器，也可以用软件包。</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">安装指南</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">GitHub 上的源码</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">容器镜像</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="全尺寸截图">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">关闭</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">概览</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">源码</a>
+        <a href="../guides/index.html#install">安装指南</a>
+      </vox-footer-column>
+      <vox-footer-column heading="功能">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">分类</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">编排</a>
+        <a href="../features/patching.html">补丁管理</a>
+        <a href="../features/security.html">安全</a>
+        <a href="../features/access-control.html">访问控制</a>
+        <a href="../features/ai-agents.html">AI 代理</a>
+        <a href="../features/scaling.html">扩展</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="语言">
+        <a href="../../guides/change-previews.html" hreflang="en" lang="en">English</a>
+        <a href="../../hi/guides/change-previews.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../es/guides/change-previews.html" hreflang="es" lang="es">Español</a>
+        <a href="../../fr/guides/change-previews.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/guides/change-previews.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ja/guides/change-previews.html" hreflang="ja" lang="ja">日本語</a>
+        <a href="../../ar/guides/change-previews.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>依据 GPL-3.0 授权</span>
+        <span>截图取自控制台针对一个合成演示机群的运行画面。</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

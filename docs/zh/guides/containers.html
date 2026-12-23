@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>在没有代理的主机上运行 Tasks</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>运行代码中的 Plans</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>让 AI 代理使用控制台</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="运维">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>故障切换到备用数据库</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">使用 Docker Compose 运行 openvoxserver、openvoxdb、两个数据库和控制台，从一台空主机到一个可以接入 Nodes 的控制台。</p>
 
     
-    
+    <vox-callout variant="info" heading="尚未完全翻译">
+      <p>本指南的部分内容尚未翻译成此语言，以英文显示。</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>本指南使用项目的生产 compose 文件和已发布的镜像运行整个堆栈，不在主机上构建任何东西。开始之前，请先按照<a href="plan.html">规划部署</a>确定好各个名称。</p>
@@ -245,6 +251,14 @@ docker compose -f docker-compose.yml cp \
 </code></vox-code-block>
 <vox-callout variant="info" heading="说明"><p><code>puppetserver ca generate</code> 一开始会打印 <code>Error: Signed certificate console could not be found on the CA</code>。这是它在检查该名称是否可用，并非失败。真正要看的是之后的几行，最后以 <code>Successfully saved certificate</code> 结尾。</p>
 </vox-callout>
+<p>The compose file lets only this certificate and openvoxserver&#39;s use
+openvoxdb. A node&#39;s certificate is refused, so a node cannot store false
+facts there. If you issue the certificate under another name, set
+<code>OPENVOXDB_CLIENT_CERTNAME</code> to it.</p>
+<p>An installation made before the compose file had this list gets it when
+openvoxdb is next recreated:</p>
+<vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>docker compose -f docker-compose.yml up -d openvoxdb
+</code></vox-code-block>
 <h3 id="the-node-transport-certificate">Node 传输证书</h3>
 <p>Nodes 连接控制台时会校验此证书，所以它必须包含 Nodes 所拨号的确切名称：即 <code>CONSOLE_NODE_TRANSPORT_PUBLIC_ADDR</code> 的主机部分。</p>
 <vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>docker compose -f docker-compose.yml exec openvoxserver \
@@ -323,6 +337,24 @@ docker compose -f docker-compose.yml cp \
   &#39;https://openvoxserver:8140/puppet/v3/environment_classes?environment=production&#39;
 </code></vox-code-block>
 <p><code>HTTP 403</code> 表示该规则没有指定这张证书。没有其他功能依赖于它：此时组页面会提示该列表不可用，类需要按名称输入，就像该列表出现之前那样。参见<a href="classify.html">为 Nodes 分类</a>。</p>
+<h3 id="change-previews-optional">Change previews (optional)</h3>
+<p>The console can show what a branch of your Puppet code would change on
+your nodes before you merge it. It does that by having openvoxserver
+compile their catalogs, which openvoxserver allows nobody by default.
+To allow the console&#39;s certificate, name it in <code>.env</code>:</p>
+<vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>CATALOG_PREVIEW_CERTNAME=console
+</code></vox-code-block>
+<vox-callout variant="warning" heading="警告"><p>Whoever holds that certificate&#39;s private key can then compile the
+catalog of any node, and read the secrets in it. Leave this unset if
+you do not use previews.</p>
+</vox-callout>
+<p>The rule is added when the openvoxserver container is created. If it is
+running already, recreate it, which interrupts agent runs for about a
+minute:</p>
+<vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>docker compose -f docker-compose.yml up -d openvoxserver
+</code></vox-code-block>
+<p>To take the permission away again, remove the setting and recreate the
+container the same way. See <a href="change-previews.html">Preview a code change</a>.</p>
 <h2 id="start-everything-else">启动其余所有服务</h2>
 <vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>docker compose -f docker-compose.yml pull
 docker compose -f docker-compose.yml up -d
@@ -498,6 +530,7 @@ docker compose -f docker-compose.yml up -d
         <vox-toc-item slot="children" href="#the-certificate-admin-credential-optional"><span>证书管理员凭据（可选）</span></vox-toc-item>
         <vox-toc-item slot="children" href="#tasks"><span>Tasks</span></vox-toc-item>
         <vox-toc-item slot="children" href="#the-class-list"><span>类列表</span></vox-toc-item>
+        <vox-toc-item slot="children" href="#change-previews-optional"><span>Change previews (optional)</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#start-everything-else"><span>启动其余所有服务</span>
         <vox-toc-item slot="children" href="#if-openvoxdb-never-becomes-healthy"><span>如果 openvoxdb 一直无法变为健康状态</span></vox-toc-item>

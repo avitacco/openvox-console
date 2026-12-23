@@ -30,6 +30,8 @@ var preSplitBaseline = Surface{
 		"package-inventory",
 		// reporting.NewHandlers(...).Register(mux, verifier.Authorize)
 		"reporting",
+		// Added by add-policy-compliance.
+		"compliance",
 		// classifier.NewHandlers(...).Register(mux, verifier.Authorize)
 		"classifier",
 		// encapi.NewHandlers(...).Register(mux, verifier.Authorize)
@@ -73,12 +75,16 @@ var preSplitBaseline = Surface{
 		"vulnerability-scheduler",
 		// Added by add-patch-inventory: the periodic patch scan.
 		"patch-scanner",
+		// Added by add-policy-compliance: the daily compliance record.
+		"compliance-recorder",
 		// Added by this change: nothing reaped jobs before, because a
 		// single instance never left one untracked.
 		"orchestrator-job-reaper",
 		// go schedules.Run(ctx) - added by
 		// add-pql-targeting-and-scheduled-jobs
 		"orchestrator-scheduler",
+		// Added by add-benchmark-scans: starts the scans that are due.
+		"benchmark-scanner",
 		// Added by this change: every instance must be able to describe
 		// itself, in every mode.
 		"status-responder",
@@ -173,7 +179,7 @@ func TestModeSurfacesMatchSpec(t *testing.T) {
 			// web starts jobs through the REST API it serves, and the
 			// instance that starts a job is the one that follows it.
 			mustHaveWorker: []string{workerStatusResponder, workerDispatcher},
-			mustNotWorker:  []string{workerInitialRun, workerAgentUpgrade, workerVulnScheduler, workerPatchScanner, workerJobReaper, workerScheduler},
+			mustNotWorker:  []string{workerInitialRun, workerAgentUpgrade, workerVulnScheduler, workerPatchScanner, workerComplianceRecorder, workerJobReaper, workerScheduler, workerBenchmarkScanner},
 		},
 		{
 			// "enc SHALL serve only the ENC classification endpoint and
@@ -191,7 +197,7 @@ func TestModeSurfacesMatchSpec(t *testing.T) {
 			mustHaveListen: []string{listenerHTTP},
 			mustNotListen:  []string{listenerNodeTransport},
 			mustHaveWorker: []string{workerStatusResponder},
-			mustNotWorker:  []string{workerDispatcher, workerInitialRun, workerAgentUpgrade, workerVulnScheduler, workerPatchScanner, workerScheduler},
+			mustNotWorker:  []string{workerDispatcher, workerInitialRun, workerAgentUpgrade, workerVulnScheduler, workerPatchScanner, workerComplianceRecorder, workerScheduler, workerBenchmarkScanner},
 		},
 		{
 			// "orchestrator SHALL terminate node transport connections and
@@ -203,8 +209,8 @@ func TestModeSurfacesMatchSpec(t *testing.T) {
 			mustHaveListen: []string{listenerHTTP, listenerNodeTransport},
 			// The scheduler runs beside the dispatcher: the job a
 			// schedule starts is dispatched by the instance that fired it.
-			mustHaveWorker: []string{workerDispatcher, workerInitialRun, workerAgentUpgrade, workerScheduler, workerStatusResponder},
-			mustNotWorker:  []string{workerVulnScheduler, workerPatchScanner},
+			mustHaveWorker: []string{workerDispatcher, workerInitialRun, workerAgentUpgrade, workerScheduler, workerBenchmarkScanner, workerStatusResponder},
+			mustNotWorker:  []string{workerVulnScheduler, workerPatchScanner, workerComplianceRecorder},
 		},
 		{
 			// "worker SHALL run background workers, and SHALL NOT serve
@@ -215,8 +221,8 @@ func TestModeSurfacesMatchSpec(t *testing.T) {
 			mustNotRoutes:  []string{routeWebUI, routeRBAC, routeENC, routeCodeManager, routeOrchestrator, routeStatus},
 			mustHaveListen: []string{listenerHTTP},
 			mustNotListen:  []string{listenerNodeTransport},
-			mustHaveWorker: []string{workerVulnScheduler, workerPatchScanner, workerStatusResponder},
-			mustNotWorker:  []string{workerDispatcher, workerInitialRun, workerAgentUpgrade, workerScheduler},
+			mustHaveWorker: []string{workerVulnScheduler, workerPatchScanner, workerComplianceRecorder, workerStatusResponder},
+			mustNotWorker:  []string{workerDispatcher, workerInitialRun, workerAgentUpgrade, workerScheduler, workerBenchmarkScanner},
 		},
 	}
 

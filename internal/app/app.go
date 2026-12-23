@@ -29,11 +29,13 @@ import (
 	"github.com/voxpupuli/enterprise-console/internal/agentrequests"
 	"github.com/voxpupuli/enterprise-console/internal/agentupgrade"
 	"github.com/voxpupuli/enterprise-console/internal/auditlog"
+	"github.com/voxpupuli/enterprise-console/internal/benchmark"
 	"github.com/voxpupuli/enterprise-console/internal/certstatus"
 	"github.com/voxpupuli/enterprise-console/internal/classcatalog"
 	"github.com/voxpupuli/enterprise-console/internal/classifier"
 	"github.com/voxpupuli/enterprise-console/internal/codemanager"
 	"github.com/voxpupuli/enterprise-console/internal/codeplans"
+	"github.com/voxpupuli/enterprise-console/internal/compliance"
 	"github.com/voxpupuli/enterprise-console/internal/encapi"
 	"github.com/voxpupuli/enterprise-console/internal/groupnodes"
 	"github.com/voxpupuli/enterprise-console/internal/infracert"
@@ -48,8 +50,10 @@ import (
 	"github.com/voxpupuli/enterprise-console/internal/orchestrator"
 	"github.com/voxpupuli/enterprise-console/internal/packageinventory"
 	"github.com/voxpupuli/enterprise-console/internal/patchinventory"
+	"github.com/voxpupuli/enterprise-console/internal/peimport"
 	"github.com/voxpupuli/enterprise-console/internal/persistence"
 	"github.com/voxpupuli/enterprise-console/internal/plans"
+	"github.com/voxpupuli/enterprise-console/internal/preview"
 	"github.com/voxpupuli/enterprise-console/internal/rbac"
 	"github.com/voxpupuli/enterprise-console/internal/reporting"
 	"github.com/voxpupuli/enterprise-console/internal/runtime"
@@ -61,11 +65,12 @@ import (
 	"github.com/voxpupuli/enterprise-console/internal/vulnerability/osv"
 	"github.com/voxpupuli/enterprise-console/internal/vulnerability/tenable"
 	"github.com/voxpupuli/enterprise-console/internal/web"
+	"github.com/voxpupuli/enterprise-console/internal/windows"
 )
 
 // allPermissions is granted to the bootstrap admin role - see
 // bootstrapAdmin. Every other role is configured by an admin afterward.
-var allPermissions = []string{"nodes:read", "nodes:certs:manage", "nodes:manage", "classifier:read", "classifier:write", "enc:read", "rbac:admin", "activity:read", "status:read", "code:deploy", "code:read", "orchestrator:read", "orchestrator:run", "vulnerabilities:read", "vulnerabilities:manage", "agentless:manage", "agent-requests:read", "agent-requests:approve"}
+var allPermissions = []string{"nodes:read", "nodes:certs:manage", "nodes:manage", "classifier:read", "classifier:write", "enc:read", "rbac:admin", "activity:read", "status:read", "code:deploy", "code:read", "orchestrator:read", "orchestrator:run", "vulnerabilities:read", "vulnerabilities:manage", "agentless:manage", "agent-requests:read", "agent-requests:approve", windows.ManagePermission, windows.OverridePermission, preview.Permission, benchmark.ReadPermission, benchmark.ManagePermission}
 
 // Run builds and starts the subsystems the configured run mode calls
 // for, and blocks until ctx is canceled or a subsystem fails.
@@ -801,6 +806,25 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 	})
 	enrollCoordinator.SetAuditRecorder(auditWriteNoRequest(auditlog.CategoryNodes))
 	orchestratorHandlers.SetEnrollments(enrollCoordinator, scopeFor(nodeScope, agentlessManagePermission), cfg.PuppetServerPublicAddr)
+	// Maintenance windows and blackouts (add-maintenance-windows). Every
+	// job started through the Starter is held to them, whatever starts it.
+	windowService := windows.NewService(windows.NewStore(db.Pool), classifierStore, func(ctx context.Context) (map[string]map[string]any, error) {
+		fleet, err := openvoxdbClient.FleetFacts(ctx)
+		if err != nil {
+			return nil, err
+		}
+		facts := make(map[string]map[string]any, len(fleet))
+		for _, node := range fleet {
+			facts[node.Certname] = node.Facts
+		}
+		return facts, nil
+	})
+	windowService.SetRecorders(func(action, actor, summary string) {
+		orchestratorActivityPublisher.Publish(action, actor, summary)
+	}, auditWriteNoRequest(auditlog.CategoryOrchestrator))
+	windowHandlers := windows.NewHandlers(windowService, actorFromRequest, managedGroups(windows.ManagePermission), auditRead(auditlog.CategoryOrchestrator))
+	windowHandlers.SetScope(nodeScope)
+	orchestratorHandlers.SetWindows(windowService, scopeFor(nodeScope, windows.OverridePermission))
 	orchestratorHandlers.SetScope(nodeScope)
 	// Which tasks a caller may run is a second limit on the same
 	// permission: orchestrator:run on a set of nodes, for a set of tasks.
@@ -820,11 +844,12 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 	codePlanHandlers := codeplans.NewHandlers(codePlanLoader, codePlanCoordinator, actorFromRequest)
 	codePlanHandlers.SetScope(nodeScope)
 	codePlanHandlers.SetTaskScope(taskScope)
+	codePlanHandlers.SetOverride(orchestratorHandlers.Override)
 	orchestratorHandlers.SetAuditWrite(auditWrite(auditlog.CategoryOrchestrator))
 	// A job's targets can be a PQL query or a node group as well as a
 	// list of nodes; the orchestrator resolves either through these,
 	// and narrows the answer to the caller's node scope itself.
-	orchestratorHandlers.SetTargetSources(openvoxdbClient.Query, func(ctx context.Context, id int64) (string, []string, error) {
+	groupLookup := func(ctx context.Context, id int64) (string, []string, error) {
 		group, err := classifierStore.GetGroup(ctx, id)
 		if errors.Is(err, classifier.ErrNotFound) {
 			return "", nil, orchestrator.ErrGroupNotFound
@@ -837,7 +862,35 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 			return "", nil, orchestrator.ErrGroupNotFound
 		}
 		return group.Name, certnames, err
-	})
+	}
+	orchestratorHandlers.SetTargetSources(openvoxdbClient.Query, groupLookup)
+	// Change previews (add-change-previews) compile on the Puppet server
+	// and contact no node. The instance asked runs them, so they stop with
+	// it: ctx is the console's own.
+	previewConfig := preview.Config{
+		Store:       preview.NewStore(db.Pool),
+		Targets:     orchestrator.NewTargetResolver(openvoxdbClient.Query, groupLookup),
+		Facts:       previewFacts(openvoxdbClient),
+		GroupSets:   groupResolver.GroupSets,
+		Concurrency: cfg.PreviewConcurrency,
+		Activity: func(action, actor, summary string) {
+			codemanagerActivityPublisher.Publish(action, actor, summary)
+		},
+		Audit:  auditWriteNoRequest(auditlog.CategoryCode),
+		Logger: logger,
+	}
+	if taskCatalog != nil {
+		previewConfig.Server = taskCatalog
+	}
+	previewCtx, stopPreviews := context.WithCancel(ctx)
+	previews := preview.NewService(previewCtx, previewConfig)
+	// Before the database closes, so that a preview cut short says so.
+	defer func() {
+		stopPreviews()
+		previews.Wait()
+	}()
+	previewHandlers := preview.NewHandlers(previews, actorFromRequest, auditRead(auditlog.CategoryCode))
+	previewHandlers.SetScope(nodeScope, readableNodes(nodeScope))
 	agentUpgradeHandlers.SetScope(nodeScope)
 	puppetAgentHandlers.SetScope(nodeScope)
 	nodeConnectivityHandlers.SetScope(nodeScope)
@@ -893,6 +946,59 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 		})
 	}
 
+	complianceStore := compliance.NewStore(db.Pool)
+	complianceRecorder := compliance.NewRecorder(complianceStore, openvoxdbClient, singletonLeases, logger)
+	complianceHandlers := compliance.NewHandlers(compliance.Config{
+		Store: complianceStore, Source: openvoxdbClient, Scope: nodeScope,
+		Unmanaged: groupResolver.WithoutClasses,
+		ResolveGroup: func(r *http.Request, groupID int64) ([]string, error) {
+			claims, ok := rbac.ClaimsFromContext(r.Context())
+			if !ok || !claims.HasPermission("classifier:read") {
+				return nil, compliance.ErrGroupForbidden
+			}
+			certnames, err := groupResolver.GroupCertnames(r.Context(), groupID)
+			if errors.Is(err, classifier.ErrNotFound) {
+				return nil, compliance.ErrGroupNotFound
+			}
+			return certnames, err
+		},
+		AuditRead: auditRead(auditlog.CategoryNodes), AuditWrite: auditWrite(auditlog.CategoryNodes),
+	})
+	// Benchmark scans (add-benchmark-scans): jobs on the batch runner, whose
+	// results the benchmark package keeps.
+	benchmarkStore := benchmark.NewStore(db.Pool)
+	benchmarkScans := orchestrator.NewBenchmarkCoordinator(orchestratorStore, transport, benchmarkStore, logger)
+	benchmarkScans.SetActivityRecorder(func(action, actor, summary string) {
+		orchestratorActivityPublisher.Publish(action, actor, summary)
+	})
+	benchmarkScans.SetAuditRecorder(auditWriteNoRequest(auditlog.CategoryNodes))
+	orchestratorHandlers.SetBenchmarks(benchmarkScans)
+	var benchmarkConnected func(string) bool
+	if connRegistry != nil {
+		benchmarkConnected = connRegistry.Lookup
+	}
+	benchmarkScheduler := benchmark.NewScheduler(benchmark.SchedulerConfig{
+		Store: benchmarkStore, Leases: singletonLeases, Nodes: openvoxdbClient, Members: groupResolver.Members,
+		Connected: benchmarkConnected, Ask: benchmarkScans.Refresh, Start: orchestratorHandlers.Starter().StartBenchmark, Logger: logger,
+	})
+	benchmarkHandlers := benchmark.NewHandlers(benchmark.HandlersConfig{
+		Service: benchmark.NewService(benchmarkStore, openvoxdbClient, groupResolver.Members, func(action, actor, summary string) {
+			orchestratorActivityPublisher.Publish(action, actor, summary)
+		}, auditWriteNoRequest(auditlog.CategoryNodes)),
+		Actor: actorFromRequest, Scope: nodeScope, Managed: managedGroups(benchmark.ManagePermission), Groups: classifierStore,
+		ResolveGroup: func(r *http.Request, groupID int64) ([]string, error) {
+			claims, ok := rbac.ClaimsFromContext(r.Context())
+			if !ok || !claims.HasPermission("classifier:read") {
+				return nil, benchmark.ErrGroupForbidden
+			}
+			certnames, err := groupResolver.GroupCertnames(r.Context(), groupID)
+			if errors.Is(err, classifier.ErrNotFound) {
+				return nil, benchmark.ErrGroupNotFound
+			}
+			return certnames, err
+		},
+		AuditRead: auditRead(auditlog.CategoryNodes),
+	})
 	patchHandlers.SetGroupResolver(func(r *http.Request, groupID int64) ([]string, error) {
 		claims, ok := rbac.ClaimsFromContext(r.Context())
 		if !ok || !claims.HasPermission("classifier:read") {
@@ -1042,6 +1148,10 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 			reportingHandlers.SetScope(nodeScope)
 			reportingHandlers.Register(mux, authorize)
 		},
+		routeCompliance: func(mux *http.ServeMux) {
+			complianceHandlers.Register(mux, authorize)
+			benchmarkHandlers.Register(mux, authorize)
+		},
 		routeClassifier: func(mux *http.ServeMux) {
 			classifierHandlers := classifier.NewHandlers(
 				classifierStore, recordActivity(classifierActivityPublisher),
@@ -1050,6 +1160,8 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 			classifierHandlers.SetClassChecker(checkGroupClasses(classCatalog))
 			classifierHandlers.Register(mux, authorize)
 			classcatalog.NewHandlers(classCatalog).Register(mux, authorize)
+			peimport.NewHandlers(classifierStore, openvoxdbClient, checkGroupClasses(classCatalog), nodeScope,
+				recordActivity(classifierActivityPublisher), auditWrite(auditlog.CategoryClassifier)).Register(mux, authorize)
 		},
 		routeENC: func(mux *http.ServeMux) {
 			encapi.NewHandlers(classifierStore, openvoxdbClient).Register(mux, authorize)
@@ -1070,6 +1182,7 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 		},
 		routeCodeManager: func(mux *http.ServeMux) {
 			codemanagerHandlers.Register(mux, authorize)
+			previewHandlers.Register(mux, authorize)
 		},
 		routeOrchestrator: func(mux *http.ServeMux) {
 			orchestratorHandlers.Register(mux, authorize)
@@ -1081,6 +1194,7 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 			codePlanHandlers.Register(mux, authorize)
 			scheduleHandlers.Register(mux, authorize)
 			savedPlanHandlers.Register(mux, authorize)
+			windowHandlers.Register(mux, authorize)
 			taskCatalogHandlers.Register(mux, authorize)
 		},
 		routeAgentDist: func(mux *http.ServeMux) {
@@ -1132,6 +1246,7 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 		go dispatcher.Run(ctx)
 		go patchCoordinator.Run(ctx)
 		go puppetAgentUpgrades.Run(ctx)
+		go benchmarkScans.Run(ctx)
 		go enrollCoordinator.Run(ctx)
 		go codePlanCoordinator.Run(ctx)
 	}
@@ -1154,6 +1269,12 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 	if migrationsOK && surface.HasWorker(workerPatchScanner) {
 		go patchScheduler.Run(ctx)
 	}
+	if migrationsOK && surface.HasWorker(workerBenchmarkScanner) {
+		go benchmarkScheduler.Run(ctx)
+	}
+	if migrationsOK && surface.HasWorker(workerComplianceRecorder) {
+		go complianceRecorder.Run(ctx)
+	}
 	// Fails jobs left running by an instance that stopped before its
 	// dispatches finished. Leased, so exactly one instance reaps even
 	// though several may run this worker.
@@ -1169,6 +1290,9 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 				case <-ticker.C:
 					if _, err := singletonLeases.Hold(ctx, jobReaperLease, func(ctx context.Context) error {
 						if _, err := reaper.ReapOnce(ctx); err != nil {
+							return err
+						}
+						if err := previews.Tidy(ctx); err != nil {
 							return err
 						}
 						// Requests an agent made that nobody decided in time.

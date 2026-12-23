@@ -19,7 +19,7 @@ type page struct {
 	Title      string
 	Script     string // page JS entry, without the .js extension
 	ShowHeader bool
-	ActiveNav  string // "nodes" | "node-connectivity" | "packages" | "patches" | "agent-versions" | "vulnerabilities" | "groups" | "admin" | "activity" | "system" | "code" | "jobs" | "" (preferences.html deliberately has none - it's reached from the header's user menu, not the sidenav)
+	ActiveNav  string // "nodes" | "node-connectivity" | "packages" | "patches" | "compliance" | "agent-versions" | "vulnerabilities" | "groups" | "admin" | "activity" | "system" | "code" | "jobs" | "" (preferences.html deliberately has none - it's reached from the header's user menu, not the sidenav)
 }
 
 var pages = []page{
@@ -30,12 +30,16 @@ var pages = []page{
 	{Name: "packages.html", Title: "Packages - OpenVox Console", Script: "packages", ShowHeader: true, ActiveNav: "packages"},
 	{Name: "agentless.html", Title: "Agentless targets - OpenVox Console", Script: "agentless", ShowHeader: true, ActiveNav: "node-connectivity"},
 	{Name: "patches.html", Title: "Patching - OpenVox Console", Script: "patches", ShowHeader: true, ActiveNav: "patches"},
+	{Name: "compliance.html", Title: "Compliance - OpenVox Console", Script: "compliance", ShowHeader: true, ActiveNav: "compliance"},
+	{Name: "benchmarks.html", Title: "Benchmarks - OpenVox Console", Script: "benchmarks", ShowHeader: true, ActiveNav: "compliance"},
+	{Name: "benchmark.html", Title: "Benchmark - OpenVox Console", Script: "benchmark", ShowHeader: true, ActiveNav: "compliance"},
 	{Name: "agent-versions.html", Title: "Agent versions - OpenVox Console", Script: "agent-versions", ShowHeader: true, ActiveNav: "agent-versions"},
 	{Name: "vulnerabilities.html", Title: "Vulnerabilities - OpenVox Console", Script: "vulnerabilities", ShowHeader: true, ActiveNav: "vulnerabilities"},
 	{Name: "vulnerability.html", Title: "Vulnerability - OpenVox Console", Script: "vulnerability", ShowHeader: true, ActiveNav: "vulnerabilities"},
 	{Name: "vulnerability-providers.html", Title: "Vulnerability Providers - OpenVox Console", Script: "vulnerability-providers", ShowHeader: true, ActiveNav: "vulnerabilities"},
 	{Name: "group.html", Title: "Node Group - OpenVox Console", Script: "group", ShowHeader: true, ActiveNav: "groups"},
 	{Name: "groups.html", Title: "Node Groups - OpenVox Console", Script: "groups", ShowHeader: true, ActiveNav: "groups"},
+	{Name: "group-import.html", Title: "Import node groups - OpenVox Console", Script: "group-import", ShowHeader: true, ActiveNav: "groups"},
 	{Name: "users.html", Title: "Users - OpenVox Console", Script: "users", ShowHeader: true, ActiveNav: "admin"},
 	{Name: "user-groups.html", Title: "User groups - OpenVox Console", Script: "user-groups", ShowHeader: true, ActiveNav: "admin"},
 	{Name: "roles.html", Title: "Roles - OpenVox Console", Script: "roles", ShowHeader: true, ActiveNav: "admin"},
@@ -44,6 +48,8 @@ var pages = []page{
 	{Name: "approvals.html", Title: "Approvals - OpenVox Console", Script: "approvals", ShowHeader: true, ActiveNav: "jobs"},
 	{Name: "activity.html", Title: "Activity - OpenVox Console", Script: "activity", ShowHeader: true, ActiveNav: "activity"},
 	{Name: "status.html", Title: "Stack Status - OpenVox Console", Script: "status", ShowHeader: true, ActiveNav: "system"},
+	{Name: "previews.html", Title: "Change previews - OpenVox Console", Script: "previews", ShowHeader: true, ActiveNav: "code"},
+	{Name: "preview.html", Title: "Change preview - OpenVox Console", Script: "preview", ShowHeader: true, ActiveNav: "code"},
 	{Name: "code.html", Title: "Code - OpenVox Console", Script: "code", ShowHeader: true, ActiveNav: "code"},
 	// Redirects into code.html's Deploy history tab. Kept rather than
 	// removed so existing bookmarks and the setup runbooks' links still
@@ -54,6 +60,8 @@ var pages = []page{
 	{Name: "schedules.html", Title: "Scheduled jobs - OpenVox Console", Script: "schedules", ShowHeader: true, ActiveNav: "jobs"},
 	{Name: "schedule.html", Title: "Schedule - OpenVox Console", Script: "schedule", ShowHeader: true, ActiveNav: "jobs"},
 	{Name: "schedule-edit.html", Title: "Edit schedule - OpenVox Console", Script: "schedule-edit", ShowHeader: true, ActiveNav: "jobs"},
+	{Name: "windows.html", Title: "Maintenance windows - OpenVox Console", Script: "windows", ShowHeader: true, ActiveNav: "jobs"},
+	{Name: "window-edit.html", Title: "Edit window - OpenVox Console", Script: "window-edit", ShowHeader: true, ActiveNav: "jobs"},
 	{Name: "plans.html", Title: "Plans - OpenVox Console", Script: "plans", ShowHeader: true, ActiveNav: "jobs"},
 	{Name: "plan.html", Title: "Plan - OpenVox Console", Script: "plan", ShowHeader: true, ActiveNav: "jobs"},
 	{Name: "plan-edit.html", Title: "Edit plan - OpenVox Console", Script: "plan-edit", ShowHeader: true, ActiveNav: "jobs"},

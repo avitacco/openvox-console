@@ -123,6 +123,8 @@ type rig struct {
 	audits []auditlog.Event
 	acts   []string
 	actor  string
+
+	handlers *orchestrator.Handlers
 }
 
 func newRig(t *testing.T, plans memSource) *rig {
@@ -136,7 +138,7 @@ func newRig(t *testing.T, plans memSource) *rig {
 	go d.Run(ctx)
 	h := orchestrator.NewHandlers(store, d, func(*http.Request) string { return "cp" }, func(*http.Request, auditlog.Event) {})
 	h.SetTaskCatalog(catalog{})
-	r := &rig{t: t, store: store, tr: tr, src: plans, actor: "cp-" + time.Now().Format("150405.000000000")}
+	r := &rig{t: t, store: store, tr: tr, src: plans, handlers: h, actor: "cp-" + time.Now().Format("150405.000000000")}
 	r.co = NewCoordinator(plans, h.Starter(), store, nil)
 	r.co.pollEvery = 10 * time.Millisecond
 	r.co.SetAuditRecorder(func(e auditlog.Event) { r.mu.Lock(); r.audits = append(r.audits, e); r.mu.Unlock() })

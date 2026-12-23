@@ -154,6 +154,18 @@ docker compose -f docker-compose.yml cp \
 
 <!-- include: generate-error-note.md -->
 
+The compose file lets only this certificate and openvoxserver's use
+openvoxdb. A node's certificate is refused, so a node cannot store false
+facts there. If you issue the certificate under another name, set
+`OPENVOXDB_CLIENT_CERTNAME` to it.
+
+An installation made before the compose file had this list gets it when
+openvoxdb is next recreated:
+
+```sh
+docker compose -f docker-compose.yml up -d openvoxdb
+```
+
 ### The node transport certificate
 
 Nodes check this certificate when they connect to the console, so it
@@ -291,6 +303,33 @@ docker compose -f docker-compose.yml exec openvoxserver \
 depends on it: the group page then says the list is unavailable, and
 classes are entered by name, as they were before the list existed. See
 [Classify nodes](classify.html).
+
+### Change previews (optional)
+
+The console can show what a branch of your Puppet code would change on
+your nodes before you merge it. It does that by having openvoxserver
+compile their catalogs, which openvoxserver allows nobody by default.
+To allow the console's certificate, name it in `.env`:
+
+```sh
+CATALOG_PREVIEW_CERTNAME=console
+```
+
+> [!WARNING]
+> Whoever holds that certificate's private key can then compile the
+> catalog of any node, and read the secrets in it. Leave this unset if
+> you do not use previews.
+
+The rule is added when the openvoxserver container is created. If it is
+running already, recreate it, which interrupts agent runs for about a
+minute:
+
+```sh
+docker compose -f docker-compose.yml up -d openvoxserver
+```
+
+To take the permission away again, remove the setting and recreate the
+container the same way. See [Preview a code change](change-previews.html).
 
 ## Start everything else
 

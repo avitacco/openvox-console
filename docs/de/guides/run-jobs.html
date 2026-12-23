@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>Tasks auf Hosts ohne Agent ausführen</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>Pläne aus Ihrem Code ausführen</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>KI-Agenten die Konsole nutzen lassen</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Betrieb">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>Auf eine Standby-Datenbank umschalten</span></vox-sidenav-item>
@@ -161,13 +165,20 @@
     <p class="guide-summary">Führen Sie Puppet oder einen Puppet-Task auf Abruf auf einem Node, einer Auswahl, den Nodes, auf die eine Abfrage zutrifft, oder einer Node-Gruppe aus und sehen Sie, was jeder Node getan hat.</p>
 
     
-    
+    <vox-callout variant="info" heading="Noch nicht vollständig übersetzt">
+      <p>Teile dieser Anleitung sind noch nicht in diese Sprache übersetzt und werden auf Englisch angezeigt.</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>Die Konsole kann Puppet sofort auf Nodes ausführen, statt bei deren nächstem geplanten Lauf, und die Puppet-Tasks ausführen, die Ihr deployter Code enthält. Jede Anfrage ist ein <strong>Job</strong>, verzeichnet mit jedem angesprochenen Node und dem, was auf jedem geschehen ist.</p>
 <p>Einen Job zu starten erfordert <code>orchestrator:run</code>; Jobs zu sehen erfordert <code>orchestrator:read</code>. Ein Node muss verbunden sein, um erreicht zu werden: siehe <a href="add.html">Nodes hinzufügen</a>.</p>
 <p>Ist Ihre Rolle auf bestimmten Node-Gruppen gewährt, können Sie Jobs nur auf Nodes in diesen Gruppen starten und sehen nur deren Jobs. Ein Job, der einen Node außerhalb davon nennt, wird vollständig abgelehnt – auch auf den anderen Nodes läuft nichts –, und die Konsole sagt, welche Nodes wegzulassen sind. Siehe <a href="access.html">Benutzer, Rollen und Tokens</a>.</p>
 <p>Um mehrere Läufe und Tasks der Reihe nach auszuführen, siehe <a href="run-plans.html">Pläne ausführen</a>. Um einen Job später oder wiederholt zu starten, siehe <a href="schedule-jobs.html">Jobs planen</a>.</p>
+<p>A node group can have <a href="maintenance-windows.html">maintenance windows and
+blackouts</a>, outside or during which its nodes may
+not be changed. A job that names a closed node is refused, and one on a
+query or a group runs on the nodes that are open and lists the others.
+No-op runs are always allowed.</p>
 <h2 id="run-puppet">Puppet ausführen</h2>
 <p>Von dort aus, wo Sie die gewünschten Nodes gerade sehen:</p>
 <ul>
@@ -224,7 +235,10 @@
   -d &#39;{&#34;query&#34;:&#34;inventory[certname] { facts.os.family = \&#34;Debian\&#34; }&#34;,
        &#34;options&#34;:{&#34;noop&#34;:true}}&#39;
 </code></vox-code-block>
-<p><code>POST /api/v1/orchestrator/targets/resolve</code> nimmt dieselben <code>targets</code>, <code>query</code> oder <code>group</code> entgegen und antwortet mit den Nodes, ohne etwas zu starten.</p>
+<p><code>POST /api/v1/orchestrator/targets/resolve</code> takes the same <code>targets</code>,
+<code>query</code> or <code>group</code> and answers with the nodes, starting nothing. It also
+lists those a <a href="maintenance-windows.html">maintenance window</a> closes, in
+<code>closed</code>.</p>
 <h2 id="run-a-task">Einen Task ausführen</h2>
 <p>Ein Task ist ein Skript, das im Verzeichnis <code>tasks</code> eines Moduls mitgeliefert wird, mit einer Metadatendatei, die seine Parameter beschreibt. Die Konsole führt die Tasks im Code aus, den Sie deployt haben – siehe <a href="deploy-code.html">Code deployen</a> –, für einen Task muss also nichts installiert werden außer dem Deploy des Moduls, das ihn enthält.</p>
 <p>Tasks werden an denselben Stellen angeboten wie Puppet-Läufe: <strong>Task ausführen</strong> auf der Seite eines Nodes, bei der Auswahl auf der Seite <strong>Nodes</strong>, bei den übereinstimmenden Nodes einer Gruppe und auf der Seite <strong>Jobs</strong>. Im Dialog:</p>

@@ -22,10 +22,15 @@ Managing users, roles and tokens needs `rbac:admin`.
 | `enc:read` | reading classification, as openvoxserver does |
 | `code:read` | seeing repositories and deploys |
 | `code:deploy` | starting deploys |
+| `code:preview` | starting, following and cancelling [change previews](change-previews.html); reading their results needs `nodes:read` as well |
 | `orchestrator:read` | seeing jobs |
-| `orchestrator:run` | starting jobs (Puppet runs, tasks, plans and patch runs), switching a node's package reporting, and scanning nodes for pending updates |
+| `orchestrator:run` | starting jobs (Puppet runs, tasks, plans and patch runs), switching a node's package reporting, and scanning nodes for pending updates or a [security benchmark](benchmark-scans.html) |
+| `windows:manage` | creating, changing and deleting [maintenance windows and blackouts](maintenance-windows.html) |
+| `windows:override` | starting a job on a node a window closes, with a reason that is audited |
 | `vulnerabilities:read` | seeing vulnerability findings |
 | `vulnerabilities:manage` | configuring vulnerability providers |
+| `compliance:read` | seeing how nodes do against [security benchmarks](benchmark-scans.html) |
+| `compliance:manage` | having node groups scanned for a benchmark, and accepting failures until a date |
 | `agentless:manage` | adding, changing and deleting agentless SSH targets and shared credentials, and trusting their host keys |
 | `activity:read` | seeing the activity log |
 | `status:read` | seeing the System page |
@@ -251,6 +256,10 @@ refused.
 - **Saved plans.** Everyone with `orchestrator:read` sees every
   [plan](run-plans.html), and everyone with `orchestrator:run` can
   change any of them. Running one is limited to your nodes.
+- **Seeing maintenance windows.** Everyone with `orchestrator:read` sees
+  every [window](maintenance-windows.html) and the groups it is on.
+  Changing one is limited to the groups of the role that grants
+  `windows:manage`, and overriding one to its nodes.
 - **Code deploys**, which are not about a node.
 
 ### Things to know
@@ -424,7 +433,7 @@ a log collector, with one level per category:
 | `CONSOLE_AUDIT_RBAC` | users, user groups, roles and tokens |
 | `CONSOLE_AUDIT_AUTH` | sign-ins and sign-outs |
 | `CONSOLE_AUDIT_CODE` | code deploys |
-| `CONSOLE_AUDIT_ORCHESTRATOR` | jobs, and tasks refused to someone whose roles do not allow them |
+| `CONSOLE_AUDIT_ORCHESTRATOR` | jobs, maintenance windows and overrides of them, and tasks refused to someone whose roles do not allow them |
 | `CONSOLE_AUDIT_VULNERABILITIES` | vulnerability providers |
 
 Each is `off`, `writes` (the default: changes and sign-ins) or `full`

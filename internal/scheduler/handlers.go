@@ -100,6 +100,11 @@ func writeFailure(w http.ResponseWriter, err error) {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": invalid.Reason, "field": invalid.Field})
 	case orchestrator.IsRefusal(err):
 		status, body := orchestrator.RefusalResponse(err)
+		// Which patch option was refused, beside the part of the
+		// schedule it is in.
+		if option, ok := body["field"]; ok {
+			body["option"] = option
+		}
 		body["field"] = refusedField(err)
 		writeJSON(w, status, body)
 	default:
@@ -109,6 +114,7 @@ func writeFailure(w http.ResponseWriter, err error) {
 
 func refusedField(err error) string {
 	var options *orchestrator.InvalidRunOptionsError
+	var patchOptions *orchestrator.InvalidPatchOptionsError
 	var task *orchestrator.InvalidTaskError
 	var notPermitted *orchestrator.TaskNotPermittedError
 	if orchestrator.IsPlanShapeError(err) {
@@ -117,7 +123,7 @@ func refusedField(err error) string {
 	switch {
 	case errors.As(err, &notPermitted):
 		return "task"
-	case errors.As(err, &options):
+	case errors.As(err, &options), errors.As(err, &patchOptions):
 		return "options"
 	case errors.As(err, &task):
 		return "task"

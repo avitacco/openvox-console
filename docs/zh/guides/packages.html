@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>在没有代理的主机上运行 Tasks</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>运行代码中的 Plans</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>让 AI 代理使用控制台</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="运维">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>故障切换到备用数据库</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">从软件包安装 openvoxserver、openvoxdb 和 Postgres，构建控制台，并将其作为 systemd 服务运行。</p>
 
     
-    
+    <vox-callout variant="info" heading="尚未完全翻译">
+      <p>本指南的部分内容尚未翻译成此语言，以英文显示。</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>本指南从 OpenVox 和发行版的软件包安装 openvoxserver、openvoxdb 和 Postgres，并在 systemd 下以单一二进制文件运行控制台。开始之前，请先按照<a href="plan.html">规划部署</a>确定好各个名称。</p>
@@ -251,6 +257,20 @@ password = &lt;the password you set above&gt;
 <p>将其保存为 <code>/etc/puppetlabs/puppetdb/conf.d/database.ini</code>（如果数据库在其他主机上，请用数据库主机的名称代替 <code>localhost</code>），并限制其权限：</p>
 <vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>sudo chown puppetdb:puppetdb /etc/puppetlabs/puppetdb/conf.d/database.ini
 sudo chmod 640 /etc/puppetlabs/puppetdb/conf.d/database.ini
+</code></vox-code-block>
+<p>Say which certificates may use it. <strong>Do not skip this</strong>: without the
+list, every node&#39;s certificate can write to openvoxdb, so someone with
+root on one node could store false facts about any node, including the
+certificate extensions that node groups can match on.</p>
+<vox-code-block language="plaintext" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>[puppetdb]
+certificate-allowlist = /etc/puppetlabs/puppetdb/certificate-allowlist
+</code></vox-code-block>
+<p>Save that as <code>/etc/puppetlabs/puppetdb/conf.d/allowlist.ini</code>. Then write
+the list itself, one certname per line: the openvoxserver host&#39;s, which
+stores the data, and <code>console</code>, the certificate the console gets
+<a href="#issue-the-console-s-certificates">further on</a>:</p>
+<vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>printf &#39;%s\n&#39; &lt;openvoxserver host&gt; console \
+  | sudo tee /etc/puppetlabs/puppetdb/certificate-allowlist
 </code></vox-code-block>
 <p>然后把主机的证书复制到位，并启动它：</p>
 <vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>sudo /opt/puppetlabs/bin/puppetdb ssl-setup
@@ -439,6 +459,33 @@ CONSOLE_PUPPET_SERVER_URL=https://puppet.example.com:8140
   &#39;https://puppet.example.com:8140/puppet/v3/environment_classes?environment=production&#39;
 </code></vox-code-block>
 <p><code>HTTP 403</code> 表示该规则缺失或指定的是另一张证书。没有其他功能依赖于这一步：缺少它时，组页面会提示该列表不可用，类需要按名称输入。参见<a href="classify.html">为 Nodes 分类</a>。</p>
+<h3 id="let-the-console-preview-code-changes-optional">Let the console preview code changes (optional)</h3>
+<p>The console can show what a branch of your Puppet code would change on
+your nodes before you merge it. It does that by having openvoxserver
+compile their catalogs, which openvoxserver allows nobody by default.</p>
+<vox-callout variant="warning" heading="警告"><p>Whoever holds the private key of the certificate named here can
+compile the catalog of any node, and read the secrets in it. Leave the
+rule out if you do not use previews.</p>
+</vox-callout>
+<p>On openvoxserver&#39;s host, add this rule to the same list in
+<code>/etc/puppetlabs/puppetserver/conf.d/auth.conf</code>. Its <code>sort-order</code> puts
+it ahead of the stock rule that denies everyone:</p>
+<vox-code-block language="plaintext" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>{
+    match-request: {
+        path: &#34;^/puppet/v4/catalog/?$&#34;
+        type: regex
+        method: post
+    }
+    allow: &#34;console&#34;
+    sort-order: 400
+    name: &#34;openvox console catalog previews&#34;
+},
+</code></vox-code-block>
+<p>然后重新加载 openvoxserver：</p>
+<vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>sudo systemctl reload puppetserver
+</code></vox-code-block>
+<p>The <strong>Change previews</strong> page, under <strong>Code</strong>, says whether the rule is
+in place. See <a href="change-previews.html">Preview a code change</a>.</p>
 <h3 id="keep-secrets-in-files">把机密保存在文件中</h3>
 <p>任何设置都可以改为从文件读取：在设置名称后加上 <code>_FILE</code>，并以此指定文件。这样密码就不会出现在进程环境中：</p>
 <vox-code-block language="plaintext" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>CONSOLE_POSTGRES_DSN_FILE=/etc/openvox-console/postgres-dsn
@@ -666,6 +713,7 @@ sudo systemctl restart openvox-console
       </vox-toc-item>
       <vox-toc-item href="#configure-the-console"><span>配置控制台</span>
         <vox-toc-item slot="children" href="#let-the-console-read-the-class-list"><span>让控制台读取类列表</span></vox-toc-item>
+        <vox-toc-item slot="children" href="#let-the-console-preview-code-changes-optional"><span>Let the console preview code changes (optional)</span></vox-toc-item>
         <vox-toc-item slot="children" href="#keep-secrets-in-files"><span>把机密保存在文件中</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#run-it-under-systemd"><span>在 systemd 下运行</span>

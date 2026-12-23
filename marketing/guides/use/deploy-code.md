@@ -110,6 +110,13 @@ and on the **Activity** page.
 
 ![](shot:code-deploys)
 
+## See what a change does first
+
+Push the change to a branch of its own and deploy that branch. No node
+uses its environment until a node group assigns it, so you can compare it
+with production for as many nodes as you like: see
+[Preview a code change](change-previews.html).
+
 ## Deploy on every push
 
 To deploy whenever a branch is pushed, add a webhook to the repository

@@ -243,6 +243,7 @@ type enrollKind struct {
 func (enrollKind) label() string        { return "enroll" }
 func (enrollKind) runNoun() string      { return "enroll job" }
 func (enrollKind) verb() string         { return "enrolling" }
+func (enrollKind) work() heldWork       { return heldWork{exempt: true} }
 func (k enrollKind) stopAfter() int     { return k.opts.StopAfterFailures }
 func (enrollKind) startAction() string  { return "" }
 func (enrollKind) statusAction() string { return "" }
