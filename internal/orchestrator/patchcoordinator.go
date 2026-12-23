@@ -135,7 +135,7 @@ func (c *PatchCoordinator) Start(job Job) {
 	c.audit("patch.triggered", job, map[string]any{
 		"scope": opts.Scope, "packages": opts.Packages, "dryRun": opts.DryRun, "reboot": opts.Reboot,
 		"batchSize": opts.BatchSize, "stopAfterFailures": opts.StopAfterFailures, "nodes": len(job.Targets),
-		"source": job.TargetSource,
+		"source": job.TargetSource, "overrideReason": job.OverrideReason, "leftOut": job.LeftOut,
 	})
 	c.launch(job, patchKind{c: c, opts: opts})
 }
@@ -149,6 +149,7 @@ type patchKind struct {
 func (patchKind) label() string        { return "patch" }
 func (patchKind) runNoun() string      { return "patch run" }
 func (patchKind) verb() string         { return "patching" }
+func (k patchKind) work() heldWork     { return k.opts.work() }
 func (k patchKind) stopAfter() int     { return k.opts.StopAfterFailures }
 func (patchKind) startAction() string  { return actionPatchApply }
 func (patchKind) statusAction() string { return actionPatchStatus }

@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
+	"runtime"
 	"syscall"
 
 	"github.com/voxpupuli/enterprise-console/internal/nodeagent"
@@ -96,7 +97,8 @@ func run(ctx context.Context, logger *slog.Logger) error {
 	patcher := nodeagent.NewPatcher(nodeagent.RunCommand, nodeagent.FileExists, nodeagent.PatchStateFile(cfg), logger)
 	puppetAgent := nodeagent.NewPuppetAgentUpgrader(cfg, nodeagent.RunCommand, nodeagent.FileExists, exec.LookPath, logger)
 	puppetAgent.CleanupBackups()
-	handler := nodeagent.NewHandlerWithPuppetAgentUpgrades(nodeagent.RunCommand, cfg.PuppetBinPath, cfg.FactsDDir, nodeagent.FileExists, tasks, agent, patcher, puppetAgent)
+	benchmarks := nodeagent.NewBenchmarker(cfg, nodeagent.RunTaskProcess, nodeagent.FileExists, runtime.GOOS, logger)
+	handler := nodeagent.NewHandlerWithBenchmarks(nodeagent.RunCommand, cfg.PuppetBinPath, cfg.FactsDDir, nodeagent.FileExists, tasks, agent, patcher, puppetAgent, benchmarks)
 	client := nodeagent.New(cfg, handler, logger)
 	client.SetAfterReply(func() func(context.Context) {
 		if upgrader != nil {
@@ -105,6 +107,9 @@ func run(ctx context.Context, logger *slog.Logger) error {
 			}
 		}
 		if f := puppetAgent.TakeAfterReply(); f != nil {
+			return f
+		}
+		if f := benchmarks.TakeAfterReply(); f != nil {
 			return f
 		}
 		return patcher.TakeAfterReply()

@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>在没有代理的主机上运行 Tasks</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>运行代码中的 Plans</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>让 AI 代理使用控制台</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="运维">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>故障切换到备用数据库</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">通过角色和权限授予人员访问权限，使用你的身份提供方登录，并为程序签发令牌。</p>
 
     
-    
+    <vox-callout variant="info" heading="尚未完全翻译">
+      <p>本指南的部分内容尚未翻译成此语言，以英文显示。</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>控制台中的一切都受权限控制，而每项权限都通过<strong>角色</strong>授予人员。程序（例如 enc-bridge）则改用<strong>服务令牌</strong>。</p>
@@ -208,12 +214,24 @@
 <td>启动 deploy</td>
 </tr>
 <tr>
+<td><code>code:preview</code></td>
+<td>starting, following and cancelling <a href="change-previews.html">change previews</a>; reading their results needs <code>nodes:read</code> as well</td>
+</tr>
+<tr>
 <td><code>orchestrator:read</code></td>
 <td>查看 Jobs</td>
 </tr>
 <tr>
 <td><code>orchestrator:run</code></td>
-<td>启动 Jobs（Puppet 运行、Tasks、Plans 和补丁运行）、切换 Node 的软件包上报，以及扫描 Nodes 的待安装更新</td>
+<td>starting jobs (Puppet runs, tasks, plans and patch runs), switching a node&#39;s package reporting, and scanning nodes for pending updates or a <a href="benchmark-scans.html">security benchmark</a></td>
+</tr>
+<tr>
+<td><code>windows:manage</code></td>
+<td>creating, changing and deleting <a href="maintenance-windows.html">maintenance windows and blackouts</a></td>
+</tr>
+<tr>
+<td><code>windows:override</code></td>
+<td>starting a job on a node a window closes, with a reason that is audited</td>
 </tr>
 <tr>
 <td><code>vulnerabilities:read</code></td>
@@ -222,6 +240,14 @@
 <tr>
 <td><code>vulnerabilities:manage</code></td>
 <td>配置漏洞提供方</td>
+</tr>
+<tr>
+<td><code>compliance:read</code></td>
+<td>seeing how nodes do against <a href="benchmark-scans.html">security benchmarks</a></td>
+</tr>
+<tr>
+<td><code>compliance:manage</code></td>
+<td>having node groups scanned for a benchmark, and accepting failures until a date</td>
 </tr>
 <tr>
 <td><code>agentless:manage</code></td>
@@ -375,6 +401,10 @@
 <li><strong>Node 组定义。</strong>拥有 <code>classifier:read</code> 的每个人都能看到每个组，包括固定在组上的 Node 名称；拥有 <code>classifier:write</code> 的人可以更改任何组。</li>
 <li><strong>服务令牌</strong>，它们始终作用于整个机群。它们可以像角色一样被限制为只能运行部分 Tasks——参见<a href="#issue-a-token-for-a-program">为程序签发令牌</a>。</li>
 <li><strong>已保存的 Plans。</strong>拥有 <code>orchestrator:read</code> 的每个人都能看到每个 <a href="run-plans.html">Plan</a>，拥有 <code>orchestrator:run</code> 的每个人都可以更改其中任何一个。运行时仅限于你的 Nodes。</li>
+<li><strong>Seeing maintenance windows.</strong> Everyone with <code>orchestrator:read</code> sees
+every <a href="maintenance-windows.html">window</a> and the groups it is on.
+Changing one is limited to the groups of the role that grants
+<code>windows:manage</code>, and overriding one to its nodes.</li>
 <li><strong>代码 deploy</strong>，它们与某个 Node 无关。</li>
 </ul>
 <h3 id="things-to-know">注意事项</h3>
@@ -544,7 +574,7 @@
 </tr>
 <tr>
 <td><code>CONSOLE_AUDIT_ORCHESTRATOR</code></td>
-<td>Jobs，以及因角色不允许而被拒绝的 Tasks</td>
+<td>jobs, maintenance windows and overrides of them, and tasks refused to someone whose roles do not allow them</td>
 </tr>
 <tr>
 <td><code>CONSOLE_AUDIT_VULNERABILITIES</code></td>

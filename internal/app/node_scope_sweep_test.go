@@ -20,6 +20,10 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"github.com/voxpupuli/enterprise-console/internal/benchmark"
+	"github.com/voxpupuli/enterprise-console/internal/compliance"
+	"github.com/voxpupuli/enterprise-console/internal/orchestrator"
+	"github.com/voxpupuli/enterprise-console/internal/persistence"
 	"github.com/voxpupuli/enterprise-console/internal/testapp"
 )
 
@@ -57,6 +61,8 @@ var hiddenMarkers = []string{
 	"hidden-job-output",
 	"hidden-only-patch",
 	"hidden-agentless-target",
+	"hidden-preview-error",
+	"hidden_rule",
 }
 
 // exemptRoutes are the routes that are deliberately not scoped, and
@@ -89,6 +95,7 @@ var exemptRoutes = map[string]string{
 	"GET /api/v1/code-deploys":                     "deploy history: code, not node data",
 	"GET /api/v1/code-deploys/sources":             "code sources",
 	"GET /api/v1/code-deploys/refs":                "code refs",
+	"GET /api/v1/previews/availability":            "whether the Puppet server allows previews, and its environments: code, not node data",
 	"GET /api/v1/status":                           "console instances and dependencies, not managed nodes",
 	"GET /api/v1/users":                            "rbac administration",
 	"GET /api/v1/users/{id}":                       "rbac administration",
@@ -106,39 +113,53 @@ var exemptRoutes = map[string]string{
 	"GET /api/v1/vulnerability-providers":          "provider configuration",
 	"GET /api/v1/vulnerability-providers/{id}":     "provider configuration",
 	"GET /api/v1/patches/settings":                 "the periodic scan interval: console configuration, not node data",
+	"GET /api/v1/compliance/policy/settings":       "how long a node may go without a report: console configuration, not node data",
 	"GET /api/v1/puppet-agents/target":             "the console-wide target openvox-agent version: configuration, not node data",
+	"GET /api/v1/windows":                          "maintenance windows name node groups, not nodes, as the groups list does",
+	"GET /api/v1/windows/{id}":                     "as the windows list",
 	"GET /api/v1/agentless/enrollments/server":     "the node-facing Puppet server address enrolled targets are pointed at: configuration, not node data",
 
 	// Writes that are not actions on a node.
-	"POST /api/v1/groups":                              "group definitions: classifier:write is not scoped to a subtree",
-	"PUT /api/v1/groups/{id}":                          "group definitions",
-	"DELETE /api/v1/groups/{id}":                       "group definitions",
-	"POST /api/v1/code-deploys":                        "a code deploy is not an action on a node",
-	"POST /api/v1/users":                               "rbac administration",
-	"POST /api/v1/users/{id}/unlock":                   "rbac administration: unlocks a console account",
-	"POST /api/v1/patches/scan":                        "a group scan skips nodes outside the caller's scope and counts them, rather than refusing: patchinventory.TestScanGroup_ReportsEachNodeAndSkips",
-	"PUT /api/v1/patches/settings":                     "the periodic scan interval: console configuration, not an action on a node",
-	"PUT /api/v1/account-policy":                       "rbac administration: the account policy",
-	"PUT /api/v1/users/{id}":                           "rbac administration",
-	"DELETE /api/v1/users/{id}":                        "rbac administration",
-	"POST /api/v1/users/{id}/roles/{roleId}":           "rbac administration",
-	"DELETE /api/v1/users/{id}/roles/{roleId}":         "rbac administration",
-	"POST /api/v1/roles":                               "rbac administration",
-	"POST /api/v1/user-groups":                         "rbac administration",
-	"PUT /api/v1/user-groups/{id}":                     "rbac administration",
-	"DELETE /api/v1/user-groups/{id}":                  "rbac administration",
-	"POST /api/v1/user-groups/{id}/members/{userId}":   "rbac administration",
-	"DELETE /api/v1/user-groups/{id}/members/{userId}": "rbac administration",
-	"POST /api/v1/user-groups/{id}/roles/{roleId}":     "rbac administration",
-	"DELETE /api/v1/user-groups/{id}/roles/{roleId}":   "rbac administration",
-	"PUT /api/v1/roles/{id}":                           "rbac administration",
-	"DELETE /api/v1/roles/{id}":                        "rbac administration",
-	"POST /api/v1/service-tokens":                      "rbac administration",
-	"DELETE /api/v1/service-tokens/{id}":               "rbac administration",
-	"POST /api/v1/vulnerability-providers":             "provider configuration",
-	"PUT /api/v1/vulnerability-providers/{id}":         "provider configuration",
-	"DELETE /api/v1/vulnerability-providers/{id}":      "provider configuration",
-	"POST /api/v1/vulnerability-providers/{id}/sync":   "provider configuration",
+	"POST /api/v1/windows":                                  "attaches to node groups, limited to the caller's: TestWindows_ManagersAndOverriders",
+	"PUT /api/v1/windows/{id}":                              "as creating one",
+	"DELETE /api/v1/windows/{id}":                           "as creating one",
+	"POST /api/v1/groups":                                   "group definitions: classifier:write is not scoped to a subtree",
+	"PUT /api/v1/groups/{id}":                               "group definitions",
+	"POST /api/v1/groups/preview":                           "counts within the caller's scope: TestNodeScope_NestedRule",
+	"DELETE /api/v1/groups/{id}":                            "group definitions",
+	"POST /api/v1/groups/import/pe/preview":                 "refused to a caller limited to some nodes: TestPEImport",
+	"POST /api/v1/groups/import/pe":                         "as its preview",
+	"POST /api/v1/code-deploys":                             "a code deploy is not an action on a node",
+	"POST /api/v1/users":                                    "rbac administration",
+	"POST /api/v1/users/{id}/unlock":                        "rbac administration: unlocks a console account",
+	"POST /api/v1/patches/scan":                             "a group scan skips nodes outside the caller's scope and counts them, rather than refusing: patchinventory.TestScanGroup_ReportsEachNodeAndSkips",
+	"PUT /api/v1/patches/settings":                          "the periodic scan interval: console configuration, not an action on a node",
+	"PUT /api/v1/compliance/policy/settings":                "how long a node may go without a report: console configuration, not an action on a node",
+	"POST /api/v1/compliance/benchmarks/assignments":        "attaches to node groups, limited to the caller's: benchmark.TestAPI_ScopedReaderAndManager",
+	"PUT /api/v1/compliance/benchmarks/assignments/{id}":    "as creating one",
+	"DELETE /api/v1/compliance/benchmarks/assignments/{id}": "as creating one",
+	"DELETE /api/v1/compliance/benchmarks/exceptions/{id}":  "limited to the caller's nodes and groups: benchmark.TestAPI_ScopedReaderAndManager",
+	"PUT /api/v1/account-policy":                            "rbac administration: the account policy",
+	"PUT /api/v1/users/{id}":                                "rbac administration",
+	"DELETE /api/v1/users/{id}":                             "rbac administration",
+	"POST /api/v1/users/{id}/roles/{roleId}":                "rbac administration",
+	"DELETE /api/v1/users/{id}/roles/{roleId}":              "rbac administration",
+	"POST /api/v1/roles":                                    "rbac administration",
+	"POST /api/v1/user-groups":                              "rbac administration",
+	"PUT /api/v1/user-groups/{id}":                          "rbac administration",
+	"DELETE /api/v1/user-groups/{id}":                       "rbac administration",
+	"POST /api/v1/user-groups/{id}/members/{userId}":        "rbac administration",
+	"DELETE /api/v1/user-groups/{id}/members/{userId}":      "rbac administration",
+	"POST /api/v1/user-groups/{id}/roles/{roleId}":          "rbac administration",
+	"DELETE /api/v1/user-groups/{id}/roles/{roleId}":        "rbac administration",
+	"PUT /api/v1/roles/{id}":                                "rbac administration",
+	"DELETE /api/v1/roles/{id}":                             "rbac administration",
+	"POST /api/v1/service-tokens":                           "rbac administration",
+	"DELETE /api/v1/service-tokens/{id}":                    "rbac administration",
+	"POST /api/v1/vulnerability-providers":                  "provider configuration",
+	"PUT /api/v1/vulnerability-providers/{id}":              "provider configuration",
+	"DELETE /api/v1/vulnerability-providers/{id}":           "provider configuration",
+	"POST /api/v1/vulnerability-providers/{id}/sync":        "provider configuration",
 }
 
 var routePattern = regexp.MustCompile(`"((?:GET|POST|PUT|PATCH|DELETE) /api/v1/[^"]+)",\s*(?:h\.verifier\.Authorize|authorize)\("[^"]+"`)
@@ -454,6 +475,51 @@ func seedAgentless(t *testing.T, dsn string) (visibleID, hiddenID int64) {
 	return visibleID, hiddenID
 }
 
+// seedCompliance records yesterday, with the visible node compliant and
+// the hidden one failed. Today is recorded by the console itself.
+func seedCompliance(t *testing.T, dsn string) {
+	t.Helper()
+	ctx := context.Background()
+	db, err := persistence.Connect(ctx, dsn)
+	if err != nil {
+		t.Fatalf("connect: %v", err)
+	}
+	defer db.Close()
+	if _, err := compliance.NewStore(db.Pool).Record(ctx, time.Now().AddDate(0, 0, -1),
+		map[string]compliance.State{visibleNode: compliance.Compliant, hiddenNode: compliance.Failed}); err != nil {
+		t.Fatalf("seed compliance: %v", err)
+	}
+}
+
+// seedBenchmarks scans both nodes, the hidden one failing a rule the
+// visible one passes, with an exception that names it.
+func seedBenchmarks(t *testing.T, dsn string) {
+	t.Helper()
+	ctx := context.Background()
+	db, err := persistence.Connect(ctx, dsn)
+	if err != nil {
+		t.Fatalf("connect: %v", err)
+	}
+	defer db.Close()
+	store := benchmark.NewStore(db.Pool)
+	content := orchestrator.BenchmarkContent{File: "ssg-rl9-ds.xml", Digest: "sweep", Version: "1"}
+	for name, outcomes := range map[string]map[string]string{
+		visibleNode: {"shared_rule": "pass"},
+		hiddenNode:  {"shared_rule": "fail", "hidden_rule": "fail"},
+	} {
+		if err := store.SaveResult(ctx, 0, name, "sweep", orchestrator.BenchmarkResult{Content: content, Outcomes: outcomes}); err != nil {
+			t.Fatalf("seed benchmark: %v", err)
+		}
+		if err := store.RecordFailure(ctx, 0, name, "sweep", name+"-scan-error"); err != nil {
+			t.Fatalf("seed benchmark: %v", err)
+		}
+	}
+	if _, err := store.CreateException(ctx, benchmark.Exception{Profile: "sweep", Rule: "shared_rule", Certname: hiddenNode,
+		Reason: "sweep", EndDate: time.Now().UTC().Format(time.DateOnly), CreatedBy: "sweep"}, time.Now()); err != nil {
+		t.Fatalf("seed benchmark exception: %v", err)
+	}
+}
+
 func seedPatches(t *testing.T, dsn string) {
 	t.Helper()
 	ctx := context.Background()
@@ -499,6 +565,39 @@ func seedAgentRequests(t *testing.T, dsn string) (visibleRequest, hiddenRequest 
 		return id
 	}
 	return request(visibleNode), request(hiddenNode)
+}
+
+// seedPreview records a finished change preview of both nodes, each
+// broken by the change with a message of its own, and one of the hidden
+// node only. It returns their ids.
+func seedPreview(t *testing.T, dsn string) (both, hidden int64) {
+	t.Helper()
+	ctx := context.Background()
+	conn, err := pgx.Connect(ctx, dsn)
+	if err != nil {
+		t.Fatalf("connect: %v", err)
+	}
+	defer conn.Close(ctx)
+	seed := func(messages map[string]string) int64 {
+		var id int64
+		if err := conn.QueryRow(ctx, `INSERT INTO change_previews (base, candidate, node_count, status, created_by, finished_at)
+			VALUES ('production', 'sweep', $1, 'finished', 'sweep', now()) RETURNING id`, len(messages)).Scan(&id); err != nil {
+			t.Fatalf("seed preview: %v", err)
+		}
+		for certname, message := range messages {
+			if _, err := conn.Exec(ctx, `INSERT INTO change_preview_diffs (preview_id, digest, diff, resources, error)
+				VALUES ($1, $2, json_build_object('error', $2::text), 0, $2)`, id, message); err != nil {
+				t.Fatalf("seed preview difference: %v", err)
+			}
+			if _, err := conn.Exec(ctx, `INSERT INTO change_preview_nodes (preview_id, certname, outcome, digest, not_compared)
+				VALUES ($1, $2, 'broken', $3, json_build_array($3::text))`, id, certname, message); err != nil {
+				t.Fatalf("seed preview node: %v", err)
+			}
+		}
+		return id
+	}
+	return seed(map[string]string{visibleNode: "visible-preview-error", hiddenNode: "hidden-preview-error"}),
+		seed(map[string]string{hiddenNode: "hidden-preview-error"})
 }
 
 // seedJobs records three finished runs - on the visible node, on the
@@ -571,9 +670,12 @@ func TestNodeScope_NoRouteReachesANodeOutsideTheCallersGroups(t *testing.T) {
 	}})
 	seedVulnerabilities(t, cluster.DSN())
 	seedPatches(t, cluster.DSN())
+	seedCompliance(t, cluster.DSN())
+	seedBenchmarks(t, cluster.DSN())
 	visibleAgentlessID, hiddenAgentlessID := seedAgentless(t, cluster.DSN())
 	visibleJob, hiddenJob, bothJob := seedJobs(t, cluster.DSN())
 	visibleRequest, hiddenRequest := seedAgentRequests(t, cluster.DSN())
+	bothPreview, hiddenPreview := seedPreview(t, cluster.DSN())
 	c := sweepClient{t: t, inst: inst}
 	admin := inst.Login(t, testapp.BootstrapAdminUser, testapp.BootstrapAdminPassword)
 
@@ -600,7 +702,8 @@ func TestNodeScope_NoRouteReachesANodeOutsideTheCallersGroups(t *testing.T) {
 			"nodes:read", "classifier:read", "vulnerabilities:read", "code:read",
 			"orchestrator:read", "activity:read", "status:read",
 			"orchestrator:run", "nodes:manage", "nodes:certs:manage", "agentless:manage",
-			"agent-requests:read", "agent-requests:approve",
+			"agent-requests:read", "agent-requests:approve", "code:preview",
+			"compliance:read", "compliance:manage",
 		},
 		"nodeGroups": []int64{web},
 	}, &role)
@@ -616,6 +719,15 @@ func TestNodeScope_NoRouteReachesANodeOutsideTheCallersGroups(t *testing.T) {
 		"startAt": time.Now().Add(time.Hour).UTC().Format(time.RFC3339),
 	}, &adminSchedule)
 	schedulePath := fmt.Sprintf("/api/v1/orchestrator/schedules/%d", adminSchedule.ID)
+
+	// A window that is over leaves the hidden node never open, for the
+	// windows routes to have something to say about it. It holds
+	// only patch runs on that node, which the scoped user is refused anyway.
+	var expired idOnly
+	c.send(http.MethodPost, "/api/v1/windows", admin, map[string]any{
+		"name": "sweep-expired", "kind": "maintenance", "covers": "patch", "groupIds": []int64{db}, "timeZone": "UTC",
+		"recurrence": "once", "date": "2020-01-01", "startTime": "00:00", "durationMinutes": 60,
+	}, &expired)
 
 	// Concrete requests for each scoped route, aimed at the hidden node
 	// wherever the route names one.
@@ -647,21 +759,46 @@ func TestNodeScope_NoRouteReachesANodeOutsideTheCallersGroups(t *testing.T) {
 			"/api/v1/patches?package=hidden-only-patch",
 			fmt.Sprintf("/api/v1/patches?group=%d", db),
 		},
-		"GET /api/v1/patches/packages":             {"/api/v1/patches/packages?name=hidden-only-patch", "/api/v1/patches/packages?name=a"},
-		"GET /api/v1/vulnerabilities":              {"/api/v1/vulnerabilities?pageSize=200"},
-		"GET /api/v1/vulnerabilities/{vulnId}":     {"/api/v1/vulnerabilities/CVE-SWEEP-hidden-only"},
-		"GET /api/v1/nodes/{name}/vulnerabilities": {"/api/v1/nodes/" + hiddenNode + "/vulnerabilities"},
-		"GET /api/v1/groups/{id}/nodes":            {fmt.Sprintf("/api/v1/groups/%d/nodes", db), fmt.Sprintf("/api/v1/groups/%d/nodes", web)},
-		"GET /api/v1/groups/node-counts":           {"/api/v1/groups/node-counts"},
-		"GET /api/v1/code-repositories":            {"/api/v1/code-repositories"},
+		"GET /api/v1/compliance/benchmarks":                                {"/api/v1/compliance/benchmarks", fmt.Sprintf("/api/v1/compliance/benchmarks?group=%d", db)},
+		"GET /api/v1/compliance/benchmarks/profiles":                       {"/api/v1/compliance/benchmarks/profiles"},
+		"GET /api/v1/compliance/benchmarks/results/{profile}":              {"/api/v1/compliance/benchmarks/results/sweep", fmt.Sprintf("/api/v1/compliance/benchmarks/results/sweep?group=%d", db)},
+		"GET /api/v1/compliance/benchmarks/results/{profile}/rules":        {"/api/v1/compliance/benchmarks/results/sweep/rules"},
+		"GET /api/v1/compliance/benchmarks/results/{profile}/rules/{rule}": {"/api/v1/compliance/benchmarks/results/sweep/rules/shared_rule"},
+		"GET /api/v1/compliance/benchmarks/results/{profile}/trend":        {"/api/v1/compliance/benchmarks/results/sweep/trend"},
+		"GET /api/v1/compliance/benchmarks/results/{profile}/export":       {"/api/v1/compliance/benchmarks/results/sweep/export"},
+		"GET /api/v1/compliance/benchmarks/nodes/{name}":                   {"/api/v1/compliance/benchmarks/nodes/" + hiddenNode},
+		"GET /api/v1/compliance/benchmarks/nodes/{name}/{profile}":         {"/api/v1/compliance/benchmarks/nodes/" + hiddenNode + "/sweep"},
+		"GET /api/v1/compliance/benchmarks/exceptions":                     {"/api/v1/compliance/benchmarks/exceptions"},
+		"GET /api/v1/compliance/policy": {
+			"/api/v1/compliance/policy",
+			"/api/v1/compliance/policy?state=failed",
+			fmt.Sprintf("/api/v1/compliance/policy?group=%d", db),
+		},
+		"GET /api/v1/compliance/policy/drift":          {"/api/v1/compliance/policy/drift", fmt.Sprintf("/api/v1/compliance/policy/drift?group=%d", db)},
+		"GET /api/v1/compliance/policy/drift/nodes":    {"/api/v1/compliance/policy/drift/nodes?type=File&title=Hidden_resource_title"},
+		"GET /api/v1/compliance/policy/trend":          {"/api/v1/compliance/policy/trend"},
+		"GET /api/v1/compliance/policy/export/nodes":   {"/api/v1/compliance/policy/export/nodes"},
+		"GET /api/v1/compliance/policy/export/history": {"/api/v1/compliance/policy/export/history"},
+		"GET /api/v1/patches/packages":                 {"/api/v1/patches/packages?name=hidden-only-patch", "/api/v1/patches/packages?name=a"},
+		"GET /api/v1/vulnerabilities":                  {"/api/v1/vulnerabilities?pageSize=200"},
+		"GET /api/v1/vulnerabilities/{vulnId}":         {"/api/v1/vulnerabilities/CVE-SWEEP-hidden-only"},
+		"GET /api/v1/nodes/{name}/vulnerabilities":     {"/api/v1/nodes/" + hiddenNode + "/vulnerabilities"},
+		"GET /api/v1/groups/{id}/nodes":                {fmt.Sprintf("/api/v1/groups/%d/nodes", db), fmt.Sprintf("/api/v1/groups/%d/nodes", web)},
+		"GET /api/v1/groups/node-counts":               {"/api/v1/groups/node-counts"},
+		"GET /api/v1/code-repositories":                {"/api/v1/code-repositories"},
 		"GET /api/v1/orchestrator/jobs": {
 			"/api/v1/orchestrator/jobs?pageSize=100",
 			"/api/v1/orchestrator/jobs?pageSize=100&target=hidden",
 		},
-		"GET /api/v1/orchestrator/schedules":       {"/api/v1/orchestrator/schedules"},
-		"GET /api/v1/orchestrator/schedules/{id}":  {schedulePath},
-		"GET /api/v1/agent-requests":               {"/api/v1/agent-requests", "/api/v1/agent-requests?status=pending"},
-		"GET /api/v1/agent-requests/pending-count": {"/api/v1/agent-requests/pending-count"},
+		"GET /api/v1/orchestrator/schedules":             {"/api/v1/orchestrator/schedules"},
+		"GET /api/v1/orchestrator/schedules/{id}":        {schedulePath},
+		"GET /api/v1/windows/never-open":                 {"/api/v1/windows/never-open"},
+		"GET /api/v1/windows/nodes/{name}":               {"/api/v1/windows/nodes/" + hiddenNode},
+		"GET /api/v1/previews":                           {"/api/v1/previews"},
+		"GET /api/v1/previews/{id}":                      {fmt.Sprintf("/api/v1/previews/%d", bothPreview), fmt.Sprintf("/api/v1/previews/%d", hiddenPreview)},
+		"GET /api/v1/previews/{id}/differences/{digest}": {fmt.Sprintf("/api/v1/previews/%d/differences/hidden-preview-error", bothPreview)},
+		"GET /api/v1/agent-requests":                     {"/api/v1/agent-requests", "/api/v1/agent-requests?status=pending"},
+		"GET /api/v1/agent-requests/pending-count":       {"/api/v1/agent-requests/pending-count"},
 		"GET /api/v1/orchestrator/jobs/{id}": {
 			fmt.Sprintf("/api/v1/orchestrator/jobs/%d", hiddenJob),
 			fmt.Sprintf("/api/v1/orchestrator/jobs/%d", bothJob),
@@ -698,6 +835,13 @@ func TestNodeScope_NoRouteReachesANodeOutsideTheCallersGroups(t *testing.T) {
 			{http.MethodPost, "/api/v1/agentless/enrollments", map[string]any{"targets": []string{hiddenNode}}},
 			{http.MethodPost, "/api/v1/agentless/enrollments", map[string]any{"targets": mixed}},
 		},
+		"POST /api/v1/orchestrator/benchmark-scans": {
+			{http.MethodPost, "/api/v1/orchestrator/benchmark-scans", map[string]any{"targets": mixed, "options": map[string]any{"profile": "sweep"}}},
+		},
+		"POST /api/v1/compliance/benchmarks/exceptions": {
+			{http.MethodPost, "/api/v1/compliance/benchmarks/exceptions", map[string]any{"profile": "sweep", "rule": "shared_rule", "certname": hiddenNode,
+				"reason": "x", "endDate": time.Now().UTC().Format(time.DateOnly)}},
+		},
 		"POST /api/v1/orchestrator/puppet-agent-upgrades": {
 			{http.MethodPost, "/api/v1/orchestrator/puppet-agent-upgrades", map[string]any{"targets": []string{hiddenNode}}},
 			{http.MethodPost, "/api/v1/orchestrator/puppet-agent-upgrades", map[string]any{"targets": mixed}},
@@ -707,6 +851,12 @@ func TestNodeScope_NoRouteReachesANodeOutsideTheCallersGroups(t *testing.T) {
 		},
 		"POST /api/v1/orchestrator/targets/resolve": {
 			{http.MethodPost, "/api/v1/orchestrator/targets/resolve", map[string]any{"targets": mixed}},
+		},
+		"POST /api/v1/previews": {
+			{http.MethodPost, "/api/v1/previews", map[string]any{"base": "production", "candidate": "sweep", "targets": mixed}},
+		},
+		"POST /api/v1/previews/targets": {
+			{http.MethodPost, "/api/v1/previews/targets", map[string]any{"targets": mixed}},
 		},
 		"POST /api/v1/orchestrator/schedules": {
 			{http.MethodPost, "/api/v1/orchestrator/schedules", map[string]any{
@@ -761,6 +911,10 @@ func TestNodeScope_NoRouteReachesANodeOutsideTheCallersGroups(t *testing.T) {
 		"POST /api/v1/agent-requests/{id}/approve": {http.MethodPost, "/api/v1/agent-requests/%d/approve", nil},
 		"POST /api/v1/agent-requests/{id}/reject":  {http.MethodPost, "/api/v1/agent-requests/%d/reject", nil},
 	}
+	// A preview that covered none of the caller's nodes answers likewise.
+	previewByID := map[string]action{
+		"POST /api/v1/previews/{id}/cancel": {http.MethodPost, "/api/v1/previews/%d/cancel", nil},
+	}
 	// Fleet-wide settings and shared credentials belong to no node, so a
 	// caller limited to some nodes is refused them outright. The target
 	// openvox-agent version decides what every node is upgraded to.
@@ -782,7 +936,8 @@ func TestNodeScope_NoRouteReachesANodeOutsideTheCallersGroups(t *testing.T) {
 		_, byID := agentlessByID[route]
 		_, cred := fleetWideOnly[route]
 		_, reqByID := agentRequestByID[route]
-		swept := read || acted || hidden || byID || cred || reqByID
+		_, prevByID := previewByID[route]
+		swept := read || acted || hidden || byID || cred || reqByID || prevByID
 		_, exempt := exemptRoutes[route]
 		switch {
 		case swept && exempt:
@@ -795,23 +950,38 @@ func TestNodeScope_NoRouteReachesANodeOutsideTheCallersGroups(t *testing.T) {
 	// The fixture must really contain what the sweep looks for: the
 	// fleet-wide administrator sees the hidden node on every surface.
 	for path, marker := range map[string]string{
-		"/api/v1/nodes":                                        hiddenNode,
-		"/api/v1/nodes/" + hiddenNode:                          "hidden-fact-value",
-		"/api/v1/nodes/" + hiddenNode + "/reports":             "hidden-report-hash",
-		"/api/v1/reports/hidden-report-hash/events":            "Hidden_resource_title",
-		"/api/v1/packages?name=hidden-only-package":            hiddenNode,
-		"/api/v1/packages/catalog":                             "hidden-only-package",
-		"/api/v1/vulnerabilities?pageSize=200":                 "CVE-SWEEP-hidden-only",
-		"/api/v1/vulnerabilities/CVE-SWEEP-hidden-only":        hiddenNode,
-		fmt.Sprintf("/api/v1/groups/%d/nodes", db):             hiddenNode,
-		fmt.Sprintf("/api/v1/orchestrator/jobs/%d", hiddenJob): "hidden-job-output",
-		"/api/v1/node-connectivity":                            hiddenNode,
-		"/api/v1/puppet-agents":                                hiddenNode,
-		"/api/v1/patches?package=hidden-only-patch":            hiddenNode,
-		"/api/v1/patches/packages?name=hidden-only-patch":      "hidden-only-patch",
-		"/api/v1/nodes/" + hiddenNode + "/patches":             "hidden-only-patch",
-		"/api/v1/agentless/targets":                            "hidden-agentless-target",
-		"/api/v1/agent-requests":                               hiddenNode,
+		"/api/v1/nodes":                                                                  hiddenNode,
+		"/api/v1/nodes/" + hiddenNode:                                                    "hidden-fact-value",
+		"/api/v1/nodes/" + hiddenNode + "/reports":                                       "hidden-report-hash",
+		"/api/v1/reports/hidden-report-hash/events":                                      "Hidden_resource_title",
+		"/api/v1/packages?name=hidden-only-package":                                      hiddenNode,
+		"/api/v1/packages/catalog":                                                       "hidden-only-package",
+		"/api/v1/vulnerabilities?pageSize=200":                                           "CVE-SWEEP-hidden-only",
+		"/api/v1/vulnerabilities/CVE-SWEEP-hidden-only":                                  hiddenNode,
+		fmt.Sprintf("/api/v1/groups/%d/nodes", db):                                       hiddenNode,
+		fmt.Sprintf("/api/v1/orchestrator/jobs/%d", hiddenJob):                           "hidden-job-output",
+		"/api/v1/node-connectivity":                                                      hiddenNode,
+		"/api/v1/puppet-agents":                                                          hiddenNode,
+		"/api/v1/patches?package=hidden-only-patch":                                      hiddenNode,
+		"/api/v1/patches/packages?name=hidden-only-patch":                                "hidden-only-patch",
+		"/api/v1/nodes/" + hiddenNode + "/patches":                                       "hidden-only-patch",
+		"/api/v1/compliance/policy":                                                      hiddenNode,
+		"/api/v1/compliance/benchmarks/results/sweep":                                    hiddenNode + "-scan-error",
+		"/api/v1/compliance/benchmarks/results/sweep/rules":                              "hidden_rule",
+		"/api/v1/compliance/benchmarks/results/sweep/rules/shared_rule":                  hiddenNode,
+		"/api/v1/compliance/benchmarks/results/sweep/export":                             "hidden_rule",
+		"/api/v1/compliance/benchmarks/nodes/" + hiddenNode + "/sweep":                   "hidden_rule",
+		"/api/v1/compliance/benchmarks/exceptions":                                       hiddenNode,
+		"/api/v1/compliance/policy/drift":                                                "Hidden_resource_title",
+		"/api/v1/compliance/policy/drift/nodes?type=File&title=Hidden_resource_title":    hiddenNode,
+		"/api/v1/compliance/policy/export/nodes":                                         hiddenNode,
+		"/api/v1/compliance/policy/export/history":                                       hiddenNode,
+		"/api/v1/agentless/targets":                                                      "hidden-agentless-target",
+		"/api/v1/agent-requests":                                                         hiddenNode,
+		"/api/v1/windows/never-open":                                                     hiddenNode,
+		fmt.Sprintf("/api/v1/previews/%d", bothPreview):                                  "hidden-preview-error",
+		fmt.Sprintf("/api/v1/previews/%d/differences/hidden-preview-error", bothPreview): "hidden-preview-error",
+		"/api/v1/windows/nodes/" + hiddenNode:                                            "sweep-expired",
 	} {
 		if status, body := c.get(path, admin); status != http.StatusOK || !strings.Contains(body, marker) {
 			t.Fatalf("fixture check: admin GET %s = %d, missing %q:\n%s", path, status, marker, body)
@@ -885,6 +1055,20 @@ func TestNodeScope_NoRouteReachesANodeOutsideTheCallersGroups(t *testing.T) {
 		if status != http.StatusNotFound || status != missingStatus || body != missingBody {
 			t.Errorf("%s on a hidden request = %d %s; a missing one = %d %s; want identical 404s", route, status, body, missingStatus, missingBody)
 		}
+	}
+	for route, a := range previewByID {
+		status, body := c.do(a.method, fmt.Sprintf(a.path, hiddenPreview), scoped, a.body)
+		missingStatus, missingBody := c.do(a.method, fmt.Sprintf(a.path, int64(999999999)), scoped, a.body)
+		if status != http.StatusNotFound || status != missingStatus || body != missingBody {
+			t.Errorf("%s on a hidden preview = %d %s; a missing one = %d %s; want identical 404s", route, status, body, missingStatus, missingBody)
+		}
+	}
+	if status, body := c.get(fmt.Sprintf("/api/v1/previews/%d", bothPreview), scoped); status != http.StatusOK ||
+		!strings.Contains(body, "visible-preview-error") || !strings.Contains(body, `"nodesHidden":true`) {
+		t.Errorf("the scoped user's part of a preview = %d %s", status, body)
+	}
+	if _, body := c.get("/api/v1/previews", scoped); strings.Count(body, `"candidate"`) != 1 {
+		t.Errorf("the scoped user's previews = %s; want only the one with their node", body)
 	}
 	if status, body := c.get(fmt.Sprintf("/api/v1/agent-requests/%d", hiddenRequest), admin); status != http.StatusOK || !strings.Contains(body, `"status":"pending"`) {
 		t.Errorf("the hidden request after the scoped user's attempts = %d %s; want it still pending", status, body)

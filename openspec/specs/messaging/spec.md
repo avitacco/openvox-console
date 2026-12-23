@@ -9,19 +9,13 @@ deployed message broker.
 ## Requirements
 
 ### Requirement: Embedded NATS server
-The system SHALL run a NATS server embedded in-process as part of normal
-binary startup, with no separate process or external broker required.
-
-When no cluster peers are configured, the embedded server SHALL run
-unclustered and SHALL NOT open a network listener, preserving the
-single-instance deployment's existing behavior.
-
-When cluster peers are configured, the embedded server SHALL open the
-listeners peering requires, and SHALL NOT deliver internal events to,
-or accept them from, any connection that has not authenticated with the
-configured cluster credentials. Any listener it opens beyond the peer
-listener itself SHALL be bound to loopback and SHALL require those same
-credentials.
+The system SHALL run a NATS server in-process from normal startup, with
+no separate process or external broker. With no cluster peers configured
+it SHALL run unclustered and SHALL NOT open a network listener. With
+peers configured it SHALL open the listeners peering requires, and SHALL
+NOT exchange internal events with a connection not authenticated with
+the cluster credentials. Any listener beyond the peer listener SHALL be
+bound to loopback and SHALL require those same credentials.
 
 #### Scenario: Binary starts with embedded messaging
 - **WHEN** the console binary starts
@@ -52,20 +46,12 @@ subjects, without going through an external network hop.
   message
 
 ### Requirement: Ask every instance and collect replies
-The system SHALL provide a mechanism for an internal component to ask a
-question of every instance on the bus and collect their replies within a
-caller-specified bounded window, returning the replies received and
-indicating whether the window elapsed before every instance had answered.
-
-This is distinct from the bus's existing patterns and cannot be built
-from them: a fan-out subscription delivers a message to everyone but
-carries no reply path, and a queue subscription deliberately reaches only
-one member. Aggregating a fleet-wide answer needs both the fan-out and
-the replies.
-
-The window SHALL bound the wait, so a caller aggregating a reply per
-instance completes in a predictable time however many instances are
-running and whether or not any of them is unresponsive.
+The system SHALL let an internal component ask a question of every
+instance on the bus and collect their replies within a window the caller
+specifies, returning the replies received and whether the window elapsed
+before every instance had answered. The window SHALL bound the wait,
+however many instances are running and whether or not any of them is
+unresponsive.
 
 #### Scenario: Collecting replies from several instances
 - **WHEN** a component asks a question on a subject that several
@@ -90,15 +76,13 @@ running and whether or not any of them is unresponsive.
 - **THEN** it receives that instance's reply, with no peer required
 
 ### Requirement: Cross-instance event delivery
-When multiple instances are configured as peers, the system SHALL deliver an
-event published on any one instance to every subscriber on every other
-instance in the cluster, so that internal events which must be acted on
-fleet-wide are not confined to the instance that published them.
-
-The system SHALL authenticate peer connections, and SHALL refuse a peer that
-cannot present the configured cluster credentials, so that joining the
-internal event bus is not available to anything that can merely reach the
-listener.
+When multiple instances are configured as peers, the system SHALL
+deliver an event published on any one instance to every subscriber on
+every other, so that events which must be acted on fleet-wide are not
+confined to one instance. The system SHALL authenticate peer
+connections, and SHALL refuse a peer that cannot present the configured
+cluster credentials, so that merely reaching the listener is not enough
+to join the bus.
 
 #### Scenario: An event published on one instance reaches another
 - **WHEN** an internal component on one instance publishes an event to a

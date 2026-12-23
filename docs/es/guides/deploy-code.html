@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>Ejecutar Tasks en hosts sin agente</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>Ejecutar Plans de su código</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>Permitir que los agentes de IA usen la consola</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Operar">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>Hacer failover a una base de datos de reserva</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">Despliegue código de Puppet desde uno o varios repositorios de control en los Environments a partir de los que compila openvoxserver.</p>
 
     
-    
+    <vox-callout variant="info" heading="Traducción aún incompleta">
+      <p>Algunas partes de esta guía aún no se han traducido a este idioma y se muestran en inglés.</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>La consola despliega código de Puppet desde repositorios de control (un Puppetfile y manifiestos en git) en el directorio de Environments que lee openvoxserver, mediante g10k. Cada rama de un repositorio de control se convierte en un Environment.</p>
@@ -253,6 +259,11 @@ secrets:
     <span class="vox-sr-only">Open full size</span>
   </a>
 </figure>
+<h2 id="see-what-a-change-does-first">See what a change does first</h2>
+<p>Push the change to a branch of its own and deploy that branch. No node
+uses its environment until a node group assigns it, so you can compare it
+with production for as many nodes as you like: see
+<a href="change-previews.html">Preview a code change</a>.</p>
 <h2 id="deploy-on-every-push">Desplegar en cada push</h2>
 <p>Para desplegar cada vez que se haga push a una rama, añada un webhook al repositorio en su servidor de git:</p>
 <ul>
@@ -301,6 +312,8 @@ secrets:
       <vox-toc-item href="#deploy-from-several-control-repositories"><span>Desplegar desde varios repositorios de control</span>
       </vox-toc-item>
       <vox-toc-item href="#deploy"><span>Deploy</span>
+      </vox-toc-item>
+      <vox-toc-item href="#see-what-a-change-does-first"><span>See what a change does first</span>
       </vox-toc-item>
       <vox-toc-item href="#deploy-on-every-push"><span>Desplegar en cada push</span>
       </vox-toc-item>

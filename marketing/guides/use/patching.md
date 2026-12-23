@@ -168,10 +168,22 @@ A node whose agent is too old to patch is failed with a reason saying so and
 nothing is installed on it: see [Keep node agents
 current](agent-upgrades.html).
 
+## Patch at night, in a window
+
+**Schedule…** on the Patching page, or **Schedule instead** in the patch
+dialog, saves a patch run to start later, once or repeatedly, with the same
+options. See [Schedule jobs](schedule-jobs.html).
+
+To say when a group's nodes may be patched at all, give it a
+[maintenance window](maintenance-windows.html), which can cover patch runs
+only. A patch run is refused on a node outside its window or in a blackout,
+and a group is patched on the nodes that are open. The window is checked
+again before each batch: when it closes, the nodes being patched finish and
+the others are recorded as **not started**. A dry run is always allowed.
+
 ## Not covered
 
-This version does not schedule patch windows or blackouts, group nodes for
-patching, roll a patch back, patch Windows or macOS, or relate pending
+This version does not group nodes for patching, roll a patch back, patch Windows or macOS, or relate pending
 updates to known vulnerabilities: see
 [Track vulnerabilities](vulnerabilities.html) for what is installed
 against known advisories.

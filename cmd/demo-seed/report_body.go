@@ -54,6 +54,15 @@ func reportBody(node demodata.Node, end time.Time) (resources []map[string]any, 
 	return wireResources(events), reportLogs(node, end, events), reportMetrics(node, changed, failed, skipped)
 }
 
+// eventMessage is the message as the agent words it: a corrected event's
+// ends with " (corrective)", which is how the console tells drift.
+func eventMessage(e demoEvent) string {
+	if e.Corrective && e.Status == "success" {
+		return e.Message + " (corrective)"
+	}
+	return e.Message
+}
+
 // wireResources renders the events as openvoxdb's resources list. One
 // resource per event is correct here because no demo node changes the
 // same resource twice in a run.
@@ -66,7 +75,7 @@ func wireResources(events []demoEvent) []map[string]any {
 			"property":          nullable(e.Property),
 			"new_value":         e.NewValue,
 			"old_value":         e.OldValue,
-			"message":           nullable(e.Message),
+			"message":           nullable(eventMessage(e)),
 			"corrective_change": e.Corrective,
 		}
 		resources = append(resources, map[string]any{

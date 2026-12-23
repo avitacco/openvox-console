@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>Exécuter des Tasks sur des hôtes sans agent</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>Exécuter des Plans issus de votre code</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>Laisser des agents d&#39;IA utiliser la console</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Exploiter">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>Basculer vers une base de données de secours</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">Analysez les Nodes Linux à la recherche de mises à jour de paquets en attente, puis corrigez-les par lots, avec un essai à blanc, un seuil d&#39;arrêt et un redémarrage facultatif.</p>
 
     
-    
+    <vox-callout variant="info" heading="Traduction incomplète">
+      <p>Certaines parties de ce guide ne sont pas encore traduites dans cette langue et s&#39;affichent en anglais.</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>La page <strong>Mise à jour corrective</strong> montre les mises à jour qui manquent à chaque Node, telles que les signale le gestionnaire de paquets du Node lui-même. Une analyse ne fait que regarder. Une <a href="#patch-nodes">exécution de correctifs</a> les installe.</p>
@@ -218,8 +224,21 @@
 <p>Lorsqu&#39;un Node a terminé, ce sont les paquets qu&#39;il a encore en attente que montre la page Mise à jour corrective : l&#39;analyse propre du Node est effectuée à la fin de son exécution. Un Node qui a redémarré est analysé de nouveau dès qu&#39;il se reconnecte, pendant dix minutes au plus. S&#39;il ne revient pas dans ce délai, son instantané indique que l&#39;analyse a échoué, sans que l&#39;exécution elle-même soit mise en échec pour autant.</p>
 <p>Chaque exécution est auditée à son lancement, avec qui l&#39;a lancée, la source des Nodes et chaque option choisie, puis de nouveau à sa fin. Les deux apparaissent dans le journal d&#39;activité.</p>
 <p>Un Node dont l&#39;agent est trop ancien pour être corrigé est mis en échec avec une raison qui l&#39;indique, et rien n&#39;y est installé : voir <a href="agent-upgrades.html">Tenir les agents de Node à jour</a>.</p>
+<h2 id="patch-at-night-in-a-window">Patch at night, in a window</h2>
+<p><strong>Schedule…</strong> on the Patching page, or <strong>Schedule instead</strong> in the patch
+dialog, saves a patch run to start later, once or repeatedly, with the same
+options. See <a href="schedule-jobs.html">Schedule jobs</a>.</p>
+<p>To say when a group&#39;s nodes may be patched at all, give it a
+<a href="maintenance-windows.html">maintenance window</a>, which can cover patch runs
+only. A patch run is refused on a node outside its window or in a blackout,
+and a group is patched on the nodes that are open. The window is checked
+again before each batch: when it closes, the nodes being patched finish and
+the others are recorded as <strong>not started</strong>. A dry run is always allowed.</p>
 <h2 id="not-covered">Non couvert</h2>
-<p>Cette version ne planifie pas de fenêtres de correction ni de périodes d&#39;interdiction, ne regroupe pas les Nodes pour la correction, n&#39;annule pas un correctif, ne corrige pas Windows ni macOS, et ne rapproche pas les mises à jour en attente des vulnérabilités connues : voir <a href="vulnerabilities.html">Suivre les vulnérabilités</a> pour confronter ce qui est installé aux avis de sécurité connus.</p>
+<p>This version does not group nodes for patching, roll a patch back, patch Windows or macOS, or relate pending
+updates to known vulnerabilities: see
+<a href="vulnerabilities.html">Track vulnerabilities</a> for what is installed
+against known advisories.</p>
 
     </div>
 
@@ -244,6 +263,8 @@
         <vox-toc-item slot="children" href="#batches-and-stopping"><span>Lots et arrêt</span></vox-toc-item>
         <vox-toc-item slot="children" href="#watch-a-run"><span>Suivre une exécution</span></vox-toc-item>
         <vox-toc-item slot="children" href="#afterwards"><span>Après coup</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#patch-at-night-in-a-window"><span>Patch at night, in a window</span>
       </vox-toc-item>
       <vox-toc-item href="#not-covered"><span>Non couvert</span>
       </vox-toc-item>

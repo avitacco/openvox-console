@@ -188,6 +188,31 @@ func (t *Tree) Group(id int64) (Group, bool) {
 	return n.group, true
 }
 
+// IsAncestor reports whether the group identified by ancestor is above
+// the one identified by id. A group is not its own ancestor.
+func (t *Tree) IsAncestor(ancestor, id int64) bool {
+	n, ok := t.nodes[id]
+	if !ok || !n.reachable {
+		return false
+	}
+	for n = n.parent; n != nil; n = n.parent {
+		if n.group.ID == ancestor {
+			return true
+		}
+	}
+	return false
+}
+
+// Pinned is every certname pinned to a group, in no particular order and
+// possibly more than once.
+func (t *Tree) Pinned() []string {
+	var pins []string
+	for _, n := range t.nodes {
+		pins = append(pins, n.group.Pins...)
+	}
+	return pins
+}
+
 // Classify merges every group applying to the node into one
 // Classification - see Classify.
 func (t *Tree) Classify(certname string, facts map[string]any) Classification {

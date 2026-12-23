@@ -23,6 +23,8 @@ type fakeClient struct {
 	facts         map[string][]openvoxdb.Fact
 	factCertnames map[[2]string][]string
 	err           error
+	corrected     map[string]bool
+	correctedErr  error
 	// byCertname backs NodeByCertname for a certname not present in
 	// nodes - e.g. one that's already deactivated, which a real
 	// openvoxdb excludes from Nodes' collection query entirely but
@@ -39,6 +41,10 @@ func (f *fakeClient) Nodes(context.Context) ([]openvoxdb.Node, error) {
 		return nil, f.err
 	}
 	return f.nodes, nil
+}
+
+func (f *fakeClient) CorrectedNodes(context.Context) (map[string]bool, error) {
+	return f.corrected, f.correctedErr
 }
 
 func (f *fakeClient) NodeByCertname(_ context.Context, certname string) (*openvoxdb.Node, error) {
@@ -101,16 +107,22 @@ func TestListNodes_ReturnsAllNodes(t *testing.T) {
 	}
 }
 
-func boolPtr(b bool) *bool { return &b }
-
 func TestNodesSummary_ClassifiesAllFourCategories(t *testing.T) {
-	client := &fakeClient{nodes: []openvoxdb.Node{
-		{Certname: "failed01", LatestReportStatus: statusPtr("failed")},
-		{Certname: "corrected01", LatestReportStatus: statusPtr("changed"), LatestReportCorrectiveChange: boolPtr(true)},
-		{Certname: "intentional01", LatestReportStatus: statusPtr("changed"), LatestReportCorrectiveChange: boolPtr(false)},
-		{Certname: "intentional02-untracked", LatestReportStatus: statusPtr("changed"), LatestReportCorrectiveChange: nil},
-		{Certname: "unchanged01", LatestReportStatus: statusPtr("unchanged")},
-	}}
+	// openvoxdb leaves LatestReportCorrectiveChange empty; flagged01 is as
+	// one that filled it in would answer. failed01 corrected something too,
+	// and is still a failure.
+	flagged := true
+	client := &fakeClient{
+		nodes: []openvoxdb.Node{
+			{Certname: "failed01", LatestReportStatus: statusPtr("failed")},
+			{Certname: "corrected01", LatestReportStatus: statusPtr("changed")},
+			{Certname: "flagged01", LatestReportStatus: statusPtr("changed"), LatestReportCorrectiveChange: &flagged},
+			{Certname: "intentional01", LatestReportStatus: statusPtr("changed")},
+			{Certname: "intentional02", LatestReportStatus: statusPtr("changed")},
+			{Certname: "unchanged01", LatestReportStatus: statusPtr("unchanged")},
+		},
+		corrected: map[string]bool{"corrected01": true, "failed01": true},
+	}
 	h := NewHandlers(client, nil, noopRecordAudit, noopRecordAuditRead)
 
 	rec := httptest.NewRecorder()
@@ -121,14 +133,29 @@ func TestNodesSummary_ClassifiesAllFourCategories(t *testing.T) {
 	}
 	var s summary
 	decodeBody(t, rec, &s)
-	if s.Total != 5 {
-		t.Errorf("Total = %d, want 5", s.Total)
+	if s.Total != 6 {
+		t.Errorf("Total = %d, want 6", s.Total)
 	}
-	want := map[string]int{"failed": 1, "corrected": 1, "intentional": 2, "unchanged": 1}
+	want := map[string]int{"failed": 1, "corrected": 2, "intentional": 2, "unchanged": 1}
 	for status, count := range want {
 		if s.ByStatus[status] != count {
 			t.Errorf("ByStatus[%q] = %d, want %d", status, s.ByStatus[status], count)
 		}
+	}
+}
+
+func TestNodesSummary_FailsWhenDriftIsUnknown(t *testing.T) {
+	client := &fakeClient{
+		nodes:        []openvoxdb.Node{{Certname: "web01", LatestReportStatus: statusPtr("changed")}},
+		correctedErr: errors.New("openvoxdb is down"),
+	}
+	h := NewHandlers(client, nil, noopRecordAudit, noopRecordAuditRead)
+
+	rec := httptest.NewRecorder()
+	h.nodesSummary(rec, httptest.NewRequest(http.MethodGet, "/api/v1/nodes/summary", nil))
+
+	if rec.Code < 500 {
+		t.Fatalf("status = %d, want an error rather than counting the node as intentional", rec.Code)
 	}
 }
 

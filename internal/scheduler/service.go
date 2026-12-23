@@ -15,6 +15,7 @@ import (
 	"github.com/voxpupuli/enterprise-console/internal/orchestrator"
 	"github.com/voxpupuli/enterprise-console/internal/sealer"
 	"github.com/voxpupuli/enterprise-console/internal/taskscope"
+	"github.com/voxpupuli/enterprise-console/internal/windows"
 )
 
 // ErrNoAuthority is what an Authority returns for an owner who no
@@ -41,6 +42,9 @@ type Starter interface {
 	StartTask(ctx context.Context, req orchestrator.TaskRequest) (orchestrator.Job, error)
 	CheckPlan(ctx context.Context, req orchestrator.PlanRequest) ([]orchestrator.TaskCheck, error)
 	StartPlan(ctx context.Context, req orchestrator.PlanRequest) (orchestrator.Job, error)
+	CheckPatch(ctx context.Context, req orchestrator.PatchRequest) error
+	StartPatch(ctx context.Context, req orchestrator.PatchRequest) (orchestrator.Job, error)
+	FirstSkipped(ctx context.Context, req orchestrator.FutureStart, starts func(yield func(time.Time) bool)) (*windows.Skipped, error)
 }
 
 // Service is schedules' rules: what may be saved, by whom, and what
@@ -163,6 +167,7 @@ func (s *Service) Create(ctx context.Context, in Input, caller Caller) (Schedule
 		return Schedule{}, err
 	}
 	s.record("schedule.created", caller.Owner.Name, saved, fmt.Sprintf("created schedule %q (%s)", saved.Name, describe(saved)))
+	saved.Warning = s.windowWarning(ctx, saved, caller)
 	return saved, nil
 }
 
@@ -187,6 +192,7 @@ func (s *Service) Replace(ctx context.Context, id int64, in Input, caller Caller
 		summary += fmt.Sprintf(", taking it over from %s", existing.Owner)
 	}
 	s.record("schedule.updated", caller.Owner.Name, saved, summary)
+	saved.Warning = s.windowWarning(ctx, saved, caller)
 	return saved, nil
 }
 
@@ -245,6 +251,36 @@ func (s *Service) Resume(ctx context.Context, id int64, caller Caller) (Schedule
 	return s.store.Get(ctx, id)
 }
 
+// windowWarning says when a schedule just saved would be skipped because
+// of its nodes' maintenance windows: at its next start, or at the first
+// one within a year. A schedule repeats at fixed UTC intervals and a
+// window keeps local time, so one inside its window today can fall
+// outside it when clocks change. Empty when every start is clear.
+func (s *Service) windowWarning(ctx context.Context, sched Schedule, caller Caller) string {
+	if sched.NextRunAt == nil {
+		return ""
+	}
+	next := *sched.NextRunAt
+	skipped, err := s.starter.FirstSkipped(ctx, orchestrator.FutureStart{
+		StartRequest: orchestrator.StartRequest{Target: sched.Target(), Scope: caller.Scope},
+		Kind:         sched.Kind, Options: sched.Options, Steps: sched.Steps,
+	}, func(yield func(time.Time) bool) {
+		for at := next; yield(at) && sched.Repeat != nil; at = at.Add(sched.Repeat.Interval()) {
+		}
+	})
+	switch {
+	case err != nil:
+		return "saved, but its nodes' maintenance windows could not be checked: " + err.Error()
+	case skipped == nil:
+		return ""
+	}
+	which := "its next start"
+	if !skipped.At.Equal(next) {
+		which = "its start"
+	}
+	return fmt.Sprintf("%s, %s, would be skipped: %s", which, skipped.At.UTC().Format("2006-01-02 15:04 UTC"), skipped.Closed)
+}
+
 // check validates in as a schedule saved by caller now, and returns it
 // ready to store. It is a dry run of firing: the action and the target
 // are checked as the on-demand request the caller could make at this
@@ -272,6 +308,13 @@ func (s *Service) check(ctx context.Context, in Input, caller Caller, existing *
 	case orchestrator.JobKindRun:
 		sched.Options = in.Options
 		if err := s.starter.CheckRun(ctx, orchestrator.RunRequest{StartRequest: start, Options: in.Options}); err != nil {
+			return Schedule{}, nil, err
+		}
+		return sched, nil, nil
+
+	case orchestrator.JobKindPatch:
+		sched.Options = in.Options
+		if err := s.starter.CheckPatch(ctx, orchestrator.PatchRequest{StartRequest: start, Options: in.Options}); err != nil {
 			return Schedule{}, nil, err
 		}
 		return sched, nil, nil
@@ -341,7 +384,7 @@ func (s *Service) check(ctx context.Context, in Input, caller Caller, existing *
 		}
 		return sched, func(id int64) ([]byte, error) { return s.sealer.Seal(encoded, sealBinding(id)) }, nil
 	}
-	return Schedule{}, nil, &InvalidScheduleError{Field: "kind", Reason: `a schedule's kind must be "run", "task" or "plan"`}
+	return Schedule{}, nil, &InvalidScheduleError{Field: "kind", Reason: `a schedule's kind must be "run", "task", "plan" or "patch"`}
 }
 
 // stepsToCheck is in's steps with, for each task step, the sensitive
@@ -458,6 +501,8 @@ func (s *Service) openSealed(sched Schedule) (map[string]any, error) {
 func describe(sched Schedule) string {
 	what := "a Puppet run"
 	switch sched.Kind {
+	case orchestrator.JobKindPatch:
+		what = "a patch run"
 	case orchestrator.JobKindTask:
 		what = fmt.Sprintf("task %q", sched.Task)
 	case orchestrator.JobKindPlan:
@@ -573,6 +618,8 @@ func (s *Service) carryOut(ctx context.Context, sched Schedule, dueAt, now time.
 	switch sched.Kind {
 	case orchestrator.JobKindRun:
 		job, err = s.starter.StartRun(ctx, orchestrator.RunRequest{StartRequest: start, Options: sched.Options})
+	case orchestrator.JobKindPatch:
+		job, err = s.starter.StartPatch(ctx, orchestrator.PatchRequest{StartRequest: start, Options: sched.Options})
 	case orchestrator.JobKindTask:
 		var params json.RawMessage
 		if params, err = s.firingParams(sched); err != nil {

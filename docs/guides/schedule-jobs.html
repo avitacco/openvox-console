@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en" dir="ltr"><head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <meta name="description" content="Save a Puppet run, a task or a plan to start later, once or repeatedly, on nodes that are worked out each time it starts."/>
+    <meta name="description" content="Save a Puppet run, a task, a plan or a patch run to start later, once or repeatedly, on nodes that are worked out each time it starts."/>
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
     <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
@@ -170,6 +170,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>Run tasks on hosts without an agent</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>Run plans from your code</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>Let AI agents use the console</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Operate">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>Fail over to a standby database</span></vox-sidenav-item>
@@ -182,29 +186,31 @@
     <p class="guide-eyebrow">Use</p>
     <h1 class="guide-title vox-ts-xxl">Schedule jobs</h1>
     
-    <p class="guide-summary">Save a Puppet run, a task or a plan to start later, once or repeatedly, on nodes that are worked out each time it starts.</p>
+    <p class="guide-summary">Save a Puppet run, a task, a plan or a patch run to start later, once or repeatedly, on nodes that are worked out each time it starts.</p>
 
     
     
 
     <div class="guide-body vox-prose">
-<p>A <strong>schedule</strong> is a Puppet run, a task or a <a href="run-plans.html">plan</a> saved to start by itself: once,
-at a time you choose, or repeatedly. It does what the same job would do
+<p>A <strong>schedule</strong> is a Puppet run, a task, a <a href="run-plans.html">plan</a> or a
+<a href="patching.html#patch-nodes">patch run</a> saved to start by itself: once, at a
+time you choose, or repeatedly. It does what the same job would do
 if you started it by hand at that moment - see <a href="run-jobs.html">Run jobs</a> -
 and each time it starts, it is recorded as a job like any other.</p>
 <p>Creating and changing schedules needs <code>orchestrator:run</code>; seeing them
 needs <code>orchestrator:read</code>.</p>
 <h2 id="create-a-schedule">Create a schedule</h2>
 <p>Open <strong>Jobs</strong>, then <strong>Scheduled jobs</strong>, then <strong>New schedule</strong>. Or fill
-in <strong>Run Puppet</strong>, <strong>Run task</strong> or <strong>Run plan</strong> anywhere and choose <strong>Schedule
-instead</strong>, which opens the same form with what you had filled in. From
+in <strong>Run Puppet</strong>, <strong>Run task</strong>, <strong>Run plan</strong> or the patch dialog anywhere
+and choose <strong>Schedule instead</strong>, which opens the same form with what you had filled in. From
 a node group&#39;s page, that schedules the group, not the nodes in it
 today.</p>
 <ol>
 <li>Give it a <strong>Name</strong>. Jobs it starts are labelled with it.</li>
 <li>Choose <strong>What to run</strong>: Puppet, with any
 <a href="run-jobs.html#run-options">run options</a>; a task, with its
-parameters; or a plan, chosen from the saved plans.</li>
+parameters; a plan, chosen from the saved plans; or a patch run, with
+its <a href="patching.html#patch-nodes">options</a>.</li>
 <li>Choose <strong>Which nodes</strong>: a list, a query, or a node group, as in
 <a href="run-jobs.html#choose-the-nodes">Choose the nodes</a>. <strong>Preview nodes</strong>
 shows what it would run on now.</li>
@@ -215,6 +221,9 @@ shows what it would run on now.</li>
 check the job if you started it now, and refuses it with the reason
 beside the part that is wrong. One difference: a query or a group that
 matches no nodes yet can be saved.</p>
+<p>If one of its coming starts falls while its nodes are closed by a
+<a href="maintenance-windows.html">maintenance window or a blackout</a>, the schedule
+is saved with a warning. A schedule never overrides a window.</p>
 <h3 id="nodes-are-worked-out-each-time">Nodes are worked out each time</h3>
 <p>A query or a node group is worked out again every time the schedule
 starts. A node that joins the group next week is included next week; a
@@ -229,7 +238,10 @@ repeat is 5 minutes.</p>
 <vox-callout variant="info" heading="Note"><p>A repeat is a fixed length of time: a day is 24 hours and a week is
 seven of them. Where the clocks change for daylight saving, a daily
 schedule keeps its time in UTC and moves by an hour on the local
-clock. There are no calendar rules such as &#34;the first Monday&#34;.</p>
+clock, so it can drift out of a
+<a href="maintenance-windows.html#schedules-and-windows">maintenance window</a>,
+which keeps its local time. There are no calendar rules such as &#34;the
+first Monday&#34;.</p>
 </vox-callout>
 <p>A repeating schedule may be given a start time in the past. It next
 starts at its first repeat that is still ahead.</p>
@@ -285,6 +297,10 @@ granted on <strong>All Nodes</strong> can see and change everyone&#39;s. See
 <p>A schedule is skipped when:</p>
 <ul>
 <li>its query or group matches no nodes, or none the owner can act on;</li>
+<li>every node its query or group matches is closed by a
+<a href="maintenance-windows.html">maintenance window or a blackout</a>, or a node
+it names is. When only some of a query&#39;s or group&#39;s nodes are closed,
+the job starts on the others;</li>
 <li>its owner can no longer run jobs, or a node it names has left the
 owner&#39;s node groups;</li>
 <li>its task, or one of its plan&#39;s tasks, is one its owner&#39;s roles no
@@ -367,8 +383,8 @@ values.</li>
        &#34;repeat&#34;:{&#34;every&#34;:1,&#34;unit&#34;:&#34;week&#34;}}&#39;
 </code></vox-code-block>
 <p><code>kind</code> is <code>run</code> (with <code>options</code>), <code>task</code> (with <code>task</code>, <code>params</code>,
-<code>environment</code> and <code>timeoutSeconds</code>, as in a task request) or <code>plan</code>
-(with <code>planName</code> and <code>steps</code>, as in a
+<code>environment</code> and <code>timeoutSeconds</code>, as in a task request), <code>patch</code> (with
+<code>options</code>, as in a patch run) or <code>plan</code> (with <code>planName</code> and <code>steps</code>, as in a
 <a href="run-plans.html#through-the-api">plan request</a>). The nodes
 are <code>targets</code>, <code>query</code> or <code>group</code>. <code>repeat.unit</code> is <code>minute</code>, <code>hour</code>,
 <code>day</code> or <code>week</code>; leave <code>repeat</code> out for a schedule that starts once.</p>
@@ -404,7 +420,8 @@ are <code>targets</code>, <code>query</code> or <code>group</code>. <code>repeat
 </table></div>
 <p>A refused request answers <code>400</code> (or <code>403</code> for a node outside your node
 groups) with an <code>error</code>, and a <code>field</code> naming the part of the schedule
-it concerns - and, for a plan, the <code>step</code> that was refused. A schedule owned by a service token runs for as long as
+it concerns - and, for a plan, the <code>step</code> that was refused, or for a patch
+run, the <code>option</code>. A schedule saved with a warning has it in <code>warning</code>. A schedule owned by a service token runs for as long as
 that token exists and holds <code>orchestrator:run</code>.</p>
 <h2 id="where-schedules-are-started">Where schedules are started</h2>
 <p>Schedules are started by instances in the <code>all</code> and <code>orchestrator</code>

@@ -104,6 +104,11 @@ type responseData struct {
 	// PuppetAgentUpgrade is a puppet_agent_upgrade acceptance or a
 	// puppet_agent_upgrade_status answer.
 	PuppetAgentUpgrade *puppetAgentUpgradeStatus `json:"puppet_agent_upgrade,omitempty"`
+	// Benchmark is a benchmark_scan acceptance or a benchmark_status
+	// answer; the other two answer the requests they are named for.
+	Benchmark         *benchmarkStatus    `json:"benchmark,omitempty"`
+	BenchmarkProfiles *benchmarkProfiles  `json:"benchmark_profiles,omitempty"`
+	BenchmarkRules    *benchmarkRulesPart `json:"benchmark_rules,omitempty"`
 }
 
 // packageInventoryResponse mirrors internal/orchestrator's own copy -
@@ -193,6 +198,13 @@ type PuppetAgentActions interface {
 // Puppet agent upgrade requests answered by puppetAgent. Without one
 // they are unsupported, exactly as on a client that predates them.
 func NewHandlerWithPuppetAgentUpgrades(runner CommandRunner, puppetBin, factsDir string, fileExists func(string) bool, tasks TaskExecutor, agent AgentActions, patches PatchActions, puppetAgent PuppetAgentActions) Handler {
+	return NewHandlerWithBenchmarks(runner, puppetBin, factsDir, fileExists, tasks, agent, patches, puppetAgent, nil)
+}
+
+// NewHandlerWithBenchmarks is NewHandlerWithPuppetAgentUpgrades with the
+// benchmark requests answered by benchmarks. Without one they are
+// unsupported, exactly as on a client that predates them.
+func NewHandlerWithBenchmarks(runner CommandRunner, puppetBin, factsDir string, fileExists func(string) bool, tasks TaskExecutor, agent AgentActions, patches PatchActions, puppetAgent PuppetAgentActions, benchmarks BenchmarkActions) Handler {
 	return func(ctx context.Context, payload []byte) []byte {
 		var data requestData
 		if err := json.Unmarshal(payload, &data); err != nil {
@@ -235,6 +247,19 @@ func NewHandlerWithPuppetAgentUpgrades(runner CommandRunner, puppetBin, factsDir
 				return errorResponse(fmt.Sprintf("unsupported action %q", data.Action))
 			}
 			return puppetAgent.Status(ctx)
+		case actionBenchmarkProfiles, actionBenchmarkScan, actionBenchmarkStatus, actionBenchmarkRules:
+			if benchmarks == nil {
+				return errorResponse(fmt.Sprintf("unsupported action %q", data.Action))
+			}
+			switch data.Action {
+			case actionBenchmarkProfiles:
+				return benchmarks.Profiles(ctx)
+			case actionBenchmarkScan:
+				return benchmarks.Scan(ctx, data.Params)
+			case actionBenchmarkStatus:
+				return benchmarks.Status(ctx)
+			}
+			return benchmarks.Rules(ctx, data.Params)
 		case actionAgentStatus:
 			if agent == nil {
 				return errorResponse(fmt.Sprintf("unsupported action %q", data.Action))

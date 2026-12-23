@@ -87,6 +87,8 @@ services:
       # catalogs, at https://<certname>:8140. Map any compile server not
       # reachable that way: compile1=https://10.0.0.5:8140,compile2=...
       CONSOLE_PUPPET_SERVER_ADDRESSES: ${CONSOLE_PUPPET_SERVER_ADDRESSES:-}
+      # How many catalogs a change preview compiles at once.
+      CONSOLE_PREVIEW_CONCURRENCY: ${CONSOLE_PREVIEW_CONCURRENCY:-2}
 
       # Optional OIDC login. Inactive while CONSOLE_OIDC_ISSUER is unset,
       # and it never replaces local login or service tokens. The callback
@@ -207,6 +209,13 @@ services:
       # client certificate, named "console" in the install guide. Only
       # change this if you issued that certificate under another name.
       CLASS_DISCOVERY_CERTNAME: ${CLASS_DISCOVERY_CERTNAME:-console}
+      # Optional: change previews, off while this is unset. Set it to the
+      # same certificate to let the console compile catalogs.
+      #
+      # WARNING: whoever holds that certificate's key can then compile the
+      # catalog of any node, secrets included. See the "Preview a code
+      # change" guide.
+      CATALOG_PREVIEW_CERTNAME: ${CATALOG_PREVIEW_CERTNAME:-}
     secrets:
       - enc_bridge_token
     configs:
@@ -278,6 +287,16 @@ services:
       OPENVOXDB_POSTGRES_USER: ${OPENVOXDB_POSTGRES_USER:-openvoxdb}
       OPENVOXDB_POSTGRES_PASSWORD: ${OPENVOXDB_POSTGRES_PASSWORD:?set OPENVOXDB_POSTGRES_PASSWORD}
       DNS_ALT_NAMES: ${OPENVOXDB_DNS_ALT_NAMES:-}
+    # Which certificates may use openvoxdb. Without the list every node's
+    # certificate may, so a node could store facts about itself, or any
+    # other node, that openvoxserver never checked - its certificate
+    # extensions (trusted.extensions) included. Mounted, because the
+    # image's own setting for this calls a program the image lacks.
+    configs:
+      - source: openvoxdb_allowlist_setting
+        target: /etc/puppetlabs/puppetdb/conf.d/certificate-allowlist.conf
+      - source: openvoxdb_allowlist
+        target: /etc/puppetlabs/puppetdb/certificate-allowlist
     volumes:
       # Persist openvoxdb's own keypair/cert across recreation - a fresh
       # container has no keypair, but the CA still remembers the signed
@@ -307,6 +326,20 @@ configs:
   openvoxserver_autosign:
     content: |
       openvoxdb
+
+  # openvoxserver stores facts, catalogs and reports; the console queries
+  # them, with the openvoxdb client certificate from the install guide. If
+  # you issued that under another name, set OPENVOXDB_CLIENT_CERTNAME. Do
+  # NOT add node names here.
+  openvoxdb_allowlist_setting:
+    content: |
+      puppetdb: {
+        certificate-allowlist: /etc/puppetlabs/puppetdb/certificate-allowlist
+      }
+  openvoxdb_allowlist:
+    content: |
+      ${OPENVOXSERVER_HOSTNAME:-openvoxserver}
+      ${OPENVOXDB_CLIENT_CERTNAME:-console}
 
 # Secret files, read at container start. Paths are overridable so a
 # deployment can point them at whatever manages its secrets; the defaults

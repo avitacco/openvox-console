@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>Tasks auf Hosts ohne Agent ausführen</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>Pläne aus Ihrem Code ausführen</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>KI-Agenten die Konsole nutzen lassen</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Betrieb">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>Auf eine Standby-Datenbank umschalten</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">Scannen Sie Linux-Nodes auf ausstehende Paket-Updates und patchen Sie sie dann in Stapeln, mit Testlauf, Stopp-Schwellenwert und optionalem Neustart.</p>
 
     
-    
+    <vox-callout variant="info" heading="Noch nicht vollständig übersetzt">
+      <p>Teile dieser Anleitung sind noch nicht in diese Sprache übersetzt und werden auf Englisch angezeigt.</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>Die Seite <strong>Patching</strong> zeigt, welche Updates jedem Node fehlen, so wie der eigene Paketmanager des Nodes sie meldet. Ein Scan schaut nur. Ein <a href="#patch-nodes">Patch-Lauf</a> installiert sie.</p>
@@ -218,8 +224,21 @@
 <p>Wenn ein Node fertig ist, zeigt die Seite „Patching“ die Pakete, die bei ihm noch ausstehen: Der eigene Scan des Nodes wird am Ende seines Laufs erstellt. Ein Node, der neu gestartet wurde, wird erneut gescannt, sobald er sich wieder verbindet, bis zu zehn Minuten lang. Kommt er in dieser Zeit nicht zurück, besagt sein Snapshot, dass der Scan fehlgeschlagen ist, und der Lauf selbst schlägt seinetwegen nicht fehl.</p>
 <p>Jeder Lauf wird beim Start auditiert, mit der startenden Person, der Quelle der Nodes und jeder gewählten Option, und erneut bei seinem Ende. Beides erscheint im Aktivitätsprotokoll.</p>
 <p>Ein Node, dessen Agent zu alt zum Patchen ist, schlägt mit einer entsprechenden Begründung fehl, und auf ihm wird nichts installiert: siehe <a href="agent-upgrades.html">Node-Agenten aktuell halten</a>.</p>
+<h2 id="patch-at-night-in-a-window">Patch at night, in a window</h2>
+<p><strong>Schedule…</strong> on the Patching page, or <strong>Schedule instead</strong> in the patch
+dialog, saves a patch run to start later, once or repeatedly, with the same
+options. See <a href="schedule-jobs.html">Schedule jobs</a>.</p>
+<p>To say when a group&#39;s nodes may be patched at all, give it a
+<a href="maintenance-windows.html">maintenance window</a>, which can cover patch runs
+only. A patch run is refused on a node outside its window or in a blackout,
+and a group is patched on the nodes that are open. The window is checked
+again before each batch: when it closes, the nodes being patched finish and
+the others are recorded as <strong>not started</strong>. A dry run is always allowed.</p>
 <h2 id="not-covered">Nicht abgedeckt</h2>
-<p>Diese Version plant keine Patch-Fenster oder Sperrzeiten, gruppiert keine Nodes zum Patchen, rollt keinen Patch zurück, patcht weder Windows noch macOS und setzt ausstehende Updates nicht in Bezug zu bekannten Sicherheitslücken: Unter <a href="vulnerabilities.html">Sicherheitslücken verfolgen</a> sehen Sie, was installiert ist, abgeglichen mit bekannten Advisories.</p>
+<p>This version does not group nodes for patching, roll a patch back, patch Windows or macOS, or relate pending
+updates to known vulnerabilities: see
+<a href="vulnerabilities.html">Track vulnerabilities</a> for what is installed
+against known advisories.</p>
 
     </div>
 
@@ -244,6 +263,8 @@
         <vox-toc-item slot="children" href="#batches-and-stopping"><span>Stapel und Anhalten</span></vox-toc-item>
         <vox-toc-item slot="children" href="#watch-a-run"><span>Einen Lauf verfolgen</span></vox-toc-item>
         <vox-toc-item slot="children" href="#afterwards"><span>Danach</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#patch-at-night-in-a-window"><span>Patch at night, in a window</span>
       </vox-toc-item>
       <vox-toc-item href="#not-covered"><span>Nicht abgedeckt</span>
       </vox-toc-item>

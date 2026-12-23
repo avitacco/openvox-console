@@ -170,6 +170,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>Run tasks on hosts without an agent</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>Run plans from your code</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>Let AI agents use the console</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Operate">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>Fail over to a standby database</span></vox-sidenav-item>
@@ -203,6 +207,11 @@ nodes either - and the console says which nodes to leave out. See
 <p>To carry out several runs and tasks in order, see
 <a href="run-plans.html">Run plans</a>. To start a job later, or repeatedly, see
 <a href="schedule-jobs.html">Schedule jobs</a>.</p>
+<p>A node group can have <a href="maintenance-windows.html">maintenance windows and
+blackouts</a>, outside or during which its nodes may
+not be changed. A job that names a closed node is refused, and one on a
+query or a group runs on the nodes that are open and lists the others.
+No-op runs are always allowed.</p>
 <h2 id="run-puppet">Run Puppet</h2>
 <p>From wherever you are looking at the nodes you want:</p>
 <ul>
@@ -296,7 +305,9 @@ of <code>targets</code>:</p>
        &#34;options&#34;:{&#34;noop&#34;:true}}&#39;
 </code></vox-code-block>
 <p><code>POST /api/v1/orchestrator/targets/resolve</code> takes the same <code>targets</code>,
-<code>query</code> or <code>group</code> and answers with the nodes, starting nothing.</p>
+<code>query</code> or <code>group</code> and answers with the nodes, starting nothing. It also
+lists those a <a href="maintenance-windows.html">maintenance window</a> closes, in
+<code>closed</code>.</p>
 <h2 id="run-a-task">Run a task</h2>
 <p>A task is a script shipped in a module&#39;s <code>tasks</code> directory, with a
 metadata file describing its parameters. The console runs the ones in

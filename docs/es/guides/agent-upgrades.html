@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>Ejecutar Tasks en hosts sin agente</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>Ejecutar Plans de su código</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>Permitir que los agentes de IA usen la consola</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Operar">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>Hacer failover a una base de datos de reserva</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">Cómo actualiza la consola por sí sola el agente de Node en sus Nodes, cómo ver qué Nodes están atrasados y el paso único para los Nodes instalados antes de que existiera esta función.</p>
 
     
-    
+    <vox-callout variant="info" heading="Traducción aún incompleta">
+      <p>Algunas partes de esta guía aún no se han traducido a este idioma y se muestran en inglés.</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>El agente de Node es el pequeño servicio que el script de instalación pone en cada Node. Mantiene la conexión del Node con la consola y lleva a cabo las ejecuciones y los Tasks que usted inicia. Se compila con la consola y va dentro de ella, así que una consola más reciente suele traer un agente de Node más reciente.</p>
@@ -231,6 +237,11 @@
 <p>La causa más habitual es un Node que no puede alcanzar la URL base de la consola (<code>CONSOLE_BASE_URL</code>), que es desde donde descarga el nuevo agente. El script de instalación usó la misma dirección, así que compruebe qué ha cambiado desde que se instaló el Node.</p>
 <p>Cuando haya corregido la causa, elija <strong>Actualizar cliente</strong> en la página del Node para volver a intentarlo de inmediato. Esto requiere el permiso <code>nodes:manage</code> y un Node conectado. Funciona estén o no activadas las actualizaciones automáticas, y también después de que se hayan detenido los intentos automáticos.</p>
 <p>La consola también vuelve a empezar por sí sola cuando la actualiza a una versión que distribuye un agente de Node distinto.</p>
+<h2 id="what-an-old-agent-cannot-do">What an old agent cannot do</h2>
+<p>A feature that works on the node needs an agent that knows it. For example,
+a node whose agent is older than <a href="benchmark-scans.html">benchmark scans</a>
+is shown as not scanned, because its agent is too old, until it is upgraded.
+Everything the agent could do before still works.</p>
 <h2 id="turning-automatic-upgrades-off">Desactivar las actualizaciones automáticas</h2>
 <p>Para que la consola deje de actualizar por sí sola los agentes de Node, defina esto en todas las instancias de la consola y reinícielas:</p>
 <vox-code-block language="sh" copy-label="Copiar código" copied-label="Copiado" copied-message="Copiado al portapapeles"><code>CONSOLE_AGENT_AUTO_UPGRADE=false
@@ -281,6 +292,8 @@
       <vox-toc-item href="#what-an-upgrade-does-and-does-not-do"><span>Qué hace y qué no hace una actualización</span>
       </vox-toc-item>
       <vox-toc-item href="#when-an-upgrade-fails"><span>Cuando falla una actualización</span>
+      </vox-toc-item>
+      <vox-toc-item href="#what-an-old-agent-cannot-do"><span>What an old agent cannot do</span>
       </vox-toc-item>
       <vox-toc-item href="#turning-automatic-upgrades-off"><span>Desactivar las actualizaciones automáticas</span>
       </vox-toc-item>

@@ -35,7 +35,7 @@
   </head>
   <body>
     {{if .ShowHeader -}}
-    <vox-header site-title="OpenVox Console" href="/" data-i18n-attr="site-title">
+    <vox-header site-title="OpenVox Console" menu-label="Open menu" close-menu-label="Close menu" href="/" data-i18n-attr="site-title, menu-label, close-menu-label">
       <!-- The official OpenVox hexagon mark (voxpupuli/logos), vendored
            inline as a lightweight vector - same markup openvoxproject.
            github.io's own header uses. currentColor fill means it
@@ -53,9 +53,9 @@
       </vox-menu>
     </vox-header>
 
-    <div class="app-main vox-display-flex vox-items-start vox-gap-xl vox-p-all-lg">
-      <div style="flex: 0 0 13rem;">
-        <vox-sidenav label="Main" data-i18n-attr="label">
+    <div class="app-main">
+      <div class="app-nav">
+        <vox-sidenav label="Main" toggle-label="Menu" data-i18n-attr="label, toggle-label">
           <vox-sidenav-item href="/"{{if eq .ActiveNav "nodes"}} current{{end}}>
             <vox-icon slot="icon" name="dashboard"></vox-icon>
             <span data-i18n>Dashboard</span>
@@ -71,6 +71,10 @@
           <vox-sidenav-item href="/patches.html"{{if eq .ActiveNav "patches"}} current{{end}}>
             <vox-icon slot="icon" name="refresh"></vox-icon>
             <span data-i18n>Patching</span>
+          </vox-sidenav-item>
+          <vox-sidenav-item href="/compliance.html"{{if eq .ActiveNav "compliance"}} current{{end}}>
+            <vox-icon slot="icon" name="compliance"></vox-icon>
+            <span data-i18n>Compliance</span>
           </vox-sidenav-item>
           <vox-sidenav-item href="/agent-versions.html"{{if eq .ActiveNav "agent-versions"}} current{{end}}>
             <vox-icon slot="icon" name="layers"></vox-icon>
@@ -112,7 +116,7 @@
           </vox-sidenav-item>
         </vox-sidenav>
       </div>
-      <div style="flex: 1 1 auto; min-width: 0;">
+      <div class="app-content">
         {{template "content" .}}
       </div>
     </div>

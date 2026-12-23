@@ -144,7 +144,7 @@ func TestAPI_RefusalsNameTheFieldAndStoreNothing(t *testing.T) {
 		{"no name", base(map[string]any{"name": ""}), 400, "name", "required"},
 		{"start passed", base(map[string]any{"startAt": a.h.in(-time.Hour).Format(time.RFC3339)}), 400, "startAt", "passed"},
 		{"too frequent", base(map[string]any{"repeat": map[string]any{"every": 2, "unit": "minute"}}), 400, "repeat", "5 minutes"},
-		{"an unknown kind", base(map[string]any{"kind": "patch"}), 400, "kind", "plan"},
+		{"an unknown kind", base(map[string]any{"kind": "enroll"}), 400, "kind", "plan"},
 		{"a plan with no steps", base(map[string]any{"kind": "plan"}), 400, "steps", "at least one step"},
 		{"a plan with a bad step", base(map[string]any{"kind": "plan", "steps": []map[string]any{{"kind": "run"}, {"kind": "task", "taskName": "mod::nope"}}}), 400, "steps", "step 2"},
 		{"node outside scope", base(map[string]any{"targets": []string{"web1", "db1"}}), 403, "target", "db1"},

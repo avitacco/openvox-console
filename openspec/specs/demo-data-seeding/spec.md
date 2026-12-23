@@ -10,16 +10,12 @@ than a stack of empty states.
 ## Requirements
 
 ### Requirement: Seeded data is indistinguishable from real operation
-Seeded data SHALL be written through the paths the console itself uses to
-record that kind of data - its published interfaces where one exists for
-writing it, and otherwise the same internal writer the feature uses - never
-by statements composed against its tables by hand.
-
-Data written by hand against a schema drifts silently when that schema
-changes: it keeps inserting successfully while meaning something different,
-and the first sign of trouble is a screenshot that is quietly wrong.
-
-The console SHALL NOT need to know it is looking at seeded data, and no
+Seeded data SHALL be written through the paths the console itself uses
+to record that kind of data: its published interfaces where one exists
+for writing it, and otherwise the internal writer the feature uses. It
+SHALL NOT be written by statements composed by hand against the
+console's tables, which go silently wrong when the schema changes. The
+console SHALL NOT need to know that it is looking at seeded data, and no
 view SHALL require special handling to display it.
 
 #### Scenario: A seeded node in the console
@@ -39,22 +35,11 @@ view SHALL require special handling to display it.
   to write data that no longer means what it did
 
 ### Requirement: A fleet with enough variety to be representative
-The seeded dataset SHALL be large and varied enough that fleet-wide views
-show meaningful distributions rather than a single row. It SHALL include,
-at minimum:
-
-- nodes across multiple operating systems and versions
-- run outcomes covering unchanged, changed, and failed
-- nodes in differing connectivity and certificate states
-- a node group structure with match rules that actually match members
-- more than one user and role, and at least one service token
-- job history containing both successful and failed runs
-- code deployment history across more than one environment
-- package inventory and vulnerability findings of differing severities
-
-Every view the site captures a screenshot of SHALL be populated by the
-seed. A declared view left empty by seeding is a gap in the dataset, not an
-acceptable screenshot.
+The seeded dataset SHALL be large and varied enough that fleet-wide
+views show meaningful distributions rather than a single row. Every view
+the site captures a screenshot of SHALL be populated by the seed: a
+declared view left empty is a gap in the dataset, not an acceptable
+screenshot.
 
 #### Scenario: A fleet-wide summary
 - **WHEN** a fleet-wide view is opened against the seeded console
@@ -64,6 +49,20 @@ acceptable screenshot.
 #### Scenario: Every captured view is populated
 - **WHEN** the seed has run and a declared screenshot view is opened
 - **THEN** that view shows data rather than an empty state
+
+### Requirement: What the seeded dataset includes
+The seeded dataset SHALL include, at minimum: nodes across several
+operating systems and versions, in differing connectivity and
+certificate states; unchanged, changed and failed runs; node groups
+whose match rules match members; more than one user and role, and a
+service token; successful and failed jobs; code deployments across more
+than one environment; and package inventory with vulnerability findings
+of differing severities.
+
+#### Scenario: Both good and bad outcomes are there
+- **WHEN** the runs and jobs of the seeded console are listed
+- **THEN** they include unchanged, changed and failed runs, and both
+  successful and failed jobs
 
 ### Requirement: Seeding is repeatable
 Running the seed against an already-seeded console SHALL converge on the

@@ -11,7 +11,9 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
+	"sort"
 	"strconv"
 
 	"github.com/voxpupuli/enterprise-console/internal/auditlog"
@@ -47,6 +49,7 @@ type inventory interface {
 	Nodes(ctx context.Context) ([]openvoxdb.Node, error)
 	Facts(ctx context.Context, certname string) ([]openvoxdb.Fact, error)
 	FleetFacts(ctx context.Context) ([]openvoxdb.NodeAllFacts, error)
+	FleetFactsNamed(ctx context.Context, names []string) ([]openvoxdb.NodeAllFacts, error)
 }
 
 // Handlers serves the group-nodes HTTP API.
@@ -74,6 +77,9 @@ func NewHandlers(groups groupGetter, nodes inventory, recordAuditRead func(r *ht
 func (h *Handlers) Register(mux *http.ServeMux, authorize func(permission string, next http.HandlerFunc) http.HandlerFunc) {
 	mux.HandleFunc("GET /api/v1/groups/{id}/nodes", authorize("classifier:read", h.matchingNodes))
 	mux.HandleFunc("GET /api/v1/groups/node-counts", authorize("classifier:read", h.nodeCounts))
+	// Not classifier:read: trying out rules is a way to learn facts, which
+	// only someone who could save the rule and look should have.
+	mux.HandleFunc("POST /api/v1/groups/preview", authorize("classifier:write", h.preview))
 }
 
 // Resolver answers "which nodes are in this group" for packages
@@ -94,11 +100,15 @@ func NewResolver(groups groupGetter, nodes inventory) *Resolver {
 // it and all of its ancestors - or classifier.ErrNotFound if no such
 // group exists. One fleet-wide fact query, not one per node.
 func (r *Resolver) GroupCertnames(ctx context.Context, id int64) ([]string, error) {
-	tree, _, err := groupTree(ctx, r.groups, id)
+	groups, err := r.groups.ListAllGroups(ctx)
 	if err != nil {
 		return nil, err
 	}
-	fleet, err := r.nodes.FleetFacts(ctx)
+	tree := classifier.NewTree(groups)
+	if _, ok := tree.Group(id); !ok {
+		return nil, classifier.ErrNotFound
+	}
+	fleet, err := r.nodes.FleetFactsNamed(ctx, classifier.RuleFacts(groups))
 	if err != nil {
 		return nil, err
 	}
@@ -109,6 +119,37 @@ func (r *Resolver) GroupCertnames(ctx context.Context, id int64) ([]string, erro
 		}
 	}
 	return certnames, nil
+}
+
+// Members returns the certnames in each of the groups named by ids, from
+// one fleet-wide fact query. An id that names no group is left out.
+func (r *Resolver) Members(ctx context.Context, ids []int64) (map[int64][]string, error) {
+	out := make(map[int64][]string, len(ids))
+	if len(ids) == 0 {
+		return out, nil
+	}
+	groups, err := r.groups.ListAllGroups(ctx)
+	if err != nil {
+		return nil, err
+	}
+	tree := classifier.NewTree(groups)
+	for _, id := range ids {
+		if tree.Has(id) {
+			out[id] = []string{}
+		}
+	}
+	fleet, err := r.nodes.FleetFactsNamed(ctx, classifier.RuleFacts(groups))
+	if err != nil {
+		return nil, err
+	}
+	for _, node := range fleet {
+		for id := range out {
+			if tree.Contains(id, node.Certname, node.Facts) {
+				out[id] = append(out[id], node.Certname)
+			}
+		}
+	}
+	return out, nil
 }
 
 // NodesInGroups answers which nodes are in any of the groups identified
@@ -147,7 +188,7 @@ func (r *Resolver) NodesInGroups(ctx context.Context, ids []int64) (fleetWide bo
 		return false, certnames, nil
 	}
 
-	fleet, err := r.nodes.FleetFacts(ctx)
+	fleet, err := r.nodes.FleetFactsNamed(ctx, classifier.RuleFacts(groups))
 	if err != nil {
 		return false, nil, err
 	}
@@ -173,6 +214,35 @@ func (r *Resolver) NodesInGroups(ctx context.Context, ids []int64) (fleetWide bo
 		}
 	}
 	return false, certnames, nil
+}
+
+// GroupSets returns, for each of certnames, the node groups it is in as
+// one value: two nodes with the same value are classified by the same
+// groups.
+func (r *Resolver) GroupSets(ctx context.Context, certnames []string) (map[string]string, error) {
+	groups, err := r.groups.ListAllGroups(ctx)
+	if err != nil {
+		return nil, err
+	}
+	fleet, err := r.nodes.FleetFacts(ctx)
+	if err != nil {
+		return nil, err
+	}
+	facts := make(map[string]map[string]any, len(fleet))
+	for _, node := range fleet {
+		facts[node.Certname] = node.Facts
+	}
+	tree := classifier.NewTree(groups)
+	sets := make(map[string]string, len(certnames))
+	for _, certname := range certnames {
+		var ids []int64
+		for _, g := range tree.Matching(certname, facts[certname]) {
+			ids = append(ids, g.ID)
+		}
+		sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
+		sets[certname] = fmt.Sprint(ids)
+	}
+	return sets, nil
 }
 
 // NodeCount is how many nodes currently match one group.
@@ -237,6 +307,73 @@ func (h *Handlers) nodeCounts(w http.ResponseWriter, r *http.Request) {
 
 	h.recordAuditRead(r, auditlog.Event{Action: "group.nodecounts.viewed", ResourceType: "group"})
 	writeJSON(w, http.StatusOK, CountsResponse{Counts: counts})
+}
+
+// PreviewResponse is the preview endpoint's JSON shape.
+type PreviewResponse struct {
+	Nodes int `json:"nodes"`
+	// Certnames are the first few of them.
+	Certnames []string `json:"certnames"`
+}
+
+const previewNames = 20
+
+// preview says which nodes a group would match as given, saving nothing.
+// It takes what a save takes, with the group's id when it exists already.
+func (h *Handlers) preview(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	scope, err := h.scope(r)
+	if err != nil {
+		writeError(w, http.StatusBadGateway, err)
+		return
+	}
+	draft, err := classifier.DecodeGroup(r.Body)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, errors.New("invalid request body: "+err.Error()))
+		return
+	}
+	rule := draft.RuleTree
+	if rule == nil {
+		rule = classifier.FlatRule(draft.Rule, draft.RuleMatch)
+	}
+	if err := classifier.ValidateRule(rule); err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	draft.RuleTree, draft.IsRoot = rule, false
+
+	groups, err := h.groups.ListAllGroups(ctx)
+	if err != nil {
+		writeError(w, http.StatusBadGateway, err)
+		return
+	}
+	kept := make([]classifier.Group, 0, len(groups)+1)
+	for _, g := range groups {
+		if g.ID != draft.ID {
+			kept = append(kept, g)
+		} else if g.IsRoot {
+			writeError(w, http.StatusBadRequest, classifier.ErrRootImmutable)
+			return
+		}
+	}
+	tree := classifier.NewTree(append(kept, draft))
+
+	fleet, err := h.nodes.FleetFacts(ctx)
+	if err != nil {
+		writeError(w, http.StatusBadGateway, err)
+		return
+	}
+	resp := PreviewResponse{Certnames: []string{}}
+	for _, node := range fleet {
+		if scope.Allows(node.Certname) && tree.Contains(draft.ID, node.Certname, node.Facts) {
+			resp.Certnames = append(resp.Certnames, node.Certname)
+		}
+	}
+	resp.Nodes = len(resp.Certnames)
+	sort.Strings(resp.Certnames)
+	resp.Certnames = resp.Certnames[:min(previewNames, resp.Nodes)]
+	h.recordAuditRead(r, auditlog.Event{Action: "group.rule.previewed", ResourceType: "group", ResourceID: draft.Name})
+	writeJSON(w, http.StatusOK, resp)
 }
 
 // Response is the group-nodes endpoint's JSON shape.
@@ -385,4 +522,30 @@ func (r *Resolver) AssignedEnvironments(ctx context.Context) ([]NodeEnvironment,
 		})
 	}
 	return assigned, nil
+}
+
+// WithoutClasses returns which of certnames no group gives any class: the
+// nodes whose catalog holds nothing the console put there.
+func (r *Resolver) WithoutClasses(ctx context.Context, certnames []string) (map[string]bool, error) {
+	groups, err := r.groups.ListAllGroups(ctx)
+	if err != nil {
+		return nil, err
+	}
+	fleet, err := r.nodes.FleetFactsNamed(ctx, classifier.RuleFacts(groups))
+	if err != nil {
+		return nil, err
+	}
+	facts := make(map[string]map[string]any, len(fleet))
+	for _, node := range fleet {
+		facts[node.Certname] = node.Facts
+	}
+	tree := classifier.NewTree(groups)
+	out := map[string]bool{}
+	for _, certname := range certnames {
+		// A node with no facts is still matched by a pin.
+		if len(tree.Classify(certname, facts[certname]).Classes) == 0 {
+			out[certname] = true
+		}
+	}
+	return out, nil
 }

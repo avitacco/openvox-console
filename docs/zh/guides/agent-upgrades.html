@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>在没有代理的主机上运行 Tasks</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>运行代码中的 Plans</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>让 AI 代理使用控制台</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="运维">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>故障切换到备用数据库</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">控制台如何自动升级你的 Nodes 上的 Node 代理、如何查看哪些 Nodes 落后，以及对于在此功能出现之前安装的 Nodes 需要执行的一次性步骤。</p>
 
     
-    
+    <vox-callout variant="info" heading="尚未完全翻译">
+      <p>本指南的部分内容尚未翻译成此语言，以英文显示。</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>Node 代理是安装脚本放在每个 Node 上的小型服务。它维持该 Node 与控制台的连接，并执行你启动的运行和 Tasks。它与控制台一同构建并内置于控制台中，因此更新的控制台通常会带来更新的 Node 代理。</p>
@@ -231,6 +237,11 @@
 <p>最常见的原因是 Node 无法访问控制台的基础 URL（<code>CONSOLE_BASE_URL</code>），而它正是从那里下载新代理的。安装脚本使用的也是同一个地址，因此请检查自该 Node 安装以来发生了什么变化。</p>
 <p>修复原因之后，在该 Node 的页面上选择<strong>升级客户端</strong>即可立即重试。这需要 <code>nodes:manage</code> 权限，且该 Node 必须已连接。无论自动升级是否开启都有效，在自动尝试停止之后也同样有效。</p>
 <p>当你把控制台升级到附带不同 Node 代理的版本时，控制台也会自行重新开始升级。</p>
+<h2 id="what-an-old-agent-cannot-do">What an old agent cannot do</h2>
+<p>A feature that works on the node needs an agent that knows it. For example,
+a node whose agent is older than <a href="benchmark-scans.html">benchmark scans</a>
+is shown as not scanned, because its agent is too old, until it is upgraded.
+Everything the agent could do before still works.</p>
 <h2 id="turning-automatic-upgrades-off">关闭自动升级</h2>
 <p>要阻止控制台自动升级 Node 代理，请在每个控制台实例上设置此项并重启：</p>
 <vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>CONSOLE_AGENT_AUTO_UPGRADE=false
@@ -281,6 +292,8 @@
       <vox-toc-item href="#what-an-upgrade-does-and-does-not-do"><span>升级会做什么、不会做什么</span>
       </vox-toc-item>
       <vox-toc-item href="#when-an-upgrade-fails"><span>当升级失败时</span>
+      </vox-toc-item>
+      <vox-toc-item href="#what-an-old-agent-cannot-do"><span>What an old agent cannot do</span>
       </vox-toc-item>
       <vox-toc-item href="#turning-automatic-upgrades-off"><span>关闭自动升级</span>
       </vox-toc-item>

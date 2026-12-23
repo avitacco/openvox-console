@@ -22,7 +22,7 @@ if (requirePermission('orchestrator:read')) {
       results.innerHTML = `
         <vox-empty-state heading="${escapeHtml(t('No scheduled jobs'))}">
           <vox-icon slot="icon" name="orchestrate" size="lg"></vox-icon>
-          ${escapeHtml(t('Schedule a Puppet run, a task or a plan to start later, once or repeatedly.'))}
+          ${escapeHtml(t('Schedule a Puppet run, a task, a plan or a patch run to start later, once or repeatedly.'))}
         </vox-empty-state>`;
       return;
     }

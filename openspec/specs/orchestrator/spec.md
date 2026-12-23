@@ -47,24 +47,14 @@ because its connection is terminated at a different instance.
 - **AND** the outcome does not depend on which instance received the request
 
 ### Requirement: Task and plan execution
-The system SHALL support running a Puppet task against target nodes and
-running a plan (a sequence of tasks and Puppet runs with defined
-ordering), tracking each as a job the same way an on-demand run is
-tracked. A plan's steps SHALL accept what an on-demand run or task
-accepts. A plan SHALL take its target as a run does, resolved once and
-used for every step. A plan with a step that would be refused SHALL be
-refused whole, naming the step, before anything is created or sent.
-
-A task request SHALL name the code environment to take the task from,
-defaulting to `production` when none is given. Before creating a job,
-the system SHALL resolve the task in that environment and validate its
-parameters against the task's metadata (see the `task-catalog`
-capability), and SHALL reject the request without creating a job when
-the task cannot be resolved or its parameters are invalid. The system
-SHALL dispatch the resolved task - its implementations, files with
-checksums, and input method - rather than only its name. A plan's task
-steps SHALL be resolved, validated and dispatched the same way, from
-the environment each step names.
+The system SHALL support running a Puppet task against target nodes,
+tracked as a job the way an on-demand run is. A task request SHALL name
+the code environment to take the task from, defaulting to `production`.
+The system SHALL resolve the task there and validate its parameters
+against its metadata (see `task-catalog`), rejecting the request without
+creating a job when either fails. It SHALL dispatch the resolved task
+(implementations, files with checksums, input method), not only its
+name.
 
 #### Scenario: Triggering a task run
 - **WHEN** an operator triggers a task with its required parameters
@@ -94,6 +84,15 @@ the environment each step names.
   catalogue configured
 - **THEN** the system rejects the request, stating that the task
   catalogue is not configured, and creates no job
+
+### Requirement: Plan execution
+The system SHALL support running a plan, an ordered sequence of tasks
+and Puppet runs, tracked as a job. Its steps SHALL accept what an
+on-demand run or task accepts, and task steps SHALL be resolved,
+validated and dispatched as a task request is, from the environment each
+names. A plan SHALL take its target as a run does, resolved once and
+used for every step. A plan with a step that would be refused SHALL be
+refused whole, naming the step, before anything is created or sent.
 
 #### Scenario: A plan runs its steps in the declared order
 - **WHEN** an operator triggers a plan composed of multiple steps
@@ -161,21 +160,12 @@ classification changes are recorded.
 - **THEN** an activity log entry is recorded naming the outcome
 
 ### Requirement: Initial Puppet run for a newly connected node
-The system SHALL dispatch a Puppet run to a node when that node connects
-over the node transport and the system holds no inventory record for it,
-so that a freshly enrolled node reports its own facts, packages and state
-without an operator triggering a run by hand.
-
-The system SHALL dispatch at most one such automatic run per node
-identity, and SHALL NOT retry automatically when that run fails or the
-node never reports. A run dispatched this way SHALL be recorded as a
-normal job - visible in the job list, in the activity log and in the audit
-log - and SHALL be attributed to the system itself rather than to any
-user, since no user requested it.
-
-Nodes that already have an inventory record SHALL NOT be dispatched a run
-on connection, so an ordinary reconnection, restart or network blip never
-causes unrequested work on a managed node.
+The system SHALL dispatch a Puppet run to a node that connects over the
+node transport and has no inventory record, so that a freshly enrolled
+node reports without an operator's action. It SHALL dispatch at most one
+such run per node identity, and SHALL NOT retry when that run fails or
+the node never reports. A node that has an inventory record SHALL NOT be
+dispatched a run on connection.
 
 #### Scenario: A newly enrolled node connects for the first time
 - **WHEN** a node with no inventory record connects over the node
@@ -218,6 +208,16 @@ causes unrequested work on a managed node.
   dropping any node's run
 - **AND** limits how many it dispatches concurrently, so that a large
   batch degrades into a queue rather than a simultaneous burst
+
+### Requirement: Initial runs are recorded as system jobs
+An automatically dispatched initial run SHALL be recorded as a normal
+job, visible in the job list, the activity log and the audit log, and
+SHALL be attributed to the system itself rather than to any user.
+
+#### Scenario: Looking up who started an initial run
+- **WHEN** an operator looks at an automatic initial run in the job list,
+  the activity log or the audit log
+- **THEN** it is there like any other job, attributed to the system
 
 ### Requirement: Puppet run options
 The system SHALL accept, with a request to run Puppet, the options

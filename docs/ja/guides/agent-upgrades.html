@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>エージェントのないホストで Task を実行する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>コード内の Plan を実行する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>AI エージェントにコンソールを使わせる</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="運用">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>スタンバイデータベースにフェイルオーバーする</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">コンソールが Node 上の Node エージェントを自動でアップグレードする仕組み、遅れている Node の確認方法、この機能より前にインストールされた Node 向けの一度限りの手順。</p>
 
     
-    
+    <vox-callout variant="info" heading="まだ翻訳が完了していません">
+      <p>このガイドの一部はまだこの言語に翻訳されておらず、英語で表示されています。</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>Node エージェントは、インストールスクリプトが各 Node に置く小さなサービスです。Node のコンソールへの接続を保持し、開始された実行や Task を実行します。コンソールとともにビルドされ、コンソールに同梱されているため、新しいコンソールには通常、新しい Node エージェントが含まれています。</p>
@@ -231,6 +237,11 @@
 <p>最も多い原因は、Node がコンソールのベース URL (<code>CONSOLE_BASE_URL</code>) に到達できないことです。新しいエージェントはそこからダウンロードされます。インストールスクリプトも同じアドレスを使っていたので、Node のインストール以降に何が変わったかを確認してください。</p>
 <p>原因を解決したら、Node のページで<strong>クライアントをアップグレード</strong>を選ぶと、すぐに再試行できます。これには <code>nodes:manage</code> 権限と接続中の Node が必要です。自動アップグレードが有効かどうかにかかわらず、また自動の試行が停止した後でも機能します。</p>
 <p>異なる Node エージェントを同梱したバージョンにコンソールをアップグレードした場合も、自動で再び開始されます。</p>
+<h2 id="what-an-old-agent-cannot-do">What an old agent cannot do</h2>
+<p>A feature that works on the node needs an agent that knows it. For example,
+a node whose agent is older than <a href="benchmark-scans.html">benchmark scans</a>
+is shown as not scanned, because its agent is too old, until it is upgraded.
+Everything the agent could do before still works.</p>
 <h2 id="turning-automatic-upgrades-off">自動アップグレードを無効にする</h2>
 <p>コンソールが Node エージェントを自動でアップグレードしないようにするには、すべてのコンソールインスタンスでこれを設定して再起動します:</p>
 <vox-code-block language="sh" copy-label="コードをコピー" copied-label="コピーしました" copied-message="クリップボードにコピーしました"><code>CONSOLE_AGENT_AUTO_UPGRADE=false
@@ -281,6 +292,8 @@
       <vox-toc-item href="#what-an-upgrade-does-and-does-not-do"><span>アップグレードが行うこと、行わないこと</span>
       </vox-toc-item>
       <vox-toc-item href="#when-an-upgrade-fails"><span>アップグレードが失敗した場合</span>
+      </vox-toc-item>
+      <vox-toc-item href="#what-an-old-agent-cannot-do"><span>What an old agent cannot do</span>
       </vox-toc-item>
       <vox-toc-item href="#turning-automatic-upgrades-off"><span>自動アップグレードを無効にする</span>
       </vox-toc-item>

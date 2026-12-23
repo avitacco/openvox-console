@@ -37,3 +37,8 @@ test('classes are looked up in the inherited environment for agent-specified', (
   assert.equal(classEnvironment('', 'staging'), 'staging');
   assert.equal(classEnvironment('', ''), 'production');
 });
+
+test('the value for Other survives being written into the page', () => {
+  assert.match(OTHER_ENVIRONMENT, /^[\x21-\x7e]+$/);
+  assert.doesNotMatch(OTHER_ENVIRONMENT, /^\w+$/, 'could be an environment name');
+});

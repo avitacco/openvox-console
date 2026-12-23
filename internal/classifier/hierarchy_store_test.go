@@ -3,6 +3,8 @@ package classifier
 import (
 	"context"
 	"errors"
+	"reflect"
+	"strings"
 	"sync"
 	"testing"
 )
@@ -75,7 +77,8 @@ func TestStore_ParentAndRuleMatchRoundTrip(t *testing.T) {
 
 	parent := mustCreate(t, s, Group{Name: "hierarchy-test-rt-parent", Priority: 110002})
 	other := mustCreate(t, s, Group{Name: "hierarchy-test-rt-other", Priority: 110003})
-	child := mustCreate(t, s, Group{Name: "hierarchy-test-rt-child", Priority: 110004, ParentID: &parent.ID, RuleMatch: RuleMatchAny})
+	child := mustCreate(t, s, Group{Name: "hierarchy-test-rt-child", Priority: 110004, ParentID: &parent.ID, RuleMatch: RuleMatchAny,
+		Rule: []Condition{{FactPath: "role", Operator: "=", Value: "web"}}})
 
 	got, err := s.GetGroup(ctx, child.ID)
 	if err != nil {
@@ -326,5 +329,112 @@ func TestStore_DeleteGrantedGroupRejectedUntilTheGrantIsRemoved(t *testing.T) {
 	}
 	if err := s.DeleteGroup(ctx, group.ID); err != nil {
 		t.Errorf("DeleteGroup() after removing the grant: %v", err)
+	}
+}
+
+func TestDeleteGroup_WithAWindowIsRefusedNamingIt(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+	group := mustCreate(t, s, Group{Name: "hierarchy-test-windowed", Priority: 110095})
+	var id int64
+	if err := s.pool.QueryRow(ctx, `
+		WITH w AS (INSERT INTO maintenance_windows (name, kind, time_zone, recurrence, weekdays, start_minute, duration_minutes, created_by, updated_by)
+		           VALUES ('hierarchy-test freeze', 'blackout', 'UTC', 'weekly', '{0}', 0, 60, 'a', 'a') RETURNING id),
+		     g AS (INSERT INTO maintenance_window_groups SELECT id, $1 FROM w)
+		SELECT id FROM w`, group.ID).Scan(&id); err != nil {
+		t.Fatalf("attach window: %v", err)
+	}
+	t.Cleanup(func() { _, _ = s.pool.Exec(context.Background(), `DELETE FROM maintenance_windows WHERE id = $1`, id) })
+	var windows *GroupHasWindowsError
+	if err := s.DeleteGroup(ctx, group.ID); !errors.As(err, &windows) || !strings.Contains(err.Error(), "hierarchy-test freeze") {
+		t.Fatalf("DeleteGroup() error = %v, want it refused naming the window", err)
+	}
+	if _, err := s.pool.Exec(ctx, `DELETE FROM maintenance_windows WHERE id = $1`, id); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.DeleteGroup(ctx, group.ID); err != nil {
+		t.Errorf("DeleteGroup() once detached: %v", err)
+	}
+}
+
+// A nested rule is kept as it was given, and only a request that states a
+// tree may replace it.
+func TestStore_NestedRule(t *testing.T) {
+	s, ctx := testStore(t), context.Background()
+	nested := parseRule(t, redHatWebOrProxy)
+	created, err := s.CreateGroup(ctx, Group{Name: "nested", Priority: 4501, RuleTree: nested})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.GetGroup(ctx, created.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got.RuleTree, nested) || got.Rule != nil || got.RuleMatch != "" {
+		t.Errorf("read back %+v, %v %q", got.RuleTree, got.Rule, got.RuleMatch)
+	}
+
+	flat := Group{ID: created.ID, Name: "nested", Priority: 4501, Rule: []Condition{{FactPath: "role", Operator: "=", Value: "web"}}}
+	if err := s.UpdateGroup(ctx, flat); !errors.Is(err, ErrRuleNested) {
+		t.Errorf("a flat update of a nested rule: %v", err)
+	}
+	if got, _ := s.GetGroup(ctx, created.ID); !reflect.DeepEqual(got.RuleTree, nested) {
+		t.Errorf("the refused update changed the rule to %+v", got.RuleTree)
+	}
+	flat.RuleTree, flat.Rule = FlatRule(flat.Rule, RuleMatchAny), nil
+	if err := s.UpdateGroup(ctx, flat); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := s.GetGroup(ctx, created.ID); len(got.Rule) != 1 || got.RuleMatch != RuleMatchAny || got.RuleTree == nil {
+		t.Errorf("a flat rule given as a tree reads back as %+v %q", got.Rule, got.RuleMatch)
+	}
+	var bad *RuleError
+	if _, err := s.CreateGroup(ctx, Group{Name: "bad", Priority: 4502, RuleTree: parseRule(t, `{"not":{"all":[]}}`)}); !errors.As(err, &bad) {
+		t.Errorf("an empty combination was accepted: %v", err)
+	}
+}
+
+// Several groups go in together, by references among themselves, or not at
+// all.
+func TestStore_CreateGroups(t *testing.T) {
+	s, ctx := testStore(t), context.Background()
+	names := func() string {
+		all, err := s.ListAllGroups(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var names []string
+		for _, g := range all {
+			if strings.HasPrefix(g.Name, "bulk-") {
+				names = append(names, g.Name)
+			}
+		}
+		return strings.Join(names, " ")
+	}
+	batch := func(last string) []Group {
+		return []Group{
+			{ID: -1, Name: "bulk-a", Priority: 4701, Pins: []string{"n"}},
+			{ID: -2, Name: "bulk-b", Priority: 4702, ParentID: new(int64(-1)), RuleTree: parseRule(t, redHatWebOrProxy), ConfigData: map[string]any{"k": 1}},
+			{ID: -3, Name: last, Priority: 4703, ParentID: new(int64(-2))},
+		}
+	}
+	if _, err := s.CreateGroups(ctx, batch("bulk-b"), nil); !errors.Is(err, ErrDuplicateName) || names() != "" {
+		t.Errorf("a failure at the last = %v, leaving %q", err, names())
+	}
+	stop := errors.New("stop")
+	if _, err := s.CreateGroups(ctx, batch("bulk-c"), func(stored []Group) error {
+		if len(stored) == 0 || !stored[0].IsRoot {
+			t.Errorf("the check sees %v", stored)
+		}
+		return stop
+	}); !errors.Is(err, stop) || names() != "" {
+		t.Errorf("a refused check = %v, leaving %q", err, names())
+	}
+	created, err := s.CreateGroups(ctx, batch("bulk-c"), nil)
+	if err != nil || names() != "bulk-a bulk-b bulk-c" {
+		t.Fatalf("CreateGroups() = %v, leaving %q", err, names())
+	}
+	if created[0].ID <= 0 || *created[1].ParentID != created[0].ID || *created[2].ParentID != created[1].ID || *created[0].ParentID != storeRoot(t, s).ID {
+		t.Errorf("parents: %+v", created)
 	}
 }

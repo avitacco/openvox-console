@@ -18,9 +18,9 @@ const (
 	RuleMatchAny = "any"
 )
 
-// Condition is a single fact-based match predicate. A group's Rule is a
-// flat list of Conditions combined by the group's RuleMatch mode; there
-// is no nesting.
+// Condition is a single fact-based match predicate of a flat rule: a list
+// of them combined by the group's RuleMatch mode. It is the form rules had
+// before they could nest, still read and written by the API - see Rule.
 type Condition struct {
 	FactPath string `json:"factPath"` // dotted path into a node's facts, e.g. "os.family"
 	Operator string `json:"operator"` // one of: = != ~ > < >= <=
@@ -67,10 +67,17 @@ type Group struct {
 	// in anything read from the store. An empty map clears it.
 	ConfigData map[string]any `json:"configData"`
 
-	Rule []Condition `json:"rule"`
-	// RuleMatch is RuleMatchAll or RuleMatchAny. Empty means all, which
-	// is what every group did before the mode existed.
-	RuleMatch string `json:"ruleMatch"`
+	// RuleTree is the group's match rule, nil when it has none.
+	RuleTree *Rule `json:"ruleTree"`
+	// RuleTreeSent marks a request that stated RuleTree, even as null.
+	RuleTreeSent bool `json:"-"`
+
+	// Rule and RuleMatch are the same rule in its flat form. Both are
+	// left out of a group read from the store whose rule is not flat. In
+	// a request they may be given in place of RuleTree; an empty
+	// RuleMatch means all, and a nil Rule no conditions.
+	Rule      []Condition `json:"rule,omitzero"`
+	RuleMatch string      `json:"ruleMatch,omitempty"`
 
 	Pins []string `json:"pins"`
 }

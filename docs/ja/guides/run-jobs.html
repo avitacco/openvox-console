@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>エージェントのないホストで Task を実行する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>コード内の Plan を実行する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>AI エージェントにコンソールを使わせる</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="運用">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>スタンバイデータベースにフェイルオーバーする</span></vox-sidenav-item>
@@ -161,13 +165,20 @@
     <p class="guide-summary">1 台の Node、選択した Node、クエリに一致する Node、または Node グループに対して、Puppet または Puppet Task を任意のタイミングで実行し、各 Node が何を行ったかを確認します。</p>
 
     
-    
+    <vox-callout variant="info" heading="まだ翻訳が完了していません">
+      <p>このガイドの一部はまだこの言語に翻訳されておらず、英語で表示されています。</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>コンソールは、次の定期実行を待たずに今すぐ Node で Puppet を実行でき、deploy したコードに含まれる Puppet の Task も実行できます。各リクエストは <strong>Job</strong> であり、対象としたすべての Node と、それぞれで何が起きたかとともに記録されます。</p>
 <p>Job の開始には <code>orchestrator:run</code> が、Jobs の閲覧には <code>orchestrator:read</code> が必要です。Node に到達するには、その Node が接続している必要があります: <a href="add.html">Node を追加する</a>を参照してください。</p>
 <p>ロールが特定の Node グループに対して付与されている場合、Job を開始できるのはそれらのグループ内の Node だけで、表示されるのもそれらの Jobs だけです。グループ外の Node を指定した Job は全体が拒否され (他の Node でも何も実行されません)、コンソールはどの Node を外すべきかを示します。<a href="access.html">ユーザー、ロール、トークン</a>を参照してください。</p>
 <p>複数の実行や Task を順番に行うには、<a href="run-plans.html">Plans を実行する</a>を参照してください。Job を後で、または繰り返し開始するには、<a href="schedule-jobs.html">Jobs をスケジュールする</a>を参照してください。</p>
+<p>A node group can have <a href="maintenance-windows.html">maintenance windows and
+blackouts</a>, outside or during which its nodes may
+not be changed. A job that names a closed node is refused, and one on a
+query or a group runs on the nodes that are open and lists the others.
+No-op runs are always allowed.</p>
 <h2 id="run-puppet">Puppet を実行する</h2>
 <p>対象の Node を見ている場所から、そのまま:</p>
 <ul>
@@ -224,7 +235,10 @@
   -d &#39;{&#34;query&#34;:&#34;inventory[certname] { facts.os.family = \&#34;Debian\&#34; }&#34;,
        &#34;options&#34;:{&#34;noop&#34;:true}}&#39;
 </code></vox-code-block>
-<p><code>POST /api/v1/orchestrator/targets/resolve</code> は同じ <code>targets</code>、<code>query</code>、<code>group</code> を受け取り、何も開始せずに Node を返します。</p>
+<p><code>POST /api/v1/orchestrator/targets/resolve</code> takes the same <code>targets</code>,
+<code>query</code> or <code>group</code> and answers with the nodes, starting nothing. It also
+lists those a <a href="maintenance-windows.html">maintenance window</a> closes, in
+<code>closed</code>.</p>
 <h2 id="run-a-task">Task を実行する</h2>
 <p>Task は、モジュールの <code>tasks</code> ディレクトリに含まれるスクリプトと、そのパラメーターを記述したメタデータファイルからなります。コンソールは deploy したコード内の Task を実行するため (<a href="deploy-code.html">コードを deploy する</a>を参照)、Task のためにインストールするものは、それを含むモジュールを deploy する以外にありません。</p>
 <p>Task は Puppet run と同じ場所から実行できます: Node のページ、<strong>Nodes</strong> ページでの選択、グループの一致する Node、そして <strong>Jobs</strong> ページの <strong>Task を実行</strong>です。ダイアログでは:</p>

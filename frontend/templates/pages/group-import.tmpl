@@ -1,0 +1,56 @@
+{{define "content" -}}
+    <main class="vox-container vox-p-y-xl">
+      <vox-breadcrumbs>
+        <a href="/groups.html" data-i18n>Node groups</a>
+        <span aria-current="page" data-i18n>Import from Puppet Enterprise</span>
+      </vox-breadcrumbs>
+      <h1 class="vox-ts-xl vox-m-bottom-lg" data-i18n>Import from Puppet Enterprise</h1>
+
+      <div id="import-form" class="group-form">
+        <p data-i18n>
+          Creates node groups from the JSON list Puppet Enterprise's classifier API returns. You see
+          what would be created, and which nodes it would change, before anything is.
+        </p>
+        <div class="native-field">
+          <label for="export-file" data-i18n>Export file</label>
+          <input id="export-file" class="native-control" type="file" accept=".json,application/json">
+        </div>
+        <div class="vox-m-top-md">
+          <vox-select id="parent" label="Import into" data-i18n-attr="label"></vox-select>
+        </div>
+      </div>
+
+      <div id="import-error" class="vox-m-top-lg"></div>
+      <div id="import-status" class="vox-sr-only" role="status"></div>
+
+      <div id="import-plan" hidden>
+        <section class="vox-m-top-xl">
+          <h2 data-i18n>Groups</h2>
+          <div id="import-summary"></div>
+          <div id="import-groups"></div>
+        </section>
+
+        <section id="rule-section" class="vox-m-top-xl group-form" hidden>
+          <h2 id="rule-heading" tabindex="-1"></h2>
+          <vox-switch id="rule-json-toggle" data-i18n>Edit as JSON</vox-switch>
+          <div id="rule-builder" class="vox-m-top-md"></div>
+          <vox-textarea id="rule" rows="10" class="vox-width-full" style="display: none"></vox-textarea>
+          <div id="rule-error" class="vox-m-top-sm"></div>
+          <vox-button id="rule-preview" size="sm" variant="alt" class="vox-m-top-md" data-i18n>Preview matching nodes</vox-button>
+          <div id="rule-preview-result" class="vox-m-top-sm"></div>
+          <div id="rule-announce" class="vox-sr-only" role="status"></div>
+          <div class="vox-display-flex vox-gap-sm vox-m-top-md">
+            <vox-button id="rule-use" variant="brand" data-i18n>Use this rule</vox-button>
+            <vox-button id="rule-cancel" variant="alt" data-i18n>Cancel</vox-button>
+          </div>
+        </section>
+
+        <section class="vox-m-top-xl">
+          <h2 data-i18n>Effect on nodes</h2>
+          <div id="import-effect"></div>
+        </section>
+
+        <vox-button id="import-run" variant="brand" class="vox-m-top-xl" data-i18n>Import</vox-button>
+      </div>
+    </main>
+{{- end}}

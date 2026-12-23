@@ -186,6 +186,11 @@ type Config struct {
 	AgentRequestTTL   time.Duration
 	AgentTokenMaxDays int
 
+	// PreviewConcurrency is how many catalogs this instance has the Puppet
+	// server compile at once for a change preview
+	// (CONSOLE_PREVIEW_CONCURRENCY, default 2) - see add-change-previews.
+	PreviewConcurrency int
+
 	// Optional: per-category audit event emission level (see
 	// internal/auditlog) - each defaults to "writes" (mutating actions
 	// and authentication events; see configurable-audit-logging's
@@ -457,6 +462,9 @@ func LoadConfig(getenv func(string) string) (Config, error) {
 		return Config{}, err
 	}
 	if cfg.AgentTokenMaxDays, err = positiveInt(getenv, "CONSOLE_AGENT_TOKEN_MAX_DAYS", 90); err != nil {
+		return Config{}, err
+	}
+	if cfg.PreviewConcurrency, err = positiveInt(getenv, "CONSOLE_PREVIEW_CONCURRENCY", 2); err != nil {
 		return Config{}, err
 	}
 	cfg.AgentRequestTTL = time.Hour

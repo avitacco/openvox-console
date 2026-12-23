@@ -143,6 +143,11 @@ test('every module that renders text imports the translation functions', () => {
     'pattern-text.js', // turns a field's text into a list and back, renders nothing
     'role-sources.js', // splits a user's roles into direct and from-group, renders nothing
     'environment-choice.js', // maps a stored environment to the dropdown's value and back, renders nothing
+    'window-rules.js', // works out durations and what a closed node means, renders nothing
+    'trend-data.js', // works out where a chart's line goes, renders nothing
+    'rule-tree.js', // logic only; rule-editor.js words it
+    'pe-import-request.js', // builds what the import page sends, renders nothing
+    'preview-lines.js', // lays out differences as lines, renders nothing
   ]);
 
   const missing = [];

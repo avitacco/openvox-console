@@ -5,12 +5,14 @@
 
 import { fetchJSON, sendJSON, escapeHtml, hasPermission, paginationHTML, bindPagination, withLoading, t, tn, formatDateTime, formatNumber, statusVariant, statusLabel } from './app.js';
 import { openPatchDialog, patchOptionBadges } from './run-patch.js';
+import { scheduleInstead } from './schedule-draft.js';
 
 const packageFilter = document.getElementById('package-filter');
 const osFilter = document.getElementById('os-filter');
 const groupFilter = document.getElementById('group-filter');
 const scanGroupButton = document.getElementById('scan-group');
 const patchGroupButton = document.getElementById('patch-group');
+const scheduleGroupButton = document.getElementById('schedule-group');
 const scanHint = document.getElementById('scan-hint');
 const scanResult = document.getElementById('scan-result');
 const patchError = document.getElementById('patch-error');
@@ -174,6 +176,8 @@ function updateScanControl() {
   scanGroupButton.disabled = !groupFilter.value;
   patchGroupButton.style.display = canScan ? '' : 'none';
   patchGroupButton.disabled = !groupFilter.value;
+  scheduleGroupButton.style.display = canScan ? '' : 'none';
+  scheduleGroupButton.disabled = !groupFilter.value;
 }
 
 function scanResultHTML(r) {
@@ -210,6 +214,8 @@ patchGroupButton.addEventListener('click', () => {
   const option = groupFilter.querySelector(`option[value="${CSS.escape(groupFilter.value)}"]`);
   openPatchDialog({ group: Number(groupFilter.value), groupName: option ? option.textContent : '' });
 });
+
+scheduleGroupButton.addEventListener('click', () => scheduleInstead({ kind: 'patch', group: Number(groupFilter.value) }));
 
 // The last few patch runs, for whoever may read jobs. A run is read on its
 // job page; this is only the way in.

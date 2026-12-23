@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>تشغيل Tasks على مضيفين بلا وكيل</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>تشغيل Plans من الكود الخاص بك</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>السماح لوكلاء الذكاء الاصطناعي باستخدام وحدة التحكم</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="التشغيل">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>الانتقال إلى قاعدة بيانات احتياطية عند الفشل</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">كيف ترقّي وحدة التحكم وكيل الـ Node على الـ Nodes لديك بنفسها، وكيف ترى الـ Nodes المتأخرة، والخطوة التي تُجرى مرة واحدة للـ Nodes المثبّتة قبل وجود هذه الميزة.</p>
 
     
-    
+    <vox-callout variant="info" heading="لم تكتمل الترجمة بعد">
+      <p>لم تُترجم أجزاء من هذا الدليل إلى هذه اللغة بعد، وهي معروضة بالإنجليزية.</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>وكيل الـ Node هو الخدمة الصغيرة التي يضعها سكربت التثبيت على كل Node. يحتفظ باتصال الـ Node بوحدة التحكم وينفّذ التشغيلات والـ Tasks التي تبدؤها. ويُبنى مع وحدة التحكم ويُوزَّع بداخلها، لذا فإن وحدة التحكم الأحدث تأتي عادةً بوكيل Node أحدث.</p>
@@ -231,6 +237,11 @@
 <p>السبب الأكثر شيوعًا Node لا يستطيع الوصول إلى عنوان URL الأساسي لوحدة التحكم (<code>CONSOLE_BASE_URL</code>)، وهو المكان الذي ينزّل منه الوكيل الجديد. وقد استخدم سكربت التثبيت العنوان نفسه، لذا تحقّق مما تغيّر منذ تثبيت الـ Node.</p>
 <p>بعد أن تُصلح السبب، اختر <strong>ترقية العميل</strong> في صفحة الـ Node لإعادة المحاولة فورًا. يحتاج هذا إلى الإذن <code>nodes:manage</code> وإلى Node متصل. ويعمل سواء كانت الترقيات التلقائية مفعَّلة أم لا، وبعد توقف المحاولات التلقائية.</p>
 <p>وتبدأ وحدة التحكم المحاولة مجددًا من تلقاء نفسها حين ترقّيها إلى إصدار يوزّع وكيل Node مختلفًا.</p>
+<h2 id="what-an-old-agent-cannot-do">What an old agent cannot do</h2>
+<p>A feature that works on the node needs an agent that knows it. For example,
+a node whose agent is older than <a href="benchmark-scans.html">benchmark scans</a>
+is shown as not scanned, because its agent is too old, until it is upgraded.
+Everything the agent could do before still works.</p>
 <h2 id="turning-automatic-upgrades-off">إيقاف الترقيات التلقائية</h2>
 <p>لمنع وحدة التحكم من ترقية وكلاء الـ Nodes بنفسها، اضبط هذا على كل مثيل من وحدة التحكم وأعِد تشغيله:</p>
 <vox-code-block language="sh" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>CONSOLE_AGENT_AUTO_UPGRADE=false
@@ -281,6 +292,8 @@
       <vox-toc-item href="#what-an-upgrade-does-and-does-not-do"><span>ما تفعله الترقية وما لا تفعله</span>
       </vox-toc-item>
       <vox-toc-item href="#when-an-upgrade-fails"><span>حين تفشل ترقية</span>
+      </vox-toc-item>
+      <vox-toc-item href="#what-an-old-agent-cannot-do"><span>What an old agent cannot do</span>
       </vox-toc-item>
       <vox-toc-item href="#turning-automatic-upgrades-off"><span>إيقاف الترقيات التلقائية</span>
       </vox-toc-item>

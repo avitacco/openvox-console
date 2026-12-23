@@ -90,16 +90,12 @@ target the default source.
 
 ### Requirement: Deploy status and history
 The system SHALL record every deploy attempt (source, trigger source,
-control repo ref, status, start/finish time, the deployed tree's size,
-and error detail on failure) and expose it via an API and UI, restricted
-to users with `code:read`. History SHALL be filterable by source.
-Triggering a deploy SHALL require `code:deploy`.
-
-Size SHALL be measured when the deploy runs rather than when it is
-displayed, so that reporting it never requires walking a deployed
-module tree. An attempt whose size could not be determined, including
-every attempt recorded before sizes were measured, SHALL report its size
-as absent rather than as zero.
+control repo ref, status, start and finish time, the deployed tree's
+size, and error detail on failure) and expose it via an API and UI to
+users with `code:read`, filterable by source. Triggering a deploy SHALL
+require `code:deploy`. Size SHALL be measured when the deploy runs,
+never when it is displayed. A size that is not known, as for attempts
+recorded before sizes were, SHALL be reported as absent, not zero.
 
 #### Scenario: Viewing deploy history
 - **WHEN** a user with `code:read` opens the deploy history page
@@ -148,27 +144,34 @@ independent of how many subscribers exist at any given time.
 
 ### Requirement: Control repo source configuration
 The system SHALL support any number of named control repo sources, each
-declaring at minimum a git remote, and optionally an environment name
-prefix, a deploy key, and a webhook secret of its own. A source's name
-SHALL be usable as a Puppet environment name component, and two sources
-SHALL NOT share a name.
-
-Sources SHALL be declarable either as a single control repo (the
-pre-existing single-remote configuration) or as a list, but not both at
-once: when both forms are present the system SHALL refuse to start
-rather than silently preferring one. A single control repo configured
-the pre-existing way SHALL behave as one source named `control` with no
-prefix.
-
-Configuring no source at all SHALL leave code deployment inactive - the
-deploy endpoints erroring per request - rather than preventing the
-console from starting.
+with a git remote and optionally an environment name prefix, a deploy
+key and a webhook secret of its own. A source's name SHALL be usable as
+a Puppet environment name component, and two sources SHALL NOT share a
+name. Configuring no source SHALL leave code deployment inactive, its
+endpoints erroring per request, and SHALL NOT prevent the console from
+starting.
 
 #### Scenario: Multiple sources are configured
 - **WHEN** the configuration declares two sources with distinct names and
   remotes
 - **THEN** both are available to deploy from, and each is listed as a
   deploy target
+
+#### Scenario: Two sources share a name
+- **WHEN** the configuration declares two sources with the same name
+- **THEN** the console refuses to start and names the duplicate
+
+#### Scenario: No source configured
+- **WHEN** no control repo source is configured at all
+- **THEN** the console starts normally and deploy triggers report that
+  code deployment is not configured
+
+### Requirement: Single control repo or source list
+Sources SHALL be declarable either as a single control repo (the
+pre-existing single-remote configuration) or as a list. When both forms
+are present the system SHALL refuse to start rather than silently prefer
+one. A single control repo SHALL behave as one source named `control`
+with no prefix.
 
 #### Scenario: A single control repo keeps working unchanged
 - **WHEN** only the pre-existing single control repo setting is
@@ -181,26 +184,14 @@ console from starting.
 - **THEN** the console refuses to start and reports that the two are
   mutually exclusive
 
-#### Scenario: Two sources share a name
-- **WHEN** the configuration declares two sources with the same name
-- **THEN** the console refuses to start and names the duplicate
-
-#### Scenario: No source configured
-- **WHEN** no control repo source is configured at all
-- **THEN** the console starts normally and deploy triggers report that
-  code deployment is not configured
-
 ### Requirement: Environment name prefixing
 The system SHALL derive a deployed environment's name from its source's
-prefix setting and the branch name, so that two sources carrying the
-same branch name produce distinct Puppet environments that can be live
-simultaneously. A source with prefixing disabled SHALL produce the
-branch name unchanged; a source with prefixing enabled SHALL produce a
-name incorporating the source's name or its configured prefix.
-
-The system SHALL reject a configuration whose sources could produce
-colliding environment names for the same branch, rather than allowing
-one source's deploy to overwrite another's live code.
+prefix setting and the branch name, so that the same branch of two
+sources gives two environments that can be live at once. With prefixing
+disabled the name SHALL be the branch name unchanged; with it enabled
+the name SHALL include the source's name or its configured prefix. The
+system SHALL reject a configuration whose sources could give one name to
+the same branch, so that no deploy overwrites another source's code.
 
 #### Scenario: Two sources both deploy a production branch
 - **WHEN** two sources are configured, one unprefixed and one prefixed,
@@ -221,15 +212,11 @@ one source's deploy to overwrite another's live code.
 
 ### Requirement: Code repository overview
 The system SHALL expose, to users with `code:read`, a view of every
-configured control repo source reporting at minimum: its name, its git
-remote, the environment name prefix it applies, the environments it has
-deployed, how many nodes use it, its deployed size, and when it last
-deployed successfully.
-
-Every configured source SHALL appear, including one that has never been
-deployed from - a repository that has never worked is the one most worth
-seeing - with the fields it has no data for reported as absent rather
-than as zero or an error.
+configured control repo source with at least its name, git remote,
+environment name prefix, deployed environments, number of nodes using
+it, deployed size, and last successful deploy. Every configured source
+SHALL appear, including one never deployed from, with the fields it has
+no data for reported as absent rather than as zero or an error.
 
 #### Scenario: Viewing configured repositories
 - **WHEN** a user with `code:read` opens the code repositories view
@@ -265,21 +252,13 @@ host and path SHALL be preserved.
 - **THEN** it is reported unchanged
 
 ### Requirement: Node usage counts per repository
-The system SHALL report two distinct per-repository node counts: the
-number of nodes the classifier resolves into one of that repository's
-environments, and the number of nodes whose most recent report ran in
-one of them. Both SHALL be reported separately rather than combined,
-because their divergence is what identifies a repository nothing uses
-and nodes running code no group assigns.
-
-A node's assigned environment SHALL be its effective classification
-result, so that a node matching several groups is counted against the
-one environment it would actually be sent to, not against every group
-that matches it.
-
-Where the counts cannot be determined - openvoxdb unreachable, for
-instance - the system SHALL report them as unavailable and still report
-the rest of the repository's detail, rather than failing the view.
+For each repository the system SHALL report two node counts, separately
+and never combined: the nodes the classifier resolves into one of its
+environments, and the nodes whose most recent report ran in one. A
+node's assigned environment SHALL be its effective classification
+result, not that of every group that matches it. Where the counts cannot
+be determined, as when openvoxdb is unreachable, they SHALL be reported
+as unavailable, with the rest of the repository's detail still reported.
 
 #### Scenario: A deployed repository no node uses yet
 - **WHEN** a prefixed source has deployed successfully but no node is
@@ -305,19 +284,13 @@ the rest of the repository's detail, rather than failing the view.
   other detail is still returned
 
 ### Requirement: Deployment artifacts provide the code deployment toolchain
-A deployment artifact of the console that is not installed through a
-package manager - a container image, for instance - SHALL provide
-everything a code deploy needs to run, including the code deployment
-tool itself and the version control tooling and transports that tool
-invokes.
-
-Such an artifact SHALL identify the provided tool to the console by
-default, so that configuring a control repo is the only step an operator
-must take. Providing the toolchain SHALL NOT by itself enable code
-deployment: it remains inactive until a control repo is configured.
-
-The provided tool SHALL report its own version, so an operator can
-establish what is running when a deploy misbehaves.
+A deployment artifact of the console not installed through a package
+manager, such as a container image, SHALL provide everything a code
+deploy needs: the code deployment tool, and the version control tooling
+and transports it invokes. The artifact SHALL identify the tool to the
+console by default. Code deployment SHALL nonetheless stay inactive
+until a control repo is configured, the only step an operator must take.
+The tool SHALL report its own version.
 
 #### Scenario: Deploying from a container image
 - **WHEN** the console runs from a published image with a control repo

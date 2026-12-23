@@ -7,6 +7,7 @@ import { sendJSON, escapeHtml, t, tn } from './app.js';
 import { createTaskForm } from './task-form.js';
 import { createTargetPicker } from './target-picker.js';
 import { scheduleInstead } from './schedule-draft.js';
+import { createWindowNotice } from './windows-common.js';
 
 /**
  * Opens the dialog for running a task.
@@ -35,6 +36,7 @@ export function openRunTaskDialog({ targets, group } = {}) {
   dialog.innerHTML = `
     <div class="run-task-scroll">
       ${intro}
+      <div data-windows class="vox-m-bottom-md"></div>
       <div data-body></div>
       <div data-error></div>
     </div>
@@ -51,7 +53,9 @@ export function openRunTaskDialog({ targets, group } = {}) {
   document.body.appendChild(dialog);
   dialog.show();
 
-  const picker = targets ? null : createTargetPicker(dialog.querySelector('[data-targets]'));
+  const windows = createWindowNotice(dialog.querySelector('[data-windows]'));
+  const picker = targets ? null : createTargetPicker(dialog.querySelector('[data-targets]'), { onPreview: windows.show });
+  if (targets) windows.check({ targets });
   const form = createTaskForm(dialog.querySelector('[data-body]'), errorEl, {
     onReady: (ready) => {
       runButton.disabled = !ready;
@@ -78,13 +82,17 @@ export function openRunTaskDialog({ targets, group } = {}) {
     const task = form.collect();
     if (!task) return;
     if (picker && !(await picker.confirm())) return;
+    const request = { ...target(), ...task };
+    if (!windows.apply(request)) return;
 
     runButton.disabled = true;
     try {
-      const job = await sendJSON('/api/v1/orchestrator/tasks', 'POST', { ...target(), ...task });
+      const job = await sendJSON('/api/v1/orchestrator/tasks', 'POST', request);
       window.location.href = `/job.html?id=${job.id}`;
     } catch (err) {
-      if (err.fields) {
+      if (windows.showRefusal(err)) {
+        // Said where the closed nodes are listed.
+      } else if (err.fields) {
         form.showServerProblems(err.fields);
       } else {
         form.showError(err.message);

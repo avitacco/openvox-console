@@ -123,6 +123,10 @@ func decodePatchOptions(raw json.RawMessage) (PatchOptions, error) {
 	return o, nil
 }
 
+func (o PatchOptions) work() heldWork {
+	return heldWork{patching: true, exempt: o.DryRun, batched: true}
+}
+
 // describe names the options for the activity log.
 func (o PatchOptions) describe() string {
 	parts := []string{o.Scope + " updates"}
@@ -145,6 +149,7 @@ func (o PatchOptions) describe() string {
 // setPatchOptions derives PatchOptions from a patch job's stored params.
 func (j *Job) setPatchOptions() {
 	j.setPuppetAgentUpgradeOptions()
+	j.setBenchmarkOptions()
 	j.setEnrollOptions()
 	if j.Kind != JobKindPatch || len(j.Params) == 0 {
 		return

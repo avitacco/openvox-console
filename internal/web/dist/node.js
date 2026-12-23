@@ -3,6 +3,8 @@ import { openRunTaskDialog } from './run-task.js';
 import { openRunPuppetDialog } from './run-puppet.js';
 import { openPatchDialog, patchOptionBadges, patchPackagesTable } from './run-patch.js';
 import { stateHTML, packageLabel, openUpgradeDialog } from './puppet-agent.js';
+import { showNodeBenchmarks } from './node-benchmarks.js';
+import { closedReason, formatInZone } from './windows-common.js';
 
 const certname = qs('name');
 const factsEl = document.getElementById('facts');
@@ -883,4 +885,47 @@ if (!certname) {
   if (hasPermission('vulnerabilities:read')) {
     loadVulnerabilities();
   }
+  showNodeBenchmarks(certname);
+  // A link from a benchmark's page opens its tab here.
+  if (window.location.hash === '#benchmarks' && hasPermission('compliance:read')) {
+    customElements.whenDefined('vox-tabs').then(() => requestAnimationFrame(() => {
+      document.querySelectorAll('vox-tab').forEach((x) => { x.selected = x.panel === 'benchmarks'; });
+      document.querySelectorAll('vox-tab-panel').forEach((x) => { x.active = x.name === 'benchmarks'; });
+    }));
+  }
 }
+
+// Whether the node may be changed now, by a patch run and by any other
+// job, and when that next changes. Windows can hold patch runs alone, so
+// the two are said apart when they differ.
+async function loadWindowState() {
+  if (!hasPermission('orchestrator:read')) return;
+  const el = document.getElementById('window-status');
+  try {
+    const { jobs, patching } = await fetchJSON(`/api/v1/windows/nodes/${encodeURIComponent(certname)}`);
+    if (!jobs.held && !patching.held) return;
+    const line = (state) => {
+      if (!state.open) return closedReason(state.closedBy);
+      if (!state.held) return t('No window applies.');
+      if (!state.changesAt) return t('Open for the whole of the next year.');
+      return t('Open until {when}.', { when: formatInZone(state.changesAt) });
+    };
+    const block = (label, state) => {
+      const badge = state.open
+        ? `<vox-badge variant="success">${escapeHtml(t('Open'))}</vox-badge>`
+        : `<vox-badge variant="warning">${escapeHtml(t('Closed'))}</vox-badge>`;
+      return `<div><strong>${escapeHtml(label)}</strong> ${badge} <span class="vox-ts-sm">${escapeHtml(line(state))}</span></div>`;
+    };
+    const same = JSON.stringify(jobs) === JSON.stringify(patching);
+    const never = jobs.neverOpens || patching.neverOpens
+      ? `<vox-alert variant="warning" class="vox-m-top-sm">${escapeHtml(t('Where a node does not open in the next year, only an override can start a job on it. Check the windows of its node groups.'))}</vox-alert>`
+      : '';
+    el.innerHTML = `
+      ${same ? block(t('Maintenance windows:'), jobs) : block(t('Jobs:'), jobs) + block(t('Patch runs:'), patching)}
+      ${never}
+      <p class="vox-ts-sm vox-color-text-2 vox-m-top-xs vox-m-bottom-none">${escapeHtml(t("Puppet's own periodic runs are not held."))} <a href="/windows.html">${escapeHtml(t('Maintenance windows'))}</a></p>`;
+  } catch (err) {
+    el.innerHTML = `<vox-alert variant="warning">${escapeHtml(t('Maintenance windows could not be checked: {error}', { error: err.message }))}</vox-alert>`;
+  }
+}
+loadWindowState();

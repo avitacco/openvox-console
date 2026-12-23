@@ -52,31 +52,12 @@ claims.
   declared view
 
 ### Requirement: Capture controls what it can control
-Capture SHALL eliminate the sources of run-to-run variation that belong to
-the act of screenshotting rather than to the product: the browser build,
-the page's clock, in-flight animations and transitions, the caret, loading
-indicators, viewport size, and fonts that have not finished loading.
-
-A capture run SHALL NOT wait on a timer for a view to be ready. It waits
-on the view's own rendered content, so a slow response changes how long
-the run takes rather than what the image shows.
-
-Identifiers, hashes and timestamps written by the demo seed SHALL be
-derived from fixed inputs rather than generated per run, so that reseeding
-does not by itself change what a screenshot shows.
-
-Images are NOT required to be byte-identical between runs. Some of what
-the console displays genuinely moves - the activity log stamps entries
-from the real clock, and some list queries impose no total order, so tied
-rows may come back in a different order. Chasing those into the product
-would change the console to suit its own marketing photographs, which is
-the wrong way round. Screenshots are expected to differ slightly between
-refreshes, and that is accepted.
-
-#### Scenario: Re-running capture with no UI change
-- **WHEN** capture is run twice against the same seeded console
-- **THEN** the images show the same views with the same content, though
-  they need not be byte-identical
+Capture SHALL eliminate the run-to-run variation that belongs to the act
+of screenshotting: the browser build, the page's clock, in-flight
+animations and transitions, the caret, loading indicators, viewport
+size, and fonts that have not finished loading. A capture run SHALL NOT
+wait on a timer for a view to be ready, but on the view's own rendered
+content.
 
 #### Scenario: A view showing relative time
 - **WHEN** a captured view displays a timestamp or an elapsed duration
@@ -88,6 +69,18 @@ refreshes, and that is accepted.
 - **WHEN** a view's data has not finished rendering
 - **THEN** capture waits for the content itself rather than a fixed
   delay, and no partially rendered image is written
+
+### Requirement: Reseeding does not change screenshots
+Identifiers, hashes and timestamps written by the demo seed SHALL be
+derived from fixed inputs rather than generated per run, so that
+reseeding does not by itself change what a screenshot shows. Images are
+NOT required to be byte-identical between runs: some of what the console
+displays moves, such as activity log times and the order of tied rows.
+
+#### Scenario: Re-running capture with no UI change
+- **WHEN** capture is run twice against the same seeded console
+- **THEN** the images show the same views with the same content, though
+  they need not be byte-identical
 
 ### Requirement: A failed capture is loud
 Capture SHALL fail, with the failing view named, rather than write an image

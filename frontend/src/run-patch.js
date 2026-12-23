@@ -3,6 +3,9 @@
 // page and the Patching page.
 
 import { sendJSON, escapeHtml, statusVariant, statusLabel, t, tn } from './app.js';
+import { setSelectValue } from './target-picker.js';
+import { scheduleInstead } from './schedule-draft.js';
+import { createWindowNotice } from './windows-common.js';
 
 // How many node names the dialog lists before it summarises the rest.
 const PREVIEW = 5;
@@ -38,8 +41,8 @@ export function patchOptionBadges(options) {
  * has got.
  */
 export function patchProgressHTML(job) {
-  // Upgrade runs and enroll jobs are batched the same way.
-  const o = job.patchOptions || job.puppetAgentUpgradeOptions || job.enrollOptions;
+  // Upgrade runs, enroll jobs and benchmark scans are batched the same way.
+  const o = job.patchOptions || job.puppetAgentUpgradeOptions || job.enrollOptions || job.benchmarkOptions;
   if (!o) return '';
   const batches = new Set((job.targets || []).map((x) => x.batch || 1));
   const done = (job.targets || []).filter((x) => x.status === 'succeeded' || x.status === 'failed').length;
@@ -129,6 +132,95 @@ export function patchTargetsHTML(job) {
 }
 
 /**
+ * The patch options part of a form: which updates, dry run, reboot and
+ * batching. Shared by the patch dialog and the schedule form.
+ *
+ * @param {HTMLElement} root
+ * @param {object} [initial] a patch run's options.
+ * @param {(dry: boolean) => void} [onDryRun] called when dry run changes.
+ */
+export function createPatchOptions(root, initial = {}, onDryRun = () => {}) {
+  root.innerHTML = `
+    <vox-select data-field="scope" label="${escapeHtml(t('Updates to apply'))}">
+      <option value="security">${escapeHtml(t('Security updates only'))}</option>
+      <option value="all">${escapeHtml(t('All pending updates'))}</option>
+      <option value="packages">${escapeHtml(t('Named packages'))}</option>
+    </vox-select>
+    <div data-packages-field style="display: none">
+      <vox-input data-field="packages" label="${escapeHtml(t('Packages'))}" placeholder="${escapeHtml(t('curl openssl'))}"></vox-input>
+      <div data-error-for="packages"></div>
+      <p class="vox-ts-sm vox-color-text-2 vox-m-top-xs">${escapeHtml(t('Separate package names with spaces or commas. Only those with an update pending are upgraded.'))}</p>
+    </div>
+    <vox-checkbox data-field="dryRun">${escapeHtml(t('Dry run: report what would be upgraded, and change nothing'))}</vox-checkbox>
+    <vox-checkbox data-field="reboot">${escapeHtml(t('Reboot a node that needs it once it is patched'))}</vox-checkbox>
+    <div data-error-for="reboot"></div>
+    <div class="vox-display-flex vox-gap-md vox-flex-wrap vox-m-top-md">
+      <div>
+        <vox-input data-field="batchSize" class="field-narrow" type="number" min="1" max="100" step="1" label="${escapeHtml(t('Nodes at a time'))}" value="10"></vox-input>
+        <div data-error-for="batchSize"></div>
+      </div>
+      <div>
+        <vox-input data-field="stopAfterFailures" class="field-narrow" type="number" min="0" max="1000" step="1" label="${escapeHtml(t('Stop after failed nodes'))}" value="3"></vox-input>
+        <div data-error-for="stopAfterFailures"></div>
+      </div>
+    </div>
+    <p class="vox-ts-sm vox-color-text-2">${escapeHtml(t('Nodes are patched a batch at a time. When this many nodes have failed, no further batch is started. 0 never stops.'))}</p>`;
+  const field = (name) => root.querySelector(`[data-field="${name}"]`);
+  const packagesField = root.querySelector('[data-packages-field]');
+
+  function update() {
+    packagesField.style.display = field('scope').value === 'packages' ? '' : 'none';
+    const dry = field('dryRun').checked;
+    if (dry) field('reboot').checked = false;
+    field('reboot').disabled = dry;
+  }
+  field('scope').addEventListener('change', update);
+  field('dryRun').addEventListener('change', () => {
+    update();
+    onDryRun(field('dryRun').checked);
+  });
+
+  field('packages').value = (initial.packages || []).join(' ');
+  field('dryRun').checked = Boolean(initial.dryRun);
+  field('reboot').checked = Boolean(initial.reboot);
+  if (initial.batchSize !== undefined) field('batchSize').value = String(initial.batchSize);
+  if (initial.stopAfterFailures !== undefined) field('stopAfterFailures').value = String(initial.stopAfterFailures);
+  setSelectValue(field('scope'), initial.scope || 'security');
+  // The component shows a value only once it has its options.
+  customElements.whenDefined('vox-select').then(() => requestAnimationFrame(() => {
+    setSelectValue(field('scope'), field('scope').value || 'security');
+    update();
+  }));
+  update();
+
+  return {
+    getOptions() {
+      const scope = field('scope').value || 'security';
+      const options = {
+        scope,
+        dryRun: field('dryRun').checked,
+        reboot: field('reboot').checked,
+        batchSize: Number(field('batchSize').value),
+        stopAfterFailures: Number(field('stopAfterFailures').value),
+      };
+      if (scope === 'packages') options.packages = String(field('packages').value || '').split(/[\s,]+/).filter(Boolean);
+      return options;
+    },
+    clearErrors() {
+      root.querySelectorAll('[data-error-for]').forEach((el) => { el.innerHTML = ''; });
+    },
+    /** Shows a refusal beside the option it names; false if it has no place. */
+    showError(name, message) {
+      const place = name && root.querySelector(`[data-error-for="${CSS.escape(name)}"]`);
+      if (!place) return false;
+      place.innerHTML = `<vox-alert variant="danger">${escapeHtml(message)}</vox-alert>`;
+      place.scrollIntoView({ block: 'nearest' });
+      return true;
+    },
+  };
+}
+
+/**
  * Opens the patch dialog. Given the nodes (or the node group they are the
  * matching nodes of) it names them and asks; on confirmation it starts the
  * run and goes to its job page.
@@ -145,46 +237,26 @@ export function openPatchDialog({ targets, group, groupName } = {}) {
   dialog.innerHTML = `
     <div class="run-task-scroll">
       <div data-question></div>
-      <vox-select data-field="scope" label="${escapeHtml(t('Updates to apply'))}">
-        <option value="security">${escapeHtml(t('Security updates only'))}</option>
-        <option value="all">${escapeHtml(t('All pending updates'))}</option>
-        <option value="packages">${escapeHtml(t('Named packages'))}</option>
-      </vox-select>
-      <div data-packages-field style="display: none">
-        <vox-input data-field="packages" label="${escapeHtml(t('Packages'))}" placeholder="${escapeHtml(t('curl openssl'))}"></vox-input>
-        <div data-error-for="packages"></div>
-        <p class="vox-ts-sm vox-color-text-2 vox-m-top-xs">${escapeHtml(t('Separate package names with spaces or commas. Only those with an update pending are upgraded.'))}</p>
-      </div>
-      <vox-checkbox data-field="dryRun">${escapeHtml(t('Dry run: report what would be upgraded, and change nothing'))}</vox-checkbox>
-      <vox-checkbox data-field="reboot">${escapeHtml(t('Reboot a node that needs it once it is patched'))}</vox-checkbox>
-      <div data-error-for="reboot"></div>
-      <div class="vox-display-flex vox-gap-md vox-flex-wrap vox-m-top-md">
-        <div>
-          <vox-input data-field="batchSize" class="field-narrow" type="number" min="1" max="100" step="1" label="${escapeHtml(t('Nodes at a time'))}" value="10"></vox-input>
-          <div data-error-for="batchSize"></div>
-        </div>
-        <div>
-          <vox-input data-field="stopAfterFailures" class="field-narrow" type="number" min="0" max="1000" step="1" label="${escapeHtml(t('Stop after failed nodes'))}" value="3"></vox-input>
-          <div data-error-for="stopAfterFailures"></div>
-        </div>
-      </div>
-      <p class="vox-ts-sm vox-color-text-2">${escapeHtml(t('Nodes are patched a batch at a time. When this many nodes have failed, no further batch is started. 0 never stops.'))}</p>
+      <div data-options></div>
+      <div data-windows class="vox-m-top-md"></div>
       <div data-error class="vox-m-top-md"></div>
     </div>
     <div slot="footer" class="dialog-footer-split">
+      <vox-button variant="alt" data-action="schedule" class="dialog-footer-start">${escapeHtml(t('Schedule instead'))}</vox-button>
       <vox-button variant="alt" data-action="cancel">${escapeHtml(t('Cancel'))}</vox-button>
       <vox-button variant="brand" data-action="patch">${escapeHtml(t('Patch'))}</vox-button>
     </div>`;
 
-  const field = (name) => dialog.querySelector(`[data-field="${name}"]`);
   const errorEl = dialog.querySelector('[data-error]');
   const patchButton = dialog.querySelector('[data-action="patch"]');
   const questionEl = dialog.querySelector('[data-question]');
-  const packagesField = dialog.querySelector('[data-packages-field]');
   dialog.addEventListener('vox-close', () => dialog.remove());
   dialog.querySelector('[data-action="cancel"]').addEventListener('click', () => dialog.close());
   document.body.appendChild(dialog);
   dialog.show();
+  const target = targets ? { targets } : { group };
+  const windows = createWindowNotice(dialog.querySelector('[data-windows]'));
+  const patchOptions = createPatchOptions(dialog.querySelector('[data-options]'), {}, windows.setExempt);
 
   function question(names) {
     const preview = names.slice(0, PREVIEW).map((n) => escapeHtml(n)).join(', ');
@@ -196,15 +268,17 @@ export function openPatchDialog({ targets, group, groupName } = {}) {
   }
   if (targets) {
     question(targets);
+    windows.check(target, { patching: true });
   } else {
     questionEl.innerHTML = `<p>${escapeHtml(t('Finding the nodes in {group}…', { group: groupName || '' }))}</p>`;
-    sendJSON('/api/v1/orchestrator/targets/resolve', 'POST', { group })
+    sendJSON('/api/v1/orchestrator/targets/resolve', 'POST', { group, patching: true })
       .then((r) => {
         if (r.count === 0) {
           questionEl.innerHTML = `<vox-alert variant="warning">${escapeHtml(t('No node is in this group, so there is nothing to patch.'))}</vox-alert>`;
           patchButton.disabled = true;
         } else {
           question(r.nodes);
+          windows.show(r, false);
         }
       })
       .catch((err) => {
@@ -213,38 +287,25 @@ export function openPatchDialog({ targets, group, groupName } = {}) {
       });
   }
 
-  field('scope').addEventListener('change', () => {
-    packagesField.style.display = field('scope').value === 'packages' ? '' : 'none';
-  });
-  field('dryRun').addEventListener('change', () => {
-    const dry = field('dryRun').checked;
-    if (dry) field('reboot').checked = false;
-    field('reboot').disabled = dry;
+  dialog.querySelector('[data-action="schedule"]').addEventListener('click', () => {
+    scheduleInstead({ kind: 'patch', options: patchOptions.getOptions(), ...target });
   });
 
   patchButton.addEventListener('click', async () => {
     errorEl.innerHTML = '';
-    dialog.querySelectorAll('[data-error-for]').forEach((el) => { el.innerHTML = ''; });
-    const scope = field('scope').value;
-    const options = {
-      scope,
-      dryRun: field('dryRun').checked,
-      reboot: field('reboot').checked,
-      batchSize: Number(field('batchSize').value),
-      stopAfterFailures: Number(field('stopAfterFailures').value),
-    };
-    if (scope === 'packages') options.packages = String(field('packages').value || '').split(/[\s,]+/).filter(Boolean);
-    const request = { ...(targets ? { targets } : { group }), options };
+    patchOptions.clearErrors();
+    const request = { ...target, options: patchOptions.getOptions() };
+    if (!windows.apply(request)) return;
 
     patchButton.disabled = true;
     try {
       const job = await sendJSON('/api/v1/orchestrator/patches', 'POST', request);
       window.location.href = `/job.html?id=${job.id}`;
     } catch (err) {
-      const place = (err.field && dialog.querySelector(`[data-error-for="${CSS.escape(err.field)}"]`)) || errorEl;
-      const message = err.message.charAt(0).toUpperCase() + err.message.slice(1);
-      place.innerHTML = `<vox-alert variant="danger">${escapeHtml(message)}</vox-alert>`;
       patchButton.disabled = false;
+      const message = err.message.charAt(0).toUpperCase() + err.message.slice(1);
+      if (windows.showRefusal(err) || patchOptions.showError(err.field, message)) return;
+      errorEl.innerHTML = `<vox-alert variant="danger">${escapeHtml(message)}</vox-alert>`;
     }
   });
 }

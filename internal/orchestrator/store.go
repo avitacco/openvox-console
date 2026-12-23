@@ -10,6 +10,9 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/voxpupuli/enterprise-console/internal/nodescope"
+	"github.com/voxpupuli/enterprise-console/internal/windows"
 )
 
 // ErrNotFound is returned when a job or job target doesn't exist.
@@ -83,11 +86,16 @@ type JobOrigin struct {
 	Schedule *ScheduleRef
 	// Agent is the approved agent request that started the job.
 	Agent *AgentRef
+	// LeftOut and OverrideReason are what maintenance windows had to do
+	// with the job - see Starter.hold.
+	LeftOut        []windows.Closed
+	OverrideReason string
+	overrides      nodescope.Scope
 }
 
 // setOrigin records origin on the job just inserted in tx.
 func setOrigin(ctx context.Context, tx pgx.Tx, jobID int64, origin JobOrigin) error {
-	if origin.Source == nil && origin.Schedule == nil && origin.Agent == nil {
+	if origin.Source == nil && origin.Schedule == nil && origin.Agent == nil && len(origin.LeftOut) == 0 && origin.OverrideReason == "" {
 		return nil
 	}
 	var source []byte
@@ -97,6 +105,14 @@ func setOrigin(ctx context.Context, tx pgx.Tx, jobID int64, origin JobOrigin) er
 			return fmt.Errorf("encode target source: %w", err)
 		}
 		source = encoded
+	}
+	var leftOut []byte
+	if len(origin.LeftOut) > 0 {
+		encoded, err := json.Marshal(origin.LeftOut)
+		if err != nil {
+			return fmt.Errorf("encode nodes left out: %w", err)
+		}
+		leftOut = encoded
 	}
 	var scheduleID *int64
 	var scheduleName *string
@@ -113,8 +129,8 @@ func setOrigin(ctx context.Context, tx pgx.Tx, jobID int64, origin JobOrigin) er
 	}
 	if _, err := tx.Exec(ctx,
 		`UPDATE jobs SET target_source = $2, schedule_id = $3, schedule_name = $4,
-		        agent_request_id = $5, agent_token = $6, approved_by = $7 WHERE id = $1`,
-		jobID, source, scheduleID, scheduleName, agentRequest, agentToken, approvedBy); err != nil {
+		        agent_request_id = $5, agent_token = $6, approved_by = $7, left_out = $8, override_reason = $9 WHERE id = $1`,
+		jobID, source, scheduleID, scheduleName, agentRequest, agentToken, approvedBy, leftOut, nullIfEmpty(origin.OverrideReason)); err != nil {
 		return fmt.Errorf("record job origin: %w", err)
 	}
 	return nil
@@ -552,7 +568,7 @@ func (s *Store) ListJobs(ctx context.Context, page, pageSize int, filter JobFilt
 	query := fmt.Sprintf(
 		`SELECT id, kind, COALESCE(task_name, ''), COALESCE(plan_name, ''), status, triggered_by, started_at, finished_at, parent_job_id, step_order,
 		        CASE WHEN kind = 'run' THEN params END, target_source, schedule_id, schedule_name,
-		        agent_request_id, agent_token, approved_by
+		        agent_request_id, agent_token, approved_by, override_reason
 		 FROM jobs %s ORDER BY started_at %s, id %s LIMIT $%d OFFSET $%d`,
 		where, order, order, len(args)-1, len(args),
 	)
@@ -571,7 +587,7 @@ func (s *Store) ListJobs(ctx context.Context, page, pageSize int, filter JobFilt
 		var runParams json.RawMessage
 		var origin jobOriginColumns
 		if err := rows.Scan(&j.ID, &kind, &j.TaskName, &j.PlanName, &j.Status, &j.TriggeredBy, &j.StartedAt, &j.FinishedAt, &j.ParentJobID, &j.StepOrder, &runParams,
-			&origin.source, &origin.scheduleID, &origin.scheduleName, &origin.agentRequest, &origin.agentToken, &origin.approvedBy); err != nil {
+			&origin.source, &origin.scheduleID, &origin.scheduleName, &origin.agentRequest, &origin.agentToken, &origin.approvedBy, &origin.overrideReason); err != nil {
 			rows.Close()
 			return nil, 0, fmt.Errorf("list jobs: %w", err)
 		}
@@ -702,6 +718,9 @@ type jobOriginColumns struct {
 	agentRequest *int64
 	agentToken   *string
 	approvedBy   *string
+	leftOut      []byte // not scanned for lists
+
+	overrideReason *string
 }
 
 func (c jobOriginColumns) apply(j *Job) {
@@ -710,6 +729,12 @@ func (c jobOriginColumns) apply(j *Job) {
 		if err := json.Unmarshal(c.source, &source); err == nil {
 			j.TargetSource = &source
 		}
+	}
+	if len(c.leftOut) > 0 {
+		_ = json.Unmarshal(c.leftOut, &j.LeftOut)
+	}
+	if c.overrideReason != nil {
+		j.OverrideReason = *c.overrideReason
 	}
 	if c.agentRequest != nil && c.agentToken != nil {
 		j.Agent = &AgentRef{RequestID: *c.agentRequest, Token: *c.agentToken}
@@ -743,7 +768,9 @@ func (s *Store) hideQueriesOutsideScope(ctx context.Context, jobs []Job, certnam
 		return nil
 	}
 	rows, err := s.pool.Query(ctx,
-		`SELECT DISTINCT job_id FROM job_targets WHERE job_id = ANY($1) AND NOT (certname = ANY($2))`,
+		`SELECT job_id FROM job_targets WHERE job_id = ANY($1) AND NOT (certname = ANY($2))
+		 UNION
+		 SELECT id FROM jobs, jsonb_array_elements(left_out) l WHERE id = ANY($1) AND NOT (l->>'certname' = ANY($2))`,
 		ids, certnames)
 	if err != nil {
 		return fmt.Errorf("check job query scope: %w", err)
@@ -777,11 +804,11 @@ func (s *Store) GetJob(ctx context.Context, id int64) (Job, error) {
 	var origin jobOriginColumns
 	err := s.pool.QueryRow(ctx,
 		`SELECT id, kind, COALESCE(task_name, ''), COALESCE(plan_name, ''), COALESCE(environment, ''), params, status, triggered_by, started_at, finished_at, parent_job_id, step_order,
-		        target_source, schedule_id, schedule_name, agent_request_id, agent_token, approved_by, heartbeat_at, plan_trace, result, error
+		        target_source, schedule_id, schedule_name, agent_request_id, agent_token, approved_by, left_out, override_reason, heartbeat_at, plan_trace, result, error
 		 FROM jobs WHERE id = $1`,
 		id,
 	).Scan(&j.ID, &kind, &j.TaskName, &j.PlanName, &j.Environment, &j.Params, &j.Status, &j.TriggeredBy, &j.StartedAt, &j.FinishedAt, &j.ParentJobID, &j.StepOrder,
-		&origin.source, &origin.scheduleID, &origin.scheduleName, &origin.agentRequest, &origin.agentToken, &origin.approvedBy, &j.HeartbeatAt, &traceRaw, &j.Result, &j.Error)
+		&origin.source, &origin.scheduleID, &origin.scheduleName, &origin.agentRequest, &origin.agentToken, &origin.approvedBy, &origin.leftOut, &origin.overrideReason, &j.HeartbeatAt, &traceRaw, &j.Result, &j.Error)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Job{}, ErrNotFound
 	}
@@ -865,8 +892,11 @@ func (s *Store) GetJobInScope(ctx context.Context, id int64, certnames []string)
 			kept = append(kept, t)
 		}
 	}
+	leftOut := nodescope.Filter(nodescope.Of(certnames...), j.LeftOut, func(c windows.Closed) string { return c.Certname })
+	leftOutHidden := len(leftOut) != len(j.LeftOut)
+	j.LeftOut = leftOut
 	j.TargetsHidden = len(kept) != len(j.Targets)
-	if j.TargetsHidden && j.TargetSource != nil {
+	if (j.TargetsHidden || leftOutHidden) && j.TargetSource != nil {
 		// The query may name nodes this reader cannot see.
 		j.TargetSource.Query = ""
 	}

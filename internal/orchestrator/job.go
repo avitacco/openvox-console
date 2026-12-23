@@ -9,6 +9,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"time"
+
+	"github.com/voxpupuli/enterprise-console/internal/nodescope"
+	"github.com/voxpupuli/enterprise-console/internal/windows"
 )
 
 // JobKind is what a Job does.
@@ -66,6 +69,9 @@ type Job struct {
 	// PuppetAgentUpgradeOptions are a Puppet agent upgrade run's
 	// options, derived from Params.
 	PuppetAgentUpgradeOptions *PuppetAgentUpgradeOptions `json:"puppetAgentUpgradeOptions,omitempty"`
+	// BenchmarkOptions are a benchmark scan's options, derived from
+	// Params.
+	BenchmarkOptions *BenchmarkOptions `json:"benchmarkOptions,omitempty"`
 	// EnrollOptions are an enroll job's options, derived from Params.
 	EnrollOptions *EnrollOptions `json:"enrollOptions,omitempty"`
 	// HeartbeatAt is when a patch run or code plan last reported progress.
@@ -105,6 +111,16 @@ type Job struct {
 	Schedule *ScheduleRef `json:"schedule,omitempty"`
 	// Agent is the agent request that was approved to start the job.
 	Agent *AgentRef `json:"agentRequest,omitempty"`
+
+	// LeftOut are the nodes the job's query or group matched that their
+	// maintenance window or a blackout kept out of it.
+	LeftOut []windows.Closed `json:"leftOut,omitempty"`
+	// OverrideReason is why the job was started although a window held
+	// some of its nodes, by a caller allowed to.
+	OverrideReason string `json:"overrideReason,omitempty"`
+	// overrides is where that caller may override. It is held only by
+	// the instance that started the job, which is the one that follows it.
+	overrides nodescope.Scope
 
 	// TargetsHidden is set on a job read by a caller whose node group
 	// scope does not cover every node the job ran on: some results are
@@ -156,6 +172,12 @@ func (j Job) originNote() string {
 	}
 	if j.Agent != nil {
 		note += fmt.Sprintf(", requested by agent %q and approved by %s", j.Agent.Token, j.Agent.ApprovedBy)
+	}
+	if len(j.LeftOut) > 0 {
+		note += fmt.Sprintf(", leaving out %d node(s) whose maintenance window is closed", len(j.LeftOut))
+	}
+	if j.OverrideReason != "" {
+		note += fmt.Sprintf(", overriding maintenance windows: %q", j.OverrideReason)
 	}
 	return note
 }

@@ -170,6 +170,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>Run tasks on hosts without an agent</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>Run plans from your code</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>Let AI agents use the console</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Operate">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>Fail over to a standby database</span></vox-sidenav-item>
@@ -234,12 +238,24 @@ reaches a person through a <strong>role</strong>. Programs, such as enc-bridge, 
 <td>starting deploys</td>
 </tr>
 <tr>
+<td><code>code:preview</code></td>
+<td>starting, following and cancelling <a href="change-previews.html">change previews</a>; reading their results needs <code>nodes:read</code> as well</td>
+</tr>
+<tr>
 <td><code>orchestrator:read</code></td>
 <td>seeing jobs</td>
 </tr>
 <tr>
 <td><code>orchestrator:run</code></td>
-<td>starting jobs (Puppet runs, tasks, plans and patch runs), switching a node&#39;s package reporting, and scanning nodes for pending updates</td>
+<td>starting jobs (Puppet runs, tasks, plans and patch runs), switching a node&#39;s package reporting, and scanning nodes for pending updates or a <a href="benchmark-scans.html">security benchmark</a></td>
+</tr>
+<tr>
+<td><code>windows:manage</code></td>
+<td>creating, changing and deleting <a href="maintenance-windows.html">maintenance windows and blackouts</a></td>
+</tr>
+<tr>
+<td><code>windows:override</code></td>
+<td>starting a job on a node a window closes, with a reason that is audited</td>
 </tr>
 <tr>
 <td><code>vulnerabilities:read</code></td>
@@ -248,6 +264,14 @@ reaches a person through a <strong>role</strong>. Programs, such as enc-bridge, 
 <tr>
 <td><code>vulnerabilities:manage</code></td>
 <td>configuring vulnerability providers</td>
+</tr>
+<tr>
+<td><code>compliance:read</code></td>
+<td>seeing how nodes do against <a href="benchmark-scans.html">security benchmarks</a></td>
+</tr>
+<tr>
+<td><code>compliance:manage</code></td>
+<td>having node groups scanned for a benchmark, and accepting failures until a date</td>
 </tr>
 <tr>
 <td><code>agentless:manage</code></td>
@@ -502,6 +526,10 @@ to some tasks, as a role can - see
 <li><strong>Saved plans.</strong> Everyone with <code>orchestrator:read</code> sees every
 <a href="run-plans.html">plan</a>, and everyone with <code>orchestrator:run</code> can
 change any of them. Running one is limited to your nodes.</li>
+<li><strong>Seeing maintenance windows.</strong> Everyone with <code>orchestrator:read</code> sees
+every <a href="maintenance-windows.html">window</a> and the groups it is on.
+Changing one is limited to the groups of the role that grants
+<code>windows:manage</code>, and overriding one to its nodes.</li>
 <li><strong>Code deploys</strong>, which are not about a node.</li>
 </ul>
 <h3 id="things-to-know">Things to know</h3>
@@ -735,7 +763,7 @@ a log collector, with one level per category:</p>
 </tr>
 <tr>
 <td><code>CONSOLE_AUDIT_ORCHESTRATOR</code></td>
-<td>jobs, and tasks refused to someone whose roles do not allow them</td>
+<td>jobs, maintenance windows and overrides of them, and tasks refused to someone whose roles do not allow them</td>
 </tr>
 <tr>
 <td><code>CONSOLE_AUDIT_VULNERABILITIES</code></td>

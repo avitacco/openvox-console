@@ -18,6 +18,7 @@ import (
 	"github.com/voxpupuli/enterprise-console/internal/sealer"
 	"github.com/voxpupuli/enterprise-console/internal/taskscope"
 	"github.com/voxpupuli/enterprise-console/internal/testdb"
+	"github.com/voxpupuli/enterprise-console/internal/windows"
 )
 
 // fakeStarter checks and starts nothing real. It records what it was asked
@@ -30,6 +31,7 @@ type fakeStarter struct {
 	runReq     orchestrator.RunRequest
 	upgradeReq orchestrator.PuppetAgentUpgradeRequest
 	checkErr   error
+	startErr   error
 	sensitive  map[string]any
 	nextID     atomic.Int64
 }
@@ -61,6 +63,9 @@ func (f *fakeStarter) CheckPlan(_ context.Context, r orchestrator.PlanRequest) (
 func (f *fakeStarter) start(kind string) (orchestrator.Job, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if f.startErr != nil {
+		return orchestrator.Job{}, f.startErr
+	}
 	f.started = append(f.started, kind)
 	return orchestrator.Job{ID: 1000 + f.nextID.Add(1), Kind: orchestrator.JobKind(kind)}, nil
 }
@@ -475,5 +480,24 @@ func TestPuppetAgentUpgradeRequests_NeedAnApproverWhoMayManageTheNodes(t *testin
 	_ = json.Unmarshal(got.Options, &opts)
 	if !opts.Confirm || opts.BatchSize != 5 || got.Agent == nil || len(got.Target.Nodes) != 2 {
 		t.Errorf("started %+v", got)
+	}
+}
+
+// Approving does not override a window: the approval says it is closed,
+// and nothing starts.
+func TestApprove_ReportsAClosedWindow(t *testing.T) {
+	e := newEnv(t, false)
+	req, err := e.svc.Submit(context.Background(), e.caller, Input{Kind: orchestrator.JobKindRun, Target: orchestrator.Target{Nodes: e.scope.Certnames()[:1]}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.starter.startErr = &orchestrator.WindowClosedError{Closed: []windows.Closed{{Certname: req.Targets[0], Window: "freeze", Blackout: true}}}
+	got, err := e.svc.Approve(context.Background(), req.ID, e.approver, "")
+	var refused *Refusal
+	if !errors.As(err, &refused) || !strings.Contains(refused.Reason, "freeze") || got.JobID != nil || len(e.starter.started) != 0 {
+		t.Errorf("approval = %+v, %v; started %v", got, err, e.starter.started)
+	}
+	if e.starter.runReq.Override != nil || e.starter.runReq.Agent == nil {
+		t.Errorf("request started with = %+v; want it marked as an agent's, without an override", e.starter.runReq)
 	}
 }

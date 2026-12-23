@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>बिना एजेंट वाले होस्टों पर Tasks चलाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>अपने कोड से Plans चलाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>AI एजेंटों को कंसोल का उपयोग करने दें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="संचालन">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>standby डेटाबेस पर failover करें</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">कंसोल का हर run mode क्या देता है और क्या चलाता है, और हर एक के लिए क्या कॉन्फ़िगर करना ज़रूरी है।</p>
 
     
-    
+    <vox-callout variant="info" heading="अभी पूरी तरह अनूदित नहीं">
+      <p>इस गाइड के कुछ हिस्से अभी इस भाषा में अनूदित नहीं हुए हैं, और अंग्रेज़ी में दिखाए गए हैं।</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>एक इमेज, एक बाइनरी। <code>CONSOLE_RUN_MODE</code> चुनता है कि कोई इंस्टेंस कंसोल के कौन-से हिस्से चलाए, ताकि बहुत अलग-अलग भार वाले हिस्सों का अलग से विस्तार किया और उन्हें अलग जगह रखा जा सके। सेट न होने पर यह <code>all</code> होता है: सब कुछ एक इंस्टेंस में, जो एकल-इंस्टेंस परिनियोजन हमेशा चलाता है।</p>
@@ -198,13 +204,13 @@
 <td><code>orchestrator</code></td>
 <td>health और metrics के अलावा कुछ नहीं</td>
 <td>HTTP, Node ट्रांसपोर्ट</td>
-<td>Job भेजना, शेड्यूल किए गए Jobs, नए Nodes का पहला रन, और Node एजेंट अपग्रेड</td>
+<td>job dispatch, scheduled jobs, the first run of new nodes, node agent upgrades, and automatic <a href="benchmark-scans.html">benchmark scans</a></td>
 </tr>
 <tr>
 <td><code>worker</code></td>
 <td>health और metrics के अलावा कुछ नहीं</td>
 <td>HTTP</td>
-<td>कमज़ोरी sync, और छोड़े गए Jobs की सफ़ाई</td>
+<td>vulnerability syncs, update scans, the daily <a href="compliance.html">compliance</a> record, and cleanup of abandoned jobs</td>
 </tr>
 </tbody>
 </table></div>

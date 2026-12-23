@@ -197,6 +197,26 @@ sudo chown puppetdb:puppetdb /etc/puppetlabs/puppetdb/conf.d/database.ini
 sudo chmod 640 /etc/puppetlabs/puppetdb/conf.d/database.ini
 ```
 
+Say which certificates may use it. **Do not skip this**: without the
+list, every node's certificate can write to openvoxdb, so someone with
+root on one node could store false facts about any node, including the
+certificate extensions that node groups can match on.
+
+```ini
+[puppetdb]
+certificate-allowlist = /etc/puppetlabs/puppetdb/certificate-allowlist
+```
+
+Save that as `/etc/puppetlabs/puppetdb/conf.d/allowlist.ini`. Then write
+the list itself, one certname per line: the openvoxserver host's, which
+stores the data, and `console`, the certificate the console gets
+[further on](#issue-the-console-s-certificates):
+
+```sh
+printf '%s\n' <openvoxserver host> console \
+  | sudo tee /etc/puppetlabs/puppetdb/certificate-allowlist
+```
+
 Then copy the host's certificates into place and start it:
 
 ```sh
@@ -496,6 +516,43 @@ sudo curl -sS -o /dev/null -w 'HTTP %{http_code}\n' \
 Nothing else depends on this step: without it the group page says the
 list is unavailable, and classes are entered by name. See
 [Classify nodes](classify.html).
+
+### Let the console preview code changes (optional)
+
+The console can show what a branch of your Puppet code would change on
+your nodes before you merge it. It does that by having openvoxserver
+compile their catalogs, which openvoxserver allows nobody by default.
+
+> [!WARNING]
+> Whoever holds the private key of the certificate named here can
+> compile the catalog of any node, and read the secrets in it. Leave the
+> rule out if you do not use previews.
+
+On openvoxserver's host, add this rule to the same list in
+`/etc/puppetlabs/puppetserver/conf.d/auth.conf`. Its `sort-order` puts
+it ahead of the stock rule that denies everyone:
+
+```
+{
+    match-request: {
+        path: "^/puppet/v4/catalog/?$"
+        type: regex
+        method: post
+    }
+    allow: "console"
+    sort-order: 400
+    name: "openvox console catalog previews"
+},
+```
+
+Then reload openvoxserver:
+
+```sh
+sudo systemctl reload puppetserver
+```
+
+The **Change previews** page, under **Code**, says whether the rule is
+in place. See [Preview a code change](change-previews.html).
 
 ### Keep secrets in files
 

@@ -30,6 +30,58 @@ body {
 
 .app-main {
   flex: 1 1 auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 2rem;
+  padding: 1.5rem;
+}
+
+.app-nav {
+  flex: 0 0 13rem;
+}
+
+.app-content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* 768px is where vox-sidenav folds itself into a Menu button, so the
+   navigation goes above the page there instead of beside it. */
+@media (max-width: 768px) {
+  .app-main {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--vox-space-4);
+    padding: var(--vox-space-4);
+  }
+
+  .app-nav {
+    flex: none;
+  }
+
+  /* The page's own margin is enough. */
+  .app-content .vox-container {
+    padding-inline: 0;
+    padding-top: 0 !important;
+  }
+
+  /* A heading with its buttons beside it: the buttons go below when the
+     two do not fit. */
+  .app-content .vox-justify-between,
+  .app-content .vox-justify-between > .vox-display-flex {
+    flex-wrap: wrap;
+  }
+
+  /* Between two groups of counts that no longer share a row. */
+  .status-divider {
+    display: none;
+  }
+}
+
+/* Text for screen readers is positioned, so without this it is placed
+   against the page and widens it when the table is scrolled sideways. */
+.vox-table-wrap {
+  position: relative;
 }
 
 /* Recent runs' status badge should sit flush against the card's right
@@ -297,31 +349,84 @@ pre.value {
   padding: var(--vox-space-3) 0;
 }
 
-/* Match-rule conditions (see add-match-rule-builder-ui). Each condition
-   is a bordered card (.vox-border-all/.vox-bg-soft utility classes in
-   group.js's markup) rather than one unbroken row of controls - that
-   made a condition read as part of the surrounding form instead of a
-   distinct, grouped unit. The card fills the form column so its edges
-   line up with every other field; fact path gets its own line inside
-   it (dotted fact paths run long), with operator compact beside value. */
+/* The match rule editor (rule-editor.js). A condition is a bordered card,
+   and a block one that holds others, with a thicker border at its start.
+   The fact path has a line of its own, since dotted paths run long, with
+   the operator compact beside the value. */
+.rule-items {
+  list-style: none;
+  margin: var(--vox-space-4) 0;
+  padding: 0;
+  display: grid;
+  gap: var(--vox-space-4);
+}
+
+.rule-items:empty {
+  display: none;
+}
+
+.rule-item {
+  display: grid;
+  gap: var(--vox-space-3);
+  min-width: 0;
+  padding: var(--vox-space-4);
+  border: 1px solid var(--vox-color-divider);
+  border-radius: var(--vox-radius-md);
+}
+
+.rule-condition {
+  background: var(--vox-color-bg-soft);
+}
+
+.rule-block {
+  border-inline-start: 4px solid var(--vox-color-border);
+}
+
+.rule-block > .rule-items {
+  margin: 0;
+}
+
+.rule-condition-row {
+  display: flex;
+  gap: var(--vox-space-2);
+}
 
 .rule-condition .rule-value {
   flex: 1 1 0;
   min-width: 0;
 }
 
-/* Centers Remove against the Operator/Value input BOXES specifically,
-   not the label-plus-box block above them. vox-input/vox-select render
-   a label+gap block (~21px, measured live) above a ~39px-tall control;
-   Remove has no label, so its wrapper skips that same 21px with
-   margin-top, then centers the button within a zone matching the
-   control's own height - not the full labeled control's height, which
-   would sit noticeably above where the actual text boxes are. */
-.rule-remove-wrap {
-  margin-top: 1.3125rem;
-  height: 2.4375rem;
+.rule-help {
+  margin: 0;
+}
+
+.rule-help:empty,
+[data-item-error]:empty {
+  display: none;
+}
+
+.rule-buttons {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--vox-space-2);
+}
+
+/* Import from Puppet Enterprise. */
+.import-name {
+}
+
+.import-findings {
+  margin: var(--vox-space-2) 0 0;
+  padding-inline-start: 1.25rem;
+}
+
+.import-nodes {
+  max-height: 24rem;
+  overflow-y: auto;
+}
+
+.import-confirm {
+  display: block;
 }
 
 /* Code page, repositories tab.
@@ -819,4 +924,292 @@ vox-record-list vox-badge:not(.truncate) {
 
 .policy-form .field-narrow {
   max-width: 12rem;
+}
+
+/* Maintenance windows: closed nodes in an alert, and the node group tree
+   in the window form. */
+.closed-nodes {
+  margin: var(--vox-space-2) 0;
+  padding-inline-start: var(--vox-space-6);
+  max-height: 12rem;
+  overflow-y: auto;
+}
+
+.window-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vox-space-2);
+  max-height: 20rem;
+  overflow-y: auto;
+}
+
+/* Change previews. */
+.preview-source {
+  min-width: 12rem;
+}
+
+.preview-environments {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--vox-space-4);
+}
+
+.preview-state,
+.preview-counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vox-space-2) var(--vox-space-4);
+}
+
+.preview-counts {
+  gap: var(--vox-space-2);
+}
+
+.preview-notes {
+  display: grid;
+  gap: var(--vox-space-3);
+  margin-bottom: var(--vox-space-3);
+}
+
+.preview-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vox-space-6) var(--vox-space-8);
+}
+
+.preview-group {
+  padding: var(--vox-space-4) 0;
+  border-top: 1px solid var(--vox-color-border);
+}
+
+.preview-group-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vox-space-2);
+  margin: 0 0 var(--vox-space-2);
+  font-size: 16px;
+}
+
+.preview-resources {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.preview-resource {
+  padding: var(--vox-space-3) 0;
+}
+
+.preview-resource + .preview-resource {
+  border-top: 1px solid var(--vox-color-border);
+}
+
+.preview-resource-heading code,
+.preview-limits code {
+  overflow-wrap: anywhere;
+}
+
+.preview-params {
+  display: grid;
+  grid-template-columns: minmax(6rem, max-content) minmax(0, 1fr);
+  gap: var(--vox-space-2) var(--vox-space-4);
+  margin: var(--vox-space-2) 0 0;
+}
+
+.preview-params dd {
+  margin: 0;
+}
+
+.preview-diff,
+.preview-error {
+  margin: 0;
+  max-height: 24rem;
+  overflow: auto;
+  font-family: var(--vox-font-family-mono);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.preview-error {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Each line starts with - or +, so colour is not all that tells the old
+   from the new. */
+.preview-line {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  padding: 0 var(--vox-space-2);
+  box-sizing: border-box;
+  text-decoration: none;
+  color: var(--vox-color-text-1);
+}
+
+del.preview-line {
+  background: var(--vox-color-danger-soft);
+}
+
+ins.preview-line {
+  background: rgba(16, 185, 129, 0.16);
+}
+
+.preview-nodes {
+  margin: 0;
+  padding-inline-start: var(--vox-space-6);
+  max-height: 16rem;
+  overflow-y: auto;
+  columns: 18rem;
+}
+
+@media (max-width: 640px) {
+  .preview-params {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The Compliance page. */
+.compliance-headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--vox-space-3);
+  margin: 0 0 var(--vox-space-4);
+}
+
+.compliance-headline strong {
+  font-size: 3rem;
+  line-height: 1.1;
+}
+
+.compliance-heading {
+  justify-content: space-between;
+  margin-bottom: var(--vox-space-3);
+}
+
+.trend-plot {
+  position: relative;
+  height: 240px;
+}
+
+/* Out of the flow, so that the drawing never keeps the page as wide as it
+   was when it was drawn. */
+.trend-plot svg {
+  position: absolute;
+}
+
+/* The browser's own rule for this is for HTML elements only. */
+.trend-plot [hidden] {
+  display: none;
+}
+
+.trend-grid {
+  stroke: var(--vox-color-divider);
+}
+
+.trend-cross {
+  stroke: var(--vox-color-text-3);
+}
+
+.trend-line {
+  fill: none;
+  stroke: var(--vox-color-accent-3);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.trend-dot {
+  fill: var(--vox-color-accent-3);
+  stroke: var(--vox-color-bg);
+  stroke-width: 2;
+}
+
+.trend-text {
+  fill: var(--vox-color-text-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.trend-end {
+  fill: var(--vox-color-text-1);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.trend-tip {
+  position: absolute;
+  top: var(--vox-space-4);
+  padding: var(--vox-space-2) var(--vox-space-3);
+  border: 1px solid var(--vox-color-divider);
+  border-radius: var(--vox-radius-md);
+  background: var(--vox-color-bg-elv);
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.trend-table {
+  max-height: 24rem;
+  overflow-y: auto;
+}
+
+/* So that the text for screen readers in the last heading scrolls with the
+   table instead of widening the page. */
+#drift .vox-table-wrap {
+  position: relative;
+}
+
+.drift-nodes {
+  margin: 0;
+  padding-inline-start: var(--vox-space-6);
+}
+
+/* Benchmarks. A dashed line is where the content nodes were scanned with
+   changed; its meaning is in the text below the chart and in the tooltip. */
+.trend-mark {
+  stroke: var(--vox-color-text-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+.benchmark-reasons {
+  margin: var(--vox-space-1) 0 0;
+  padding-inline-start: var(--vox-space-5);
+  font-size: 13px;
+}
+
+/* A rule's text keeps the line breaks it was written with. */
+.benchmark-text {
+  max-width: 75ch;
+  margin-top: var(--vox-space-1);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  font-weight: normal;
+}
+
+.benchmark-table {
+  position: relative;
+}
+
+/* Rule and profile titles are sentences: they wrap, so that the columns
+   and buttons after them stay in view. */
+.benchmark-table tbody th {
+  white-space: normal;
+}
+
+.compliance-headline .benchmark-node-percent {
+  font-size: 2rem;
+}
+
+.benchmark-dialog > * + * {
+  margin-top: var(--vox-space-4);
+}
+
+.benchmark-dialog > [data-error-for]:empty,
+.benchmark-dialog > [data-coverage]:empty {
+  margin-top: 0;
 }

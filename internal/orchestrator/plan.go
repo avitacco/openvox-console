@@ -208,6 +208,10 @@ func (s *Starter) StartPlan(ctx context.Context, req PlanRequest) (Job, error) {
 	if err != nil {
 		return Job{}, err
 	}
+	certnames, origin, err := s.hold(ctx, req.StartRequest, certnames, source, planWork(req.Steps))
+	if err != nil {
+		return Job{}, err
+	}
 	rows := make([]PlanStep, len(steps))
 	payloads := map[int]taskcatalog.Resolved{}
 	for i, step := range steps {
@@ -216,7 +220,7 @@ func (s *Starter) StartPlan(ctx context.Context, req PlanRequest) (Job, error) {
 			payloads[i] = *step.payload
 		}
 	}
-	plan, err := s.store.CreatePlanFrom(ctx, req.Name, rows, certnames, req.Actor, JobOrigin{Source: source, Schedule: req.Schedule, Agent: req.Agent})
+	plan, err := s.store.CreatePlanFrom(ctx, req.Name, rows, certnames, req.Actor, origin)
 	if err != nil {
 		return Job{}, err
 	}

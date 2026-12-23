@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>Ejecutar Tasks en hosts sin agente</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>Ejecutar Plans de su código</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>Permitir que los agentes de IA usen la consola</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Operar">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>Hacer failover a una base de datos de reserva</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">Analice los Nodes Linux en busca de actualizaciones de paquetes pendientes y después parchéelos por lotes con un simulacro, un umbral de detención y un reinicio opcional.</p>
 
     
-    
+    <vox-callout variant="info" heading="Traducción aún incompleta">
+      <p>Algunas partes de esta guía aún no se han traducido a este idioma y se muestran en inglés.</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>La página <strong>Aplicación de parches</strong> muestra qué actualizaciones le faltan a cada Node, tal como las reporta el propio gestor de paquetes del Node. Un análisis solo mira. Una <a href="#patch-nodes">ejecución de parches</a> las instala.</p>
@@ -218,8 +224,21 @@
 <p>Cuando un Node termina, los paquetes que aún tiene pendientes son lo que muestra la página Aplicación de parches: el propio análisis del Node se toma al final de su ejecución. Un Node que se reinició se vuelve a analizar en cuanto se reconecta, durante un máximo de diez minutos. Si no vuelve en ese tiempo, su instantánea indica que el análisis falló, y la ejecución en sí no se marca como fallida por ello.</p>
 <p>Cada ejecución se audita al arrancar, con quién la inició, el origen de los Nodes y cada opción elegida, y de nuevo al terminar. Ambas entradas aparecen en el registro de actividad.</p>
 <p>Un Node cuyo agente es demasiado antiguo para aplicar parches se marca como fallido con un motivo que lo indica, y no se instala nada en él: consulte <a href="agent-upgrades.html">Mantener al día los agentes de Node</a>.</p>
+<h2 id="patch-at-night-in-a-window">Patch at night, in a window</h2>
+<p><strong>Schedule…</strong> on the Patching page, or <strong>Schedule instead</strong> in the patch
+dialog, saves a patch run to start later, once or repeatedly, with the same
+options. See <a href="schedule-jobs.html">Schedule jobs</a>.</p>
+<p>To say when a group&#39;s nodes may be patched at all, give it a
+<a href="maintenance-windows.html">maintenance window</a>, which can cover patch runs
+only. A patch run is refused on a node outside its window or in a blackout,
+and a group is patched on the nodes that are open. The window is checked
+again before each batch: when it closes, the nodes being patched finish and
+the others are recorded as <strong>not started</strong>. A dry run is always allowed.</p>
 <h2 id="not-covered">No cubierto</h2>
-<p>Esta versión no programa ventanas de parches ni periodos de bloqueo, no agrupa Nodes para la aplicación de parches, no revierte un parche, no parchea Windows ni macOS ni relaciona las actualizaciones pendientes con vulnerabilidades conocidas: consulte <a href="vulnerabilities.html">Seguir las vulnerabilidades</a> para contrastar lo instalado con los avisos conocidos.</p>
+<p>This version does not group nodes for patching, roll a patch back, patch Windows or macOS, or relate pending
+updates to known vulnerabilities: see
+<a href="vulnerabilities.html">Track vulnerabilities</a> for what is installed
+against known advisories.</p>
 
     </div>
 
@@ -244,6 +263,8 @@
         <vox-toc-item slot="children" href="#batches-and-stopping"><span>Lotes y detención</span></vox-toc-item>
         <vox-toc-item slot="children" href="#watch-a-run"><span>Seguir una ejecución</span></vox-toc-item>
         <vox-toc-item slot="children" href="#afterwards"><span>Después</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#patch-at-night-in-a-window"><span>Patch at night, in a window</span>
       </vox-toc-item>
       <vox-toc-item href="#not-covered"><span>No cubierto</span>
       </vox-toc-item>

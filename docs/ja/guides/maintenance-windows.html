@@ -1,0 +1,442 @@
+<!DOCTYPE html><html lang="ja" dir="ltr"><head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="Say when the nodes of a node group may be changed and when they may not, and have every job held to it."/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <title>Set maintenance windows and blackouts - OpenVox Console</title>
+
+    
+    <script>
+      (function () {
+        
+        
+        var stored = null;
+        try { stored = localStorage.getItem('vox-theme'); } catch (e) {}
+        var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-vox-theme', theme);
+      })();
+    </script>
+    <style>
+      html { background-color: #f5faf9; }
+      html[data-vox-theme='dark'] { background-color: #0d1417; }
+      html:not([data-vox-ready]) body { visibility: hidden; }
+    </style>
+    
+    <noscript><style>body { visibility: visible !important; }</style></noscript>
+    <script>
+      setTimeout(function () {
+        document.documentElement.setAttribute('data-vox-ready', '');
+      }, 2000);
+    </script>
+
+    
+    <script>
+      (function () {
+        var LOCALES = ["en", "zh", "hi", "es", "fr", "de", "ja", "ar", ];
+        var KEY = 'vox-lang';
+
+        function stored() {
+          
+          
+          try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+
+        
+        
+        
+        
+        
+        document.addEventListener('click', function (event) {
+          var path = event.composedPath ? event.composedPath() : [event.target];
+          for (var i = 0; i < path.length; i++) {
+            var code = path[i].getAttribute && path[i].getAttribute('data-lang');
+            if (code) {
+              try { localStorage.setItem(KEY, code); } catch (e) {}
+              return;
+            }
+          }
+        });
+        
+      })();
+    </script>
+
+    <link rel="stylesheet" href="../../vendor/voxblocks.css"/>
+    <link rel="stylesheet" href="../../site.css"/>
+    <script type="module" src="../../vendor/voxblocks.js"></script>
+    <script type="module" src="../../theme.js"></script>
+    <script type="module" src="../../lightbox.js"></script>
+    <script type="module" src="../../guides.js"></script>
+  </head>
+  <body>
+    
+    <a class="skip-link" href="#main">本文へスキップ</a>
+
+    <vox-header site-title="OpenVox Console" href="../index.html">
+      
+      <svg slot="logo" viewBox="0 0 2560 2478" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M1946.22 272.18L1874.51 643.161C1840.69 625.335 1769.51 597.048 1744.63 592.202L1946.22 272.18ZM1647.05 893.509C1735.54 894.748 1789.05 935.815 1845.35 1010.52C1716.57 1047.71 1641.84 987.053 1586.85 899.704C1600.03 898.445 1634.39 893.339 1647.05 893.509ZM1421.62 600.655C1288.19 638.415 1170.91 730.251 1126.1 808.997C1126.1 808.997 1186.31 336.289 1244.88 158.652C1315.83 282.552 1421.62 600.655 1421.62 600.655ZM2477.39 1158.21C2342.39 1125.61 2074.76 1042.77 2053.7 881.139C2043.59 803.362 1980.86 717.271 1947.86 694.589L2004.72 106.064L1517.51 580.681C1517.51 580.681 1358.55 170.153 1243.89 0C1100.67 241.805 932.123 707.949 896.253 809.107L1227.33 1744.42C1243.68 1615.28 1328.09 1472.06 1428.27 1381.86C1350.61 1280.89 1210.56 1250.76 1151.7 1289.73C1228.31 1186.22 1376.21 1050.44 1651.27 1124.86C1773.51 1157.92 1898.72 1222.92 1978.75 1240.54C2184.12 1285.76 2337.81 1231.2 2337.81 1231.2C2336.23 1279.58 2360.5 1315.47 2410.61 1338.87C2196.05 1539.04 1914.11 1376.52 1715.51 1407.29C1514.8 1438.43 1238.87 2011.65 1201.73 2093.07L593.825 394.322L584.775 369.242C535.086 234.271 451.316 124.12 296.898 124.12H0V473.618H92.0793C145.649 473.618 170.849 489.355 189.769 542.882L903.123 2478H1248.99L1312.45 2324.93L1556.24 1812.6C1660.38 1581.57 1765.81 1518.18 2072.12 1531.73C2162.6 1535.73 2349.93 1537.27 2457.29 1405.96C2611.96 1216.8 2569.29 1180.38 2477.43 1158.16" fill="currentColor"></path>
+      </svg>
+      
+      <nav slot="actions" class="lang-switcher" aria-label="言語">
+        <vox-dropdown label="日本語">
+          <a data-lang="en" href="../../guides/maintenance-windows.html" hreflang="en" lang="en">English</a>
+          <a data-lang="zh" href="../../zh/guides/maintenance-windows.html" hreflang="zh" lang="zh">中文</a>
+          <a data-lang="hi" href="../../hi/guides/maintenance-windows.html" hreflang="hi" lang="hi">हिन्दी</a>
+          <a data-lang="es" href="../../es/guides/maintenance-windows.html" hreflang="es" lang="es">Español</a>
+          <a data-lang="fr" href="../../fr/guides/maintenance-windows.html" hreflang="fr" lang="fr">Français</a>
+          <a data-lang="de" href="../../de/guides/maintenance-windows.html" hreflang="de" lang="de">Deutsch</a>
+          <a aria-current="page" data-lang="ja" href="../../ja/guides/maintenance-windows.html" hreflang="ja" lang="ja">日本語</a>
+          <a data-lang="ar" href="../../ar/guides/maintenance-windows.html" hreflang="ar" lang="ar">العربية</a>
+          </vox-dropdown>
+      </nav>
+      <vox-theme-toggle slot="actions"></vox-theme-toggle>
+      
+      <a aria-current="page" href="../guides/index.html" slot="actions">ガイド</a>
+      <a href="../tasks/index.html" slot="actions">Tasks</a>
+      <a href="https://github.com/avitacco/openvox-console" rel="noopener" slot="actions" target="_blank">GitHub</a>
+    </vox-header>
+
+    <div class="site-subnav">
+      <vox-subnav label="機能" class="vox-container">
+      
+      <a href="../features/nodes.html">Nodes</a>
+      <a href="../features/classification.html">分類</a>
+      <a href="../features/code.html">Code</a>
+      <a href="../features/orchestration.html">オーケストレーション</a>
+      <a href="../features/patching.html">パッチ適用</a>
+      <a href="../features/security.html">セキュリティ</a>
+      <a href="../features/access-control.html">アクセス制御</a>
+      <a href="../features/ai-agents.html">AI エージェント</a>
+      <a href="../features/scaling.html">スケーリング</a>
+      </vox-subnav>
+    </div>
+
+    <main id="main">
+      <div class="site-main vox-container">
+<div class="guide-layout">
+  <vox-sidenav class="guide-nav" label="ガイド" toggle-label="すべてのガイド">
+    <vox-sidenav-group heading="インストール">
+      <vox-sidenav-item href="../guides/plan.html"><span>デプロイを計画する</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/containers.html"><span>コンテナでインストールする</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/packages.html"><span>パッケージとバイナリからインストールする</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="Nodes">
+      <vox-sidenav-item href="../guides/add.html"><span>Node を追加する</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/certificates.html"><span>Node の証明書を管理する</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/remove.html"><span>Node を削除する</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agent-upgrades.html"><span>Node エージェントを最新に保つ</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/openvox-agent.html"><span>OpenVox エージェントをアップグレードする</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/migrate-from-pe.html"><span>Puppet Enterprise から Node を移行する</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="スケール">
+      <vox-sidenav-item href="../guides/run-modes.html"><span>実行モード</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/cluster.html"><span>インスタンスを増やす</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="使う" open="">
+      <vox-sidenav-item href="../guides/classify.html"><span>Node を分類する</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/deploy-code.html"><span>コードを deploy する</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/run-jobs.html"><span>Jobs を実行する</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/run-plans.html"><span>Plans を実行する</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/schedule-jobs.html"><span>Jobs をスケジュールする</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/access.html"><span>ユーザー、ロール、トークン</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/vulnerabilities.html"><span>脆弱性を追跡する</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/patching.html"><span>不足している更新を見つけて適用する</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agentless.html"><span>エージェントのないホストで Task を実行する</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/code-plans.html"><span>コード内の Plan を実行する</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/agents.html"><span>AI エージェントにコンソールを使わせる</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html" current="" aria-current="page"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    <vox-sidenav-group heading="運用">
+      <vox-sidenav-item href="../guides/postgres-failover.html"><span>スタンバイデータベースにフェイルオーバーする</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/rotate-signing-key.html"><span>トークン署名鍵をローテーションする</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/upgrade-postgres.html"><span>コンテナのデータベースを Postgres 18 にアップグレードする</span></vox-sidenav-item>
+      </vox-sidenav-group>
+    </vox-sidenav>
+
+  <article class="guide">
+    <p class="guide-eyebrow">使う</p>
+    <h1 class="guide-title vox-ts-xxl">Set maintenance windows and blackouts</h1>
+    
+    <p class="guide-summary">Say when the nodes of a node group may be changed and when they may not, and have every job held to it.</p>
+
+    
+    <vox-callout variant="info" heading="まだ翻訳が完了していません">
+      <p>このガイドの一部はまだこの言語に翻訳されておらず、英語で表示されています。</p>
+    </vox-callout>
+
+    <div class="guide-body vox-prose">
+<p>A <strong>maintenance window</strong> says when the nodes of a node group may be
+changed. A <strong>blackout</strong> says when they may not. The console refuses a job
+that would change a node outside its window or during a blackout, whether a
+person, a <a href="schedule-jobs.html">schedule</a> or an approved
+<a href="agents.html">AI agent request</a> starts it.</p>
+<vox-callout variant="warning" heading="警告"><p>Windows do not stop the runs Puppet starts by itself on each node, every
+half hour unless you changed it. Those are started by the node, not by
+the console, and carry on as usual: code you deploy during a blackout
+still reaches the nodes. To freeze those too, hold back the
+<a href="deploy-code.html">deploy</a>.</p>
+</vox-callout>
+<p>With no windows, jobs can start on any node at any time.</p>
+<h2 id="what-is-held">What is held</h2>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>Held to windows</th>
+<th>Never held</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Puppet runs</td>
+<td>No-op runs</td>
+</tr>
+<tr>
+<td>Tasks</td>
+<td>Plans in which every step is a no-op run</td>
+</tr>
+<tr>
+<td><a href="run-plans.html">Plans</a> and <a href="code-plans.html">plans from code</a></td>
+<td>Dry runs of a patch run or a Puppet agent upgrade</td>
+</tr>
+<tr>
+<td><a href="patching.html#patch-nodes">Patch runs</a></td>
+<td>Scans for pending updates</td>
+</tr>
+<tr>
+<td>Upgrades of the Puppet agent</td>
+<td>A new node&#39;s first run, and enrolling an agentless host</td>
+</tr>
+</tbody>
+</table></div>
+<p>A task is always held, even one that only reads, because the console cannot
+tell which those are. Upgrades of the console&#39;s own
+<a href="agent-upgrades.html">node agent</a> are not held.</p>
+<p>A window or a blackout can cover <strong>every job</strong>, or <strong>patch runs only</strong>.</p>
+<h2 id="create-a-window">Create a window</h2>
+<p>Managing windows needs <code>windows:manage</code>, and seeing them needs
+<code>orchestrator:read</code>. If your role is granted on particular node groups,
+you can attach windows only to those groups.</p>
+<p>Open <strong>Jobs</strong>, then <strong>Maintenance windows</strong>, then <strong>New window</strong>.</p>
+<ol>
+<li>Give it a <strong>Name</strong>. Refusals show it.</li>
+<li>Choose whether it is a <strong>maintenance window</strong> or a <strong>blackout</strong>.</li>
+<li>Choose its <strong>node groups</strong>. It applies to every node in them, and in the
+groups beneath them.</li>
+<li>Choose whether it covers every job or only patch runs.</li>
+<li>Choose when it recurs: every week on the days you tick, every month on
+the first, second, third, fourth or last such weekday, or once.</li>
+<li>Choose the <strong>start time</strong>, how long it <strong>lasts</strong> (15 minutes to 7 days)
+and the <strong>time zone</strong>.</li>
+</ol>
+<p>&#34;Patch Tuesday&#34; is every month, second Tuesday. A window may run past
+midnight, and belongs to the day it starts on.</p>
+<p>The start time is local to the time zone you choose. A window at 02:00 in
+Europe/Berlin opens at 02:00 there in summer and in winter. On a day when
+the clocks skip its start time, it starts at the first moment after the
+skip.</p>
+<vox-callout variant="warning" heading="警告"><p>A maintenance window that happens <strong>once</strong> keeps its nodes closed after it
+is over, because there is no later opening. The list marks it <strong>Over</strong>.
+Change it or delete it when you are done. A one-off blackout has no such
+effect: when it ends, it no longer matters.</p>
+</vox-callout>
+<p>A node group that has a window cannot be deleted. Remove the group from the
+window first.</p>
+<h2 id="whether-a-node-is-open">Whether a node is open</h2>
+<p>The console decides in this order:</p>
+<ol>
+<li>If any blackout of any of the node&#39;s groups is under way, the node is
+<strong>closed</strong>.</li>
+<li>If no maintenance window applies to it, it is <strong>open</strong>.</li>
+<li>Otherwise it is open while it is inside one of its maintenance windows.</li>
+</ol>
+<p>Two rules cover a node in several groups:</p>
+<ul>
+<li><strong>A group&#39;s own maintenance windows replace those of the groups above
+it.</strong> If All Nodes opens every night and its child Databases opens on
+Sundays only, a database node is closed on Monday night. Blackouts are
+not replaced: one on All Nodes closes every node.</li>
+<li><strong>A node in unrelated groups must be open in each.</strong> If Web and Payments
+both have maintenance windows, a node in both is open only when a window
+of each is.</li>
+</ul>
+<p>A node&#39;s page shows whether it is open for jobs and for patch runs, why
+not, and when that next changes. If a node&#39;s windows never coincide in the
+next year, its page and the <strong>Maintenance windows</strong> page say so.</p>
+<h2 id="what-happens-on-a-closed-node">What happens on a closed node</h2>
+<ul>
+<li><strong>Nodes you name</strong> in a list are all or nothing. If one is closed,
+nothing starts, and the refusal names it, its window and when it next
+opens.</li>
+<li><strong>A query or a node group</strong> starts on the nodes that are open. The job
+lists the ones left out, and why. If all are closed, nothing starts.</li>
+<li><strong>A schedule</strong> that comes due on closed nodes is recorded as
+<strong>Skipped</strong>, naming the window. It is not started later, when the window
+opens. See <a href="#schedules-and-windows">Schedules and windows</a>.</li>
+<li><strong>A plan</strong> is judged when it starts. A window closing halfway does not
+stop the steps that remain.</li>
+<li><strong>A patch run</strong>, and an upgrade of the Puppet agent, check again before
+each batch. When the window closes, nodes already being patched finish,
+and the rest are recorded as not started. Those nodes count as failed, so
+the job does too.</li>
+</ul>
+<p>If windows exist and the console cannot work out which nodes are open,
+because openvoxdb cannot be reached, for example, it refuses the job rather
+than guess.</p>
+<h2 id="override-a-window">Override a window</h2>
+<p>In an emergency, someone with <code>windows:override</code> for the nodes can start a
+job on closed ones. The dialog shows which nodes are closed and asks for a
+<strong>reason</strong>. The reason is kept with the job, shown on its page and written
+to the audit log. A patch run that was started with a reason also carries on
+when the window closes.</p>
+<p>Schedules and AI agents can never override a window.</p>
+<h2 id="schedules-and-windows">Schedules and windows</h2>
+<p>When you save a schedule, the console warns you if one of its coming starts
+would fall while its nodes are closed. It saves the schedule all the same.</p>
+<vox-callout variant="info" heading="メモ"><p>A schedule that repeats every day or week keeps its time in UTC, while a
+window keeps its local time. Where the clocks change, the schedule moves by
+an hour against the window. Start it at least an hour inside the window,
+on the side it will move towards, or it will be skipped for half the year.
+For example, for a window from 02:00 to 06:00, a schedule at 04:00 stays
+inside all year.</p>
+</vox-callout>
+<h2 id="through-the-api">API から</h2>
+<vox-code-block language="sh" copy-label="コードをコピー" copied-label="コピーしました" copied-message="クリップボードにコピーしました"><code>curl -X POST https://console.example.com/api/v1/windows \
+  -H &#34;Authorization: Bearer &lt;access token&gt;&#34; \
+  -H &#39;Content-Type: application/json&#39; \
+  -d &#39;{&#34;name&#34;:&#34;Patch Tuesday&#34;,
+       &#34;kind&#34;:&#34;maintenance&#34;,
+       &#34;covers&#34;:&#34;patch&#34;,
+       &#34;groupIds&#34;:[12],
+       &#34;timeZone&#34;:&#34;Europe/Berlin&#34;,
+       &#34;recurrence&#34;:&#34;monthly&#34;,
+       &#34;weekdays&#34;:[2],
+       &#34;week&#34;:2,
+       &#34;startTime&#34;:&#34;22:00&#34;,
+       &#34;durationMinutes&#34;:240}&#39;
+</code></vox-code-block>
+<p><code>kind</code> is <code>maintenance</code> or <code>blackout</code>, and <code>covers</code> is <code>all</code> or <code>patch</code>.
+<code>recurrence</code> is <code>weekly</code> (with <code>weekdays</code>, where 0 is Sunday), <code>monthly</code>
+(with one of <code>weekdays</code>, and <code>week</code> from 1 to 4, or -1 for the last) or
+<code>once</code> (with a <code>date</code> such as <code>2026-12-24</code>).</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>リクエスト</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /api/v1/windows</code></td>
+<td>lists the windows, with whether each is under way and when it next is</td>
+</tr>
+<tr>
+<td><code>GET</code>, <code>PUT</code> and <code>DELETE /api/v1/windows/&lt;id&gt;</code></td>
+<td>reads, replaces or deletes one</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/windows/nodes/&lt;certname&gt;</code></td>
+<td>whether a node is open, why not, and when that changes</td>
+</tr>
+<tr>
+<td><code>GET /api/v1/windows/never-open</code></td>
+<td>the nodes that do not open in the next year</td>
+</tr>
+</tbody>
+</table></div>
+<p>A job held by a window is refused with <code>409</code>, with <code>reason</code> set to
+<code>window-closed</code> and the closed nodes in <code>closed</code>. To override, send the
+request again with an <code>overrideReason</code>.</p>
+
+    </div>
+
+    
+    
+
+    <vox-series-nav label="使う" previous-text="前へ" next-text="次へ" previous-href="../guides/agents.html" previous-label="AI エージェントにコンソールを使わせる" next-href="../guides/change-previews.html" next-label="Preview a code change"></vox-series-nav>
+  </article>
+
+  
+  <div class="guide-toc-rail">
+    <vox-toc heading="このページの内容">
+      <vox-toc-item href="#what-is-held"><span>What is held</span>
+      </vox-toc-item>
+      <vox-toc-item href="#create-a-window"><span>Create a window</span>
+      </vox-toc-item>
+      <vox-toc-item href="#whether-a-node-is-open"><span>Whether a node is open</span>
+      </vox-toc-item>
+      <vox-toc-item href="#what-happens-on-a-closed-node"><span>What happens on a closed node</span>
+      </vox-toc-item>
+      <vox-toc-item href="#override-a-window"><span>Override a window</span>
+      </vox-toc-item>
+      <vox-toc-item href="#schedules-and-windows"><span>Schedules and windows</span>
+      </vox-toc-item>
+      <vox-toc-item href="#through-the-api"><span>API から</span>
+      </vox-toc-item>
+      </vox-toc>
+  </div>
+  </div>
+
+      </div>
+
+      
+      <vox-cta-band heading="自分で動かしてみる">
+      <p>OpenVox Console は、push のたびに amd64 と arm64 向けにビルドされるコンテナイメージと、単一のバイナリとして提供されます。インストールガイドでは、コンテナまたはパッケージを使って、空のホストから openvoxserver、openvoxdb、Postgres、コンソールからなる稼働するデプロイまでを案内します。</p>
+      <vox-cta slot="actions" href="../guides/index.html#install">インストールガイド</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console" target="_blank">GitHub のソース</vox-cta>
+      <vox-cta slot="actions" href="https://github.com/avitacco/openvox-console/pkgs/container/openvox-console" target="_blank">コンテナイメージ</vox-cta>
+      </vox-cta-band>
+    </main>
+
+    
+    <dialog class="lightbox" aria-label="フルサイズのスクリーンショット">
+      <div class="lightbox-bar">
+        <vox-button class="lightbox-close" size="sm">閉じる</vox-button>
+      </div>
+      <img class="lightbox-image" alt=""/>
+    </dialog>
+
+    <vox-footer>
+      <vox-footer-column heading="OpenVox Console">
+        <a href="../index.html">概要</a>
+        <a href="https://github.com/avitacco/openvox-console" rel="noopener" target="_blank">ソース</a>
+        <a href="../guides/index.html#install">インストールガイド</a>
+      </vox-footer-column>
+      <vox-footer-column heading="機能">
+        <a href="../features/nodes.html">Nodes</a>
+        <a href="../features/classification.html">分類</a>
+        <a href="../features/code.html">Code</a>
+        <a href="../features/orchestration.html">オーケストレーション</a>
+        <a href="../features/patching.html">パッチ適用</a>
+        <a href="../features/security.html">セキュリティ</a>
+        <a href="../features/access-control.html">アクセス制御</a>
+        <a href="../features/ai-agents.html">AI エージェント</a>
+        <a href="../features/scaling.html">スケーリング</a>
+        </vox-footer-column>
+      
+      <vox-footer-column heading="言語">
+        <a href="../../guides/maintenance-windows.html" hreflang="en" lang="en">English</a>
+        <a href="../../zh/guides/maintenance-windows.html" hreflang="zh" lang="zh">中文</a>
+        <a href="../../hi/guides/maintenance-windows.html" hreflang="hi" lang="hi">हिन्दी</a>
+        <a href="../../es/guides/maintenance-windows.html" hreflang="es" lang="es">Español</a>
+        <a href="../../fr/guides/maintenance-windows.html" hreflang="fr" lang="fr">Français</a>
+        <a href="../../de/guides/maintenance-windows.html" hreflang="de" lang="de">Deutsch</a>
+        <a href="../../ar/guides/maintenance-windows.html" hreflang="ar" lang="ar">العربية</a>
+        </vox-footer-column>
+      <vox-footer-column heading="OpenVox">
+        <a href="https://openvoxproject.github.io/" rel="noopener" target="_blank">OpenVox project</a>
+        <a href="https://github.com/voxpupuli" rel="noopener" target="_blank">Vox Pupuli</a>
+      </vox-footer-column>
+      <div slot="bottom" class="footer-note">
+        <span>ライセンス GPL-3.0</span>
+        <span>スクリーンショットは、合成されたデモ用フリートに対して稼働するコンソールのものです。</span>
+      </div>
+    </vox-footer>
+  
+
+</body></html>

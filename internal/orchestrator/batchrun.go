@@ -36,6 +36,8 @@ type batchKind interface {
 	// verb is what a node is doing while it runs: "patching".
 	verb() string
 	stopAfter() int
+	// work is the job as maintenance windows see it.
+	work() heldWork
 	startAction() string
 	statusAction() string
 	// prepare returns the start request's parameters. When it has
@@ -62,6 +64,18 @@ type selfRunningKind interface {
 	run(ctx context.Context, job Job, certname string) bool
 }
 
+// refusalKind is a batchKind that is told why a node gave no result, for
+// every reason the runner itself finds. finish covers the rest.
+type refusalKind interface {
+	refused(ctx context.Context, job Job, certname, reason string)
+}
+
+// quietKind is a batchKind whose end may leave no activity or audit entry.
+type quietKind interface{ quiet() bool }
+
+// agentNotConnected is the reason for a node that is away.
+const agentNotConnected = "agent not connected"
+
 // batchProgress is a node's answer: its state and, for finish, the
 // kind's own status.
 type batchProgress struct {
@@ -82,6 +96,8 @@ type batchRunner struct {
 	store     *Store
 	transport Transport
 	logger    *slog.Logger
+	// windows is asked before each batch - see openInBatch. Optional.
+	windows WindowSource
 
 	recorder      ActivityRecorder
 	auditRecorder AuditRecorder
@@ -176,6 +192,7 @@ func (c *batchRunner) follow(ctx context.Context, job Job, kind batchKind) {
 	stopAfter := kind.stopAfter()
 	failed := 0
 	stopped := false
+	shut := 0
 	for _, b := range order {
 		if ctx.Err() != nil {
 			return // shutting down: the reaper fails what is left
@@ -187,9 +204,14 @@ func (c *batchRunner) follow(ctx context.Context, job Job, kind batchKind) {
 		if cur, err := c.store.GetJob(ctx, job.ID); err != nil || cur.Status != StatusRunning {
 			return // the reaper already failed it, or it is gone
 		}
+		open := c.openInBatch(ctx, job, kind, batches[b])
+		if ctx.Err() != nil {
+			return
+		}
+		shut += len(batches[b]) - len(open)
 		var mu sync.Mutex
 		var wg sync.WaitGroup
-		for _, certname := range batches[b] {
+		for _, certname := range open {
 			wg.Add(1)
 			go func() {
 				defer wg.Done()
@@ -215,7 +237,7 @@ func (c *batchRunner) follow(ctx context.Context, job Job, kind batchKind) {
 		}
 	}
 	status := StatusSucceeded
-	if failed > 0 || stopped {
+	if failed > 0 || stopped || shut > 0 {
 		status = StatusFailed
 	}
 	if cur, err := c.store.GetJob(ctx, job.ID); err != nil || cur.Status != StatusRunning {
@@ -226,8 +248,14 @@ func (c *batchRunner) follow(ctx context.Context, job Job, kind batchKind) {
 		return
 	}
 	summary := fmt.Sprintf("%s %s: %d of %d node(s) failed", kind.runNoun(), status, failed, len(job.Targets))
+	if shut > 0 {
+		summary += fmt.Sprintf(", %d not started because their maintenance window closed", shut)
+	}
 	if stopped {
 		summary += ", stopped before the last batch"
+	}
+	if q, ok := kind.(quietKind); ok && q.quiet() {
+		return
 	}
 	if c.recorder != nil {
 		c.recorder(kind.label()+"."+status, job.TriggeredBy, summary)
@@ -262,16 +290,22 @@ func (c *batchRunner) runNode(ctx context.Context, job Job, kind batchKind, cert
 	if done {
 		return ok
 	}
+	fail := func(reason string) bool {
+		if k, ok := kind.(refusalKind); ok {
+			k.refused(ctx, job, certname, reason)
+		}
+		return c.failNode(ctx, job, certname, reason, nil)
+	}
 
 	p, reason := c.ask(ctx, certname, kind, kind.startAction(), params, c.startTimeout)
 	if ctx.Err() != nil {
 		return false
 	}
 	if reason != "" {
-		return c.failNode(ctx, job, certname, reason, nil)
+		return fail(reason)
 	}
 	if p.State != agentBatchRunning {
-		return c.failNode(ctx, job, certname, fmt.Sprintf("the node did not accept the %s (state %q)", kind.runNoun(), p.State), nil)
+		return fail(fmt.Sprintf("the node did not accept the %s (state %q)", kind.runNoun(), p.State))
 	}
 
 	begun := time.Now()
@@ -285,7 +319,7 @@ func (c *batchRunner) runNode(ctx context.Context, job Job, kind batchKind, cert
 		case <-ticker.C:
 		}
 		if time.Since(begun) > c.maxPerNode {
-			return c.failNode(ctx, job, certname, fmt.Sprintf("the node had not finished %s after %s", kind.verb(), c.maxPerNode), nil)
+			return fail(fmt.Sprintf("the node had not finished %s after %s", kind.verb(), c.maxPerNode))
 		}
 		p, reason := c.ask(ctx, certname, kind, kind.statusAction(), nil, c.pollTimeout)
 		if ctx.Err() != nil {
@@ -293,7 +327,7 @@ func (c *batchRunner) runNode(ctx context.Context, job Job, kind batchKind, cert
 		}
 		if reason != "" {
 			if time.Since(lastHeard) > c.silence {
-				return c.failNode(ctx, job, certname, fmt.Sprintf("the node stopped answering: no answer for %s (%s)", c.silence, reason), nil)
+				return fail(fmt.Sprintf("the node stopped answering: no answer for %s (%s)", c.silence, reason))
 			}
 			continue
 		}
@@ -306,9 +340,9 @@ func (c *batchRunner) runNode(ctx context.Context, job Job, kind batchKind, cert
 		case agentBatchDone, agentBatchFailed:
 			return kind.finish(ctx, job, certname, p)
 		case agentBatchInterrupted:
-			return c.failNode(ctx, job, certname, kind.interrupted(p), nil)
+			return fail(kind.interrupted(p))
 		default:
-			return c.failNode(ctx, job, certname, fmt.Sprintf("the node agent has no record of this run (state %q)", p.State), nil)
+			return fail(fmt.Sprintf("the node agent has no record of this run (state %q)", p.State))
 		}
 	}
 }
@@ -319,7 +353,7 @@ func (c *batchRunner) ask(ctx context.Context, certname string, kind batchKind, 
 	raw, err := c.transport.Dispatch(ctx, certname, payload, timeout)
 	switch {
 	case errors.Is(err, nodetransport.ErrNodeNotConnected):
-		return nil, "agent not connected"
+		return nil, agentNotConnected
 	case err != nil:
 		return nil, fmt.Sprintf("dispatch failed: %v", err)
 	}

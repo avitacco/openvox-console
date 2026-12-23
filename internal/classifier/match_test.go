@@ -36,7 +36,7 @@ func TestMatches_Operators(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := tt.cond.matches(facts); got != tt.want {
+			if got := FlatRule([]Condition{tt.cond}, RuleMatchAll).matches("node1", facts); got != tt.want {
 				t.Errorf("%+v.matches(facts) = %v, want %v", tt.cond, got, tt.want)
 			}
 		})

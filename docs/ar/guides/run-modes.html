@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>تشغيل Tasks على مضيفين بلا وكيل</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>تشغيل Plans من الكود الخاص بك</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>السماح لوكلاء الذكاء الاصطناعي باستخدام وحدة التحكم</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="التشغيل">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>الانتقال إلى قاعدة بيانات احتياطية عند الفشل</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">ما يقدّمه كل وضع من أوضاع تشغيل وحدة التحكم وما يشغّله، وما يحتاج كلٌّ منها إلى تهيئته.</p>
 
     
-    
+    <vox-callout variant="info" heading="لم تكتمل الترجمة بعد">
+      <p>لم تُترجم أجزاء من هذا الدليل إلى هذه اللغة بعد، وهي معروضة بالإنجليزية.</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>صورة واحدة، وملف تنفيذي واحد. يحدّد <code>CONSOLE_RUN_MODE</code> أي أجزاء وحدة التحكم يشغّلها المثيل، فيمكن توسيع الأجزاء ذات الأحمال المختلفة جدًا ووضعها كلٌّ على حدة. وإن لم يُضبط فقيمته <code>all</code>: كل شيء في مثيل واحد، وهو ما يشغّله دائمًا النشر ذو المثيل الواحد.</p>
@@ -198,13 +204,13 @@
 <td><code>orchestrator</code></td>
 <td>لا شيء سوى الصحة والمقاييس</td>
 <td>HTTP، نقل الـ Nodes</td>
-<td>إرسال الـ Jobs، والـ Jobs المجدولة، والتشغيل الأول للـ Nodes الجديدة، وترقيات وكلاء الـ Nodes</td>
+<td>job dispatch, scheduled jobs, the first run of new nodes, node agent upgrades, and automatic <a href="benchmark-scans.html">benchmark scans</a></td>
 </tr>
 <tr>
 <td><code>worker</code></td>
 <td>لا شيء سوى الصحة والمقاييس</td>
 <td>HTTP</td>
-<td>مزامنات الثغرات، وتنظيف الـ Jobs المهجورة</td>
+<td>vulnerability syncs, update scans, the daily <a href="compliance.html">compliance</a> record, and cleanup of abandoned jobs</td>
 </tr>
 </tbody>
 </table></div>

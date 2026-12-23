@@ -7,9 +7,10 @@
 
 import { fetchJSON, sendJSON, escapeHtml, requirePermission, getClaims, qs, t } from './app.js';
 import { createRunOptions } from './run-puppet.js';
+import { createPatchOptions } from './run-patch.js';
 import { createTaskForm } from './task-form.js';
 import { createTargetPicker, setSelectValue } from './target-picker.js';
-import { takeDraft } from './schedule-draft.js';
+import { takeDraft, leaveWarning } from './schedule-draft.js';
 import { timeZoneName } from './schedule-common.js';
 import { createPlanSteps } from './plan-common.js';
 
@@ -26,6 +27,7 @@ if (requirePermission('orchestrator:run')) {
 
   let runOptions;
   let taskForm;
+  let patchOptions;
   let picker;
   // The plan the schedule will run: its name, its steps, and the part
   // of the form that shows them and asks for their sensitive values.
@@ -42,7 +44,7 @@ if (requirePermission('orchestrator:run')) {
 
   function showPanes() {
     const kind = kindEl.value || 'run';
-    for (const name of ['run', 'task', 'plan']) {
+    for (const name of ['run', 'task', 'plan', 'patch']) {
       document.getElementById(`${name}-pane`).style.display = kind === name ? '' : 'none';
     }
   }
@@ -91,6 +93,7 @@ if (requirePermission('orchestrator:run')) {
     document.querySelectorAll('[data-error-for]').forEach((el) => {
       el.innerHTML = '';
     });
+    document.getElementById('patch-error').innerHTML = '';
     picker.showError('');
   }
 
@@ -105,7 +108,11 @@ if (requirePermission('orchestrator:run')) {
     if (err.step && plan && plan.form.showStepError(err.step, message)) {
       return;
     }
-    if (err.field === 'target') {
+    if (err.field === 'options' && kindEl.value === 'patch') {
+      if (patchOptions.showError(err.option, message)) return;
+      place = document.getElementById('patch-error');
+      place.innerHTML = alert;
+    } else if (err.field === 'target') {
       picker.showError(message);
       place = document.getElementById('target');
     } else if (err.field === 'task') {
@@ -121,12 +128,13 @@ if (requirePermission('orchestrator:run')) {
   }
 
   function build(schedule) {
-    setSelectValue(kindEl, ['task', 'plan'].includes(schedule.kind) ? schedule.kind : 'run');
+    setSelectValue(kindEl, ['task', 'plan', 'patch'].includes(schedule.kind) ? schedule.kind : 'run');
     const hasSteps = schedule.kind === 'plan' && Array.isArray(schedule.steps) && schedule.steps.length > 0;
     if (hasSteps) setPlan(schedule.planName || schedule.name || '', schedule.steps);
     loadPlans(hasSteps);
     nameEl.value = schedule.name || '';
-    runOptions = createRunOptions(document.getElementById('run-options'), schedule.options || {});
+    runOptions = createRunOptions(document.getElementById('run-options'), schedule.kind === 'patch' ? {} : schedule.options || {});
+    patchOptions = createPatchOptions(document.getElementById('patch-options'), schedule.kind === 'patch' ? schedule.options || {} : {});
     taskForm = createTaskForm(document.getElementById('task-body'), document.getElementById('task-error'), {
       initial: schedule.kind === 'task' ? schedule : null,
     });
@@ -172,6 +180,8 @@ if (requirePermission('orchestrator:run')) {
       if (!steps) return null;
       body.planName = plan.name;
       body.steps = steps;
+    } else if (body.kind === 'patch') {
+      body.options = patchOptions.getOptions();
     } else {
       const options = runOptions.getOptions();
       if (Object.keys(options).length > 0) body.options = options;
@@ -204,6 +214,7 @@ if (requirePermission('orchestrator:run')) {
       const saved = id
         ? await sendJSON(`/api/v1/orchestrator/schedules/${encodeURIComponent(id)}`, 'PUT', body)
         : await sendJSON('/api/v1/orchestrator/schedules', 'POST', body);
+      leaveWarning(saved.id, saved.warning);
       window.location.href = `/schedule.html?id=${saved.id}`;
     } catch (err) {
       showRefusal(err);

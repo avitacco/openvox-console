@@ -8,8 +8,10 @@
 // have this name.
 export const AGENT_SPECIFIED = 'agent-specified';
 
-// The dropdown value for "Other...", which no environment name can be.
-export const OTHER_ENVIRONMENT = '\u0000other';
+// The dropdown value for "Other...", which no environment name can be:
+// the hyphens. It is put in the page as HTML, which replaces a control
+// character with another, so it must not hold one.
+export const OTHER_ENVIRONMENT = '-other-';
 
 /**
  * What the dropdown shows for a stored environment name.

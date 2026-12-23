@@ -37,6 +37,7 @@ const (
 	routeAgentDist     = "agent-distribution"
 	routeWebUI         = "web-ui"
 	routeStatus        = "status"
+	routeCompliance    = "compliance"
 
 	listenerHTTP          = "http"
 	listenerNodeTransport = "node-transport"
@@ -55,6 +56,14 @@ const (
 	// scanning at a time, so it sits with the other leased workers.
 	workerPatchScanner = "patch-scanner"
 	workerJobReaper    = "orchestrator-job-reaper"
+	// workerComplianceRecorder records each node's compliance state once
+	// a day, on whichever instance gets the lease.
+	workerComplianceRecorder = "compliance-recorder"
+	// workerBenchmarkScanner starts the benchmark scans that are due. It
+	// runs where the dispatcher and the node connections are, because
+	// the instance that starts a scan follows it to its end; a lease
+	// keeps one starting them at a time.
+	workerBenchmarkScanner = "benchmark-scanner"
 	// workerScheduler fires scheduled jobs. It runs where the
 	// dispatcher does, because the job it starts is dispatched by the
 	// same instance: a task's resolved payload lives in that
@@ -93,6 +102,7 @@ var allRoutes = []string{
 	routeNodeConnect,
 	routePackages,
 	routeReporting,
+	routeCompliance,
 	routeClassifier,
 	routeENC,
 	routeGroupNodes,
@@ -137,8 +147,10 @@ var modeSurfaces = map[runtime.Mode]Surface{
 			workerAgentUpgrade,
 			workerVulnScheduler,
 			workerPatchScanner,
+			workerComplianceRecorder,
 			workerJobReaper,
 			workerScheduler,
+			workerBenchmarkScanner,
 			workerStatusResponder,
 		},
 	},
@@ -151,6 +163,7 @@ var modeSurfaces = map[runtime.Mode]Surface{
 			routeNodeConnect,
 			routePackages,
 			routeReporting,
+			routeCompliance,
 			routeClassifier,
 			routeENC,
 			routeGroupNodes,
@@ -184,6 +197,7 @@ var modeSurfaces = map[runtime.Mode]Surface{
 			workerInitialRun,
 			workerAgentUpgrade,
 			workerScheduler,
+			workerBenchmarkScanner,
 			workerStatusResponder,
 		},
 	},
@@ -195,6 +209,7 @@ var modeSurfaces = map[runtime.Mode]Surface{
 			workerDependencyHealth,
 			workerVulnScheduler,
 			workerPatchScanner,
+			workerComplianceRecorder,
 			workerJobReaper,
 			workerStatusResponder,
 		},

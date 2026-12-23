@@ -71,16 +71,12 @@ a node.
   unreachable, matching how an unreachable query is already reported
 
 ### Requirement: Single-node lookup by certname
-The system SHALL support looking up a single node by its exact
-certname, distinct from the general node-listing query, since openvoxdb
-excludes a deactivated or expired node from the general listing
-unconditionally but still returns it from a lookup by its specific
-certname - confirmed live against a real openvoxdb instance: a
-collection query, even with an explicit filter naming that certname,
-returns nothing for a deactivated node, while looking it up directly by
-certname still returns its full record. A certname openvoxdb has no
-record of at all SHALL be reported as a distinct "not found" condition,
-not conflated with a general query failure.
+The system SHALL support looking up a single node by its exact certname,
+distinct from the general node-listing query. openvoxdb leaves a
+deactivated or expired node out of any collection query, even one that
+names it, but still returns its full record from this lookup. A certname
+openvoxdb has no record of SHALL be reported as a distinct "not found"
+condition, not conflated with a general query failure.
 
 #### Scenario: Looking up an active node
 - **WHEN** an internal component looks up a certname that is a known,

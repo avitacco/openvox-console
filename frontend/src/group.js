@@ -2,6 +2,7 @@ import { fetchJSON, sendJSON, escapeHtml, hasPermission, qs, withLoading, t } fr
 import { openRunTaskDialog } from './run-task.js';
 import { openRunPuppetDialog } from './run-puppet.js';
 import { createClassEditor } from './class-editor.js';
+import { createRuleEditor } from './rule-editor.js';
 import { AGENT_SPECIFIED, OTHER_ENVIRONMENT, choiceFor, nameFor, classEnvironment } from './environment-choice.js';
 
 const id = qs('id');
@@ -11,7 +12,6 @@ const nameEl = document.getElementById('name');
 const priorityEl = document.getElementById('priority');
 const parentEl = document.getElementById('parent');
 const parentFieldEl = document.getElementById('parent-field');
-const ruleMatchEl = document.getElementById('rule-match');
 const matchingSectionEl = document.getElementById('matching-section');
 const warningsEl = document.getElementById('override-warnings');
 const rootNoteEl = document.getElementById('root-note');
@@ -28,12 +28,21 @@ const classEditor = createClassEditor({ root: document.getElementById('classes-e
 const parametersEl = document.getElementById('parameters');
 const configDataEl = document.getElementById('config-data');
 const configDataErrorEl = document.getElementById('config-data-error');
-const ruleEl = document.getElementById('rule');
-const ruleBuilderEl = document.getElementById('rule-builder');
-const ruleAddButton = document.getElementById('rule-add-condition');
-const ruleJsonToggle = document.getElementById('rule-json-toggle');
-const ruleErrorEl = document.getElementById('rule-error');
 const pinsEl = document.getElementById('pins');
+const ruleEditor = createRuleEditor({
+  builderEl: document.getElementById('rule-builder'),
+  jsonEl: document.getElementById('rule'),
+  jsonToggle: document.getElementById('rule-json-toggle'),
+  errorEl: document.getElementById('rule-error'),
+  previewButton: document.getElementById('rule-preview'),
+  previewEl: document.getElementById('rule-preview-result'),
+  announceEl: document.getElementById('rule-announce'),
+  draft: () => ({
+    id: isEdit ? Number(id) : undefined,
+    parentId: parentEl.value ? Number(parentEl.value) : undefined,
+    pins: parseJSONField(pinsEl, []),
+  }),
+});
 const errorEl = document.getElementById('form-error');
 const saveButton = document.getElementById('save');
 const deleteButton = document.getElementById('delete');
@@ -129,22 +138,6 @@ function showConfigDataError(message) {
 function showError(message) {
   errorEl.innerHTML = `<vox-alert variant="danger">${escapeHtml(message)}</vox-alert>`;
 }
-
-// Shows mode ('all' or 'any') in the match-mode select.
-//
-// The options are rebuilt each time rather than only the value being
-// set: vox-select copies which option is selected into its shadow
-// <select> when its options change, so setting `value` alone on a
-// select that has already rendered leaves the old choice on screen
-// while the property - and so what gets saved - says otherwise.
-function setRuleMatch(mode) {
-  ruleMatchEl.innerHTML = `
-    <option value="all">${escapeHtml(t('all of the conditions'))}</option>
-    <option value="any">${escapeHtml(t('any one of the conditions'))}</option>`;
-  ruleMatchEl.value = mode === 'any' ? 'any' : 'all';
-  ruleMatchEl.requestUpdate?.();
-}
-setRuleMatch('all');
 
 // Offers every group as a parent except the one being edited and the
 // groups beneath it - choosing one of those would make a loop, which
@@ -252,174 +245,6 @@ function parseJSONField(el, fallback) {
   return JSON.parse(raw);
 }
 
-// Match-rule builder - see design.md in add-match-rule-builder-ui.
-// ruleRows is the live state while the builder view is showing; the
-// JSON textarea (ruleEl) is only ever a projection of it, regenerated
-// on every switch to JSON view, never kept in sync live - see
-// design.md's "Builder state is the source of truth" decision.
-const RULE_OPERATORS = [
-  { value: '=', label: '=' },
-  { value: '!=', label: '!=' },
-  { value: '~', label: '~ (regex)' },
-  { value: '>', label: '>' },
-  { value: '<', label: '<' },
-  { value: '>=', label: '>=' },
-  { value: '<=', label: '<=' },
-];
-let ruleRows = [];
-
-function operatorHelpText(operator) {
-  if (operator === '~') {
-    return 'Regular expression (RE2 syntax) - matches if found anywhere in the value, not anchored to the whole value.';
-  }
-  if (['>', '<', '>=', '<='].includes(operator)) {
-    return 'Value must parse as a number.';
-  }
-  return '';
-}
-
-function renderRuleRows() {
-  if (ruleRows.length === 0) {
-    ruleBuilderEl.innerHTML = '';
-    return;
-  }
-
-  ruleBuilderEl.innerHTML = ruleRows
-    .map(
-      (_, i) => `
-      <div class="rule-condition vox-border-all vox-radius-md vox-bg-soft vox-p-all-md vox-m-bottom-md" data-index="${i}">
-        <div class="vox-m-bottom-md">
-          <vox-input class="rule-fact-path" label="${t('Fact path')}" placeholder="${t('os.family')}"></vox-input>
-        </div>
-        <div class="vox-display-flex vox-gap-sm">
-          <vox-select class="rule-operator" label="${t('Operator')}">
-            ${RULE_OPERATORS.map((op) => `<option value="${escapeHtml(op.value)}">${escapeHtml(op.label)}</option>`).join('')}
-          </vox-select>
-          <vox-input class="rule-value" label="${t('Value')}"></vox-input>
-          <div class="rule-remove-wrap">
-            <vox-button class="rule-remove" variant="danger" size="sm" data-index="${i}">${t('Remove')}</vox-button>
-          </div>
-        </div>
-        <p class="rule-help vox-ts-sm vox-m-top-sm vox-m-bottom-none" data-index="${i}"></p>
-        <div class="rule-row-error" data-index="${i}"></div>
-      </div>`
-    )
-    .join('');
-
-  ruleBuilderEl.querySelectorAll('.rule-condition').forEach((rowEl) => {
-    const i = Number(rowEl.dataset.index);
-    const cond = ruleRows[i];
-    const factPathInput = rowEl.querySelector('.rule-fact-path');
-    const operatorSelect = rowEl.querySelector('.rule-operator');
-    const valueInput = rowEl.querySelector('.rule-value');
-    const helpEl = ruleBuilderEl.querySelector(`.rule-help[data-index="${i}"]`);
-
-    factPathInput.value = cond.factPath;
-    operatorSelect.value = cond.operator;
-    valueInput.value = cond.value;
-    helpEl.textContent = operatorHelpText(cond.operator);
-
-    factPathInput.addEventListener('input', () => {
-      ruleRows[i].factPath = factPathInput.value;
-    });
-    valueInput.addEventListener('input', () => {
-      ruleRows[i].value = valueInput.value;
-    });
-    operatorSelect.addEventListener('change', () => {
-      ruleRows[i].operator = operatorSelect.value;
-      helpEl.textContent = operatorHelpText(operatorSelect.value);
-    });
-    rowEl.querySelector('.rule-remove').addEventListener('click', () => {
-      ruleRows.splice(i, 1);
-      renderRuleRows();
-    });
-  });
-}
-
-ruleAddButton.addEventListener('click', () => {
-  ruleRows.push({ factPath: '', operator: '=', value: '' });
-  renderRuleRows();
-});
-
-function showRuleBuilderView() {
-  ruleBuilderEl.style.display = '';
-  ruleAddButton.style.display = '';
-  ruleEl.style.display = 'none';
-}
-
-function showRuleJsonView() {
-  ruleBuilderEl.style.display = 'none';
-  ruleAddButton.style.display = 'none';
-  ruleEl.style.display = '';
-}
-
-// Only one of {ruleRows, ruleEl's text} is ever "live" at a time,
-// matching which view is showing - see design.md. Switching to JSON
-// view always succeeds (it's the escape hatch for anything the
-// builder can't model - see task 4.3). Switching back to builder view
-// can fail (invalid JSON) - see task 3.3 - in which case the JSON text
-// is left untouched and the toggle stays in JSON view.
-ruleJsonToggle.addEventListener('change', () => {
-  ruleErrorEl.innerHTML = '';
-
-  if (ruleJsonToggle.checked) {
-    ruleEl.value = JSON.stringify(ruleRows, null, 2);
-    showRuleJsonView();
-    return;
-  }
-
-  let parsed;
-  try {
-    const raw = ruleEl.value.trim();
-    parsed = raw === '' ? [] : JSON.parse(raw);
-    if (!Array.isArray(parsed)) throw new Error('match rule must be a JSON array');
-  } catch (err) {
-    ruleErrorEl.innerHTML = `<vox-alert variant="danger">Invalid JSON: ${escapeHtml(err.message)}</vox-alert>`;
-    ruleJsonToggle.checked = true;
-    return;
-  }
-
-  ruleRows = parsed.map((c) => ({ factPath: c.factPath ?? '', operator: c.operator ?? '=', value: c.value ?? '' }));
-  showRuleBuilderView();
-  renderRuleRows();
-});
-
-function isValidRegex(pattern) {
-  try {
-    return Boolean(new RegExp(pattern));
-  } catch {
-    return false;
-  }
-}
-
-// Validates builder-view row state only - see task 4.3/design.md: JSON
-// view is the escape hatch and is never blocked by this, relying
-// instead on parseJSONField's existing JSON.parse failure path.
-function validateRuleRows() {
-  const rowErrors = new Map();
-  ruleRows.forEach((cond, i) => {
-    if (!cond.factPath.trim()) {
-      rowErrors.set(i, 'Fact path is required.');
-    } else if (cond.operator === '~' && !isValidRegex(cond.value)) {
-      rowErrors.set(i, 'Value is not a valid regular expression.');
-    }
-  });
-  return rowErrors;
-}
-
-function clearRuleRowErrors() {
-  ruleBuilderEl.querySelectorAll('.rule-row-error').forEach((el) => {
-    el.innerHTML = '';
-  });
-}
-
-function showRuleRowErrors(rowErrors) {
-  rowErrors.forEach((message, i) => {
-    const el = ruleBuilderEl.querySelector(`.rule-row-error[data-index="${i}"]`);
-    if (el) el.innerHTML = `<vox-alert variant="danger">${escapeHtml(message)}</vox-alert>`;
-  });
-}
-
 function openIfPopulated(disclosureId, value) {
   const populated = Array.isArray(value) ? value.length > 0 : Object.keys(value || {}).length > 0;
   if (populated) document.getElementById(disclosureId).open = true;
@@ -448,7 +273,6 @@ async function loadForEdit() {
       priorityEl.value = String(g.priority);
       await loadParents(g.parentId);
     }
-    setRuleMatch(g.ruleMatch);
     savedPins = g.pins || [];
     renderOverrides(g.warnings, null);
     setEnvironment(g.environment || '');
@@ -458,8 +282,7 @@ async function loadForEdit() {
     classEditor.setClasses(g.classes || [], g.classWarnings);
     parametersEl.value = JSON.stringify(g.parameters || {}, null, 2);
     configDataEl.value = JSON.stringify(g.configData || {}, null, 2);
-    ruleRows = (g.rule || []).map((c) => ({ factPath: c.factPath ?? '', operator: c.operator ?? '=', value: c.value ?? '' }));
-    renderRuleRows();
+    ruleEditor.set(g.ruleTree);
     pinsEl.value = JSON.stringify(g.pins || [], null, 2);
 
     // These fields sit behind a disclosure so they don't dominate the
@@ -534,26 +357,17 @@ runNowButton.addEventListener('click', () => {
 async function save() {
   errorEl.innerHTML = '';
   configDataErrorEl.innerHTML = '';
-  ruleErrorEl.innerHTML = '';
-  clearRuleRowErrors();
+  ruleEditor.clearErrors();
 
   if (isEdit && !loadedForEdit) {
     showError("This group hasn't loaded yet, so saving now would overwrite it with empty values. Reload the page and try again.");
     return;
   }
 
-  let rule;
-  if (ruleJsonToggle.checked) {
-    // JSON view is the escape hatch - validated only by JSON.parse
-    // below, same as classes/parameters/pins. See task 4.3/design.md.
-  } else {
-    const rowErrors = validateRuleRows();
-    if (rowErrors.size > 0) {
-      showRuleRowErrors(rowErrors);
-      showError('Fix the highlighted match-rule condition(s) before saving.');
-      return;
-    }
-    rule = ruleRows.map((c) => ({ factPath: c.factPath.trim(), operator: c.operator, value: c.value }));
+  const ruleTree = isRoot ? null : ruleEditor.collect();
+  if (ruleTree === undefined) {
+    showError(t('Fix the match rule before saving.'));
+    return;
   }
 
   let body;
@@ -565,15 +379,13 @@ async function save() {
       classes: classEditor.getClasses(),
       parameters: parseJSONField(parametersEl, {}),
       configData: parseConfigData(),
-      rule: ruleJsonToggle.checked ? parseJSONField(ruleEl, []) : rule,
-      ruleMatch: ruleMatchEl.value || 'all',
+      ruleTree,
       pins: parseJSONField(pinsEl, []),
     };
     if (isRoot) {
       // The fixed fields are sent as they stand; the console refuses
       // anything else for All Nodes.
       delete body.priority;
-      body.rule = [];
       body.pins = [];
     } else if (parentEl.value) {
       body.parentId = Number(parentEl.value);
@@ -624,6 +436,10 @@ async function save() {
   } catch (err) {
     if (err.fields && err.fields.configData) {
       showConfigDataError(err.fields.configData);
+      return;
+    }
+    if (err.fields && err.fields.rule) {
+      ruleEditor.showRefusal(err.fields.rule);
       return;
     }
     showError(err.message);

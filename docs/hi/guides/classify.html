@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>बिना एजेंट वाले होस्टों पर Tasks चलाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>अपने कोड से Plans चलाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>AI एजेंटों को कंसोल का उपयोग करने दें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="संचालन">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>standby डेटाबेस पर failover करें</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">Facts से मेल खाने वाले या नाम से पिन किए गए Node समूहों के एक वृक्ष से तय कीजिए कि हर Node को कौन-सी क्लासें, पैरामीटर और Environment मिलें।</p>
 
     
-    
+    <vox-callout variant="info" heading="अभी पूरी तरह अनूदित नहीं">
+      <p>इस गाइड के कुछ हिस्से अभी इस भाषा में अनूदित नहीं हुए हैं, और अंग्रेज़ी में दिखाए गए हैं।</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>openvoxserver कंसोल से पूछता है कि हर Node कैसा होना चाहिए: उसमें कौन-सी क्लासें शामिल हों, किन पैरामीटरों के साथ, और उसका कोड किस Environment से आए। कंसोल अपने <strong>Node समूहों</strong> से उत्तर देता है। वर्गीकरण openvoxserver तक तभी पहुँचता है जब वह जुड़ जाए, और यह दोनों इंस्टॉल गाइडों में बताया गया है।</p>
@@ -175,10 +181,51 @@
 <p>कोई समूह किसी Node पर तब लागू होता है जब Node समूह के parent में हो और इनमें से कोई एक बात हो:</p>
 <ul>
 <li>Node नाम से उसमें <strong>पिन</strong> किया गया है, या</li>
-<li>Node के Facts समूह के मिलान नियम को पूरा करते हैं: उसकी <strong>सभी</strong> शर्तें, या उनमें से <strong>कोई</strong> एक, समूह जिस पर भी सेट हो।</li>
+<li>the node&#39;s facts satisfy the group&#39;s <a href="#match-rules">match rule</a>.</li>
 </ul>
 <p>जिस समूह में न कोई शर्त है और न कोई पिन किया गया Node, वह किसी भी Node पर लागू नहीं होता। खाली नियम का अर्थ जानबूझकर «सभी» नहीं रखा गया है, ताकि अधूरा समूह पूरे फ़्लीट पर क़ब्ज़ा न कर सके।</p>
 <p>पिन समूह के अपने नियम को पलटता है, उसके parent को नहीं। जिस समूह के parent में कोई Node नहीं है, उस समूह में पिन किया गया वह Node समूह में नहीं होता, और समूह का पृष्ठ ऐसे पिन सूचीबद्ध करता है ताकि बेअसर पिन चुपचाप न रह जाए।</p>
+<h3 id="match-rules">Match rules</h3>
+<p>A rule is a block of conditions, and the block says how many of them a
+node must satisfy:</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>A node must satisfy</th>
+<th>The block holds when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>all of these</strong></td>
+<td>every one holds</td>
+</tr>
+<tr>
+<td><strong>any of these</strong></td>
+<td>at least one holds</td>
+</tr>
+<tr>
+<td><strong>not all of these</strong></td>
+<td>at least one does not hold</td>
+</tr>
+<tr>
+<td><strong>none of these</strong></td>
+<td>not one holds</td>
+</tr>
+</tbody>
+</table></div>
+<p>A block can hold other blocks as well as conditions. So &#34;Red Hat, and
+either a web server or a proxy, but not in the lab&#34; is:</p>
+<vox-code-block language="plaintext" copy-label="कोड कॉपी करें" copied-label="कॉपी हो गया" copied-message="क्लिपबोर्ड पर कॉपी हो गया"><code>all of these
+├─ os.family = RedHat
+├─ any of these
+│  ├─ role = web
+│  └─ role = proxy
+└─ none of these
+   └─ networking.domain = lab.example.com
+</code></vox-code-block>
+<p>A rule can nest up to 10 levels, where <strong>not all</strong> and <strong>none</strong> count as
+two, and holds up to 500 conditions.</p>
 <p>हर शर्त एक Fact की तुलना एक मान से करती है:</p>
 <div class="guide-table" tabindex="0"><table class="vox-table">
 <thead>
@@ -194,7 +241,7 @@
 </tr>
 <tr>
 <td><code>!=</code></td>
-<td>मान से भिन्न है</td>
+<td>differs from the value, or the node has no such fact</td>
 </tr>
 <tr>
 <td><code>~</code></td>
@@ -206,13 +253,39 @@
 </tr>
 </tbody>
 </table></div>
-<p>Facts का नाम उनके पथ से होता है, संरचित Facts के लिए बिंदुओं के साथ: <code>os.family</code>, <code>os.release.major</code>, <code>networking.domain</code>।</p>
+<p>Facts are named by their path, with dots for structured facts:
+<code>os.family</code>, <code>os.release.major</code>, <code>networking.domain</code>. Put double quotes
+round a name that has dots of its own:
+<code>trusted.extensions.&#34;1.3.6.1.4.1.34380.1.2.1&#34;</code>.</p>
+<h3 id="match-on-a-node-s-certificate">Match on a node&#39;s certificate</h3>
+<p><code>trusted.certname</code> is the node&#39;s certname, and <code>trusted.extensions</code> holds
+the extensions its certificate was signed with, such as
+<code>trusted.extensions.pp_role</code>. A node cannot change these by reporting a
+different fact: openvoxserver takes them from the certificate.</p>
+<p>A rule on <code>trusted.certname</code> applies to a node&#39;s very first run, before
+it has reported any facts. The group&#39;s page, its count and the preview
+list the node only after that run, once openvoxdb knows it. Conditions on
+other facts, extensions included, start to match then too.</p>
+<vox-callout variant="warning" heading="चेतावनी"><p>That holds only while nodes cannot write to openvoxdb directly. Before
+you decide classes, or a role&#39;s access, by a certificate extension,
+check that openvoxdb accepts only openvoxserver&#39;s and the console&#39;s
+certificates. The install guides set this up, for
+<a href="containers.html">containers</a> and <a href="packages.html">packages</a>, but an
+older installation may not have it.</p>
+</vox-callout>
 <h2 id="create-a-group">समूह बनाएँ</h2>
 <ol>
 <li><strong>समूह</strong> खोलिए और एक समूह बनाइए।</li>
 <li>इसे नाम दें, इसका <strong>पैरेंट समूह</strong> चुनें, और यदि इसे कोई Environment सेट करना है तो उसका <strong>Environment</strong> चुनें। Environment एक ड्रॉपडाउन है। <strong>सेट नहीं</strong> (जो बताता है कि तब समूह अपने पैरेंट से क्या विरासत में लेता है) चुनाव पैरेंट पर छोड़ देता है। <strong>Agent द्वारा चुना गया</strong> हर Node को वही Environment चलाने देता है जो वह माँगता है; देखें <a href="#let-a-node-choose-its-environment">Node को अपना Environment चुनने दें</a>। उसके नीचे वे Environment सूचीबद्ध हैं जिनकी openvoxserver रिपोर्ट करता है। <strong>अन्य...</strong> ऐसे नाम के लिए टेक्स्ट फ़ील्ड खोलता है जो अभी सूची में नहीं है, जैसे अभी-अभी पुश की गई branch, या जब सूची लोड न हो सकी हो।</li>
 <li><strong>क्लासें</strong> जोड़िए, हर एक उसके ज़रूरी पैरामीटरों के साथ, और कोई भी <strong>top-scope पैरामीटर</strong>। नीचे <a href="#choose-classes">क्लासें चुनें</a> देखें।</li>
-<li>इसका <strong>मिलान नियम</strong> बनाइए, हर पंक्ति में एक शर्त: एक Fact पथ, एक ऑपरेटर और एक मान। चुनिए कि Node को <strong>सभी शर्तें</strong> पूरी करनी हैं या उनमें से <strong>कोई एक</strong>। संपादक बिना Fact पथ वाली शर्त, या compile न होने वाले regular expression को सहेजने से मना करता है, और दिखाता है कि कौन-सी पंक्ति गलत है।</li>
+<li>Build its <strong>match rule</strong>. <strong>Add condition</strong> adds a fact path, an
+operator and a value; <strong>Add block</strong> adds a block inside the one you
+are in. <strong>Move up</strong> and <strong>Move down</strong> carry a condition or a block
+into and out of the blocks they pass. <strong>Preview matching nodes</strong> counts
+the nodes the group would have, with its parent and pins as they are on
+the page, before you save anything. A rule that could never work, such
+as one with an empty block or a regular expression that does not
+compile, is not saved, and the page shows which part is wrong.</li>
 <li>जिन Nodes को उनके Facts चाहे जो हों, समूह में होना चाहिए, उन्हें certname से पिन कीजिए।</li>
 <li>इसे एक <strong>प्राथमिकता</strong> दें, ऐसी संख्या जो किसी दूसरे समूह की न हो, फिर सहेजें।</li>
 </ol>
@@ -220,13 +293,18 @@
   <a class="shot-link" href="../../assets/screenshots/group-editor-light-hi.png">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="../../assets/screenshots/group-editor-dark-hi.png" data-theme-dark="../../assets/screenshots/group-editor-dark-hi.png" data-theme-light="../../assets/screenshots/group-editor-light-hi.png"/>
-      <img src="../../assets/screenshots/group-editor-light-hi.png" alt="Node समूह का संपादक, जिसमें उसका नाम, पैरेंट समूह, प्राथमिकता और Environment, उसके द्वारा लागू क्लासें उनके पैरामीटरों के साथ, और वह नियम दिख रहा है जो तय करता है कि वह किन Nodes से मेल खाता है" width="1440"/>
+      <img src="../../assets/screenshots/group-editor-light-hi.png" alt="Node समूह के संपादक का ऊपरी भाग, जिसमें उसका नाम, पैरेंट समूह, प्राथमिकता और Environment दिख रहे हैं, और नीचे उसके द्वारा लागू क्लासें" width="1440"/>
     </picture>
     <span class="vox-sr-only">Open full size</span>
   </a>
 </figure>
 <p>समूह सूची वृक्ष दिखाती है, हर समूह अपने parent के नीचे, साथ में यह कि हर एक इस समय कितने Nodes से मेल खाता है, इसलिए कुछ भी नहीं या सब कुछ से मेल खाने वाला नियम तुरंत दिख जाता है।</p>
-<vox-callout variant="info" heading="नोट"><p><strong>JSON के रूप में संपादित करें</strong> नियम को कच्चे JSON के रूप में दिखाता है, ताकि आप कोई नियम पेस्ट कर सकें या ऐसा ढाँचा लिख सकें जो पंक्ति-संपादक नहीं देता। इसकी जाँचें वही हैं जो पंक्ति-संपादक की: JSON के रूप में, या API से, सहेजा गया नियम जिसमें Fact पथ खाली हो या regular expression टूटा हुआ हो, स्वीकार कर लिया जाता है, और बस कभी मेल नहीं खाता।</p>
+<vox-callout variant="info" heading="नोट"><p><strong>Edit as JSON</strong> shows the rule as raw JSON, for copying it to another
+group or pasting one in. A rule is <code>{&#34;all&#34;: [...]}</code>, <code>{&#34;any&#34;: [...]}</code>,
+<code>{&#34;not&#34;: ...}</code> or a condition such as
+<code>{&#34;factPath&#34;: &#34;role&#34;, &#34;operator&#34;: &#34;=&#34;, &#34;value&#34;: &#34;web&#34;}</code>. It is checked
+in the same way, and so is a rule set through the API, where the field
+is <code>ruleTree</code>.</p>
 </vox-callout>
 <h2 id="choose-classes">क्लासें चुनें</h2>
 <p>कंसोल आपके deploy किए गए कोड द्वारा परिभाषित क्लासें openvoxserver से पढ़ता है, इसलिए समूह की क्लासें टाइप नहीं, चुनी जाती हैं।</p>
@@ -297,6 +375,23 @@
 <p>किसी समूह का पृष्ठ उन Nodes को सूचीबद्ध करता है जिनसे वह इस समय मेल खाता है। किसी Node को अंततः जो मिलता है, वह हर मेल खाने वाले समूह का मिश्रण है, और वह पूरा उत्तर दिखाने वाली एकमात्र जगह स्वयं enc-bridge है: इंस्टॉल गाइडों के अनुसार openvoxserver होस्ट पर उससे पूछिए, और वह ठीक वही छापता है जो openvoxserver को बताया जाता है। किसी Node का <a href="#set-configuration-data">कॉन्फ़िगरेशन डेटा</a> अलग है: उसी टोकन के साथ <code>GET /api/v1/enc/&lt;certname&gt;/data</code> उसे लौटाता है।</p>
 <p>वर्गीकरण Node के अगले Puppet रन पर प्रभावी होता है। इसे अभी लागू करने के लिए समूह के पृष्ठ से रन शुरू कीजिए, जो समूह से मेल खाने वाले हर Node पर Puppet चलाता है; देखें <a href="run-jobs.html">Jobs चलाएँ</a>।</p>
 <p>किसी समूह में हर बदलाव, उसे करने वाले के नाम के साथ, <strong>गतिविधि</strong> पृष्ठ पर दर्ज होता है।</p>
+<h2 id="upgrading-from-a-version-without-nested-rules">Upgrading from a version without nested rules</h2>
+<p>Upgrading changes no node&#39;s classification: every rule keeps its
+conditions, and matches the same nodes. Two things are different
+afterwards:</p>
+<ul>
+<li>A rule with an empty fact path, an unknown operator or a regular
+expression that does not compile used to be accepted through JSON and
+the API, where that condition never matched. It still matches as it did,
+but the group cannot be saved again until the rule is corrected.</li>
+<li>Scripts that read and write a group&#39;s <code>rule</code> and <code>ruleMatch</code> carry on
+working for rules that are one list of conditions. A nested rule is
+only in <code>ruleTree</code>, and an update that sends <code>rule</code> for such a group is
+refused, so that a script cannot flatten it.</li>
+</ul>
+<p>If you run several console instances, stop all of them for this upgrade:
+an instance still on the old version cannot read the rules once they are
+converted.</p>
 <h2 id="upgrading-from-a-version-without-the-tree">वृक्ष रहित संस्करण से अपग्रेड करना</h2>
 <p>अपग्रेड करने से किसी Node का वर्गीकरण नहीं बदलता। हर मौजूदा समूह All Nodes का सीधा child बन जाता है, अपना नियम, पिन और प्राथमिकता बनाए रखता है, और पहले की तरह अपनी सभी शर्तों पर मेल खाता है।</p>
 <p>यदि आपके पास पहले से &#34;All Nodes&#34; नाम का समूह था, तो उसका नाम बदलकर <strong>All Nodes (previous)</strong> कर दिया जाता है और वह अपने नियम के साथ ठीक पहले जैसा चलता रहता है। उसे अंतर्निहित समूह में नहीं बदला जाता, क्योंकि इससे उसकी क्लासें उन Nodes पर लागू हो जातीं जिनसे उसका नियम मेल नहीं खाता था। उसकी जाँच कर लेने के बाद आप उसकी क्लासें अंतर्निहित All Nodes पर ले जाकर उसे हटा सकते हैं।</p>
@@ -327,6 +422,8 @@
       <vox-toc-item href="#groups-form-a-tree"><span>समूह एक वृक्ष बनाते हैं</span>
       </vox-toc-item>
       <vox-toc-item href="#how-a-group-decides-which-nodes-it-applies-to"><span>समूह कैसे तय करता है कि वह किन Nodes पर लागू हो</span>
+        <vox-toc-item slot="children" href="#match-rules"><span>Match rules</span></vox-toc-item>
+        <vox-toc-item slot="children" href="#match-on-a-node-s-certificate"><span>Match on a node&#39;s certificate</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#create-a-group"><span>समूह बनाएँ</span>
       </vox-toc-item>
@@ -346,6 +443,8 @@
         <vox-toc-item slot="children" href="#if-a-node-s-run-fails"><span>यदि किसी Node का रन विफल हो</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#check-what-a-node-gets"><span>जाँचें कि किसी Node को क्या मिलता है</span>
+      </vox-toc-item>
+      <vox-toc-item href="#upgrading-from-a-version-without-nested-rules"><span>Upgrading from a version without nested rules</span>
       </vox-toc-item>
       <vox-toc-item href="#upgrading-from-a-version-without-the-tree"><span>वृक्ष रहित संस्करण से अपग्रेड करना</span>
       </vox-toc-item>

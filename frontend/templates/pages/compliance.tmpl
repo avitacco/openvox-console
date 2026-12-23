@@ -1,0 +1,76 @@
+{{define "content" -}}
+    <main class="vox-container vox-p-y-xl">
+      <h1 class="vox-ts-xl vox-m-bottom-sm" data-i18n>Compliance</h1>
+      <vox-subnav id="compliance-tabs" label="Compliance" class="vox-m-bottom-lg" style="display: none" data-i18n-attr="label">
+        <a href="/compliance.html" aria-current="page" data-i18n>Puppet code</a>
+        <a href="/benchmarks.html" data-i18n>Benchmarks</a>
+      </vox-subnav>
+      <p class="vox-ts-sm vox-color-text-2 vox-m-top-none vox-m-bottom-lg" data-i18n>
+        How many nodes match their Puppet code, from the reports they send. A compliant node is one
+        that does what its code says. That does not by itself make it secure.
+      </p>
+
+      <div id="group-row" class="filters vox-display-flex vox-items-end vox-gap-md vox-flex-wrap vox-m-bottom-md" style="display: none">
+        <vox-select id="group-filter" label="Group" data-i18n-attr="label">
+          <option value="" data-i18n>All</option>
+        </vox-select>
+      </div>
+
+      <section id="figures" aria-live="polite"></section>
+
+      <section class="vox-m-top-xl">
+        <div class="vox-display-flex vox-items-end vox-gap-md vox-flex-wrap compliance-heading">
+          <h2 class="vox-ts-lg vox-m-none" data-i18n>Nodes matching their code, by day</h2>
+          <vox-select id="trend-days" label="Period" data-i18n-attr="label">
+            <option value="30" data-i18n>30 days</option>
+            <option value="90" selected data-i18n>90 days</option>
+            <option value="400" data-i18n>13 months</option>
+          </vox-select>
+        </div>
+        <div id="trend"></div>
+      </section>
+
+      <section class="vox-m-top-xl">
+        <h2 class="vox-ts-lg vox-m-bottom-sm" data-i18n>What drifted</h2>
+        <p class="vox-ts-sm vox-color-text-2 vox-m-top-none" data-i18n>
+          The resources Puppet put back on most nodes in the past seven days, after something else
+          changed them. If openvoxdb keeps reports for less time than that, only what it still has is
+          counted.
+        </p>
+        <div id="drift"></div>
+      </section>
+
+      <section class="vox-m-top-xl">
+        <h2 class="vox-ts-lg vox-m-bottom-sm" data-i18n>Nodes</h2>
+        <div class="filters vox-display-flex vox-items-end vox-gap-md vox-flex-wrap vox-m-bottom-md">
+          <vox-select id="state-filter" label="State" data-i18n-attr="label">
+            <option value="" data-i18n>All</option>
+            <option value="compliant" data-i18n>Compliant</option>
+            <option value="corrected" data-i18n>Drift corrected</option>
+            <option value="pending" data-i18n>Changes pending</option>
+            <option value="failed" data-i18n>Failed</option>
+            <option value="not_reporting" data-i18n>Not reporting</option>
+            <option value="unmanaged" data-i18n>Unmanaged</option>
+          </vox-select>
+          <vox-button id="export-nodes" variant="alt" data-i18n>Export these nodes</vox-button>
+          <vox-button id="export-history" variant="alt" data-i18n>Export the daily history</vox-button>
+        </div>
+        <div id="export-error"></div>
+        <div id="nodes"></div>
+      </section>
+
+      <section id="settings" class="vox-m-top-xl" style="display: none">
+        <h2 class="vox-ts-lg vox-m-bottom-sm" data-i18n>Reporting limit</h2>
+        <p class="vox-ts-sm vox-color-text-2 vox-m-top-none" data-i18n>
+          A node with no report newer than this is not reporting, whatever its last report said. The
+          limit applies to everyone. Days already in the history do not change.
+        </p>
+        <div class="vox-display-flex vox-items-end vox-gap-md vox-flex-wrap">
+          <vox-input id="limit" class="field-narrow" type="number" min="1" max="720" step="1" label="Limit in hours" data-i18n-attr="label"></vox-input>
+          <vox-button id="limit-save" variant="brand" data-i18n>Save</vox-button>
+        </div>
+        <p class="vox-ts-sm vox-color-text-2 vox-m-top-sm" data-i18n>From 1 hour to 30 days (720 hours).</p>
+        <div id="settings-result"></div>
+      </section>
+    </main>
+{{- end}}

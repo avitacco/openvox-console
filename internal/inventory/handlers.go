@@ -9,6 +9,7 @@ import (
 	"errors"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/voxpupuli/enterprise-console/internal/auditlog"
@@ -22,6 +23,7 @@ import (
 // so handlers can be tested against a fake without a live openvoxdb.
 type queryClient interface {
 	Nodes(ctx context.Context) ([]openvoxdb.Node, error)
+	CorrectedNodes(ctx context.Context) (map[string]bool, error)
 	Facts(ctx context.Context, certname string) ([]openvoxdb.Fact, error)
 	FactCertnames(ctx context.Context, name, value string) ([]string, error)
 	NodeByCertname(ctx context.Context, certname string) (*openvoxdb.Node, error)
@@ -168,15 +170,14 @@ type summary struct {
 	ByStatus map[string]int `json:"byStatus"`
 }
 
-// classifyForSummary maps a node's latest report status and corrective-
-// change flag to one of the four fleet-status-summary categories, or ""
-// if the node is excluded (a "noop" latest report, or none at all).
-// "changed" splits on corrective-change: true means Puppet corrected
-// unexpected drift ("corrected"); false or nil (including when
-// corrective-change tracking isn't enabled for that node, so no
-// corrective change can be confirmed) means "intentional" - see
-// design.md for why nil deliberately isn't its own bucket.
-func classifyForSummary(n openvoxdb.Node) string {
+// classifyForSummary maps a node's latest report to one of the four
+// fleet-status-summary categories, or "" if the node is excluded (a
+// "noop" latest report, or none at all). "changed" splits on whether the
+// node is in corrected, the nodes whose latest report put back something
+// changed outside Puppet: the same test the Compliance page uses, since
+// openvoxdb discards the report's own corrective-change flag (one that
+// kept it would be believed). A change that cannot be confirmed as corrective is "intentional".
+func classifyForSummary(n openvoxdb.Node, corrected map[string]bool) string {
 	if n.LatestReportStatus == nil {
 		return ""
 	}
@@ -186,7 +187,7 @@ func classifyForSummary(n openvoxdb.Node) string {
 	case "unchanged":
 		return "unchanged"
 	case "changed":
-		if n.LatestReportCorrectiveChange != nil && *n.LatestReportCorrectiveChange {
+		if corrected[n.Certname] || (n.LatestReportCorrectiveChange != nil && *n.LatestReportCorrectiveChange) {
 			return "corrected"
 		}
 		return "intentional"
@@ -201,8 +202,17 @@ func (h *Handlers) nodesSummary(w http.ResponseWriter, r *http.Request) {
 		writeError(w, err)
 		return
 	}
-	nodes, err := h.client.Nodes(r.Context())
-	if err != nil {
+	var (
+		nodes                  []openvoxdb.Node
+		corrected              map[string]bool
+		nodesErr, correctedErr error
+		wg                     sync.WaitGroup
+	)
+	wg.Go(func() { nodes, nodesErr = h.client.Nodes(r.Context()) })
+	wg.Go(func() { corrected, correctedErr = h.client.CorrectedNodes(r.Context()) })
+	wg.Wait()
+	// Without either answer the counts would be wrong rather than partial.
+	if err := errors.Join(nodesErr, correctedErr); err != nil {
 		writeError(w, err)
 		return
 	}
@@ -214,7 +224,7 @@ func (h *Handlers) nodesSummary(w http.ResponseWriter, r *http.Request) {
 		"failed": 0, "corrected": 0, "intentional": 0, "unchanged": 0,
 	}}
 	for _, n := range nodes {
-		if category := classifyForSummary(n); category != "" {
+		if category := classifyForSummary(n, corrected); category != "" {
 			s.ByStatus[category]++
 		}
 	}

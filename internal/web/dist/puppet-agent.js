@@ -5,6 +5,7 @@
 // agentless targets page and the job page.
 
 import { fetchJSON, sendJSON, escapeHtml, statusVariant, statusLabel, t, tn, N_ } from './app.js';
+import { createWindowNotice } from './windows-common.js';
 
 // How many names a dialog lists before it summarises the rest.
 const PREVIEW = 5;
@@ -85,20 +86,22 @@ function openDialog(heading, body, actionLabel) {
 
 // Starts a job from a dialog: the request is sent, a refusal is shown by
 // the field it names, and success opens the job.
-async function start(dialog, url, request) {
+async function start(dialog, url, request, windows) {
   const errorEl = dialog.querySelector('[data-error]');
   const button = dialog.querySelector('[data-action="start"]');
   errorEl.innerHTML = '';
   dialog.querySelectorAll('[data-error-for]').forEach((el) => { el.innerHTML = ''; });
+  if (windows && !windows.apply(request)) return;
   button.disabled = true;
   try {
     const job = await sendJSON(url, 'POST', request);
     window.location.href = `/job.html?id=${job.id}`;
   } catch (err) {
+    button.disabled = false;
+    if (windows?.showRefusal(err)) return;
     const place = (err.field && dialog.querySelector(`[data-error-for="${CSS.escape(err.field)}"]`)) || errorEl;
     const message = err.message.charAt(0).toUpperCase() + err.message.slice(1);
     place.innerHTML = `<vox-alert variant="danger">${escapeHtml(message)}</vox-alert>`;
-    button.disabled = false;
   }
 }
 
@@ -118,7 +121,10 @@ export function openUpgradeDialog(targets) {
       <div data-preview><vox-loader></vox-loader></div>
       <div class="vox-m-top-md"><vox-checkbox data-field="dryRun">${escapeHtml(t('Dry run: download the new package and report what would change, and change nothing'))}</vox-checkbox></div>
       ${batchFieldsHTML()}
-      <p class="vox-ts-sm vox-color-text-2">${escapeHtml(t('Nodes are upgraded a batch at a time. When this many nodes have failed, no further batch is started. 0 never stops.'))}</p>`, t('Upgrade'));
+      <p class="vox-ts-sm vox-color-text-2">${escapeHtml(t('Nodes are upgraded a batch at a time. When this many nodes have failed, no further batch is started. 0 never stops.'))}</p>
+      <div data-windows class="vox-m-top-md"></div>`, t('Upgrade'));
+  const windows = createWindowNotice(dialog.querySelector('[data-windows]'));
+  dialog.querySelector('[data-field="dryRun"]').addEventListener('change', (ev) => windows.setExempt(ev.target.checked));
   const button = dialog.querySelector('[data-action="start"]');
   const preview = dialog.querySelector('[data-preview]');
   const question = targets.length === 1
@@ -129,6 +135,7 @@ export function openUpgradeDialog(targets) {
 
   sendJSON('/api/v1/orchestrator/puppet-agent-upgrades/preview', 'POST', { targets })
     .then((p) => {
+      windows.show(p);
       const count = (pred) => p.nodes.filter(pred).length;
       const upgraded = count((n) => (n.state === 'puppet-agent' || n.state === 'other') && !n.newer);
       const lines = [
@@ -170,7 +177,7 @@ export function openUpgradeDialog(targets) {
       dryRun: dialog.querySelector('[data-field="dryRun"]').checked,
       confirmCollectionChange: Boolean(dialog.querySelector('[data-field="confirmCollectionChange"]')?.checked),
     };
-    start(dialog, '/api/v1/orchestrator/puppet-agent-upgrades', { targets, options });
+    start(dialog, '/api/v1/orchestrator/puppet-agent-upgrades', { targets, options }, windows);
   });
 }
 

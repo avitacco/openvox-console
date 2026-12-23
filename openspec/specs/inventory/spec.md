@@ -9,15 +9,12 @@ specific nodes through search and filtering.
 ## Requirements
 
 ### Requirement: Node list view
-The system SHALL display a list of nodes known to openvoxdb, showing each
-node's name, status, and last check-in time.
-
-A user with permission to run Puppet SHALL be able to select several
-nodes from that list and trigger a run against all of them in one
-action, rather than visiting each node in turn. Selection SHALL NOT
-silently outlive what the user can see: nodes that leave the list
-through filtering or paging SHALL NOT remain selected, so a triggered
-run can only ever target nodes the user had in view.
+The system SHALL display a list of nodes known to openvoxdb, showing
+each node's name, status and last check-in time. A user with permission
+to run Puppet SHALL be able to select several nodes from the list and
+trigger a run against all of them in one action. Nodes that leave the
+list through filtering or paging SHALL NOT remain selected, so that a
+run only ever targets nodes the user had in view.
 
 #### Scenario: Viewing the node list
 - **WHEN** a user opens the node inventory view
@@ -45,18 +42,13 @@ run can only ever target nodes the user had in view.
 - **THEN** no selection or run control is offered
 
 ### Requirement: Node detail view
-The system SHALL display a single node's detail, organised so that its
-facts, its installed packages, its recent runs and its vulnerabilities
-are each reachable without scrolling past the others.
-
-Facts SHALL be presented two ways. A structured presentation SHALL
-summarise the facts an operator most often reads - storage and memory
-capacity, mounted filesystems, and network addressing - showing
-proportional usage for anything with a capacity, and identifying which
-interface carries each address and which address is the node's primary.
-A raw presentation SHALL expose the node's complete fact set, because
-the structured one is deliberately a subset and an operator must still
-be able to reach any fact the node reported.
+The system SHALL display a single node's detail so that its facts,
+installed packages, recent runs and vulnerabilities are each reachable
+without scrolling past the others. A structured presentation of facts
+SHALL summarise storage and memory capacity, mounted filesystems and
+network addressing, showing proportional usage for anything with a
+capacity, which interface carries each address, and which address is
+primary. A raw presentation SHALL expose the node's complete fact set.
 
 #### Scenario: Viewing node facts
 - **WHEN** a user selects a node from the inventory
@@ -118,17 +110,14 @@ fleet status summary endpoints in this capability, and the
 - **THEN** the system rejects the request
 
 ### Requirement: Fleet status summary
-The system SHALL report, across every known node, counts of exactly
-four categories based on each node's latest report: `failed` (the
-latest report failed), `corrected` (the latest report changed and
-Puppet corrected at least one unexpectedly-drifted resource),
-`intentional` (the latest report changed with no corrective drift
-correction involved), and `unchanged` (the latest report applied
-cleanly with no changes). A node whose latest report is `noop`, or that
-has no report at all, SHALL be excluded from all four categories rather
-than forced into one. The system SHALL also report the total count of
-every known node, independent of and not reduced by the four
-categories or any exclusion.
+The system SHALL report, across every known node, counts of exactly four
+categories by latest report: `failed`; `corrected` (it changed, and put
+back something changed outside Puppet, as told for policy compliance);
+`intentional` (it changed, with no such correction); and `unchanged`. A
+node whose latest report is `noop`, or that has none, SHALL be in no
+category. The total count of known nodes SHALL also be reported,
+unreduced by exclusions. When drift cannot be read the request SHALL
+fail.
 
 #### Scenario: A failed node is counted as failed
 - **WHEN** the fleet status summary is requested and a node's latest
@@ -165,16 +154,19 @@ categories or any exclusion.
 - **THEN** the reported total still counts every known node, including
   the excluded ones
 
+#### Scenario: Corrected drift cannot be read
+- **WHEN** openvoxdb lists the nodes but cannot say which of them
+  corrected drift
+- **THEN** the request fails, and no node is counted as `intentional`
+  for want of that answer
+
 ### Requirement: Node deletion
-The system SHALL let an authorized user delete a node, which
-deactivates it in openvoxdb and cleans its CA certificate record,
-without forcing immediate removal of its historical data (facts,
-catalogs, reports); openvoxdb's own background garbage collection is
-responsible for eventually erasing a deactivated node's data, on its
-own schedule. Both the deactivation and the certificate cleanup SHALL
-occur, since the node list reflects both openvoxdb's inventory and the
-separate certificate/connectivity registry - deactivating alone leaves
-a node with a lingering certificate record still visible.
+The system SHALL let an authorized user delete a node, which SHALL both
+deactivate it in openvoxdb and clean its CA certificate record: the node
+list reflects both, so deactivating alone would leave the node visible.
+Deletion SHALL NOT force immediate removal of the node's historical data
+(facts, catalogs, reports), which openvoxdb's own garbage collection
+erases on its own schedule.
 
 #### Scenario: Deleting a node removes it from the node list
 - **WHEN** an authorized user deletes a node

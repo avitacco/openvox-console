@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>बिना एजेंट वाले होस्टों पर Tasks चलाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>अपने कोड से Plans चलाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>AI एजेंटों को कंसोल का उपयोग करने दें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="संचालन">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>standby डेटाबेस पर failover करें</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">कंसोल आपके Nodes पर Node एजेंट को स्वयं कैसे अपग्रेड करता है, कैसे देखें कि कौन-से Nodes पीछे हैं, और इस सुविधा से पहले इंस्टॉल हुए Nodes के लिए एक बार का क़दम।</p>
 
     
-    
+    <vox-callout variant="info" heading="अभी पूरी तरह अनूदित नहीं">
+      <p>इस गाइड के कुछ हिस्से अभी इस भाषा में अनूदित नहीं हुए हैं, और अंग्रेज़ी में दिखाए गए हैं।</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>Node एजेंट वह छोटी सेवा है जिसे इंस्टॉल स्क्रिप्ट हर Node पर रखती है। यह कंसोल से Node का कनेक्शन सँभालता है और आपके शुरू किए गए रन और Tasks पूरे करता है। यह कंसोल के साथ build होता है और उसी के भीतर आता है, इसलिए नया कंसोल आमतौर पर नया Node एजेंट लाता है।</p>
@@ -231,6 +237,11 @@
 <p>सबसे आम कारण है Node का कंसोल के base URL (<code>CONSOLE_BASE_URL</code>) तक न पहुँच पाना, जहाँ से वह नया एजेंट डाउनलोड करता है। इंस्टॉल स्क्रिप्ट ने यही पता उपयोग किया था, इसलिए जाँचिए कि Node के इंस्टॉल होने के बाद से क्या बदला है।</p>
 <p>कारण ठीक कर लेने के बाद, तुरंत फिर से प्रयास करने के लिए Node के पृष्ठ पर <strong>क्लाइंट अपग्रेड करें</strong> चुनिए। इसके लिए <code>nodes:manage</code> अनुमति और एक कनेक्टेड Node चाहिए। यह स्वचालित अपग्रेड चालू हों या न हों, दोनों स्थितियों में काम करता है, और स्वचालित प्रयास रुक जाने के बाद भी।</p>
 <p>जब आप कंसोल को किसी अलग Node एजेंट वाले संस्करण पर अपग्रेड करते हैं, तब भी कंसोल अपने-आप फिर से शुरू कर देता है।</p>
+<h2 id="what-an-old-agent-cannot-do">What an old agent cannot do</h2>
+<p>A feature that works on the node needs an agent that knows it. For example,
+a node whose agent is older than <a href="benchmark-scans.html">benchmark scans</a>
+is shown as not scanned, because its agent is too old, until it is upgraded.
+Everything the agent could do before still works.</p>
 <h2 id="turning-automatic-upgrades-off">स्वचालित अपग्रेड बंद करना</h2>
 <p>कंसोल को Node एजेंट अपने-आप अपग्रेड करने से रोकने के लिए, हर कंसोल इंस्टेंस पर यह सेट कीजिए और उसे पुनः आरंभ कीजिए:</p>
 <vox-code-block language="sh" copy-label="कोड कॉपी करें" copied-label="कॉपी हो गया" copied-message="क्लिपबोर्ड पर कॉपी हो गया"><code>CONSOLE_AGENT_AUTO_UPGRADE=false
@@ -281,6 +292,8 @@
       <vox-toc-item href="#what-an-upgrade-does-and-does-not-do"><span>अपग्रेड क्या करता है और क्या नहीं</span>
       </vox-toc-item>
       <vox-toc-item href="#when-an-upgrade-fails"><span>जब अपग्रेड विफल होता है</span>
+      </vox-toc-item>
+      <vox-toc-item href="#what-an-old-agent-cannot-do"><span>What an old agent cannot do</span>
       </vox-toc-item>
       <vox-toc-item href="#turning-automatic-upgrades-off"><span>स्वचालित अपग्रेड बंद करना</span>
       </vox-toc-item>

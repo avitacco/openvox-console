@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>Exécuter des Tasks sur des hôtes sans agent</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>Exécuter des Plans issus de votre code</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>Laisser des agents d&#39;IA utiliser la console</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Exploiter">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>Basculer vers une base de données de secours</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">Ce que sert et fait tourner chacun des modes d&#39;exécution de la console, et ce que chacun nécessite comme configuration.</p>
 
     
-    
+    <vox-callout variant="info" heading="Traduction incomplète">
+      <p>Certaines parties de ce guide ne sont pas encore traduites dans cette langue et s&#39;affichent en anglais.</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>Une seule image, un seul binaire. <code>CONSOLE_RUN_MODE</code> choisit les parties de la console qu&#39;une instance fait tourner, afin que des parties aux charges très différentes puissent être dimensionnées et placées séparément. Non défini, il vaut <code>all</code> : tout dans une seule instance, ce que fait toujours tourner un déploiement à instance unique.</p>
@@ -198,13 +204,13 @@
 <td><code>orchestrator</code></td>
 <td>rien d&#39;autre que la santé et les métriques</td>
 <td>HTTP, transport vers les Nodes</td>
-<td>l&#39;envoi des Jobs, les Jobs planifiés, la première exécution des nouveaux Nodes et les mises à jour de l&#39;agent de Node</td>
+<td>job dispatch, scheduled jobs, the first run of new nodes, node agent upgrades, and automatic <a href="benchmark-scans.html">benchmark scans</a></td>
 </tr>
 <tr>
 <td><code>worker</code></td>
 <td>rien d&#39;autre que la santé et les métriques</td>
 <td>HTTP</td>
-<td>les synchronisations de vulnérabilités et le nettoyage des Jobs abandonnés</td>
+<td>vulnerability syncs, update scans, the daily <a href="compliance.html">compliance</a> record, and cleanup of abandoned jobs</td>
 </tr>
 </tbody>
 </table></div>

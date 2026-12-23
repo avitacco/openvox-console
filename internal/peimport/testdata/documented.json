@@ -1,0 +1,99 @@
+[
+ {
+  "environment_trumps": false,
+  "parent": "00000000-0000-4000-8000-000000000000",
+  "name": "My Nodes",
+  "variables": {},
+  "id": "085e2797-32f3-4920-9412-8e9decf4ef65",
+  "environment": "production",
+  "classes": {}
+ },
+ {
+  "name": "Webservers",
+  "id": "fc500c43-5065-469b-91fc-37ed0e500e81",
+  "last_edited": "2018-02-20T02:36:17.776Z",
+  "serial_number": 16,
+  "environment": "production",
+  "description": "This group captures configuration relevant to all web-facing production webservers, regardless of location.",
+  "parent": "00000000-0000-4000-8000-000000000000",
+  "rule": [
+   "and",
+   [
+    "~",
+    [
+     "trusted",
+     "certname"
+    ],
+    "www"
+   ],
+   [
+    ">=",
+    [
+     "fact",
+     "total_ram"
+    ],
+    "512"
+   ]
+  ],
+  "classes": {
+   "apache": {
+    "serveradmin": "bofh@travaglia.net",
+    "keepalive_timeout": "5"
+   }
+  },
+  "config_data": {
+   "puppet_enterprise::profile::console": {
+    "certname": "console.example.com"
+   },
+   "puppet_enterprise::profile::puppetdb": {
+    "listen_address": "0.0.0.0"
+   }
+  },
+  "variables": {
+   "ntp_servers": [
+    "0.us.pool.ntp.org",
+    "1.us.pool.ntp.org",
+    "2.us.pool.ntp.org"
+   ]
+  }
+ },
+ {
+  "name": "Spaceship",
+  "id": "fc500c43-5065-469b-91fc-37ed0e500e82",
+  "last_edited": "2018-03-13T21:37:03.608Z",
+  "serial_number": 42,
+  "environment": "space",
+  "parent": "00000000-0000-4000-8000-000000000000",
+  "rule": [
+   "=",
+   [
+    "fact",
+    "is_spaceship"
+   ],
+   "true"
+  ],
+  "classes": {
+   "payload": {
+    "type": "cubesat",
+    "count": "8",
+    "mass": "10.64"
+   },
+   "rocket": {
+    "stages": "3"
+   }
+  },
+  "deleted": {
+   "payload": {
+    "puppetlabs.classifier/deleted": true
+   },
+   "rocket": {
+    "puppetlabs.classifier/deleted": false,
+    "stages": {
+     "puppetlabs.classifier/deleted": true,
+     "value": "3"
+    }
+   }
+  },
+  "variables": {}
+ }
+]

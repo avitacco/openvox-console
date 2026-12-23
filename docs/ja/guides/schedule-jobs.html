@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ja" dir="ltr"><head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <meta name="description" content="Puppet run、Task、Plan を保存して後で開始します。一度だけでも繰り返しでも、開始のたびに割り出される Node に対して実行されます。"/>
+    <meta name="description" content="Save a Puppet run, a task, a plan or a patch run to start later, once or repeatedly, on nodes that are worked out each time it starts."/>
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
     <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,600;1,500&amp;family=Inter:wght@400;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>エージェントのないホストで Task を実行する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>コード内の Plan を実行する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>AI エージェントにコンソールを使わせる</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="運用">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>スタンバイデータベースにフェイルオーバーする</span></vox-sidenav-item>
@@ -158,30 +162,52 @@
     <p class="guide-eyebrow">使う</p>
     <h1 class="guide-title vox-ts-xxl">Jobs をスケジュールする</h1>
     
-    <p class="guide-summary">Puppet run、Task、Plan を保存して後で開始します。一度だけでも繰り返しでも、開始のたびに割り出される Node に対して実行されます。</p>
+    <p class="guide-summary">Save a Puppet run, a task, a plan or a patch run to start later, once or repeatedly, on nodes that are worked out each time it starts.</p>
 
     
-    
+    <vox-callout variant="info" heading="まだ翻訳が完了していません">
+      <p>このガイドの一部はまだこの言語に翻訳されておらず、英語で表示されています。</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
-<p><strong>スケジュール</strong>は、自動で開始するよう保存された Puppet run、Task、または <a href="run-plans.html">Plan</a> です: 指定した時刻に一度だけ、または繰り返し開始します。その時点で同じ Job を手動で開始した場合と同じことを行い (<a href="run-jobs.html">Jobs を実行する</a>を参照)、開始のたびに他と同様の Job として記録されます。</p>
+<p>A <strong>schedule</strong> is a Puppet run, a task, a <a href="run-plans.html">plan</a> or a
+<a href="patching.html#patch-nodes">patch run</a> saved to start by itself: once, at a
+time you choose, or repeatedly. It does what the same job would do
+if you started it by hand at that moment - see <a href="run-jobs.html">Run jobs</a> -
+and each time it starts, it is recorded as a job like any other.</p>
 <p>スケジュールの作成と変更には <code>orchestrator:run</code> が、閲覧には <code>orchestrator:read</code> が必要です。</p>
 <h2 id="create-a-schedule">スケジュールを作成する</h2>
-<p><strong>Jobs</strong>、<strong>スケジュールされた Jobs</strong>、<strong>新しいスケジュール</strong>の順に開きます。または、任意の場所で <strong>Puppet を実行</strong>、<strong>Task を実行</strong>、<strong>Plan を実行</strong>に入力して<strong>代わりにスケジュール</strong>を選ぶと、入力した内容が入った同じフォームが開きます。Node グループのページからこれを行うと、現時点でそこに含まれる Node ではなく、グループ自体がスケジュールされます。</p>
+<p>Open <strong>Jobs</strong>, then <strong>Scheduled jobs</strong>, then <strong>New schedule</strong>. Or fill
+in <strong>Run Puppet</strong>, <strong>Run task</strong>, <strong>Run plan</strong> or the patch dialog anywhere
+and choose <strong>Schedule instead</strong>, which opens the same form with what you had filled in. From
+a node group&#39;s page, that schedules the group, not the nodes in it
+today.</p>
 <ol>
 <li><strong>名前</strong>を付けます。スケジュールが開始する Jobs にはこの名前のラベルが付きます。</li>
-<li><strong>実行する内容</strong>を選びます: Puppet (必要なら<a href="run-jobs.html#run-options">実行オプション</a>付き)、パラメーター付きの Task、または保存された Plan から選んだ Plan。</li>
+<li>Choose <strong>What to run</strong>: Puppet, with any
+<a href="run-jobs.html#run-options">run options</a>; a task, with its
+parameters; a plan, chosen from the saved plans; or a patch run, with
+its <a href="patching.html#patch-nodes">options</a>.</li>
 <li><strong>対象の Nodes</strong> を選びます: <a href="run-jobs.html#choose-the-nodes">Node を選ぶ</a>と同様に、一覧、クエリ、または Node グループ。<strong>Nodes をプレビュー</strong>で、現時点で何に対して実行されるかを確認できます。</li>
 <li><strong>日時</strong>を選びます: 開始時刻と、繰り返す場合はその頻度。</li>
 <li><strong>スケジュールを保存</strong>。</li>
 </ol>
 <p>コンソールは、スケジュールを保存する際、今すぐ Job を開始した場合とまったく同じように検査し、誤っている部分の横に理由を示して拒否します。違いが 1 つあります: まだどの Node にも一致しないクエリやグループでも保存できます。</p>
+<p>If one of its coming starts falls while its nodes are closed by a
+<a href="maintenance-windows.html">maintenance window or a blackout</a>, the schedule
+is saved with a warning. A schedule never overrides a window.</p>
 <h3 id="nodes-are-worked-out-each-time">Node は毎回割り出される</h3>
 <p>クエリや Node グループは、スケジュールが開始するたびに改めて評価されます。来週グループに加わった Node は来週から含まれ、クエリに一致しなくなった Node は除外されます。</p>
 <h3 id="times-and-repeating">時刻と繰り返し</h3>
 <p>時刻は、フォームに表示されるブラウザーのタイムゾーンで入力・表示されます。別のタイムゾーンにいる人には、同じ瞬間がその人のタイムゾーンで表示されます。</p>
 <p>繰り返さないスケジュールは一度だけ開始し、その後は<strong>完了</strong>と表示されます。繰り返しのスケジュールは開始時刻に開始し、その後は指定した分、時間、日、週ごとに開始します。最短の繰り返し間隔は 5 分です。</p>
-<vox-callout variant="info" heading="メモ"><p>繰り返しの間隔は固定の長さです: 1 日は 24 時間、1 週間はその 7 倍です。夏時間で時計が変わる地域では、毎日のスケジュールは UTC で時刻を保つため、現地時刻では 1 時間ずれます。「第 1 月曜日」のような暦に基づくルールはありません。</p>
+<vox-callout variant="info" heading="メモ"><p>A repeat is a fixed length of time: a day is 24 hours and a week is
+seven of them. Where the clocks change for daylight saving, a daily
+schedule keeps its time in UTC and moves by an hour on the local
+clock, so it can drift out of a
+<a href="maintenance-windows.html#schedules-and-windows">maintenance window</a>,
+which keeps its local time. There are no calendar rules such as &#34;the
+first Monday&#34;.</p>
 </vox-callout>
 <p>繰り返しのスケジュールには過去の開始時刻を指定できます。その場合、次に開始するのはまだ到来していない最初の繰り返しの時刻です。</p>
 <h2 id="what-a-schedule-runs-as">スケジュールの実行主体</h2>
@@ -224,6 +250,10 @@
 <p>スケジュールは次の場合にスキップされます:</p>
 <ul>
 <li>クエリやグループがどの Node にも、または所有者が操作できるどの Node にも一致しない。</li>
+<li>every node its query or group matches is closed by a
+<a href="maintenance-windows.html">maintenance window or a blackout</a>, or a node
+it names is. When only some of a query&#39;s or group&#39;s nodes are closed,
+the job starts on the others;</li>
 <li>所有者が Jobs を実行できなくなった、または指定された Node が所有者の Node グループから外れた。</li>
 <li>その Task、または Plan の Task のいずれかが、所有者のロールでもう許可されていない (発火には Task と、Plan の場合はステップが示されます)。<a href="access.html#limit-a-role-to-some-tasks">ロールを一部の Task に限定する</a>を参照してください。</li>
 <li>その Task、Task パラメーター、Environment、Node グループが、スケジュールの記述どおりにはもう存在しない。</li>
@@ -265,7 +295,12 @@
        &#34;startAt&#34;:&#34;2026-01-04T03:00:00Z&#34;,
        &#34;repeat&#34;:{&#34;every&#34;:1,&#34;unit&#34;:&#34;week&#34;}}&#39;
 </code></vox-code-block>
-<p><code>kind</code> は <code>run</code> (<code>options</code> を伴う)、<code>task</code> (Task のリクエストと同様に <code>task</code>、<code>params</code>、<code>environment</code>、<code>timeoutSeconds</code> を伴う)、または <code>plan</code> (<a href="run-plans.html#through-the-api">Plan のリクエスト</a>と同様に <code>planName</code> と <code>steps</code> を伴う) のいずれかです。Node は <code>targets</code>、<code>query</code>、<code>group</code> で指定します。<code>repeat.unit</code> は <code>minute</code>、<code>hour</code>、<code>day</code>、<code>week</code> のいずれかです。一度だけ開始するスケジュールでは <code>repeat</code> を省略します。</p>
+<p><code>kind</code> is <code>run</code> (with <code>options</code>), <code>task</code> (with <code>task</code>, <code>params</code>,
+<code>environment</code> and <code>timeoutSeconds</code>, as in a task request), <code>patch</code> (with
+<code>options</code>, as in a patch run) or <code>plan</code> (with <code>planName</code> and <code>steps</code>, as in a
+<a href="run-plans.html#through-the-api">plan request</a>). The nodes
+are <code>targets</code>, <code>query</code> or <code>group</code>. <code>repeat.unit</code> is <code>minute</code>, <code>hour</code>,
+<code>day</code> or <code>week</code>; leave <code>repeat</code> out for a schedule that starts once.</p>
 <div class="guide-table" tabindex="0"><table class="vox-table">
 <thead>
 <tr>
@@ -296,7 +331,11 @@
 </tr>
 </tbody>
 </table></div>
-<p>拒否されたリクエストは <code>400</code> (自分の Node グループ外の Node の場合は <code>403</code>) で応答し、<code>error</code> と、スケジュールのどの部分に関するものかを示す <code>field</code>、そして Plan の場合は拒否された <code>step</code> を含みます。サービストークンが所有するスケジュールは、そのトークンが存在し <code>orchestrator:run</code> を持つ限り実行されます。</p>
+<p>A refused request answers <code>400</code> (or <code>403</code> for a node outside your node
+groups) with an <code>error</code>, and a <code>field</code> naming the part of the schedule
+it concerns - and, for a plan, the <code>step</code> that was refused, or for a patch
+run, the <code>option</code>. A schedule saved with a warning has it in <code>warning</code>. A schedule owned by a service token runs for as long as
+that token exists and holds <code>orchestrator:run</code>.</p>
 <h2 id="where-schedules-are-started">スケジュールが開始される場所</h2>
 <p>スケジュールは <code>all</code> と <code>orchestrator</code> の<a href="run-modes.html">実行モード</a>のインスタンスによって開始されます。複数が動いている場合、各予定時刻はそのうちのちょうど 1 つによって開始されます。</p>
 

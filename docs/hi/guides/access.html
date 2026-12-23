@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>बिना एजेंट वाले होस्टों पर Tasks चलाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>अपने कोड से Plans चलाएँ</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>AI एजेंटों को कंसोल का उपयोग करने दें</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="संचालन">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>standby डेटाबेस पर failover करें</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">भूमिकाओं और अनुमतियों के ज़रिये लोगों को पहुँच दीजिए, अपने पहचान प्रदाता से साइन इन कीजिए, और प्रोग्रामों के लिए टोकन जारी कीजिए।</p>
 
     
-    
+    <vox-callout variant="info" heading="अभी पूरी तरह अनूदित नहीं">
+      <p>इस गाइड के कुछ हिस्से अभी इस भाषा में अनूदित नहीं हुए हैं, और अंग्रेज़ी में दिखाए गए हैं।</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>कंसोल में हर चीज़ किसी अनुमति के पीछे है, और हर अनुमति किसी व्यक्ति तक एक <strong>भूमिका</strong> के ज़रिये पहुँचती है। प्रोग्राम, जैसे enc-bridge, इसके बजाय <strong>सेवा टोकन</strong> का उपयोग करते हैं।</p>
@@ -208,12 +214,24 @@
 <td>deploy शुरू करना</td>
 </tr>
 <tr>
+<td><code>code:preview</code></td>
+<td>starting, following and cancelling <a href="change-previews.html">change previews</a>; reading their results needs <code>nodes:read</code> as well</td>
+</tr>
+<tr>
 <td><code>orchestrator:read</code></td>
 <td>Jobs देखना</td>
 </tr>
 <tr>
 <td><code>orchestrator:run</code></td>
-<td>Jobs शुरू करना (Puppet रन, Tasks, Plans और patch रन), किसी Node की पैकेज रिपोर्टिंग बदलना, और Nodes को लंबित अपडेट के लिए स्कैन करना</td>
+<td>starting jobs (Puppet runs, tasks, plans and patch runs), switching a node&#39;s package reporting, and scanning nodes for pending updates or a <a href="benchmark-scans.html">security benchmark</a></td>
+</tr>
+<tr>
+<td><code>windows:manage</code></td>
+<td>creating, changing and deleting <a href="maintenance-windows.html">maintenance windows and blackouts</a></td>
+</tr>
+<tr>
+<td><code>windows:override</code></td>
+<td>starting a job on a node a window closes, with a reason that is audited</td>
 </tr>
 <tr>
 <td><code>vulnerabilities:read</code></td>
@@ -222,6 +240,14 @@
 <tr>
 <td><code>vulnerabilities:manage</code></td>
 <td>कमज़ोरी प्रदाता कॉन्फ़िगर करना</td>
+</tr>
+<tr>
+<td><code>compliance:read</code></td>
+<td>seeing how nodes do against <a href="benchmark-scans.html">security benchmarks</a></td>
+</tr>
+<tr>
+<td><code>compliance:manage</code></td>
+<td>having node groups scanned for a benchmark, and accepting failures until a date</td>
 </tr>
 <tr>
 <td><code>agentless:manage</code></td>
@@ -375,6 +401,10 @@
 <li><strong>Node समूहों की परिभाषाएँ।</strong> <code>classifier:read</code> वाला हर व्यक्ति हर समूह देखता है, उसमें पिन किए गए Node नामों सहित, और <code>classifier:write</code> किसी भी समूह को बदल सकता है।</li>
 <li><strong>सेवा टोकन</strong>, जो हमेशा पूरे फ़्लीट पर लागू होते हैं। भूमिका की तरह इन्हें भी कुछ Tasks तक सीमित किया जा सकता है - देखें <a href="#issue-a-token-for-a-program">किसी प्रोग्राम के लिए टोकन जारी करें</a>।</li>
 <li><strong>सहेजे गए Plans।</strong> <code>orchestrator:read</code> वाला हर व्यक्ति हर <a href="run-plans.html">Plan</a> देखता है, और <code>orchestrator:run</code> वाला हर व्यक्ति उनमें से किसी को भी बदल सकता है। किसी Plan को चलाना आपके Nodes तक सीमित है।</li>
+<li><strong>Seeing maintenance windows.</strong> Everyone with <code>orchestrator:read</code> sees
+every <a href="maintenance-windows.html">window</a> and the groups it is on.
+Changing one is limited to the groups of the role that grants
+<code>windows:manage</code>, and overriding one to its nodes.</li>
 <li><strong>कोड deploy</strong>, जो किसी Node से संबंधित नहीं हैं।</li>
 </ul>
 <h3 id="things-to-know">जानने योग्य बातें</h3>
@@ -544,7 +574,7 @@
 </tr>
 <tr>
 <td><code>CONSOLE_AUDIT_ORCHESTRATOR</code></td>
-<td>Jobs, और ऐसे Tasks जो किसी ऐसे व्यक्ति को अस्वीकार किए गए जिसकी भूमिकाएँ उनकी अनुमति नहीं देतीं</td>
+<td>jobs, maintenance windows and overrides of them, and tasks refused to someone whose roles do not allow them</td>
 </tr>
 <tr>
 <td><code>CONSOLE_AUDIT_VULNERABILITIES</code></td>

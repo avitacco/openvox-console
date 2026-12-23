@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>تشغيل Tasks على مضيفين بلا وكيل</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>تشغيل Plans من الكود الخاص بك</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>السماح لوكلاء الذكاء الاصطناعي باستخدام وحدة التحكم</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="التشغيل">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>الانتقال إلى قاعدة بيانات احتياطية عند الفشل</span></vox-sidenav-item>
@@ -161,13 +165,20 @@
     <p class="guide-summary">شغّل Puppet أو Task من Puppet عند الطلب على Node واحد، أو مجموعة مختارة، أو الـ Nodes التي يطابقها استعلام، أو مجموعة Nodes، وانظر ما فعله كل Node.</p>
 
     
-    
+    <vox-callout variant="info" heading="لم تكتمل الترجمة بعد">
+      <p>لم تُترجم أجزاء من هذا الدليل إلى هذه اللغة بعد، وهي معروضة بالإنجليزية.</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>تستطيع وحدة التحكم تشغيل Puppet على الـ Nodes الآن، بدل انتظار التشغيل المجدول التالي، وتشغيل Tasks الخاصة بـ Puppet التي يحتويها الكود الذي جرى له deploy. وكل طلب <strong>Job</strong>، يُسجَّل مع كل Node استهدفه وما حدث على كلٍّ منها.</p>
 <p>يتطلب بدء Job الإذن <code>orchestrator:run</code>؛ وتتطلب رؤية الـ Jobs الإذن <code>orchestrator:read</code>. ويجب أن يكون الـ Node متصلًا ليمكن الوصول إليه: راجع <a href="add.html">إضافة Nodes</a>.</p>
 <p>إذا كان دورك ممنوحًا على مجموعات Nodes معيّنة، فلا يمكنك بدء Jobs إلا على الـ Nodes الموجودة في تلك المجموعات، ولا ترى إلا الـ Jobs الخاصة بها. والـ Job الذي يذكر Node خارجها يُرفض بكامله - فلا يُنفَّذ شيء على الـ Nodes الأخرى أيضًا - وتذكر وحدة التحكم الـ Nodes التي يجب استبعادها. راجع <a href="access.html">المستخدمون والأدوار والرموز</a>.</p>
 <p>لتنفيذ عدة تشغيلات وTasks بالترتيب، راجع <a href="run-plans.html">تشغيل الـ Plans</a>. ولبدء Job لاحقًا، أو بشكل متكرر، راجع <a href="schedule-jobs.html">جدولة الـ Jobs</a>.</p>
+<p>A node group can have <a href="maintenance-windows.html">maintenance windows and
+blackouts</a>, outside or during which its nodes may
+not be changed. A job that names a closed node is refused, and one on a
+query or a group runs on the nodes that are open and lists the others.
+No-op runs are always allowed.</p>
 <h2 id="run-puppet">تنفيذ Puppet</h2>
 <p>من أي مكان تعرض فيه الـ Nodes التي تريدها:</p>
 <ul>
@@ -224,7 +235,10 @@
   -d &#39;{&#34;query&#34;:&#34;inventory[certname] { facts.os.family = \&#34;Debian\&#34; }&#34;,
        &#34;options&#34;:{&#34;noop&#34;:true}}&#39;
 </code></vox-code-block>
-<p>يأخذ <code>POST /api/v1/orchestrator/targets/resolve</code> الحقول نفسها <code>targets</code> أو <code>query</code> أو <code>group</code> ويجيب بالـ Nodes، دون أن يبدأ أي شيء.</p>
+<p><code>POST /api/v1/orchestrator/targets/resolve</code> takes the same <code>targets</code>,
+<code>query</code> or <code>group</code> and answers with the nodes, starting nothing. It also
+lists those a <a href="maintenance-windows.html">maintenance window</a> closes, in
+<code>closed</code>.</p>
 <h2 id="run-a-task">تنفيذ Task</h2>
 <p>الـ Task سكربت يُوزَّع في المجلد <code>tasks</code> الخاص بوحدة، مع ملف بيانات وصفية يصف معاملاته. تشغّل وحدة التحكم الـ Tasks الموجودة في الكود الذي نفّذت له deploy - راجع <a href="deploy-code.html">deploy الكود</a> - فلا يوجد ما يُثبَّت من أجل Task سوى deploy الوحدة التي تحتويها.</p>
 <p>تُتاح الـ Tasks في الأماكن نفسها التي تُتاح فيها تشغيلات Puppet: <strong>تنفيذ Task</strong> في صفحة الـ Node، وعلى المحدَّد في صفحة <strong>Nodes</strong>، وعلى الـ Nodes المطابقة لمجموعة، وفي صفحة <strong>Jobs</strong>. في مربع الحوار:</p>

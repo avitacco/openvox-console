@@ -36,11 +36,30 @@ export function setSelectValue(el, value) {
  * @param {{targets?: string[], query?: string, group?: number}} [options.initial]
  * @param {boolean} [options.requirePreview] when true, isReady() is false
  *   until a preview of the current choice has succeeded.
+ * @param {string} [options.resolveURL] what says which nodes a choice means.
+ * @param {'job'|'preview'} [options.purpose] what the nodes are chosen for:
+ *   a job that runs on them, or a change preview that only reads.
  * @param {() => void} [options.onChange] called when the choice or its
  *   preview state changes.
+ * @param {(preview: object, named: boolean) => void} [options.onPreview]
+ *   called with what a preview said, and with an empty one when the
+ *   choice changes after it.
  */
-export function createTargetPicker(root, { initial = {}, requirePreview = false, onChange = () => {} } = {}) {
+export function createTargetPicker(root, { initial = {}, requirePreview = false, resolveURL = '/api/v1/orchestrator/targets/resolve', purpose = 'job', onChange = () => {}, onPreview = () => {} } = {}) {
   const uid = `target-picker-${++pickerCount}`;
+  const texts = purpose === 'preview'
+    ? {
+      nodes: t('One certname per line. If any is outside your node groups, none is compared.'),
+      query: t('A query that returns certname. The preview covers the matching nodes in your node groups.'),
+      group: t('The nodes in the group now.'),
+      check: t('These are the nodes that will be compared. Check them, then start the preview.'),
+    }
+    : {
+      nodes: t('One certname per line. If any is outside your node groups, nothing is run on any of them.'),
+      query: t('A query that returns certname. It is run when the job starts, and the job runs on the matching nodes in your node groups.'),
+      group: t('The nodes in the group when the job starts.'),
+      check: t('These are the nodes the job will run on. Check them, then start it.'),
+    };
   root.classList.add('target-picker');
   root.innerHTML = `
     <vox-select data-target-kind label="${escapeHtml(t('Choose nodes by'))}">
@@ -51,19 +70,19 @@ export function createTargetPicker(root, { initial = {}, requirePreview = false,
     <div data-target-pane="nodes">
       <vox-textarea data-target-nodes rows="4" label="${escapeHtml(t('Nodes'))}"
         placeholder="web01.example.com&#10;web02.example.com"
-        note="${escapeHtml(t('One certname per line. If any is outside your node groups, nothing is run on any of them.'))}"></vox-textarea>
+        note="${escapeHtml(texts.nodes)}"></vox-textarea>
     </div>
     <div data-target-pane="query" style="display: none">
       <div class="native-field">
         <label for="${uid}-query">${escapeHtml(t('PQL query'))}</label>
         <textarea id="${uid}-query" class="native-control target-query" rows="3" spellcheck="false" autocomplete="off"
           placeholder="${escapeHtml(QUERY_EXAMPLE)}" data-target-query></textarea>
-        <p class="native-note">${escapeHtml(t('A query that returns certname. It is run when the job starts, and the job runs on the matching nodes in your node groups.'))}</p>
+        <p class="native-note">${escapeHtml(texts.query)}</p>
       </div>
     </div>
     <div data-target-pane="group" style="display: none">
       <vox-select data-target-group label="${escapeHtml(t('Node group'))}"
-        note="${escapeHtml(t('The nodes in the group when the job starts.'))}"></vox-select>
+        note="${escapeHtml(texts.group)}"></vox-select>
     </div>
     <div class="target-preview-bar">
       <vox-button size="sm" data-target-preview>${escapeHtml(t('Preview nodes'))}</vox-button>
@@ -100,6 +119,7 @@ export function createTargetPicker(root, { initial = {}, requirePreview = false,
     countEl.textContent = '';
     resultEl.innerHTML = '';
     errorEl.innerHTML = '';
+    onPreview({}, kind() === 'nodes');
     onChange();
   }
 
@@ -137,8 +157,10 @@ export function createTargetPicker(root, { initial = {}, requirePreview = false,
     }
     previewButton.disabled = true;
     try {
-      const { nodes } = await sendJSON('/api/v1/orchestrator/targets/resolve', 'POST', getTarget());
+      const answer = await sendJSON(resolveURL, 'POST', getTarget());
+      const { nodes } = answer;
       previewed = true;
+      onPreview(answer, kind() === 'nodes');
       countEl.textContent = nodes.length === 0
         ? t('No nodes match at the moment.')
         : tn('{count} node', '{count} nodes', nodes.length);
@@ -232,7 +254,7 @@ export function createTargetPicker(root, { initial = {}, requirePreview = false,
     }
     if (previewed) return true;
     if (await preview()) {
-      errorEl.innerHTML = `<vox-alert variant="info">${escapeHtml(t('These are the nodes the job will run on. Check them, then start it.'))}</vox-alert>`;
+      errorEl.innerHTML = `<vox-alert variant="info">${escapeHtml(texts.check)}</vox-alert>`;
     }
     return false;
   }

@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>تشغيل Tasks على مضيفين بلا وكيل</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>تشغيل Plans من الكود الخاص بك</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>السماح لوكلاء الذكاء الاصطناعي باستخدام وحدة التحكم</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="التشغيل">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>الانتقال إلى قاعدة بيانات احتياطية عند الفشل</span></vox-sidenav-item>
@@ -161,23 +165,31 @@
     <p class="guide-summary">احتفظ بهيئة شهادات Puppet Enterprise، وانقل Nodes إلى إدارة وحدة التحكم هذه عبر SSH دون إعادة تسجيلها، ثم استبدل puppet-agent بـ openvox-agent على بضعة Nodes في كل مرة.</p>
 
     
-    
+    <vox-callout variant="info" heading="لم تكتمل الترجمة بعد">
+      <p>لم تُترجم أجزاء من هذا الدليل إلى هذه اللغة بعد، وهي معروضة بالإنجليزية.</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>يمكن للـ Nodes التي يديرها Puppet Enterprise (PE) الانتقال إلى وحدة التحكم هذه دون شهادات جديدة. الخطوات بالترتيب:</p>
 <ol>
 <li>امنح openvoxserver هيئة الشهادات (CA) الخاصة بـ PE، لتكون شهادة كل Node في PE صالحة هنا كما هي.</li>
+<li>Import PE&#39;s node groups from a file.</li>
 <li>سجِّل Nodes الـ PE بوصفها <a href="agentless.html">أهدافًا بلا وكيل</a>.</li>
 <li><strong>سجِّل</strong> Node تجريبيًا: توجّهه وحدة التحكم إلى openvoxserver وتثبّت وكيل الـ Node عليه، مع الإبقاء على شهادته ووكيل PE.</li>
 <li>تحقّق من الـ Node التجريبي، ثم سجِّل البقية.</li>
 <li><a href="openvox-agent.html">رقِّ وكيل Puppet</a> عليها، مستبدلًا <code>puppet-agent</code> الخاص بـ PE بـ <code>openvox-agent</code> ضمن مجموعة الإصدار نفسها.</li>
 <li>انتقل من المجموعة 7 إلى 8، على مجموعة تجريبية أولًا.</li>
 </ol>
-<p>يظل كل Node يعمل طوال الوقت. فحتى الخطوة 5، يبقى لديه وكيل PE، بما في ذلك <code>pxp-agent</code>. وحين يزول، تكون أوركسترة وحدة التحكم قد عملت على الـ Node بالفعل.</p>
+<p>Each node keeps working throughout. Until step 6, it still has PE&#39;s
+agent, including its <code>pxp-agent</code>. By the time that goes, the console&#39;s
+orchestration already works on the node.</p>
 <h2 id="before-you-start">قبل أن تبدأ</h2>
 <ul>
 <li>وحدة التحكم وopenvoxserver مثبّتتان، لكن <strong>openvoxserver لم يُشغَّل لأول مرة بعد</strong>. فتشغيله الأول ينشئ هيئة شهادات، وأنت تريده أن يستخدم هيئة PE بدلًا منها. وإن كانت لديه هيئة خاصة به بالفعل، فراجع <a href="#if-openvoxserver-already-has-a-ca">إذا كان لدى openvoxserver هيئة شهادات بالفعل</a>.</li>
-<li>شيفرة Puppet الخاصة بك <a href="deploy-code.html">منشورة</a> على openvoxserver، و<a href="classify.html">مجموعات Nodes</a> الخاصة بك تصنّف Nodes الـ PE كما يصنّفها PE. يأخذ الـ Node الكتالوج من openvoxserver منذ لحظة تسجيله.</li>
+<li>Your Puppet code is <a href="deploy-code.html">deployed</a> to openvoxserver. A
+node takes its catalog from openvoxserver from the moment it is
+enrolled, so its node groups have to be here before it is: see
+<a href="#bring-pe-s-node-groups-over">Bring PE&#39;s node groups over</a>.</li>
 <li>ضُبط <code>CONSOLE_PUPPET_SERVER_PUBLIC_ADDR</code> على الاسم الذي تصل به الـ Nodes إلى openvoxserver، وتحمل شهادة openvoxserver هذا الاسم.</li>
 <li>يستطيع كل Node في PE الوصول إلى عنوان URL الأساسي لوحدة التحكم وناقل الـ Nodes الخاص بها وopenvoxserver، ولديك عليه تسجيل دخول SSH يمكنه استخدام <code>sudo</code>.</li>
 <li>لديك <code>agentless:manage</code> و<code>nodes:manage</code> على الـ Nodes.</li>
@@ -208,6 +220,55 @@ curl --cacert $($P config print localcacert) \
   https://openvox.example.com:8140/puppet/v3/environments
 </code></vox-code-block>
 <p>تعني قائمة البيئات أن كل طرف يثق بالآخر. لا يغيّر هذا شيئًا على الـ Node ولا يرسل أي تقرير.</p>
+<h2 id="bring-pe-s-node-groups-over">Bring PE&#39;s node groups over</h2>
+<p>On the PE primary server, as root, save PE&#39;s node groups to a file:</p>
+<vox-code-block language="sh" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>P=/opt/puppetlabs/bin/puppet
+umask 077
+curl --fail --cacert $($P config print localcacert) \
+  --cert $($P config print hostcert) --key $($P config print hostprivkey) \
+  -o pe-groups.json https://$($P config print certname):4433/classifier-api/v1/groups
+</code></vox-code-block>
+<p>Do not add <code>?inherited=true</code> to the address: every group would then
+carry its parents&#39; settings as its own.</p>
+<vox-callout variant="danger" heading="تنبيه"><p>The file holds every class parameter in PE, passwords included. Copy it
+over a channel you trust, and delete it afterwards. The console keeps
+only the groups you import. As for any node group, whoever may read
+node groups can read their parameters.</p>
+</vox-callout>
+<p>In the console, choose <strong>Import from Puppet Enterprise</strong> on <strong>Groups</strong>,
+then the file. You need <code>classifier:write</code> for every node, not only for
+some node groups. Nothing is created until you choose <strong>Import</strong>. Before
+that, the page shows:</p>
+<ul>
+<li><strong>The groups</strong>, in PE&#39;s hierarchy, with the nodes each would contain.
+Untick one to leave it out along with those beneath it, or give it
+another name. PE&#39;s own infrastructure groups start unticked.</li>
+<li><strong>What does not carry over exactly</strong>, beneath the group concerned.
+A finding marked <strong>Must be settled</strong> blocks the import, such as a name
+the console already has, or a rule with a regular expression only PE
+understands. Leave the group out, rename it, or edit its rule.</li>
+<li><strong>The nodes that would change</strong>, of those the console already knows. PE
+nodes that have not reported here yet are not among them.</li>
+</ul>
+<p>These things work differently here:</p>
+<ul>
+<li><strong>Priorities.</strong> PE reports an error when two unrelated groups set the
+same parameter differently for a node. Here the group with the higher
+priority wins. The import gives every group a priority, and says where
+groups disagree about a node it knows.</li>
+<li><strong>Groups without a rule.</strong> In PE, one passes its classes on to the
+groups beneath it. Here a group only contains nodes that are in its
+parent, so the import gives it a rule matching the same nodes as those
+groups. Change it when you add a group there.</li>
+<li><strong>Facts in values.</strong> PE fills in <code>$fact</code> and <code>${...}</code> in a parameter.
+The console sends them as written. Move such values to your code or
+Hiera.</li>
+<li><strong>Array facts.</strong> The console&#39;s rules cannot test what an array
+contains. Such a rule has to be replaced.</li>
+</ul>
+<p>The import has been tested with exports written to PE 2023.8&#39;s
+documentation, not with one from a running PE. Compare a few nodes&#39;
+classes with PE&#39;s before you enroll them.</p>
 <h2 id="register-the-pe-nodes-as-targets">سجِّل Nodes الـ PE أهدافًا</h2>
 <p>في <strong>أهداف بلا وكيل</strong>، أضف كل Node من PE كما هو موضح في <a href="agentless.html">تشغيل Tasks على مضيفين بلا وكيل</a>: عنوانه، وتسجيل دخول SSH، و<code>root</code> مستخدمًا للتشغيل، ثم ثق بمفتاح المضيف وتحقّق منه. سمِّ كل هدف باسم الـ certname الخاص به، ليكون الاسم الذي تعرفه. وتوفّر <a href="agentless.html">بيانات الاعتماد المشتركة</a> عليك إدخال تسجيل الدخول نفسه مرات كثيرة.</p>
 <p>ترفض وحدة التحكم هدفًا يحمل اسم Node موجود لديها. يرسل Node الـ PE تقاريره إلى PuppetDB الخاص بـ PE، لا إلى الخاص بوحدة التحكم هذه، لذا لا يحدث هذا إلا إذا كان الـ Node قد أرسل تقريرًا هنا من قبل.</p>
@@ -258,7 +319,10 @@ sudo dnf swap openvox-agent puppet-agent
 <p>عندئذ تكون شهاداته، وشهادات وحدة التحكم، صادرة عن هيئة شهادات أخرى لا تثق بـ Nodes الـ PE. ونسخ هيئة PE فوقها يستبدلها: فتفقد كل شهادة أصدرتها صلاحيتها، بما فيها شهادات openvoxserver وopenvoxdb ووحدة التحكم، وعلى كل Node سُجّل بها أن يعيد التسجيل.</p>
 <p>لا تفعل هذا إلا قبل أن يعتمد أي Node على هيئة الشهادات الجديدة. أوقف openvoxserver، واستبدل <code>/etc/puppetlabs/puppetserver/ca</code> كما سبق، واحذف شهادة openvoxserver نفسه ليصدر شهادة جديدة عند بدء تشغيله التالي، ثم أصدر شهادات openvoxdb ووحدة التحكم من جديد كما في <a href="packages.html">دليل التثبيت</a>.</p>
 <h2 id="not-covered">ما لا يشمله</h2>
-<p>نقل مجموعات Nodes والأدوار والمستخدمين في PE، التي تعيد إعدادها في وحدة التحكم؛ وNodes Windows وmacOS، التي لا تستطيع وحدة التحكم تسجيلها ولا ترقيتها (وجّهها إلى openvoxserver وشغّل سكربت التثبيت الخاص بها يدويًا، كما في <a href="add.html">إضافة Nodes</a>)؛ والتراجع التلقائي.</p>
+<p>Moving PE&#39;s roles and users, which you set up again in the
+console; Windows and macOS nodes, which the console can neither enroll
+nor upgrade (point them at openvoxserver and run their install script
+by hand, as in <a href="add.html">Add nodes</a>); and rolling back automatically.</p>
 
     </div>
 
@@ -275,6 +339,8 @@ sudo dnf swap openvox-agent puppet-agent
       </vox-toc-item>
       <vox-toc-item href="#give-openvoxserver-pe-s-ca"><span>امنح openvoxserver هيئة الشهادات الخاصة بـ PE</span>
         <vox-toc-item slot="children" href="#check-it-before-any-node-moves"><span>تحقّق قبل نقل أي Node</span></vox-toc-item>
+      </vox-toc-item>
+      <vox-toc-item href="#bring-pe-s-node-groups-over"><span>Bring PE&#39;s node groups over</span>
       </vox-toc-item>
       <vox-toc-item href="#register-the-pe-nodes-as-targets"><span>سجِّل Nodes الـ PE أهدافًا</span>
       </vox-toc-item>

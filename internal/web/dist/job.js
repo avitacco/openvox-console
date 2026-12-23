@@ -1,8 +1,10 @@
-import { fetchJSON, escapeHtml, requirePermission, statusVariant, statusLabel, kindLabel, qs, withLoading, t, formatDateTime, hasPermission } from './app.js';
+import { fetchJSON, escapeHtml, requirePermission, statusVariant, statusLabel, kindLabel, qs, withLoading, t, tn, formatDateTime, hasPermission } from './app.js';
 import { runOptionBadges } from './run-puppet.js';
 import { patchOptionBadges, patchProgressHTML, patchTargetsHTML } from './run-patch.js';
+import { closedListHTML } from './windows-common.js';
 import { codePlanTraceHTML } from './code-plans.js';
 import { upgradeOptionBadges, upgradeTargetsHTML, enrollTargetsHTML } from './puppet-agent.js';
+import { benchmarkTargetsHTML } from './benchmark-common.js';
 import { targetSourceHTML } from './target-picker.js';
 import { stepLabel, stepActionHTML, stepStateBadge } from './plan-common.js';
 
@@ -19,6 +21,7 @@ if (requirePermission('orchestrator:read')) {
   function jobName(job) {
     if (job.taskName) return ` (${job.taskName})`;
     if (job.planName) return ` (${job.planName})`;
+    if (job.benchmarkOptions) return ` (${job.benchmarkOptions.profile})`;
     return '';
   }
 
@@ -49,12 +52,26 @@ if (requirePermission('orchestrator:read')) {
     return parts.length ? `<div class="vox-display-flex vox-gap-lg vox-flex-wrap vox-m-top-md">${parts.join('')}</div>` : '';
   }
 
+  // The nodes a window kept out of the job, and why one that was closed
+  // is in it.
+  function windowsHTML(job) {
+    let html = '';
+    if (job.overrideReason) {
+      html += `<vox-alert variant="warning" class="vox-m-top-md"><strong>${escapeHtml(t('Maintenance windows were overridden:'))}</strong> ${escapeHtml(job.overrideReason)}</vox-alert>`;
+    }
+    if (job.leftOut?.length) {
+      const heading = tn('{count} node was left out because it was closed when the job started', '{count} nodes were left out because they were closed when the job started', job.leftOut.length);
+      html += `<vox-disclosure class="vox-m-top-md" summary="${escapeHtml(heading)}">${closedListHTML(job.leftOut, Infinity)}</vox-disclosure>`;
+    }
+    return html;
+  }
+
   function renderSummary(job) {
     heading.textContent = `Job #${job.id}`;
     summaryEl.innerHTML = `
       ${planHTML(job)}
       <div class="vox-display-flex vox-gap-lg vox-flex-wrap">
-        <div><strong>Kind:</strong> ${escapeHtml(['patch', 'codeplan', 'puppet_agent_upgrade', 'enroll'].includes(job.kind) ? kindLabel(job.kind) : job.kind)}${escapeHtml(jobName(job))} ${runOptionBadges(job.runOptions)} ${patchOptionBadges(job.patchOptions)} ${upgradeOptionBadges(job.puppetAgentUpgradeOptions)}</div>
+        <div><strong>Kind:</strong> ${escapeHtml(['patch', 'codeplan', 'puppet_agent_upgrade', 'enroll', 'benchmark'].includes(job.kind) ? kindLabel(job.kind) : job.kind)}${escapeHtml(jobName(job))} ${runOptionBadges(job.runOptions)} ${patchOptionBadges(job.patchOptions)} ${upgradeOptionBadges(job.puppetAgentUpgradeOptions)}</div>
         <div><strong>Status:</strong> <vox-badge variant="${statusVariant(job.status)}">${escapeHtml(job.status)}</vox-badge></div>
         <div><strong>Triggered by:</strong> ${escapeHtml(job.triggeredBy)}</div>
         <div><strong>Started:</strong> ${escapeHtml(formatDateTime(job.startedAt))}</div>
@@ -62,10 +79,11 @@ if (requirePermission('orchestrator:read')) {
         ${job.environment && !job.runOptions ? `<div><strong>${t('Environment:')}</strong> ${escapeHtml(job.environment)}</div>` : ''}
       </div>
       ${originHTML(job)}
+      ${windowsHTML(job)}
       ${patchProgressHTML(job)}
       ${job.targetsHidden ? `<vox-alert variant="info" class="vox-m-top-md">${t('Only the nodes in your node groups are shown. This job also ran on other nodes, and its status covers all of them.')}</vox-alert>` : ''}
       ${job.runOptions?.environment ? `<p class="vox-ts-sm vox-color-text-2 vox-m-top-md vox-m-bottom-none">${t('The environment is a request. A node whose node groups set an environment runs in that one instead, unless the winning group leaves the choice to the agent, and is marked below once its report arrives.')}</p>` : ''}
-      ${job.runOptions || job.patchOptions || job.puppetAgentUpgradeOptions || job.enrollOptions || job.kind === 'codeplan' ? '' : paramsHTML(job.params)}`;
+      ${job.runOptions || job.patchOptions || job.puppetAgentUpgradeOptions || job.enrollOptions || job.benchmarkOptions || job.kind === 'codeplan' ? '' : paramsHTML(job.params)}`;
   }
 
   // A step read by itself says which plan it is part of.
@@ -211,7 +229,7 @@ if (requirePermission('orchestrator:read')) {
       targetsHeading.textContent = t('Steps');
       targetsEl.innerHTML = stepsHTML(job.steps);
     } else {
-      const byKind = { patch: patchTargetsHTML, puppet_agent_upgrade: upgradeTargetsHTML, enroll: enrollTargetsHTML };
+      const byKind = { patch: patchTargetsHTML, puppet_agent_upgrade: upgradeTargetsHTML, enroll: enrollTargetsHTML, benchmark: benchmarkTargetsHTML };
       targetsEl.innerHTML = byKind[job.kind] ? byKind[job.kind](job) : targetsHTML(job.targets, job.runOptions?.environment);
     }
   }

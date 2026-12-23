@@ -55,6 +55,21 @@ func (f *fakeInventory) FleetFacts(context.Context) ([]openvoxdb.NodeAllFacts, e
 	return f.fleetFacts, nil
 }
 
+// FleetFactsNamed gives only what was asked for, so that a test fails when
+// a rule's fact is not.
+func (f *fakeInventory) FleetFactsNamed(_ context.Context, names []string) ([]openvoxdb.NodeAllFacts, error) {
+	out := make([]openvoxdb.NodeAllFacts, len(f.fleetFacts))
+	for i, n := range f.fleetFacts {
+		out[i] = openvoxdb.NodeAllFacts{Certname: n.Certname, Facts: map[string]any{}}
+		for _, name := range names {
+			if v, ok := n.Facts[name]; ok {
+				out[i].Facts[name] = v
+			}
+		}
+	}
+	return out, nil
+}
+
 // TestNodeCounts_CountsPerGroup covers the counts endpoint: each group
 // is matched against one fleet snapshot, pins count as members, and a
 // group matching nothing still reports a zero rather than going absent
@@ -644,5 +659,95 @@ func TestNodesInGroups_NodeWithNoFacts(t *testing.T) {
 	eu := in(3)
 	if !eu["new-web"] || eu["new-web-eu-only"] {
 		t.Errorf("web-eu scope = %v, want new-web only (pinned up the chain)", eu)
+	}
+}
+
+// The preview answers for the group as given, beneath its parent, within
+// the caller's scope, and for whatever shape the rule has.
+func TestPreview(t *testing.T) {
+	cond := func(path, value string) string {
+		return `{"factPath":"` + path + `","operator":"=","value":"` + value + `"}`
+	}
+	groups := &fakeGroups{all: []classifier.Group{
+		{ID: 1, Name: "All Nodes", IsRoot: true},
+		{ID: 2, Name: "redhat", ParentID: new(int64(1)), Rule: []classifier.Condition{{FactPath: "os", Operator: "=", Value: "RedHat"}}},
+		{ID: 3, Name: "web", ParentID: new(int64(2)), Rule: []classifier.Condition{{FactPath: "role", Operator: "=", Value: "web"}}},
+	}}
+	node := func(name, os, role string) openvoxdb.NodeAllFacts {
+		return openvoxdb.NodeAllFacts{Certname: name, Facts: map[string]any{"os": os, "role": role}}
+	}
+	inv := &fakeInventory{fleetFacts: []openvoxdb.NodeAllFacts{
+		node("web1", "RedHat", "web"), node("proxy1", "RedHat", "proxy"), node("db1", "RedHat", "db"), node("web2", "Debian", "web"),
+	}}
+	h := NewHandlers(groups, inv, noopRecordAuditRead)
+	nested := `{"any":[` + cond("role", "web") + `,{"not":{"any":[` + cond("role", "web") + `,` + cond("role", "db") + `]}}]}`
+	for name, tt := range map[string]struct {
+		body  string
+		scope []string
+		code  int
+		want  string
+	}{
+		"new, under the root":   {`{"ruleTree":` + nested + `}`, nil, 200, `{"nodes":3,"certnames":["proxy1","web1","web2"]}`},
+		"new, under a parent":   {`{"parentId":2,"ruleTree":` + nested + `}`, nil, 200, `{"nodes":2,"certnames":["proxy1","web1"]}`},
+		"in the caller's scope": {`{"ruleTree":` + nested + `}`, []string{"web2", "db1"}, 200, `{"nodes":1,"certnames":["web2"]}`},
+		"an existing group":     {`{"id":3,"parentId":2,"ruleTree":` + cond("role", "db") + `}`, nil, 200, `{"nodes":1,"certnames":["db1"]}`},
+		"flat":                  {`{"rule":[` + cond("role", "web") + `]}`, nil, 200, `{"nodes":2,"certnames":["web1","web2"]}`},
+		"pins and no rule":      {`{"pins":["db1"],"ruleTree":null}`, nil, 200, `{"nodes":1,"certnames":["db1"]}`},
+		"no rule":               {`{}`, nil, 200, `{"nodes":0,"certnames":[]}`},
+		"an invalid rule":       {`{"ruleTree":{"not":{}}}`, nil, 400, `rule.not: is empty`},
+		"the root":              {`{"id":1}`, nil, 400, `All Nodes`},
+	} {
+		h.SetScope(nodescope.Unscoped)
+		if tt.scope != nil {
+			h.SetScope(func(*http.Request) (nodescope.Scope, error) { return nodescope.Of(tt.scope...), nil })
+		}
+		rec := httptest.NewRecorder()
+		h.preview(rec, httptest.NewRequest(http.MethodPost, "/api/v1/groups/preview", strings.NewReader(tt.body)))
+		if rec.Code != tt.code || !strings.Contains(rec.Body.String(), tt.want) {
+			t.Errorf("%s = %d %s, want %d %s", name, rec.Code, rec.Body, tt.code, tt.want)
+		}
+	}
+}
+
+func TestGroupSets_SameGroupsSameValue(t *testing.T) {
+	r := NewResolver(&fakeGroups{all: hierarchyGroups()}, hierarchyInventory())
+	sets, err := r.GroupSets(context.Background(), []string{"linux-web", "pinned-linux", "linux-db", "windows-web", "unheard-of"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(sets) != 5 || sets["linux-web"] != sets["pinned-linux"] {
+		t.Errorf("sets = %v, want an entry for every node, and the two web nodes alike", sets)
+	}
+	if sets["linux-web"] == sets["linux-db"] || sets["linux-db"] == sets["windows-web"] {
+		t.Errorf("sets = %v, want nodes in different groups told apart", sets)
+	}
+}
+
+func TestWithoutClasses(t *testing.T) {
+	facts := func(name, role string) openvoxdb.NodeAllFacts {
+		return openvoxdb.NodeAllFacts{Certname: name, Facts: map[string]any{"role": role}}
+	}
+	inv := &fakeInventory{fleetFacts: []openvoxdb.NodeAllFacts{facts("web1", "web"), facts("db1", "db"), facts("odd1", "odd")}}
+	groups := []classifier.Group{
+		{ID: 1, Name: "All Nodes", IsRoot: true},
+		{ID: 2, Name: "web", ParentID: new(int64(1)), Classes: []classifier.Class{{Name: "nginx"}}, Pins: []string{"no-facts"},
+			Rule: []classifier.Condition{{FactPath: "role", Operator: "=", Value: "web"}}},
+		// In a group, which gives it nothing.
+		{ID: 3, Name: "db", ParentID: new(int64(1)), Rule: []classifier.Condition{{FactPath: "role", Operator: "=", Value: "db"}}},
+	}
+	ask := func() map[string]bool {
+		out, err := NewResolver(&fakeGroups{all: groups}, inv).WithoutClasses(context.Background(), []string{"web1", "db1", "odd1", "no-facts"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+	if got := ask(); len(got) != 2 || !got["db1"] || !got["odd1"] {
+		t.Errorf("without classes = %v, want db1 and odd1", got)
+	}
+	// A class on the root reaches every node.
+	groups[0].Classes = []classifier.Class{{Name: "base"}}
+	if got := ask(); len(got) != 0 {
+		t.Errorf("without classes = %v, want none", got)
 	}
 }

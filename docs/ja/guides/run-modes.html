@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>エージェントのないホストで Task を実行する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>コード内の Plan を実行する</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>AI エージェントにコンソールを使わせる</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="運用">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>スタンバイデータベースにフェイルオーバーする</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">コンソールの各実行モードが何を提供・実行し、それぞれにどの設定が必要か。</p>
 
     
-    
+    <vox-callout variant="info" heading="まだ翻訳が完了していません">
+      <p>このガイドの一部はまだこの言語に翻訳されておらず、英語で表示されています。</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>1 つのイメージ、1 つのバイナリ。<code>CONSOLE_RUN_MODE</code> はインスタンスがコンソールのどの部分を動かすかを選択するため、負荷が大きく異なる部分を別々にスケールし、配置できます。未設定の場合は <code>all</code> で、すべてを 1 つのインスタンスで動かします。単一インスタンスのデプロイでは常にこれが使われます。</p>
@@ -198,13 +204,13 @@
 <td><code>orchestrator</code></td>
 <td>ヘルスとメトリクス以外なし</td>
 <td>HTTP、Node トランスポート</td>
-<td>Job の送信、スケジュールされた Jobs、新しい Node の初回実行、Node エージェントのアップグレード</td>
+<td>job dispatch, scheduled jobs, the first run of new nodes, node agent upgrades, and automatic <a href="benchmark-scans.html">benchmark scans</a></td>
 </tr>
 <tr>
 <td><code>worker</code></td>
 <td>ヘルスとメトリクス以外なし</td>
 <td>HTTP</td>
-<td>脆弱性の同期と、放棄された Jobs のクリーンアップ</td>
+<td>vulnerability syncs, update scans, the daily <a href="compliance.html">compliance</a> record, and cleanup of abandoned jobs</td>
 </tr>
 </tbody>
 </table></div>

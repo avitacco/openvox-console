@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>تشغيل Tasks على مضيفين بلا وكيل</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>تشغيل Plans من الكود الخاص بك</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>السماح لوكلاء الذكاء الاصطناعي باستخدام وحدة التحكم</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="التشغيل">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>الانتقال إلى قاعدة بيانات احتياطية عند الفشل</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">امنح الأشخاص الوصول عبر الأدوار والأذونات، وسجّل الدخول عبر موفّر الهوية لديك، وأصدِر رموزًا للبرامج.</p>
 
     
-    
+    <vox-callout variant="info" heading="لم تكتمل الترجمة بعد">
+      <p>لم تُترجم أجزاء من هذا الدليل إلى هذه اللغة بعد، وهي معروضة بالإنجليزية.</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>كل شيء في وحدة التحكم محمي بإذن، وكل إذن يصل إلى الشخص عبر <strong>دور</strong>. أما البرامج، مثل enc-bridge، فتستخدم <strong>رموز الخدمة</strong> بدلًا من ذلك.</p>
@@ -208,12 +214,24 @@
 <td>بدء عمليات الـ deploy</td>
 </tr>
 <tr>
+<td><code>code:preview</code></td>
+<td>starting, following and cancelling <a href="change-previews.html">change previews</a>; reading their results needs <code>nodes:read</code> as well</td>
+</tr>
+<tr>
 <td><code>orchestrator:read</code></td>
 <td>رؤية الـ Jobs</td>
 </tr>
 <tr>
 <td><code>orchestrator:run</code></td>
-<td>بدء الـ Jobs (تشغيلات Puppet والـ Tasks والـ Plans وتشغيلات التصحيح)، وتبديل إبلاغ الـ Node عن الحزم، ومسح الـ Nodes بحثًا عن التحديثات المعلّقة</td>
+<td>starting jobs (Puppet runs, tasks, plans and patch runs), switching a node&#39;s package reporting, and scanning nodes for pending updates or a <a href="benchmark-scans.html">security benchmark</a></td>
+</tr>
+<tr>
+<td><code>windows:manage</code></td>
+<td>creating, changing and deleting <a href="maintenance-windows.html">maintenance windows and blackouts</a></td>
+</tr>
+<tr>
+<td><code>windows:override</code></td>
+<td>starting a job on a node a window closes, with a reason that is audited</td>
 </tr>
 <tr>
 <td><code>vulnerabilities:read</code></td>
@@ -222,6 +240,14 @@
 <tr>
 <td><code>vulnerabilities:manage</code></td>
 <td>تهيئة مزوّدي الثغرات</td>
+</tr>
+<tr>
+<td><code>compliance:read</code></td>
+<td>seeing how nodes do against <a href="benchmark-scans.html">security benchmarks</a></td>
+</tr>
+<tr>
+<td><code>compliance:manage</code></td>
+<td>having node groups scanned for a benchmark, and accepting failures until a date</td>
 </tr>
 <tr>
 <td><code>agentless:manage</code></td>
@@ -375,6 +401,10 @@
 <li><strong>تعريفات مجموعات الـ Nodes.</strong> كل من لديه <code>classifier:read</code> يرى كل مجموعة، بما في ذلك أسماء الـ Nodes المثبّتة فيها، ومن لديه <code>classifier:write</code> يستطيع تغيير أي مجموعة.</li>
 <li><strong>رموز الخدمة</strong>، التي تشمل الأسطول كله دائمًا. ويمكن قصرها على بعض الـ Tasks، كما يمكن مع الدور - راجع <a href="#issue-a-token-for-a-program">إصدار رمز لبرنامج</a>.</li>
 <li><strong>الـ Plans المحفوظة.</strong> كل من لديه <code>orchestrator:read</code> يرى كل <a href="run-plans.html">Plan</a>، وكل من لديه <code>orchestrator:run</code> يستطيع تغيير أيٍّ منها. أما تنفيذ أحدها فيقتصر على الـ Nodes الخاصة بك.</li>
+<li><strong>Seeing maintenance windows.</strong> Everyone with <code>orchestrator:read</code> sees
+every <a href="maintenance-windows.html">window</a> and the groups it is on.
+Changing one is limited to the groups of the role that grants
+<code>windows:manage</code>, and overriding one to its nodes.</li>
 <li><strong>عمليات deploy للكود</strong>، التي لا تتعلق بـ Node.</li>
 </ul>
 <h3 id="things-to-know">أمور ينبغي معرفتها</h3>
@@ -544,7 +574,7 @@
 </tr>
 <tr>
 <td><code>CONSOLE_AUDIT_ORCHESTRATOR</code></td>
-<td>الـ Jobs، والـ Tasks المرفوضة لمن لا تسمح بها أدوارهم</td>
+<td>jobs, maintenance windows and overrides of them, and tasks refused to someone whose roles do not allow them</td>
 </tr>
 <tr>
 <td><code>CONSOLE_AUDIT_VULNERABILITIES</code></td>

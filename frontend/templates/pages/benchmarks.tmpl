@@ -1,0 +1,36 @@
+{{define "content" -}}
+    <main class="vox-container vox-p-y-xl">
+      <div class="vox-display-flex vox-justify-between vox-items-center vox-gap-md vox-flex-wrap vox-m-bottom-md">
+        <h1 class="vox-ts-xl vox-m-y-none" data-i18n>Compliance</h1>
+        <div class="vox-display-flex vox-gap-sm">
+          <vox-button id="scan" variant="alt" style="display: none" data-i18n>Scan now…</vox-button>
+          <vox-button id="assign" variant="brand" style="display: none" data-i18n>Assign a benchmark…</vox-button>
+        </div>
+      </div>
+      <vox-subnav label="Compliance" class="vox-m-bottom-lg" data-i18n-attr="label">
+        <a href="/compliance.html" id="policy-tab" data-i18n>Puppet code</a>
+        <a href="/benchmarks.html" aria-current="page" data-i18n>Benchmarks</a>
+      </vox-subnav>
+
+      <p class="vox-ts-sm vox-color-text-2 vox-m-top-none vox-m-bottom-lg" data-i18n>
+        How nodes measure up to published security benchmarks, checked on each node by OpenSCAP. The
+        profiles come from the SCAP Security Guide and are aligned with a benchmark. Passing one is not a
+        certification by whoever publishes it. A scan changes nothing on a node.
+      </p>
+
+      <section aria-labelledby="profiles-heading">
+        <h2 id="profiles-heading" class="vox-ts-lg vox-m-bottom-sm" data-i18n>Results</h2>
+        <div id="profiles"></div>
+      </section>
+
+      <section class="vox-m-top-xl" aria-labelledby="assignments-heading">
+        <h2 id="assignments-heading" class="vox-ts-lg vox-m-bottom-sm" data-i18n>Scanned node groups</h2>
+        <p class="vox-ts-sm vox-color-text-2 vox-m-top-none" data-i18n>
+          The nodes of each group are scanned again when their last scan is as old as the interval. A node
+          that is offline or busy is scanned when it is free.
+        </p>
+        <div id="assignments-error"></div>
+        <div id="assignments"></div>
+      </section>
+    </main>
+{{- end}}

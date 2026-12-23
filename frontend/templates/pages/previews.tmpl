@@ -1,0 +1,34 @@
+{{define "content" -}}
+    <main class="vox-container vox-p-y-xl">
+      <vox-breadcrumbs>
+        <a href="/code.html" data-i18n>Code</a>
+        <span aria-current="page" data-i18n>Change previews</span>
+      </vox-breadcrumbs>
+      <h1 class="vox-ts-xl vox-m-bottom-md" data-i18n>Change previews</h1>
+      <p class="vox-ts-sm vox-color-text-2 vox-m-top-none vox-m-bottom-lg" data-i18n>
+        A preview compiles each node's catalog from two environments, with the facts it last reported, and
+        shows what differs. No node is contacted and nothing is changed.
+      </p>
+
+      <div id="unavailable" class="vox-m-bottom-lg"></div>
+      <div id="preview-form" class="group-form vox-m-bottom-xl" style="display: none">
+        <section>
+          <h2 class="form-section-heading" data-i18n>New preview</h2>
+          <div class="preview-environments">
+            <vox-combobox id="candidate" label="Environment with the change" data-i18n-attr="label"></vox-combobox>
+            <vox-combobox id="base" label="Compare with" data-i18n-attr="label"></vox-combobox>
+          </div>
+          <div id="target" class="vox-m-top-md"></div>
+          <div id="sample-field" class="vox-m-top-md" style="display: none">
+            <vox-checkbox id="sample"><span id="sample-text"></span></vox-checkbox>
+            <p id="sample-note" class="native-note"></p>
+          </div>
+          <div id="start-error" class="vox-m-top-md"></div>
+          <vox-button id="start" class="vox-m-top-md" variant="brand" data-i18n>Start preview</vox-button>
+        </section>
+      </div>
+
+      <h2 class="form-section-heading" data-i18n>Previews of the last 30 days</h2>
+      <div id="results"></div>
+    </main>
+{{- end}}

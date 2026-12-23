@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"log/slog"
 	"net/http"
 	"sort"
@@ -202,9 +203,29 @@ func (h *Handlers) recordSave(r *http.Request, action, verb string, resp groupRe
 	h.recordActivity(r, action, summary)
 }
 
+// DecodeGroup reads a group from a request body, noting whether it states
+// ruleTree.
+func DecodeGroup(body io.Reader) (Group, error) {
+	var in struct {
+		Group
+		RuleTree json.RawMessage `json:"ruleTree"`
+	}
+	if err := json.NewDecoder(body).Decode(&in); err != nil {
+		return Group{}, err
+	}
+	g := in.Group
+	if in.RuleTree != nil {
+		g.RuleTreeSent = true
+		if err := json.Unmarshal(in.RuleTree, &g.RuleTree); err != nil {
+			return Group{}, err
+		}
+	}
+	return g, nil
+}
+
 func (h *Handlers) createGroup(w http.ResponseWriter, r *http.Request) {
-	var g Group
-	if err := json.NewDecoder(r.Body).Decode(&g); err != nil {
+	g, err := DecodeGroup(r.Body)
+	if err != nil {
 		writeError(w, http.StatusBadRequest, errors.New("invalid request body: "+err.Error()))
 		return
 	}
@@ -251,8 +272,8 @@ func (h *Handlers) updateGroup(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var g Group
-	if err := json.NewDecoder(r.Body).Decode(&g); err != nil {
+	g, err := DecodeGroup(r.Body)
+	if err != nil {
 		writeError(w, http.StatusBadRequest, errors.New("invalid request body: "+err.Error()))
 		return
 	}
@@ -314,7 +335,16 @@ func pathID(w http.ResponseWriter, r *http.Request) (int64, bool) {
 
 func writeStoreError(w http.ResponseWriter, err error) {
 	var cfg *ConfigDataError
+	var windows *GroupHasWindowsError
+	var rule *RuleError
 	switch {
+	case errors.As(err, &rule):
+		writeJSON(w, http.StatusBadRequest, map[string]any{
+			"error":  err.Error(),
+			"fields": map[string]string{"rule": err.Error()},
+		})
+	case errors.As(err, &windows):
+		writeError(w, http.StatusConflict, err)
 	case errors.As(err, &cfg):
 		// The field is named so the page can show the reason on it.
 		writeJSON(w, http.StatusBadRequest, map[string]any{
@@ -324,9 +354,10 @@ func writeStoreError(w http.ResponseWriter, err error) {
 	case errors.Is(err, ErrNotFound):
 		writeError(w, http.StatusNotFound, err)
 	case errors.Is(err, ErrDuplicateName), errors.Is(err, ErrDuplicatePriority),
-		errors.Is(err, ErrHasChildren), errors.Is(err, ErrHierarchyLoop), errors.Is(err, ErrGroupGranted):
+		errors.Is(err, ErrHasChildren), errors.Is(err, ErrHierarchyLoop), errors.Is(err, ErrGroupGranted),
+		errors.Is(err, ErrRuleNested):
 		writeError(w, http.StatusConflict, err)
-	case errors.Is(err, ErrParentNotFound), errors.Is(err, ErrInvalidRuleMatch), errors.Is(err, ErrRootImmutable):
+	case errors.Is(err, ErrParentNotFound), errors.Is(err, ErrInvalidRuleMatch), errors.Is(err, ErrRuleBothForms), errors.Is(err, ErrRootImmutable):
 		writeError(w, http.StatusBadRequest, err)
 	default:
 		writeError(w, http.StatusBadGateway, err)

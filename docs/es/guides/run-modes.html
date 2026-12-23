@@ -146,6 +146,10 @@
       <vox-sidenav-item href="../guides/agentless.html"><span>Ejecutar Tasks en hosts sin agente</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/code-plans.html"><span>Ejecutar Plans de su código</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/agents.html"><span>Permitir que los agentes de IA usen la consola</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/maintenance-windows.html"><span>Set maintenance windows and blackouts</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Operar">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>Hacer failover a una base de datos de reserva</span></vox-sidenav-item>
@@ -161,7 +165,9 @@
     <p class="guide-summary">Qué sirve y qué ejecuta cada uno de los modos de ejecución de la consola, y qué configuración necesita cada uno.</p>
 
     
-    
+    <vox-callout variant="info" heading="Traducción aún incompleta">
+      <p>Algunas partes de esta guía aún no se han traducido a este idioma y se muestran en inglés.</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>Una imagen, un binario. <code>CONSOLE_RUN_MODE</code> selecciona qué partes de la consola ejecuta una instancia, de modo que las partes con cargas muy distintas pueden escalarse y ubicarse por separado. Sin definir, vale <code>all</code>: todo en una instancia, que es lo que ejecuta siempre un despliegue de una sola instancia.</p>
@@ -198,13 +204,13 @@
 <td><code>orchestrator</code></td>
 <td>nada aparte de salud y métricas</td>
 <td>HTTP, transporte de Nodes</td>
-<td>el envío de Jobs, los Jobs programados, la primera ejecución de los Nodes nuevos y las actualizaciones del agente de Node</td>
+<td>job dispatch, scheduled jobs, the first run of new nodes, node agent upgrades, and automatic <a href="benchmark-scans.html">benchmark scans</a></td>
 </tr>
 <tr>
 <td><code>worker</code></td>
 <td>nada aparte de salud y métricas</td>
 <td>HTTP</td>
-<td>sincronizaciones de vulnerabilidades y limpieza de Jobs abandonados</td>
+<td>vulnerability syncs, update scans, the daily <a href="compliance.html">compliance</a> record, and cleanup of abandoned jobs</td>
 </tr>
 </tbody>
 </table></div>

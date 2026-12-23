@@ -52,6 +52,11 @@ COPY --chmod=0755 openvoxserver-init/10-configure-enc.sh \
 COPY --chmod=0755 openvoxserver-init/20-allow-class-discovery.sh \
      /container-custom-entrypoint.d/20-allow-class-discovery.sh
 
+# Lets the console compile catalogs for change previews, when
+# CATALOG_PREVIEW_CERTNAME is set; without it this does nothing.
+COPY --chmod=0755 openvoxserver-init/40-allow-catalog-previews.sh \
+     /container-custom-entrypoint.d/40-allow-catalog-previews.sh
+
 # Lets nodes read their node groups' configuration data with lookup(),
 # ahead of the control repo's Hiera data: installs the Hiera function (the
 # script copies it into the openvox gem's functions directory, the only

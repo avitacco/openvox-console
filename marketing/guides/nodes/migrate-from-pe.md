@@ -9,16 +9,17 @@ without new certificates. The steps, in order:
 
 1. Give openvoxserver PE's certificate authority (CA), so every PE
    node's certificate is valid here as it is.
-2. Register the PE nodes as [agentless targets](agentless.html).
-3. **Enroll** a canary: the console points it at openvoxserver and
+2. Import PE's node groups from a file.
+3. Register the PE nodes as [agentless targets](agentless.html).
+4. **Enroll** a canary: the console points it at openvoxserver and
    installs its node agent, keeping its certificate and its PE agent.
-4. Check the canary, then enroll the rest.
-5. [Upgrade the Puppet agent](openvox-agent.html) on them, replacing
+5. Check the canary, then enroll the rest.
+6. [Upgrade the Puppet agent](openvox-agent.html) on them, replacing
    PE's `puppet-agent` with `openvox-agent` in the same release
    collection.
-6. Move from collection 7 to 8, on a canary group first.
+7. Move from collection 7 to 8, on a canary group first.
 
-Each node keeps working throughout. Until step 5, it still has PE's
+Each node keeps working throughout. Until step 6, it still has PE's
 agent, including its `pxp-agent`. By the time that goes, the console's
 orchestration already works on the node.
 
@@ -28,10 +29,10 @@ orchestration already works on the node.
   not been started for the first time yet**. Its first start creates a
   CA, and you want it to use PE's instead. If it already has its own CA,
   see [If openvoxserver already has a CA](#if-openvoxserver-already-has-a-ca).
-- Your Puppet code is [deployed](deploy-code.html) to openvoxserver and
-  your [node groups](classify.html) classify the PE nodes as PE does. A
+- Your Puppet code is [deployed](deploy-code.html) to openvoxserver. A
   node takes its catalog from openvoxserver from the moment it is
-  enrolled.
+  enrolled, so its node groups have to be here before it is: see
+  [Bring PE's node groups over](#bring-pe-s-node-groups-over).
 - `CONSOLE_PUPPET_SERVER_PUBLIC_ADDR` is set to the name nodes use to
   reach openvoxserver, and openvoxserver's certificate carries that name.
 - Each PE node can reach the console's base URL, its node transport and
@@ -90,6 +91,62 @@ curl --cacert $($P config print localcacert) \
 
 A list of environments means each side trusts the other. This changes
 nothing on the node and sends no report.
+
+## Bring PE's node groups over
+
+On the PE primary server, as root, save PE's node groups to a file:
+
+```sh
+P=/opt/puppetlabs/bin/puppet
+umask 077
+curl --fail --cacert $($P config print localcacert) \
+  --cert $($P config print hostcert) --key $($P config print hostprivkey) \
+  -o pe-groups.json https://$($P config print certname):4433/classifier-api/v1/groups
+```
+
+Do not add `?inherited=true` to the address: every group would then
+carry its parents' settings as its own.
+
+> [!CAUTION]
+> The file holds every class parameter in PE, passwords included. Copy it
+> over a channel you trust, and delete it afterwards. The console keeps
+> only the groups you import. As for any node group, whoever may read
+> node groups can read their parameters.
+
+In the console, choose **Import from Puppet Enterprise** on **Groups**,
+then the file. You need `classifier:write` for every node, not only for
+some node groups. Nothing is created until you choose **Import**. Before
+that, the page shows:
+
+- **The groups**, in PE's hierarchy, with the nodes each would contain.
+  Untick one to leave it out along with those beneath it, or give it
+  another name. PE's own infrastructure groups start unticked.
+- **What does not carry over exactly**, beneath the group concerned.
+  A finding marked **Must be settled** blocks the import, such as a name
+  the console already has, or a rule with a regular expression only PE
+  understands. Leave the group out, rename it, or edit its rule.
+- **The nodes that would change**, of those the console already knows. PE
+  nodes that have not reported here yet are not among them.
+
+These things work differently here:
+
+- **Priorities.** PE reports an error when two unrelated groups set the
+  same parameter differently for a node. Here the group with the higher
+  priority wins. The import gives every group a priority, and says where
+  groups disagree about a node it knows.
+- **Groups without a rule.** In PE, one passes its classes on to the
+  groups beneath it. Here a group only contains nodes that are in its
+  parent, so the import gives it a rule matching the same nodes as those
+  groups. Change it when you add a group there.
+- **Facts in values.** PE fills in `$fact` and `${...}` in a parameter.
+  The console sends them as written. Move such values to your code or
+  Hiera.
+- **Array facts.** The console's rules cannot test what an array
+  contains. Such a rule has to be replaced.
+
+The import has been tested with exports written to PE 2023.8's
+documentation, not with one from a running PE. Compare a few nodes'
+classes with PE's before you enroll them.
 
 ## Register the PE nodes as targets
 
@@ -196,7 +253,7 @@ start, then issue openvoxdb's and the console's certificates again as in
 
 ## Not covered
 
-Moving PE's node groups, roles and users, which you set up again in the
+Moving PE's roles and users, which you set up again in the
 console; Windows and macOS nodes, which the console can neither enroll
 nor upgrade (point them at openvoxserver and run their install script
 by hand, as in [Add nodes](add.html)); and rolling back automatically.
