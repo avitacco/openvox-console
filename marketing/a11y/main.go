@@ -32,9 +32,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/chromedp/cdproto/cdp"
 	cdppage "github.com/chromedp/cdproto/page"
-	"github.com/chromedp/cdproto/runtime"
 	"github.com/chromedp/chromedp"
+	"github.com/chromedp/chromedp/remote"
 
 	"github.com/voxpupuli/enterprise-console/marketing/guides"
 )
@@ -214,7 +215,7 @@ func run() error {
 		return err
 	}
 
-	alloc, cancelAlloc := chromedp.NewRemoteAllocator(context.Background(), ws)
+	alloc, cancelAlloc := remote.NewAllocator(context.Background(), ws)
 	defer cancelAlloc()
 
 	tags := wcagTags
@@ -342,31 +343,33 @@ func auditPage(alloc context.Context, axeJS, base, page, theme string, w, h int6
 		ran: [].concat(r.violations, r.passes, r.incomplete, r.inapplicable).map(x => x.id),
 	}))`, mustJSON(tags))
 
-	var raw string
-	err := chromedp.Run(ctx,
+	err := chromedp.Do(ctx,
 		// A tab opened over DevTools is a background tab to a current
 		// ("new" headless) Chromium, and background tabs get no
 		// animation frames - so the requestAnimationFrame wait below
 		// would never return. Harmless where the tab is already in
 		// front, and it lets the audit run against a local browser as
 		// well as the capture container.
-		cdppage.BringToFront(),
+		bringToFront,
 		chromedp.EmulateViewport(w, h),
 		chromedp.Navigate(url),
-		chromedp.Evaluate(setTheme, nil),
+		chromedp.Evaluate[chromedp.Void](setTheme),
 		chromedp.Reload(),
-		chromedp.WaitVisible("vox-footer", chromedp.ByQuery),
+		chromedp.WaitVisible(chromedp.CSS("vox-footer")),
 		// Custom elements upgrade asynchronously; auditing before they
 		// have rendered their shadow DOM would audit empty shells.
-		chromedp.Evaluate(`(async () => {
+		chromedp.Evaluate[chromedp.Void](`(async () => {
 			await customElements.whenDefined('vox-footer');
 			await customElements.whenDefined('vox-header');
 			await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 			return true;
-		})()`, nil, awaitPromise),
-		chromedp.Evaluate(axeJS, nil),
-		chromedp.Evaluate(runAxe, &raw, awaitPromise),
+		})()`, chromedp.EvalAwaitPromise),
+		chromedp.Evaluate[chromedp.Void](axeJS),
 	)
+	if err != nil {
+		return nil, err
+	}
+	raw, err := chromedp.Run(ctx, chromedp.Evaluate[string](runAxe, chromedp.EvalAwaitPromise))
 	if err != nil {
 		return nil, err
 	}
@@ -518,8 +521,8 @@ func mustJSON(v any) string {
 	return string(b)
 }
 
-// awaitPromise tells Evaluate to wait for the promise the expression
-// returns, rather than handing back an unresolved handle.
-func awaitPromise(p *runtime.EvaluateParams) *runtime.EvaluateParams {
-	return p.WithAwaitPromise(true)
-}
+// bringToFront makes the tab the browser's foreground tab.
+var bringToFront = chromedp.Func(func(ctx context.Context, t *chromedp.Target) error {
+	_, err := cdp.Call(ctx, t, cdppage.BringToFront, cdp.Empty{})
+	return err
+})

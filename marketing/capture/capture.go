@@ -12,9 +12,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/chromedp/cdproto/cdp"
 	"github.com/chromedp/cdproto/page"
-	"github.com/chromedp/cdproto/runtime"
 	"github.com/chromedp/chromedp"
+	"github.com/chromedp/chromedp/remote"
 	"github.com/voxpupuli/enterprise-console/marketing/shots"
 )
 
@@ -40,7 +41,7 @@ func capture(ctx context.Context, opts options) error {
 		return err
 	}
 
-	allocCtx, cancelAlloc := chromedp.NewRemoteAllocator(ctx, wsURL)
+	allocCtx, cancelAlloc := remote.NewAllocator(ctx, wsURL)
 	defer cancelAlloc()
 
 	var written []string
@@ -105,8 +106,10 @@ func captureInContext(allocCtx context.Context, opts options, theme shots.Theme,
 	// Registered once for the context, and applied to every document
 	// loaded in it - which is what puts the theme, the clock and the
 	// session in place before any of the console's own scripts run.
-	if err := chromedp.Run(ctx, chromedp.ActionFunc(func(ctx context.Context) error {
-		_, err := page.AddScriptToEvaluateOnNewDocument(initScript(theme, tokens, opts.locale, liveClock)).Do(ctx)
+	if err := chromedp.Do(ctx, chromedp.Func(func(ctx context.Context, t *chromedp.Target) error {
+		_, err := cdp.Call(ctx, t, page.AddScriptToEvaluateOnNewDocument, page.AddScriptToEvaluateOnNewDocumentParams{
+			Source: initScript(theme, tokens, opts.locale, liveClock),
+		})
 		return err
 	})); err != nil {
 		return nil, fmt.Errorf("%s: installing the page init script: %w", theme, err)
@@ -196,26 +199,26 @@ func captureShot(ctx context.Context, opts options, theme shots.Theme, shot shot
 	shotCtx, cancel := context.WithTimeout(ctx, 45*time.Second)
 	defer cancel()
 
-	actions := []chromedp.Action{
+	actions := []chromedp.Action[chromedp.Void]{
 		chromedp.EmulateViewport(int64(shot.Width), int64(shot.Height)),
 		chromedp.Navigate(url),
 	}
 	if shot.ReadyWhen != "" {
-		actions = append(actions, chromedp.WaitVisible(shot.ReadyWhen, chromedp.ByQuery))
+		actions = append(actions, chromedp.WaitVisible(chromedp.CSS(shot.ReadyWhen)))
 	}
 	for _, step := range shot.Interactions {
 		if step.Click != "" {
-			actions = append(actions, chromedp.Click(step.Click, chromedp.ByQuery))
+			actions = append(actions, chromedp.Click(chromedp.CSS(step.Click)))
 		}
 		if step.Selector != "" {
-			actions = append(actions, chromedp.SendKeys(step.Selector, step.Text, chromedp.ByQuery))
+			actions = append(actions, chromedp.SendKeys(chromedp.CSS(step.Selector), step.Text))
 		}
 		if step.WaitFor != "" {
-			actions = append(actions, chromedp.WaitVisible(step.WaitFor, chromedp.ByQuery))
+			actions = append(actions, chromedp.WaitVisible(chromedp.CSS(step.WaitFor)))
 		}
 	}
 	actions = append(actions,
-		chromedp.Evaluate(stillnessScript(), nil),
+		chromedp.Evaluate[chromedp.Void](stillnessScript()),
 		// The console's layout pulls its typefaces from Google Fonts.
 		// Screenshotting before they arrive captures the fallback face,
 		// and whether that happens depends on the network rather than
@@ -223,15 +226,10 @@ func captureShot(ctx context.Context, opts options, theme shots.Theme, shot shot
 		// determinism requirement rules out. document.fonts.ready
 		// settles either way, so a genuinely unreachable font service
 		// ends in a consistent fallback rather than a hang.
-		chromedp.ActionFunc(func(ctx context.Context) error {
-			return chromedp.Evaluate(`document.fonts.ready.then(() => true)`, nil,
-				func(p *runtime.EvaluateParams) *runtime.EvaluateParams {
-					return p.WithAwaitPromise(true)
-				}).Do(ctx)
-		}),
+		chromedp.Evaluate[chromedp.Void](`document.fonts.ready.then(() => true)`, chromedp.EvalAwaitPromise),
 	)
 
-	if err := chromedp.Run(shotCtx, actions...); err != nil {
+	if err := chromedp.Do(shotCtx, actions...); err != nil {
 		return "", describeShotFailure(shot, theme, err)
 	}
 
@@ -242,16 +240,16 @@ func captureShot(ctx context.Context, opts options, theme shots.Theme, shot shot
 		return "", err
 	}
 
-	var buf []byte
-	shootAction := chromedp.CaptureScreenshot(&buf)
+	shootAction := chromedp.CaptureScreenshot()
 	if shot.FullPage {
-		shootAction = chromedp.FullScreenshot(&buf, 100)
+		shootAction = chromedp.FullScreenshot(100)
 	}
-	if err := chromedp.Run(shotCtx, shootAction); err != nil {
+	buf, err := chromedp.Run(shotCtx, shootAction)
+	if err != nil {
 		return "", fmt.Errorf("screenshotting %s (%s): %w", shot.Name, theme, err)
 	}
 
-	buf, err := optimisePNG(buf)
+	buf, err = optimisePNG(buf)
 	if err != nil {
 		return "", fmt.Errorf("optimising %s (%s): %w", shot.Name, theme, err)
 	}
@@ -279,8 +277,8 @@ func verifyContent(ctx context.Context, shot shots.Shot, theme shots.Theme) erro
 		return nil
 	}
 
-	var text string
-	if err := chromedp.Run(ctx, chromedp.Evaluate(`document.body.innerText`, &text)); err != nil {
+	text, err := chromedp.Run(ctx, chromedp.Evaluate[string](`document.body.innerText`))
+	if err != nil {
 		return fmt.Errorf("reading %s (%s) to verify its content: %w", shot.Name, theme, err)
 	}
 	if strings.Contains(text, shot.MustContain) {

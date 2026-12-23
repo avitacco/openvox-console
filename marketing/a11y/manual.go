@@ -6,7 +6,6 @@ import (
 	"strings"
 	"time"
 
-	cdppage "github.com/chromedp/cdproto/page"
 	"github.com/chromedp/chromedp"
 )
 
@@ -38,21 +37,24 @@ func checkReflow(alloc context.Context, base string, pages []string, themes []st
 			ctx, cancel := chromedp.NewContext(alloc, chromedp.WithErrorf(quietErrorf))
 			tctx, tcancel := context.WithTimeout(ctx, 45*time.Second)
 
-			var res struct {
+			type measured struct {
 				ScrollW int    `json:"scrollW"`
 				ClientW int    `json:"clientW"`
 				Widest  string `json:"widest"`
 			}
-			err := chromedp.Run(tctx,
+			err := chromedp.Do(tctx,
 				chromedp.EmulateViewport(reflowWidth, 800),
 				chromedp.Navigate(fmt.Sprintf("%s/%s?reflow=%d", strings.TrimSuffix(base, "/"), page, time.Now().UnixNano())),
-				chromedp.Evaluate(themeScript(theme), nil),
+				chromedp.Evaluate[chromedp.Void](themeScript(theme)),
 				chromedp.Reload(),
-				chromedp.WaitVisible("vox-footer", chromedp.ByQuery),
+				chromedp.WaitVisible(chromedp.CSS("vox-footer")),
 				chromedp.Sleep(500*time.Millisecond),
+			)
+			var res measured
+			if err == nil {
 				// Name the widest offending element, so a failure says
 				// what to fix rather than only that something is wrong.
-				chromedp.Evaluate(`(() => {
+				res, err = chromedp.Run(tctx, chromedp.Evaluate[measured](`(() => {
 					const doc = document.documentElement;
 					let widest = '', max = 0;
 					for (const el of document.querySelectorAll('body *')) {
@@ -64,8 +66,8 @@ func checkReflow(alloc context.Context, base string, pages []string, themes []st
 						}
 					}
 					return { scrollW: doc.scrollWidth, clientW: doc.clientWidth, widest };
-				})()`, &res),
-			)
+				})()`))
+			}
 			tcancel()
 			cancel()
 			if err != nil {
@@ -91,18 +93,20 @@ func checkTextSpacing(alloc context.Context, base string, pages []string) ([]str
 		ctx, cancel := chromedp.NewContext(alloc, chromedp.WithErrorf(quietErrorf))
 		tctx, tcancel := context.WithTimeout(ctx, 45*time.Second)
 
-		var clipped []string
-		err := chromedp.Run(tctx,
+		err := chromedp.Do(tctx,
 			chromedp.EmulateViewport(1440, 900),
 			chromedp.Navigate(fmt.Sprintf("%s/%s?spacing=%d", strings.TrimSuffix(base, "/"), page, time.Now().UnixNano())),
-			chromedp.WaitVisible("vox-footer", chromedp.ByQuery),
-			chromedp.Evaluate(fmt.Sprintf(`(() => {
+			chromedp.WaitVisible(chromedp.CSS("vox-footer")),
+			chromedp.Evaluate[chromedp.Void](fmt.Sprintf(`(() => {
 				const s = document.createElement('style');
 				s.textContent = %q;
 				document.head.appendChild(s);
-			})()`, textSpacingCSS), nil),
+			})()`, textSpacingCSS)),
 			chromedp.Sleep(600*time.Millisecond),
-			chromedp.Evaluate(`(() => {
+		)
+		var clipped []string
+		if err == nil {
+			clipped, err = chromedp.Run(tctx, chromedp.Evaluate[[]string](`(() => {
 				const out = [];
 				for (const el of document.querySelectorAll('p, h1, h2, h3, li, figcaption, span')) {
 					// Overflow is only a failure when the element clips it.
@@ -117,8 +121,8 @@ func checkTextSpacing(alloc context.Context, base string, pages []string) ([]str
 					}
 				}
 				return out;
-			})()`, &clipped),
-		)
+			})()`))
+		}
 		tcancel()
 		cancel()
 		if err != nil {
@@ -141,20 +145,23 @@ func checkSkipLink(alloc context.Context, base string, pages []string) ([]string
 		ctx, cancel := chromedp.NewContext(alloc, chromedp.WithErrorf(quietErrorf))
 		tctx, tcancel := context.WithTimeout(ctx, 45*time.Second)
 
-		var res struct {
+		type skipLink struct {
 			Found          bool   `json:"found"`
 			TargetsReal    bool   `json:"targetsReal"`
 			VisibleOnFocus bool   `json:"visibleOnFocus"`
 			Text           string `json:"text"`
 		}
-		err := chromedp.Run(tctx,
+		err := chromedp.Do(tctx,
 			// focus() only moves focus - and so only matches :focus -
 			// in the foreground tab; see auditPage.
-			cdppage.BringToFront(),
+			bringToFront,
 			chromedp.EmulateViewport(1440, 900),
 			chromedp.Navigate(fmt.Sprintf("%s/%s?skip=%d", strings.TrimSuffix(base, "/"), page, time.Now().UnixNano())),
-			chromedp.WaitVisible("vox-footer", chromedp.ByQuery),
-			chromedp.Evaluate(`(() => {
+			chromedp.WaitVisible(chromedp.CSS("vox-footer")),
+		)
+		var res skipLink
+		if err == nil {
+			res, err = chromedp.Run(tctx, chromedp.Evaluate[skipLink](`(() => {
 				const link = document.querySelector('a.skip-link');
 				if (!link) return { found: false };
 				const href = link.getAttribute('href') || '';
@@ -168,8 +175,8 @@ func checkSkipLink(alloc context.Context, base string, pages []string) ([]string
 					visibleOnFocus: after > before && after >= 0,
 					text: (link.textContent || '').trim(),
 				};
-			})()`, &res),
-		)
+			})()`))
+		}
 		tcancel()
 		cancel()
 		if err != nil {

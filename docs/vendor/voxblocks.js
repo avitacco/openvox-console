@@ -3,18 +3,18 @@
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const ht = globalThis, Xt = ht.ShadowRoot && (ht.ShadyCSS === void 0 || ht.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, Gt = Symbol(), vo = /* @__PURE__ */ new WeakMap();
-let Eo = class {
+const dt = globalThis, Wt = dt.ShadowRoot && (dt.ShadyCSS === void 0 || dt.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, Xt = Symbol(), xo = /* @__PURE__ */ new WeakMap();
+let Po = class {
   constructor(e, r, s) {
-    if (this._$cssResult$ = !0, s !== Gt) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
+    if (this._$cssResult$ = !0, s !== Xt) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
     this.cssText = e, this.t = r;
   }
   get styleSheet() {
     let e = this.o;
     const r = this.t;
-    if (Xt && e === void 0) {
+    if (Wt && e === void 0) {
       const s = r !== void 0 && r.length === 1;
-      s && (e = vo.get(r)), e === void 0 && ((this.o = e = new CSSStyleSheet()).replaceSync(this.cssText), s && vo.set(r, e));
+      s && (e = xo.get(r)), e === void 0 && ((this.o = e = new CSSStyleSheet()).replaceSync(this.cssText), s && xo.set(r, e));
     }
     return e;
   }
@@ -22,33 +22,33 @@ let Eo = class {
     return this.cssText;
   }
 };
-const Yo = (t) => new Eo(typeof t == "string" ? t : t + "", void 0, Gt), d = (t, ...e) => {
+const Jo = (t) => new Po(typeof t == "string" ? t : t + "", void 0, Xt), d = (t, ...e) => {
   const r = t.length === 1 ? t[0] : e.reduce((s, o, i) => s + ((a) => {
     if (a._$cssResult$ === !0) return a.cssText;
     if (typeof a == "number") return a;
     throw Error("Value passed to 'css' function must be a 'css' function result: " + a + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
   })(o) + t[i + 1], t[0]);
-  return new Eo(r, t, Gt);
-}, Jo = (t, e) => {
-  if (Xt) t.adoptedStyleSheets = e.map((r) => r instanceof CSSStyleSheet ? r : r.styleSheet);
+  return new Po(r, t, Xt);
+}, Qo = (t, e) => {
+  if (Wt) t.adoptedStyleSheets = e.map((r) => r instanceof CSSStyleSheet ? r : r.styleSheet);
   else for (const r of e) {
-    const s = document.createElement("style"), o = ht.litNonce;
+    const s = document.createElement("style"), o = dt.litNonce;
     o !== void 0 && s.setAttribute("nonce", o), s.textContent = r.cssText, t.appendChild(s);
   }
-}, uo = Xt ? (t) => t : (t) => t instanceof CSSStyleSheet ? ((e) => {
+}, fo = Wt ? (t) => t : (t) => t instanceof CSSStyleSheet ? ((e) => {
   let r = "";
   for (const s of e.cssRules) r += s.cssText;
-  return Yo(r);
+  return Jo(r);
 })(t) : t;
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: Qo, defineProperty: er, getOwnPropertyDescriptor: tr, getOwnPropertyNames: or, getOwnPropertySymbols: rr, getPrototypeOf: sr } = Object, R = globalThis, xo = R.trustedTypes, ir = xo ? xo.emptyScript : "", Ht = R.reactiveElementPolyfillSupport, Ve = (t, e) => t, pt = { toAttribute(t, e) {
+const { is: er, defineProperty: tr, getOwnPropertyDescriptor: or, getOwnPropertyNames: rr, getOwnPropertySymbols: sr, getPrototypeOf: ir } = Object, R = globalThis, go = R.trustedTypes, ar = go ? go.emptyScript : "", Dt = R.reactiveElementPolyfillSupport, Ve = (t, e) => t, ht = { toAttribute(t, e) {
   switch (e) {
     case Boolean:
-      t = t ? ir : null;
+      t = t ? ar : null;
       break;
     case Object:
     case Array:
@@ -73,7 +73,7 @@ const { is: Qo, defineProperty: er, getOwnPropertyDescriptor: tr, getOwnProperty
       }
   }
   return r;
-} }, Yt = (t, e) => !Qo(t, e), fo = { attribute: !0, type: String, converter: pt, reflect: !1, useDefault: !1, hasChanged: Yt };
+} }, Gt = (t, e) => !er(t, e), bo = { attribute: !0, type: String, converter: ht, reflect: !1, useDefault: !1, hasChanged: Gt };
 Symbol.metadata ?? (Symbol.metadata = Symbol("metadata")), R.litPropertyMetadata ?? (R.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
 let me = class extends HTMLElement {
   static addInitializer(e) {
@@ -82,14 +82,14 @@ let me = class extends HTMLElement {
   static get observedAttributes() {
     return this.finalize(), this._$Eh && [...this._$Eh.keys()];
   }
-  static createProperty(e, r = fo) {
+  static createProperty(e, r = bo) {
     if (r.state && (r.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((r = Object.create(r)).wrapped = !0), this.elementProperties.set(e, r), !r.noAccessor) {
       const s = Symbol(), o = this.getPropertyDescriptor(e, s, r);
-      o !== void 0 && er(this.prototype, e, o);
+      o !== void 0 && tr(this.prototype, e, o);
     }
   }
   static getPropertyDescriptor(e, r, s) {
-    const { get: o, set: i } = tr(this.prototype, e) ?? { get() {
+    const { get: o, set: i } = or(this.prototype, e) ?? { get() {
       return this[r];
     }, set(a) {
       this[r] = a;
@@ -100,17 +100,17 @@ let me = class extends HTMLElement {
     }, configurable: !0, enumerable: !0 };
   }
   static getPropertyOptions(e) {
-    return this.elementProperties.get(e) ?? fo;
+    return this.elementProperties.get(e) ?? bo;
   }
   static _$Ei() {
     if (this.hasOwnProperty(Ve("elementProperties"))) return;
-    const e = sr(this);
+    const e = ir(this);
     e.finalize(), e.l !== void 0 && (this.l = [...e.l]), this.elementProperties = new Map(e.elementProperties);
   }
   static finalize() {
     if (this.hasOwnProperty(Ve("finalized"))) return;
     if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(Ve("properties"))) {
-      const r = this.properties, s = [...or(r), ...rr(r)];
+      const r = this.properties, s = [...rr(r), ...sr(r)];
       for (const o of s) this.createProperty(o, r[o]);
     }
     const e = this[Symbol.metadata];
@@ -129,8 +129,8 @@ let me = class extends HTMLElement {
     const r = [];
     if (Array.isArray(e)) {
       const s = new Set(e.flat(1 / 0).reverse());
-      for (const o of s) r.unshift(uo(o));
-    } else e !== void 0 && r.push(uo(e));
+      for (const o of s) r.unshift(fo(o));
+    } else e !== void 0 && r.push(fo(e));
     return r;
   }
   static _$Eu(e, r) {
@@ -159,7 +159,7 @@ let me = class extends HTMLElement {
   }
   createRenderRoot() {
     const e = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-    return Jo(e, this.constructor.elementStyles), e;
+    return Qo(e, this.constructor.elementStyles), e;
   }
   connectedCallback() {
     var e;
@@ -184,7 +184,7 @@ let me = class extends HTMLElement {
     var i;
     const s = this.constructor.elementProperties.get(e), o = this.constructor._$Eu(e, s);
     if (o !== void 0 && s.reflect === !0) {
-      const a = (((i = s.converter) == null ? void 0 : i.toAttribute) !== void 0 ? s.converter : pt).toAttribute(r, s.type);
+      const a = (((i = s.converter) == null ? void 0 : i.toAttribute) !== void 0 ? s.converter : ht).toAttribute(r, s.type);
       this._$Em = e, a == null ? this.removeAttribute(o) : this.setAttribute(o, a), this._$Em = null;
     }
   }
@@ -192,7 +192,7 @@ let me = class extends HTMLElement {
     var i, a;
     const s = this.constructor, o = s._$Eh.get(e);
     if (o !== void 0 && this._$Em !== o) {
-      const p = s.getPropertyOptions(o), x = typeof p.converter == "function" ? { fromAttribute: p.converter } : ((i = p.converter) == null ? void 0 : i.fromAttribute) !== void 0 ? p.converter : pt;
+      const p = s.getPropertyOptions(o), x = typeof p.converter == "function" ? { fromAttribute: p.converter } : ((i = p.converter) == null ? void 0 : i.fromAttribute) !== void 0 ? p.converter : ht;
       this._$Em = o;
       const g = x.fromAttribute(r, p.type);
       this[o] = g ?? ((a = this._$Ej) == null ? void 0 : a.get(o)) ?? g, this._$Em = null;
@@ -202,7 +202,7 @@ let me = class extends HTMLElement {
     var a;
     if (e !== void 0) {
       const p = this.constructor;
-      if (o === !1 && (i = this[e]), s ?? (s = p.getPropertyOptions(e)), !((s.hasChanged ?? Yt)(i, r) || s.useDefault && s.reflect && i === ((a = this._$Ej) == null ? void 0 : a.get(e)) && !this.hasAttribute(p._$Eu(e, s)))) return;
+      if (o === !1 && (i = this[e]), s ?? (s = p.getPropertyOptions(e)), !((s.hasChanged ?? Gt)(i, r) || s.useDefault && s.reflect && i === ((a = this._$Ej) == null ? void 0 : a.get(e)) && !this.hasAttribute(p._$Eu(e, s)))) return;
       this.C(e, r, s);
     }
     this.isUpdatePending === !1 && (this._$ES = this._$EP());
@@ -278,56 +278,56 @@ let me = class extends HTMLElement {
   firstUpdated(e) {
   }
 };
-me.elementStyles = [], me.shadowRootOptions = { mode: "open" }, me[Ve("elementProperties")] = /* @__PURE__ */ new Map(), me[Ve("finalized")] = /* @__PURE__ */ new Map(), Ht == null || Ht({ ReactiveElement: me }), (R.reactiveElementVersions ?? (R.reactiveElementVersions = [])).push("2.1.2");
+me.elementStyles = [], me.shadowRootOptions = { mode: "open" }, me[Ve("elementProperties")] = /* @__PURE__ */ new Map(), me[Ve("finalized")] = /* @__PURE__ */ new Map(), Dt == null || Dt({ ReactiveElement: me }), (R.reactiveElementVersions ?? (R.reactiveElementVersions = [])).push("2.1.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const De = globalThis, go = (t) => t, vt = De.trustedTypes, bo = vt ? vt.createPolicy("lit-html", { createHTML: (t) => t }) : void 0, So = "$lit$", I = `lit$${Math.random().toFixed(9).slice(2)}$`, zo = "?" + I, ar = `<${zo}>`, oe = document, Te = () => oe.createComment(""), He = (t) => t === null || typeof t != "object" && typeof t != "function", Jt = Array.isArray, nr = (t) => Jt(t) || typeof (t == null ? void 0 : t[Symbol.iterator]) == "function", It = `[ 	
-\f\r]`, je = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, mo = /-->/g, yo = />/g, J = RegExp(`>|${It}(?:([^\\s"'>=/]+)(${It}*=${It}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), wo = /'/g, $o = /"/g, jo = /^(?:script|style|textarea|title)$/i, Vo = (t) => (e, ...r) => ({ _$litType$: t, strings: e, values: r }), l = Vo(1), c = Vo(2), L = Symbol.for("lit-noChange"), v = Symbol.for("lit-nothing"), _o = /* @__PURE__ */ new WeakMap(), ee = oe.createTreeWalker(oe, 129);
-function Do(t, e) {
-  if (!Jt(t) || !t.hasOwnProperty("raw")) throw Error("invalid template strings array");
-  return bo !== void 0 ? bo.createHTML(e) : e;
+const De = globalThis, mo = (t) => t, pt = De.trustedTypes, yo = pt ? pt.createPolicy("lit-html", { createHTML: (t) => t }) : void 0, Eo = "$lit$", I = `lit$${Math.random().toFixed(9).slice(2)}$`, So = "?" + I, nr = `<${So}>`, oe = document, Te = () => oe.createComment(""), He = (t) => t === null || typeof t != "object" && typeof t != "function", Yt = Array.isArray, lr = (t) => Yt(t) || typeof (t == null ? void 0 : t[Symbol.iterator]) == "function", Tt = `[ 	
+\f\r]`, je = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, wo = /-->/g, $o = />/g, J = RegExp(`>|${Tt}(?:([^\\s"'>=/]+)(${Tt}*=${Tt}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), _o = /'/g, Co = /"/g, zo = /^(?:script|style|textarea|title)$/i, jo = (t) => (e, ...r) => ({ _$litType$: t, strings: e, values: r }), l = jo(1), c = jo(2), L = Symbol.for("lit-noChange"), v = Symbol.for("lit-nothing"), ko = /* @__PURE__ */ new WeakMap(), ee = oe.createTreeWalker(oe, 129);
+function Vo(t, e) {
+  if (!Yt(t) || !t.hasOwnProperty("raw")) throw Error("invalid template strings array");
+  return yo !== void 0 ? yo.createHTML(e) : e;
 }
-const lr = (t, e) => {
+const cr = (t, e) => {
   const r = t.length - 1, s = [];
   let o, i = e === 2 ? "<svg>" : e === 3 ? "<math>" : "", a = je;
   for (let p = 0; p < r; p++) {
     const x = t[p];
     let g, m, b = -1, j = 0;
-    for (; j < x.length && (a.lastIndex = j, m = a.exec(x), m !== null); ) j = a.lastIndex, a === je ? m[1] === "!--" ? a = mo : m[1] !== void 0 ? a = yo : m[2] !== void 0 ? (jo.test(m[2]) && (o = RegExp("</" + m[2], "g")), a = J) : m[3] !== void 0 && (a = J) : a === J ? m[0] === ">" ? (a = o ?? je, b = -1) : m[1] === void 0 ? b = -2 : (b = a.lastIndex - m[2].length, g = m[1], a = m[3] === void 0 ? J : m[3] === '"' ? $o : wo) : a === $o || a === wo ? a = J : a === mo || a === yo ? a = je : (a = J, o = void 0);
+    for (; j < x.length && (a.lastIndex = j, m = a.exec(x), m !== null); ) j = a.lastIndex, a === je ? m[1] === "!--" ? a = wo : m[1] !== void 0 ? a = $o : m[2] !== void 0 ? (zo.test(m[2]) && (o = RegExp("</" + m[2], "g")), a = J) : m[3] !== void 0 && (a = J) : a === J ? m[0] === ">" ? (a = o ?? je, b = -1) : m[1] === void 0 ? b = -2 : (b = a.lastIndex - m[2].length, g = m[1], a = m[3] === void 0 ? J : m[3] === '"' ? Co : _o) : a === Co || a === _o ? a = J : a === wo || a === $o ? a = je : (a = J, o = void 0);
     const H = a === J && t[p + 1].startsWith("/>") ? " " : "";
-    i += a === je ? x + ar : b >= 0 ? (s.push(g), x.slice(0, b) + So + x.slice(b) + I + H) : x + I + (b === -2 ? p : H);
+    i += a === je ? x + nr : b >= 0 ? (s.push(g), x.slice(0, b) + Eo + x.slice(b) + I + H) : x + I + (b === -2 ? p : H);
   }
-  return [Do(t, i + (t[r] || "<?>") + (e === 2 ? "</svg>" : e === 3 ? "</math>" : "")), s];
+  return [Vo(t, i + (t[r] || "<?>") + (e === 2 ? "</svg>" : e === 3 ? "</math>" : "")), s];
 };
 class Ie {
   constructor({ strings: e, _$litType$: r }, s) {
     let o;
     this.parts = [];
     let i = 0, a = 0;
-    const p = e.length - 1, x = this.parts, [g, m] = lr(e, r);
+    const p = e.length - 1, x = this.parts, [g, m] = cr(e, r);
     if (this.el = Ie.createElement(g, s), ee.currentNode = this.el.content, r === 2 || r === 3) {
       const b = this.el.content.firstChild;
       b.replaceWith(...b.childNodes);
     }
     for (; (o = ee.nextNode()) !== null && x.length < p; ) {
       if (o.nodeType === 1) {
-        if (o.hasAttributes()) for (const b of o.getAttributeNames()) if (b.endsWith(So)) {
-          const j = m[a++], H = o.getAttribute(b).split(I), nt = /([.?@])?(.*)/.exec(j);
-          x.push({ type: 1, index: i, name: nt[2], strings: H, ctor: nt[1] === "." ? dr : nt[1] === "?" ? hr : nt[1] === "@" ? pr : Ot }), o.removeAttribute(b);
+        if (o.hasAttributes()) for (const b of o.getAttributeNames()) if (b.endsWith(Eo)) {
+          const j = m[a++], H = o.getAttribute(b).split(I), lt = /([.?@])?(.*)/.exec(j);
+          x.push({ type: 1, index: i, name: lt[2], strings: H, ctor: lt[1] === "." ? hr : lt[1] === "?" ? pr : lt[1] === "@" ? vr : kt }), o.removeAttribute(b);
         } else b.startsWith(I) && (x.push({ type: 6, index: i }), o.removeAttribute(b));
-        if (jo.test(o.tagName)) {
+        if (zo.test(o.tagName)) {
           const b = o.textContent.split(I), j = b.length - 1;
           if (j > 0) {
-            o.textContent = vt ? vt.emptyScript : "";
+            o.textContent = pt ? pt.emptyScript : "";
             for (let H = 0; H < j; H++) o.append(b[H], Te()), ee.nextNode(), x.push({ type: 2, index: ++i });
             o.append(b[j], Te());
           }
         }
-      } else if (o.nodeType === 8) if (o.data === zo) x.push({ type: 2, index: i });
+      } else if (o.nodeType === 8) if (o.data === So) x.push({ type: 2, index: i });
       else {
         let b = -1;
         for (; (b = o.data.indexOf(I, b + 1)) !== -1; ) x.push({ type: 7, index: i }), b += I.length - 1;
@@ -347,7 +347,7 @@ function ye(t, e, r = t, s) {
   const i = He(e) ? void 0 : e._$litDirective$;
   return (o == null ? void 0 : o.constructor) !== i && ((p = o == null ? void 0 : o._$AO) == null || p.call(o, !1), i === void 0 ? o = void 0 : (o = new i(t), o._$AT(t, r, s)), s !== void 0 ? (r._$Co ?? (r._$Co = []))[s] = o : r._$Cl = o), o !== void 0 && (e = ye(t, o._$AS(t, e.values), o, s)), e;
 }
-class cr {
+class dr {
   constructor(e, r) {
     this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = r;
   }
@@ -364,7 +364,7 @@ class cr {
     for (; x !== void 0; ) {
       if (a === x.index) {
         let g;
-        x.type === 2 ? g = new tt(i, i.nextSibling, this, e) : x.type === 1 ? g = new x.ctor(i, x.name, x.strings, this, e) : x.type === 6 && (g = new vr(i, this, e)), this._$AV.push(g), x = s[++p];
+        x.type === 2 ? g = new tt(i, i.nextSibling, this, e) : x.type === 1 ? g = new x.ctor(i, x.name, x.strings, this, e) : x.type === 6 && (g = new ur(i, this, e)), this._$AV.push(g), x = s[++p];
       }
       a !== (x == null ? void 0 : x.index) && (i = ee.nextNode(), a++);
     }
@@ -395,7 +395,7 @@ class tt {
     return this._$AB;
   }
   _$AI(e, r = this) {
-    e = ye(this, e, r), He(e) ? e === v || e == null || e === "" ? (this._$AH !== v && this._$AR(), this._$AH = v) : e !== this._$AH && e !== L && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : nr(e) ? this.k(e) : this._(e);
+    e = ye(this, e, r), He(e) ? e === v || e == null || e === "" ? (this._$AH !== v && this._$AR(), this._$AH = v) : e !== this._$AH && e !== L && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : lr(e) ? this.k(e) : this._(e);
   }
   O(e) {
     return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -408,19 +408,19 @@ class tt {
   }
   $(e) {
     var i;
-    const { values: r, _$litType$: s } = e, o = typeof s == "number" ? this._$AC(e) : (s.el === void 0 && (s.el = Ie.createElement(Do(s.h, s.h[0]), this.options)), s);
+    const { values: r, _$litType$: s } = e, o = typeof s == "number" ? this._$AC(e) : (s.el === void 0 && (s.el = Ie.createElement(Vo(s.h, s.h[0]), this.options)), s);
     if (((i = this._$AH) == null ? void 0 : i._$AD) === o) this._$AH.p(r);
     else {
-      const a = new cr(o, this), p = a.u(this.options);
+      const a = new dr(o, this), p = a.u(this.options);
       a.p(r), this.T(p), this._$AH = a;
     }
   }
   _$AC(e) {
-    let r = _o.get(e.strings);
-    return r === void 0 && _o.set(e.strings, r = new Ie(e)), r;
+    let r = ko.get(e.strings);
+    return r === void 0 && ko.set(e.strings, r = new Ie(e)), r;
   }
   k(e) {
-    Jt(this._$AH) || (this._$AH = [], this._$AR());
+    Yt(this._$AH) || (this._$AH = [], this._$AR());
     const r = this._$AH;
     let s, o = 0;
     for (const i of e) o === r.length ? r.push(s = new tt(this.O(Te()), this.O(Te()), this, this.options)) : s = r[o], s._$AI(i), o++;
@@ -429,8 +429,8 @@ class tt {
   _$AR(e = this._$AA.nextSibling, r) {
     var s;
     for ((s = this._$AP) == null ? void 0 : s.call(this, !1, !0, r); e !== this._$AB; ) {
-      const o = go(e).nextSibling;
-      go(e).remove(), e = o;
+      const o = mo(e).nextSibling;
+      mo(e).remove(), e = o;
     }
   }
   setConnected(e) {
@@ -438,7 +438,7 @@ class tt {
     this._$AM === void 0 && (this._$Cv = e, (r = this._$AP) == null || r.call(this, e));
   }
 }
-class Ot {
+class kt {
   get tagName() {
     return this.element.tagName;
   }
@@ -463,7 +463,7 @@ class Ot {
     e === v ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
   }
 }
-class dr extends Ot {
+class hr extends kt {
   constructor() {
     super(...arguments), this.type = 3;
   }
@@ -471,7 +471,7 @@ class dr extends Ot {
     this.element[this.name] = e === v ? void 0 : e;
   }
 }
-class hr extends Ot {
+class pr extends kt {
   constructor() {
     super(...arguments), this.type = 4;
   }
@@ -479,7 +479,7 @@ class hr extends Ot {
     this.element.toggleAttribute(this.name, !!e && e !== v);
   }
 }
-class pr extends Ot {
+class vr extends kt {
   constructor(e, r, s, o, i) {
     super(e, r, s, o, i), this.type = 5;
   }
@@ -493,7 +493,7 @@ class pr extends Ot {
     typeof this._$AH == "function" ? this._$AH.call(((r = this.options) == null ? void 0 : r.host) ?? this.element, e) : this._$AH.handleEvent(e);
   }
 }
-class vr {
+class ur {
   constructor(e, r, s) {
     this.element = e, this.type = 6, this._$AN = void 0, this._$AM = r, this.options = s;
   }
@@ -504,9 +504,9 @@ class vr {
     ye(this, e);
   }
 }
-const Rt = De.litHtmlPolyfillSupport;
-Rt == null || Rt(Ie, tt), (De.litHtmlVersions ?? (De.litHtmlVersions = [])).push("3.3.3");
-const ur = (t, e, r) => {
+const Ht = De.litHtmlPolyfillSupport;
+Ht == null || Ht(Ie, tt), (De.litHtmlVersions ?? (De.litHtmlVersions = [])).push("3.3.3");
+const xr = (t, e, r) => {
   const s = (r == null ? void 0 : r.renderBefore) ?? e;
   let o = s._$litPart$;
   if (o === void 0) {
@@ -532,7 +532,7 @@ let u = class extends me {
   }
   update(e) {
     const r = this.render();
-    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = ur(r, this.renderRoot, this.renderOptions);
+    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = xr(r, this.renderRoot, this.renderOptions);
   }
   connectedCallback() {
     var e;
@@ -546,10 +546,10 @@ let u = class extends me {
     return L;
   }
 };
-var Po;
-u._$litElement$ = !0, u.finalized = !0, (Po = te.litElementHydrateSupport) == null || Po.call(te, { LitElement: u });
-const Nt = te.litElementPolyfillSupport;
-Nt == null || Nt({ LitElement: u });
+var Ao;
+u._$litElement$ = !0, u.finalized = !0, (Ao = te.litElementHydrateSupport) == null || Ao.call(te, { LitElement: u });
+const It = te.litElementPolyfillSupport;
+It == null || It({ LitElement: u });
 (te.litElementVersions ?? (te.litElementVersions = [])).push("4.2.2");
 /**
  * @license
@@ -566,7 +566,7 @@ const h = (t) => (e, r) => {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const xr = { attribute: !0, type: String, converter: pt, reflect: !1, hasChanged: Yt }, fr = (t = xr, e, r) => {
+const fr = { attribute: !0, type: String, converter: ht, reflect: !1, hasChanged: Gt }, gr = (t = fr, e, r) => {
   const { kind: s, metadata: o } = r;
   let i = globalThis.litPropertyMetadata.get(o);
   if (i === void 0 && globalThis.litPropertyMetadata.set(o, i = /* @__PURE__ */ new Map()), s === "setter" && ((t = Object.create(t)).wrapped = !0), i.set(r.name, t), s === "accessor") {
@@ -588,7 +588,7 @@ const xr = { attribute: !0, type: String, converter: pt, reflect: !1, hasChanged
   throw Error("Unsupported decorator location: " + s);
 };
 function n(t) {
-  return (e, r) => typeof r == "object" ? fr(t, e, r) : ((s, o, i) => {
+  return (e, r) => typeof r == "object" ? gr(t, e, r) : ((s, o, i) => {
     const a = o.hasOwnProperty(i);
     return o.constructor.createProperty(i, s), a ? Object.getOwnPropertyDescriptor(o, i) : void 0;
   })(t, e, r);
@@ -606,7 +606,7 @@ function O(t) {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const gr = (t, e, r) => (r.configurable = !0, r.enumerable = !0, Reflect.decorate && typeof e != "object" && Object.defineProperty(t, e, r), r);
+const br = (t, e, r) => (r.configurable = !0, r.enumerable = !0, Reflect.decorate && typeof e != "object" && Object.defineProperty(t, e, r), r);
 /**
  * @license
  * Copyright 2017 Google LLC
@@ -618,7 +618,7 @@ function Ae(t, e) {
       var p;
       return ((p = a.renderRoot) == null ? void 0 : p.querySelector(t)) ?? null;
     };
-    return gr(r, s, { get() {
+    return br(r, s, { get() {
       return i(this);
     } });
   };
@@ -628,8 +628,8 @@ function Ae(t, e) {
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Q = { ATTRIBUTE: 1, PROPERTY: 3, BOOLEAN_ATTRIBUTE: 4 }, To = (t) => (...e) => ({ _$litDirective$: t, values: e });
-class Ho {
+const Q = { ATTRIBUTE: 1, PROPERTY: 3, BOOLEAN_ATTRIBUTE: 4 }, Do = (t) => (...e) => ({ _$litDirective$: t, values: e });
+class To {
   constructor(e) {
   }
   get _$AU() {
@@ -650,7 +650,7 @@ class Ho {
  * Copyright 2018 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Io = To(class extends Ho {
+const Ho = Do(class extends To {
   constructor(t) {
     var e;
     if (super(t), t.type !== Q.ATTRIBUTE || t.name !== "class" || ((e = t.strings) == null ? void 0 : e.length) > 2) throw Error("`classMap()` can only be used in the `class` attribute and must be the only part in the attribute.");
@@ -680,17 +680,17 @@ const Io = To(class extends Ho {
  * SPDX-License-Identifier: BSD-3-Clause
  */
 const f = (t) => t ?? v;
-var br = Object.defineProperty, mr = Object.getOwnPropertyDescriptor, de = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? mr(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var mr = Object.defineProperty, yr = Object.getOwnPropertyDescriptor, de = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? yr(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && br(e, r, o), o;
+  return s && o && mr(e, r, o), o;
 };
 let V = class extends u {
   constructor() {
     super(...arguments), this.variant = "brand", this.size = "md", this.type = "button", this.disabled = !1;
   }
   render() {
-    const t = Io({
+    const t = Ho({
       button: !0,
       [this.variant]: !0,
       [this.size]: !0
@@ -842,10 +842,10 @@ de([
 V = de([
   h("vox-button")
 ], V);
-var yr = Object.defineProperty, wr = Object.getOwnPropertyDescriptor, Mt = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? wr(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var wr = Object.defineProperty, $r = Object.getOwnPropertyDescriptor, Ot = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? $r(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && yr(e, r, o), o;
+  return s && o && wr(e, r, o), o;
 };
 let we = class extends u {
   constructor() {
@@ -914,19 +914,19 @@ we.styles = d`
       transform: scaleX(-1) translateX(3px);
     }
   `;
-Mt([
+Ot([
   n()
 ], we.prototype, "href", 2);
-Mt([
+Ot([
   n()
 ], we.prototype, "target", 2);
-Mt([
+Ot([
   n()
 ], we.prototype, "rel", 2);
-we = Mt([
+we = Ot([
   h("vox-cta")
 ], we);
-const Lt = d`
+const Mt = d`
   :host {
     --vox-flip: 1;
   }
@@ -935,25 +935,25 @@ const Lt = d`
     --vox-flip: -1;
   }
 `;
-function Ro(t) {
+function Io(t) {
   return getComputedStyle(t).direction === "rtl";
 }
-var $r = Object.defineProperty, _r = Object.getOwnPropertyDescriptor, At = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? _r(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var _r = Object.defineProperty, Cr = Object.getOwnPropertyDescriptor, Lt = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Cr(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && $r(e, r, o), o;
+  return s && o && _r(e, r, o), o;
 };
-const Co = "vox-theme", lt = "data-vox-theme";
+const Oo = "vox-theme", ct = "data-vox-theme";
 let $e = class extends u {
   constructor() {
     super(...arguments), this.lightLabel = "Switch to dark theme", this.darkLabel = "Switch to light theme", this.dark = !1, this.media = window.matchMedia("(prefers-color-scheme: dark)"), this.handleSystemChange = (t) => {
-      localStorage.getItem(Co) || document.documentElement.setAttribute(lt, t.matches ? "dark" : "light");
+      localStorage.getItem(Oo) || document.documentElement.setAttribute(ct, t.matches ? "dark" : "light");
     };
   }
   connectedCallback() {
     super.connectedCallback(), this.syncFromDocument(), this.observer = new MutationObserver(() => this.syncFromDocument()), this.observer.observe(document.documentElement, {
       attributes: !0,
-      attributeFilter: [lt]
+      attributeFilter: [ct]
     }), this.media.addEventListener("change", this.handleSystemChange);
   }
   disconnectedCallback() {
@@ -961,12 +961,12 @@ let $e = class extends u {
     super.disconnectedCallback(), (t = this.observer) == null || t.disconnect(), this.media.removeEventListener("change", this.handleSystemChange);
   }
   syncFromDocument() {
-    const t = document.documentElement.getAttribute(lt) === "dark";
+    const t = document.documentElement.getAttribute(ct) === "dark";
     this.dark = t, this.toggleAttribute("dark", t);
   }
   handleClick() {
     const t = this.dark ? "light" : "dark";
-    document.documentElement.setAttribute(lt, t), localStorage.setItem(Co, t), this.dispatchEvent(
+    document.documentElement.setAttribute(ct, t), localStorage.setItem(Oo, t), this.dispatchEvent(
       new CustomEvent("vox-theme-change", {
         detail: { theme: t },
         bubbles: !0,
@@ -1000,7 +1000,7 @@ let $e = class extends u {
   }
 };
 $e.styles = [
-  Lt,
+  Mt,
   d`
       :host {
         display: inline-flex;
@@ -1061,19 +1061,19 @@ $e.styles = [
       }
     `
 ];
-At([
+Lt([
   n({ attribute: "light-label" })
 ], $e.prototype, "lightLabel", 2);
-At([
+Lt([
   n({ attribute: "dark-label" })
 ], $e.prototype, "darkLabel", 2);
-At([
+Lt([
   O()
 ], $e.prototype, "dark", 2);
-$e = At([
+$e = Lt([
   h("vox-theme-toggle")
 ], $e);
-const N = {
+const q = {
   // Phase 1: shared UI baseline -----------------------------------------
   search: c`<circle cx="21" cy="21" r="13"/><path d="M30.5 30.5 L41 41"/>`,
   close: c`<path d="M14 14 L34 34 M34 14 L14 34"/>`,
@@ -1161,17 +1161,17 @@ const N = {
   accessibility: c`<circle cx="24" cy="24" r="18"/><circle cx="24" cy="16" r="2.6" fill="currentColor" stroke="none"/><path d="M14 21 H34 M24 21 V32 M24 25 L18 34 M24 25 L30 34"/>`,
   settings: c`<circle cx="24" cy="24" r="7"/><path d="M24 6 V12 M24 36 V42 M6 24 H12 M36 24 H42 M11 11 L15.2 15.2 M32.8 32.8 L37 37 M37 11 L32.8 15.2 M15.2 32.8 L11 37"/>`
 };
-var Cr = Object.defineProperty, kr = Object.getOwnPropertyDescriptor, ot = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? kr(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var kr = Object.defineProperty, Or = Object.getOwnPropertyDescriptor, ot = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Or(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && Cr(e, r, o), o;
+  return s && o && kr(e, r, o), o;
 };
 let re = class extends u {
   constructor() {
     super(...arguments), this.name = "info", this.size = "md", this.flipRtl = !1;
   }
   render() {
-    const t = N[this.name];
+    const t = q[this.name];
     return t ? l`
       <svg
         viewBox="0 0 48 48"
@@ -1239,12 +1239,12 @@ ot([
 re = ot([
   h("vox-icon")
 ], re);
-var Or = Object.defineProperty, he = (t, e, r, s) => {
+var Mr = Object.defineProperty, he = (t, e, r, s) => {
   for (var o = void 0, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = a(e, r, o) || o);
-  return o && Or(e, r, o), o;
+  return o && Mr(e, r, o), o;
 };
-const po = class po extends u {
+const uo = class uo extends u {
   constructor() {
     super(), this.invalid = !1, this.name = "", this.label = "", this.note = "", this.disabled = !1, this.required = !1, this.hostLabel = "", this.internals = this.attachInternals();
   }
@@ -1290,8 +1290,8 @@ const po = class po extends u {
     return this.note ? l`<p class="note" id="note">${this.note}</p>` : v;
   }
 };
-po.formAssociated = !0;
-let y = po;
+uo.formAssociated = !0;
+let y = uo;
 he([
   O()
 ], y.prototype, "invalid");
@@ -1389,7 +1389,7 @@ const pe = d`
   :host([data-vox-group='end']) .control {
     border-radius: 0 var(--vox-radius-md) var(--vox-radius-md) 0;
   }
-`, No = d`
+`, Ro = d`
   :host {
     display: block;
     font-family: var(--vox-font-family-base);
@@ -1418,10 +1418,10 @@ const pe = d`
     margin: 0;
   }
 `;
-var Mr = Object.defineProperty, Lr = Object.getOwnPropertyDescriptor, Pt = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? Lr(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var Lr = Object.defineProperty, Ar = Object.getOwnPropertyDescriptor, At = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Ar(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && Mr(e, r, o), o;
+  return s && o && Lr(e, r, o), o;
 };
 let _e = class extends y {
   constructor() {
@@ -1462,7 +1462,7 @@ let _e = class extends y {
   }
 };
 _e.styles = [
-  No,
+  Ro,
   d`
       .box {
         flex: none;
@@ -1502,16 +1502,16 @@ _e.styles = [
       }
     `
 ];
-Pt([
+At([
   n({ type: Boolean, reflect: !0 })
 ], _e.prototype, "checked", 2);
-Pt([
+At([
   n()
 ], _e.prototype, "value", 2);
-Pt([
+At([
   n({ attribute: "required-message" })
 ], _e.prototype, "requiredMessage", 2);
-_e = Pt([
+_e = At([
   h("vox-checkbox")
 ], _e);
 /**
@@ -1519,16 +1519,16 @@ _e = Pt([
  * Copyright 2020 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Ar = (t) => t.strings === void 0, Pr = {}, Er = (t, e = Pr) => t._$AH = e;
+const Pr = (t) => t.strings === void 0, Er = {}, Sr = (t, e = Er) => t._$AH = e;
 /**
  * @license
  * Copyright 2020 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const Et = To(class extends Ho {
+const Pt = Do(class extends To {
   constructor(t) {
     if (super(t), t.type !== Q.PROPERTY && t.type !== Q.ATTRIBUTE && t.type !== Q.BOOLEAN_ATTRIBUTE) throw Error("The `live` directive is not allowed on child or event bindings");
-    if (!Ar(t)) throw Error("`live` bindings can only contain a single expression");
+    if (!Pr(t)) throw Error("`live` bindings can only contain a single expression");
   }
   render(t) {
     return t;
@@ -1541,13 +1541,13 @@ const Et = To(class extends Ho {
     } else if (t.type === Q.BOOLEAN_ATTRIBUTE) {
       if (!!e === r.hasAttribute(s)) return L;
     } else if (t.type === Q.ATTRIBUTE && r.getAttribute(s) === e + "") return L;
-    return Er(t), e;
+    return Sr(t), e;
   }
 });
-var Sr = Object.defineProperty, zr = Object.getOwnPropertyDescriptor, _ = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? zr(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var zr = Object.defineProperty, jr = Object.getOwnPropertyDescriptor, _ = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? jr(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && Sr(e, r, o), o;
+  return s && o && zr(e, r, o), o;
 };
 let w = class extends y {
   constructor() {
@@ -1674,7 +1674,7 @@ let w = class extends y {
             class="control"
             type="text"
             role="combobox"
-            .value=${Et(this.query)}
+            .value=${Pt(this.query)}
             placeholder=${f(this.placeholder)}
             autocomplete="off"
             aria-expanded=${this.open ? "true" : "false"}
@@ -1702,7 +1702,7 @@ let w = class extends y {
       (r, s) => l`
                     <li
                       id=${this.optionId(s)}
-                      class=${Io({ option: !0 })}
+                      class=${Ho({ option: !0 })}
                       role="option"
                       aria-selected=${r.value === this.value ? "true" : "false"}
                       aria-disabled=${r.disabled ? "true" : "false"}
@@ -1868,10 +1868,10 @@ _([
 w = _([
   h("vox-combobox")
 ], w);
-var jr = Object.defineProperty, Vr = Object.getOwnPropertyDescriptor, K = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? Vr(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var Vr = Object.defineProperty, Dr = Object.getOwnPropertyDescriptor, K = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Dr(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && jr(e, r, o), o;
+  return s && o && Vr(e, r, o), o;
 };
 let P = class extends y {
   constructor() {
@@ -2004,12 +2004,12 @@ K([
 P = K([
   h("vox-file-input")
 ], P);
-var Dr = Object.defineProperty, Tr = Object.getOwnPropertyDescriptor, k = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? Tr(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var Tr = Object.defineProperty, Hr = Object.getOwnPropertyDescriptor, k = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Hr(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && Dr(e, r, o), o;
+  return s && o && Tr(e, r, o), o;
 };
-const Hr = {
+const Ir = {
   text: "text input",
   email: "email address",
   number: "number",
@@ -2029,7 +2029,7 @@ let $ = class extends y {
   }
   get accessibleName() {
     return this.fallbackName(
-      this.fallbackLabel || Hr[this.type] || `${this.type} input`
+      this.fallbackLabel || Ir[this.type] || `${this.type} input`
     );
   }
   formResetCallback() {
@@ -2061,7 +2061,7 @@ let $ = class extends y {
           min=${f(this.min)}
           max=${f(this.max)}
           step=${f(this.step)}
-          .value=${Et(this.value)}
+          .value=${Pt(this.value)}
           placeholder=${f(this.placeholder)}
           autocomplete=${f(this.autocomplete)}
           pattern=${f(this.pattern)}
@@ -2125,12 +2125,12 @@ k([
 $ = k([
   h("vox-input")
 ], $);
-var Ir = Object.getOwnPropertyDescriptor, Rr = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? Ir(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var Rr = Object.getOwnPropertyDescriptor, qr = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Rr(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = a(o) || o);
   return o;
 };
-let qt = class extends u {
+let Rt = class extends u {
   handleSlotChange(t) {
     const e = t.target.assignedElements();
     e.forEach((r, s) => {
@@ -2146,7 +2146,7 @@ let qt = class extends u {
     `;
   }
 };
-qt.styles = d`
+Rt.styles = d`
     :host {
       display: block;
       font-family: var(--vox-font-family-base);
@@ -2197,11 +2197,11 @@ qt.styles = d`
       border-inline-start: none;
     }
   `;
-qt = Rr([
+Rt = qr([
   h("vox-input-group")
-], qt);
-var Nr = Object.defineProperty, qr = Object.getOwnPropertyDescriptor, St = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? qr(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+], Rt);
+var Nr = Object.defineProperty, Br = Object.getOwnPropertyDescriptor, Et = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Br(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
   return s && o && Nr(e, r, o), o;
 };
@@ -2283,22 +2283,22 @@ Ce.styles = d`
       outline-offset: 2px;
     }
   `;
-St([
+Et([
   n()
 ], Ce.prototype, "value", 2);
-St([
+Et([
   n({ type: Boolean, reflect: !0 })
 ], Ce.prototype, "checked", 2);
-St([
+Et([
   n({ type: Boolean, reflect: !0 })
 ], Ce.prototype, "disabled", 2);
-Ce = St([
+Ce = Et([
   h("vox-radio")
 ], Ce);
-var Br = Object.defineProperty, Ur = Object.getOwnPropertyDescriptor, Qt = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? Ur(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var Ur = Object.defineProperty, Zr = Object.getOwnPropertyDescriptor, Jt = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Zr(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && Br(e, r, o), o;
+  return s && o && Ur(e, r, o), o;
 };
 let Re = class extends y {
   constructor() {
@@ -2332,7 +2332,7 @@ let Re = class extends y {
   }
   handleKeydown(t) {
     var x, g;
-    const e = Ro(this) ? -1 : 1, s = {
+    const e = Io(this) ? -1 : 1, s = {
       ArrowDown: 1,
       ArrowUp: -1,
       ArrowRight: e,
@@ -2381,17 +2381,17 @@ Re.styles = [
       }
     `
 ];
-Qt([
+Jt([
   n()
 ], Re.prototype, "value", 2);
-Qt([
+Jt([
   n({ attribute: "required-message" })
 ], Re.prototype, "requiredMessage", 2);
-Re = Qt([
+Re = Jt([
   h("vox-radio-group")
 ], Re);
-var Fr = Object.defineProperty, Zr = Object.getOwnPropertyDescriptor, T = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? Zr(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var Fr = Object.defineProperty, Kr = Object.getOwnPropertyDescriptor, T = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Kr(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
   return s && o && Fr(e, r, o), o;
 };
@@ -2435,7 +2435,7 @@ let A = class extends y {
             min=${this.min}
             max=${this.max}
             step=${this.step}
-            .value=${Et(this.value)}
+            .value=${Pt(this.value)}
             ?disabled=${this.disabled}
             aria-label=${this.label ? v : this.fallbackName(this.fallbackLabel)}
             aria-valuetext=${f(this.unit ? t : void 0)}
@@ -2571,10 +2571,10 @@ T([
 A = T([
   h("vox-range")
 ], A);
-var Kr = Object.defineProperty, Wr = Object.getOwnPropertyDescriptor, ve = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? Wr(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var Wr = Object.defineProperty, Xr = Object.getOwnPropertyDescriptor, ve = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Xr(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && Kr(e, r, o), o;
+  return s && o && Wr(e, r, o), o;
 };
 let D = class extends y {
   constructor() {
@@ -2697,12 +2697,12 @@ ve([
 D = ve([
   h("vox-select")
 ], D);
-var Xr = Object.defineProperty, Gr = Object.getOwnPropertyDescriptor, eo = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? Gr(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var Gr = Object.defineProperty, Yr = Object.getOwnPropertyDescriptor, Qt = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Yr(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && Xr(e, r, o), o;
+  return s && o && Gr(e, r, o), o;
 };
-let Ne = class extends y {
+let qe = class extends y {
   constructor() {
     super(...arguments), this.checked = !1, this.value = "on";
   }
@@ -2731,9 +2731,9 @@ let Ne = class extends y {
     `;
   }
 };
-Ne.styles = [
-  Lt,
-  No,
+qe.styles = [
+  Mt,
+  Ro,
   d`
       .track {
         flex: none;
@@ -2772,21 +2772,21 @@ Ne.styles = [
       }
     `
 ];
-eo([
+Qt([
   n({ type: Boolean, reflect: !0 })
-], Ne.prototype, "checked", 2);
-eo([
+], qe.prototype, "checked", 2);
+Qt([
   n()
-], Ne.prototype, "value", 2);
-Ne = eo([
+], qe.prototype, "value", 2);
+qe = Qt([
   h("vox-switch")
-], Ne);
-var Yr = Object.defineProperty, Jr = Object.getOwnPropertyDescriptor, Pe = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? Jr(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+], qe);
+var Jr = Object.defineProperty, Qr = Object.getOwnPropertyDescriptor, Pe = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Qr(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && Yr(e, r, o), o;
+  return s && o && Jr(e, r, o), o;
 };
-let q = class extends y {
+let N = class extends y {
   constructor() {
     super(...arguments), this.value = "", this.rows = 4, this.readonly = !1, this.fallbackLabel = "text area";
   }
@@ -2816,7 +2816,7 @@ let q = class extends y {
           id="textarea"
           class="control"
           rows=${this.rows}
-          .value=${Et(this.value)}
+          .value=${Pt(this.value)}
           placeholder=${f(this.placeholder)}
           ?required=${this.required}
           ?readonly=${this.readonly}
@@ -2832,7 +2832,7 @@ let q = class extends y {
     `;
   }
 };
-q.styles = [
+N.styles = [
   pe,
   d`
       textarea.control {
@@ -2843,26 +2843,26 @@ q.styles = [
 ];
 Pe([
   n()
-], q.prototype, "value", 2);
+], N.prototype, "value", 2);
 Pe([
   n()
-], q.prototype, "placeholder", 2);
+], N.prototype, "placeholder", 2);
 Pe([
   n({ type: Number })
-], q.prototype, "rows", 2);
+], N.prototype, "rows", 2);
 Pe([
   n({ type: Boolean, reflect: !0 })
-], q.prototype, "readonly", 2);
+], N.prototype, "readonly", 2);
 Pe([
   n({ attribute: "fallback-label" })
-], q.prototype, "fallbackLabel", 2);
-q = Pe([
+], N.prototype, "fallbackLabel", 2);
+N = Pe([
   h("vox-textarea")
-], q);
-var Qr = Object.defineProperty, es = Object.getOwnPropertyDescriptor, rt = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? es(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+], N);
+var es = Object.defineProperty, ts = Object.getOwnPropertyDescriptor, rt = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? ts(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && Qr(e, r, o), o;
+  return s && o && es(e, r, o), o;
 };
 let se = class extends u {
   constructor() {
@@ -2944,12 +2944,12 @@ rt([
 se = rt([
   h("vox-avatar")
 ], se);
-var ts = Object.defineProperty, os = Object.getOwnPropertyDescriptor, to = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? os(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var os = Object.defineProperty, rs = Object.getOwnPropertyDescriptor, eo = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? rs(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && ts(e, r, o), o;
+  return s && o && os(e, r, o), o;
 };
-let qe = class extends u {
+let Ne = class extends u {
   constructor() {
     super(...arguments), this.heading = "", this.reverse = !1, this.hasActions = !1;
   }
@@ -2972,7 +2972,7 @@ let qe = class extends u {
     `;
   }
 };
-qe.styles = d`
+Ne.styles = d`
     :host {
       display: block;
       font-family: var(--vox-font-family-base);
@@ -3034,21 +3034,21 @@ qe.styles = d`
       display: none;
     }
   `;
-to([
+eo([
   n()
-], qe.prototype, "heading", 2);
-to([
+], Ne.prototype, "heading", 2);
+eo([
   n({ type: Boolean, reflect: !0 })
-], qe.prototype, "reverse", 2);
-qe = to([
+], Ne.prototype, "reverse", 2);
+Ne = eo([
   h("vox-billboard")
-], qe);
-var rs = Object.defineProperty, ss = Object.getOwnPropertyDescriptor, qo = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? ss(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+], Ne);
+var ss = Object.defineProperty, is = Object.getOwnPropertyDescriptor, qo = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? is(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && rs(e, r, o), o;
+  return s && o && ss(e, r, o), o;
 };
-let ut = class extends u {
+let vt = class extends u {
   constructor() {
     super(...arguments), this.label = "Breadcrumbs";
   }
@@ -3060,7 +3060,7 @@ let ut = class extends u {
     `;
   }
 };
-ut.styles = d`
+vt.styles = d`
     :host {
       display: block;
       font-family: var(--vox-font-family-base);
@@ -3096,14 +3096,14 @@ ut.styles = d`
   `;
 qo([
   n()
-], ut.prototype, "label", 2);
-ut = qo([
+], vt.prototype, "label", 2);
+vt = qo([
   h("vox-breadcrumbs")
-], ut);
-var is = Object.defineProperty, as = Object.getOwnPropertyDescriptor, W = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? as(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+], vt);
+var as = Object.defineProperty, ns = Object.getOwnPropertyDescriptor, W = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? ns(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && is(e, r, o), o;
+  return s && o && as(e, r, o), o;
 };
 let E = class extends u {
   constructor() {
@@ -3182,7 +3182,7 @@ let E = class extends u {
             stroke-linejoin="round"
             aria-hidden="true"
           >
-            ${this.mobileOpen ? N.close : N.menu}
+            ${this.mobileOpen ? q.close : q.menu}
           </svg>
         </button>
         <div id="nav-wrap" class="nav-wrap${this.mobileOpen ? " open" : ""}">
@@ -3379,10 +3379,10 @@ W([
 E = W([
   h("vox-header")
 ], E);
-var ns = Object.defineProperty, ls = Object.getOwnPropertyDescriptor, X = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? ls(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var ls = Object.defineProperty, cs = Object.getOwnPropertyDescriptor, X = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? cs(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && ns(e, r, o), o;
+  return s && o && ls(e, r, o), o;
 };
 let S = class extends u {
   constructor() {
@@ -3497,10 +3497,10 @@ X([
 S = X([
   h("vox-series-nav")
 ], S);
-var cs = Object.defineProperty, ds = Object.getOwnPropertyDescriptor, z = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? ds(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var ds = Object.defineProperty, hs = Object.getOwnPropertyDescriptor, z = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? hs(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && cs(e, r, o), o;
+  return s && o && ds(e, r, o), o;
 };
 let ke = class extends u {
   constructor() {
@@ -3544,7 +3544,7 @@ let ke = class extends u {
           stroke-linejoin="round"
           aria-hidden="true"
         >
-          ${this.mobileOpen ? N.close : N.menu}
+          ${this.mobileOpen ? q.close : q.menu}
         </svg>
       </button>
       <nav
@@ -3656,7 +3656,7 @@ let ie = class extends u {
 };
 ie.nextId = 0;
 ie.styles = [
-  Lt,
+  Mt,
   d`
       :host {
         display: block;
@@ -3802,12 +3802,12 @@ z([
 Be = z([
   h("vox-sidenav-item")
 ], Be);
-var hs = Object.defineProperty, ps = Object.getOwnPropertyDescriptor, Bo = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? ps(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var ps = Object.defineProperty, vs = Object.getOwnPropertyDescriptor, No = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? vs(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && hs(e, r, o), o;
+  return s && o && ps(e, r, o), o;
 };
-let xt = class extends u {
+let ut = class extends u {
   constructor() {
     super(...arguments), this.label = "Secondary";
   }
@@ -3819,7 +3819,7 @@ let xt = class extends u {
     `;
   }
 };
-xt.styles = d`
+ut.styles = d`
     :host {
       display: block;
       font-family: var(--vox-font-family-base);
@@ -3854,18 +3854,18 @@ xt.styles = d`
       border-bottom-color: var(--vox-color-brand-1);
     }
   `;
-Bo([
+No([
   n()
-], xt.prototype, "label", 2);
-xt = Bo([
+], ut.prototype, "label", 2);
+ut = No([
   h("vox-subnav")
-], xt);
-var vs = Object.defineProperty, us = Object.getOwnPropertyDescriptor, ue = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? us(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+], ut);
+var us = Object.defineProperty, xs = Object.getOwnPropertyDescriptor, ue = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? xs(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && vs(e, r, o), o;
+  return s && o && us(e, r, o), o;
 };
-let Bt = class extends u {
+let qt = class extends u {
   get tabs() {
     return [...this.querySelectorAll("vox-tab")];
   }
@@ -3898,7 +3898,7 @@ let Bt = class extends u {
       p.select(), p.focusTab();
       return;
     }
-    const r = Ro(this) ? -1 : 1, o = {
+    const r = Io(this) ? -1 : 1, o = {
       ArrowRight: r,
       ArrowLeft: -r
     }[t.key];
@@ -3921,7 +3921,7 @@ let Bt = class extends u {
     `;
   }
 };
-Bt.styles = d`
+qt.styles = d`
     :host {
       display: block;
     }
@@ -3932,9 +3932,9 @@ Bt.styles = d`
       border-bottom: 1px solid var(--vox-color-divider);
     }
   `;
-Bt = ue([
+qt = ue([
   h("vox-tabs")
-], Bt);
+], qt);
 let Ue = class extends u {
   constructor() {
     super(...arguments), this.panel = "", this.selected = !1;
@@ -4008,7 +4008,7 @@ ue([
 Ue = ue([
   h("vox-tab")
 ], Ue);
-let Fe = class extends u {
+let Ze = class extends u {
   constructor() {
     super(...arguments), this.name = "", this.active = !1;
   }
@@ -4025,7 +4025,7 @@ let Fe = class extends u {
     `;
   }
 };
-Fe.styles = d`
+Ze.styles = d`
     :host {
       display: none;
       font-family: var(--vox-font-family-base);
@@ -4047,19 +4047,19 @@ Fe.styles = d`
   `;
 ue([
   n()
-], Fe.prototype, "name", 2);
+], Ze.prototype, "name", 2);
 ue([
   n({ type: Boolean, reflect: !0 })
-], Fe.prototype, "active", 2);
-Fe = ue([
+], Ze.prototype, "active", 2);
+Ze = ue([
   h("vox-tab-panel")
-], Fe);
-var xs = Object.defineProperty, fs = Object.getOwnPropertyDescriptor, st = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? fs(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+], Ze);
+var fs = Object.defineProperty, gs = Object.getOwnPropertyDescriptor, st = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? gs(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && xs(e, r, o), o;
+  return s && o && fs(e, r, o), o;
 };
-let ft = class extends u {
+let xt = class extends u {
   constructor() {
     super(...arguments), this.heading = "On this page";
   }
@@ -4072,7 +4072,7 @@ let ft = class extends u {
     `;
   }
 };
-ft.styles = d`
+xt.styles = d`
     :host {
       display: block;
       font-family: var(--vox-font-family-base);
@@ -4095,11 +4095,11 @@ ft.styles = d`
   `;
 st([
   n()
-], ft.prototype, "heading", 2);
-ft = st([
+], xt.prototype, "heading", 2);
+xt = st([
   h("vox-toc")
-], ft);
-let Ze = class extends u {
+], xt);
+let Fe = class extends u {
   constructor() {
     super(...arguments), this.href = "#", this.current = !1, this.hasChildren = !1;
   }
@@ -4118,7 +4118,7 @@ let Ze = class extends u {
     `;
   }
 };
-Ze.styles = d`
+Fe.styles = d`
     :host {
       display: block;
       font-family: var(--vox-font-family-base);
@@ -4166,17 +4166,17 @@ Ze.styles = d`
   `;
 st([
   n()
-], Ze.prototype, "href", 2);
+], Fe.prototype, "href", 2);
 st([
   n({ type: Boolean, reflect: !0 })
-], Ze.prototype, "current", 2);
-Ze = st([
+], Fe.prototype, "current", 2);
+Fe = st([
   h("vox-toc-item")
-], Ze);
-var gs = Object.defineProperty, bs = Object.getOwnPropertyDescriptor, Ee = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? bs(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+], Fe);
+var bs = Object.defineProperty, ms = Object.getOwnPropertyDescriptor, Ee = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? ms(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && gs(e, r, o), o;
+  return s && o && bs(e, r, o), o;
 };
 let B = class extends u {
   constructor() {
@@ -4331,10 +4331,10 @@ Ee([
 B = Ee([
   h("vox-dialog")
 ], B);
-var ms = Object.defineProperty, ys = Object.getOwnPropertyDescriptor, oo = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? ys(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var ys = Object.defineProperty, ws = Object.getOwnPropertyDescriptor, to = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? ws(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && ms(e, r, o), o;
+  return s && o && ys(e, r, o), o;
 };
 let ae = class extends u {
   constructor() {
@@ -4366,7 +4366,7 @@ let ae = class extends u {
 };
 ae.nextId = 0;
 ae.styles = [
-  Lt,
+  Mt,
   d`
       :host {
         display: block;
@@ -4426,19 +4426,19 @@ ae.styles = [
       }
     `
 ];
-oo([
+to([
   n()
 ], ae.prototype, "summary", 2);
-oo([
+to([
   n({ type: Boolean, reflect: !0 })
 ], ae.prototype, "open", 2);
-ae = oo([
+ae = to([
   h("vox-disclosure")
 ], ae);
-var ws = Object.defineProperty, $s = Object.getOwnPropertyDescriptor, ro = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? $s(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var $s = Object.defineProperty, _s = Object.getOwnPropertyDescriptor, oo = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? _s(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && ws(e, r, o), o;
+  return s && o && $s(e, r, o), o;
 };
 let Ke = class extends u {
   constructor() {
@@ -4605,19 +4605,19 @@ Ke.styles = d`
       border-top: 1px solid var(--vox-color-divider);
     }
   `;
-ro([
+oo([
   n()
 ], Ke.prototype, "label", 2);
-ro([
+oo([
   n({ type: Boolean, reflect: !0 })
 ], Ke.prototype, "open", 2);
-Ke = ro([
+Ke = oo([
   h("vox-dropdown")
 ], Ke);
-var _s = Object.defineProperty, Cs = Object.getOwnPropertyDescriptor, zt = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? Cs(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var Cs = Object.defineProperty, ks = Object.getOwnPropertyDescriptor, St = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? ks(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && _s(e, r, o), o;
+  return s && o && Cs(e, r, o), o;
 };
 let Oe = class extends u {
   constructor() {
@@ -4760,24 +4760,24 @@ Oe.styles = d`
       border-top: 1px solid var(--vox-color-divider);
     }
   `;
-zt([
+St([
   n()
 ], Oe.prototype, "label", 2);
-zt([
+St([
   n({ reflect: !0 })
 ], Oe.prototype, "placement", 2);
-zt([
+St([
   n({ type: Boolean, reflect: !0 })
 ], Oe.prototype, "open", 2);
-Oe = zt([
+Oe = St([
   h("vox-menu")
 ], Oe);
-var ks = Object.defineProperty, Os = Object.getOwnPropertyDescriptor, it = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? Os(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var Os = Object.defineProperty, Ms = Object.getOwnPropertyDescriptor, it = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Ms(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && ks(e, r, o), o;
+  return s && o && Os(e, r, o), o;
 };
-let gt = class extends u {
+let ft = class extends u {
   constructor() {
     super(...arguments), this.single = !1;
   }
@@ -4794,7 +4794,7 @@ let gt = class extends u {
     return l`<slot @vox-toggle=${this.handleToggle}></slot>`;
   }
 };
-gt.styles = d`
+ft.styles = d`
     :host {
       display: block;
       border: 1px solid var(--vox-color-divider);
@@ -4808,10 +4808,10 @@ gt.styles = d`
   `;
 it([
   n({ type: Boolean })
-], gt.prototype, "single", 2);
-gt = it([
+], ft.prototype, "single", 2);
+ft = it([
   h("vox-accordion")
-], gt);
+], ft);
 let ne = class extends u {
   constructor() {
     super(...arguments), this.heading = "", this.open = !1, this.panelId = `vox-accordion-panel-${ne.nextId++}`;
@@ -4914,12 +4914,12 @@ it([
 ne = it([
   h("vox-accordion-item")
 ], ne);
-var Ms = Object.defineProperty, Ls = Object.getOwnPropertyDescriptor, Se = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? Ls(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var Ls = Object.defineProperty, As = Object.getOwnPropertyDescriptor, Se = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? As(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && Ms(e, r, o), o;
+  return s && o && Ls(e, r, o), o;
 };
-const As = {
+const Ps = {
   info: "info",
   success: "check-circle",
   warning: "warning",
@@ -4951,7 +4951,7 @@ let U = class extends u {
           stroke-linejoin="round"
           aria-hidden="true"
         >
-          ${N[As[this.variant]]}
+          ${q[Ps[this.variant]]}
         </svg>
         <div class="body">
           ${this.heading ? l`<p class="heading">${this.heading}</p>` : v}
@@ -5105,12 +5105,12 @@ Se([
 U = Se([
   h("vox-alert")
 ], U);
-var Ps = Object.defineProperty, Es = Object.getOwnPropertyDescriptor, Uo = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? Es(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var Es = Object.defineProperty, Ss = Object.getOwnPropertyDescriptor, Bo = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Ss(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && Ps(e, r, o), o;
+  return s && o && Es(e, r, o), o;
 };
-let bt = class extends u {
+let gt = class extends u {
   constructor() {
     super(...arguments), this.variant = "brand";
   }
@@ -5118,7 +5118,7 @@ let bt = class extends u {
     return l`<span class="badge ${this.variant}"><slot></slot></span>`;
   }
 };
-bt.styles = d`
+gt.styles = d`
     :host {
       display: inline-block;
     }
@@ -5165,16 +5165,16 @@ bt.styles = d`
       color: var(--vox-color-text-2);
     }
   `;
-Uo([
+Bo([
   n()
-], bt.prototype, "variant", 2);
-bt = Uo([
+], gt.prototype, "variant", 2);
+gt = Bo([
   h("vox-badge")
-], bt);
-var Ss = Object.defineProperty, zs = Object.getOwnPropertyDescriptor, so = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? zs(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+], gt);
+var zs = Object.defineProperty, js = Object.getOwnPropertyDescriptor, ro = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? js(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && Ss(e, r, o), o;
+  return s && o && zs(e, r, o), o;
 };
 let We = class extends u {
   constructor() {
@@ -5226,26 +5226,26 @@ We.styles = d`
       color: var(--vox-color-text-1);
     }
   `;
-so([
+ro([
   n()
 ], We.prototype, "date", 2);
-so([
+ro([
   n()
 ], We.prototype, "locale", 2);
-We = so([
+We = ro([
   h("vox-calendar-tile")
 ], We);
-var js = Object.defineProperty, Vs = Object.getOwnPropertyDescriptor, io = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? Vs(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var Vs = Object.defineProperty, Ds = Object.getOwnPropertyDescriptor, so = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Ds(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && js(e, r, o), o;
+  return s && o && Vs(e, r, o), o;
 };
-const Ds = {
+const Ts = {
   info: "Info",
   tip: "Tip",
   warning: "Warning",
   danger: "Danger"
-}, Ts = {
+}, Hs = {
   info: "info",
   tip: "check-circle",
   warning: "warning",
@@ -5268,10 +5268,10 @@ let Xe = class extends u {
           stroke-linejoin="round"
           aria-hidden="true"
         >
-          ${N[Ts[this.variant]]}
+          ${q[Hs[this.variant]]}
         </svg>
         <div class="content">
-          <p class="heading">${this.heading ?? Ds[this.variant]}</p>
+          <p class="heading">${this.heading ?? Ts[this.variant]}</p>
           <slot></slot>
         </div>
       </div>
@@ -5361,19 +5361,19 @@ Xe.styles = d`
       margin-bottom: 0;
     }
   `;
-io([
+so([
   n()
 ], Xe.prototype, "variant", 2);
-io([
+so([
   n()
 ], Xe.prototype, "heading", 2);
-Xe = io([
+Xe = so([
   h("vox-callout")
 ], Xe);
-var Hs = Object.defineProperty, Is = Object.getOwnPropertyDescriptor, jt = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? Is(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var Is = Object.defineProperty, Rs = Object.getOwnPropertyDescriptor, zt = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Rs(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && Hs(e, r, o), o;
+  return s && o && Is(e, r, o), o;
 };
 let Me = class extends u {
   constructor() {
@@ -5493,37 +5493,37 @@ Me.styles = d`
       display: none;
     }
   `;
-jt([
+zt([
   n()
 ], Me.prototype, "heading", 2);
-jt([
+zt([
   n()
 ], Me.prototype, "href", 2);
-jt([
+zt([
   n()
 ], Me.prototype, "target", 2);
-Me = jt([
+Me = zt([
   h("vox-card")
 ], Me);
-function Fo(t, e) {
+function io(t, e) {
   let r = e;
   for (; r < t.length && (t[r] === " " || t[r] === "	"); ) r++;
   return r;
 }
-function xe(t, e) {
+function xe(t, e, { caseInsensitive: r = !1 } = {}) {
   return {
     re: t,
-    type: (r, s, o) => e.has(r) ? "keyword" : s[Fo(s, o)] === "(" ? "function" : "plain"
+    type: (s, o, i) => e.has(r ? s.toLowerCase() : s) ? "keyword" : o[io(o, i)] === "(" ? "function" : "plain"
   };
 }
-function Ut(t) {
+function Nt(t) {
   return {
     re: t,
-    type: (e, r, s) => r[Fo(r, s)] === ":" ? "property" : "string"
+    type: (e, r, s) => r[io(r, s)] === ":" ? "property" : "string"
   };
 }
-const at = /-?\b\d+\.?\d*(?:[eE][+-]?\d+)?\b/y, G = /"(?:\\.|[^"\\])*"/y, fe = /'(?:\\.|[^'\\])*'/y, Vt = /#.*/y, Rs = /\/\/.*/y, Zo = /\/\*[\s\S]*?\*\//y;
-function ko(t, e, r) {
+const at = /-?\b\d+\.?\d*(?:[eE][+-]?\d+)?\b/y, G = /"(?:\\.|[^"\\])*"/y, fe = /'(?:\\.|[^'\\])*'/y, nt = /#.*/y, qs = /\/\/.*/y, Uo = /\/\*[\s\S]*?\*\//y;
+function Mo(t, e, r) {
   const s = t[t.length - 1];
   s && s.type === e ? s.text += r : t.push({ type: e, text: r });
 }
@@ -5537,15 +5537,15 @@ function Ns(t, e) {
       const a = i.re.exec(t);
       if (a && a.index === s && a[0].length > 0) {
         const p = a[0], x = typeof i.type == "function" ? i.type(p, t, s + p.length) : i.type;
-        ko(r, x, p), s += p.length, o = !0;
+        Mo(r, x, p), s += p.length, o = !0;
         break;
       }
     }
-    o || (ko(r, "plain", t[s]), s++);
+    o || (Mo(r, "plain", t[s]), s++);
   }
   return r;
 }
-const qs = /* @__PURE__ */ new Set([
+const Bs = /* @__PURE__ */ new Set([
   "if",
   "then",
   "elif",
@@ -5581,48 +5581,43 @@ const qs = /* @__PURE__ */ new Set([
   "unalias",
   "true",
   "false"
-]), ct = [
-  { re: Vt, type: "comment" },
-  { re: /\$\{[^}]*\}|\$[A-Za-z_]\w*|\$[0-9@#?$!*_-]/y, type: "function" },
-  { re: G, type: "string" },
-  { re: fe, type: "string" },
-  { re: at, type: "number" },
-  xe(/[A-Za-z_][\w-]*/y, qs)
-], Bs = /* @__PURE__ */ new Set([
-  "true",
-  "false",
-  "yes",
-  "no",
-  "null",
-  "on",
-  "off",
-  "True",
-  "False",
-  "Yes",
-  "No",
-  "Null",
-  "On",
-  "Off",
-  "TRUE",
-  "FALSE",
-  "YES",
-  "NO",
-  "NULL",
-  "ON",
-  "OFF"
-]), Oo = [
-  { re: Vt, type: "comment" },
-  Ut(G),
-  Ut(fe),
-  { re: /[A-Za-z_][\w .-]*?(?=:(\s|$))/y, type: "property" },
-  { re: /[&*!][A-Za-z_][\w:.]*/y, type: "function" },
-  { re: at, type: "number" },
-  xe(/[A-Za-z_][\w-]*/y, Bs)
-], Us = [
-  Ut(G),
-  { re: at, type: "number" },
-  xe(/[A-Za-z_]\w*/y, /* @__PURE__ */ new Set(["true", "false", "null"]))
-], Fs = /* @__PURE__ */ new Set([
+]), ao = {
+  id: "bash",
+  label: "Bash",
+  rules: [
+    { re: nt, type: "comment" },
+    { re: /\$\{[^}]*\}|\$[A-Za-z_]\w*|\$[0-9@#?$!*_-]/y, type: "function" },
+    { re: G, type: "string" },
+    { re: fe, type: "string" },
+    { re: at, type: "number" },
+    xe(/[A-Za-z_][\w-]*/y, Bs)
+  ]
+}, Us = {
+  id: "css",
+  label: "CSS",
+  rules: [
+    { re: Uo, type: "comment" },
+    { re: G, type: "string" },
+    { re: fe, type: "string" },
+    { re: /@[\w-]+/y, type: "keyword" },
+    { re: /!important/y, type: "keyword" },
+    { re: /#[0-9a-fA-F]{3,8}\b/y, type: "number" },
+    { re: /-?\b\d+\.?\d*[a-zA-Z%]*\b/y, type: "number" },
+    { re: /[a-zA-Z-]+(?=\s*:)/y, type: "property" },
+    xe(/[a-zA-Z-]+/y, /* @__PURE__ */ new Set())
+  ]
+}, Zo = {
+  id: "html",
+  label: "HTML",
+  rules: [
+    { re: /<!--[\s\S]*?-->/y, type: "comment" },
+    { re: /<\/?[a-zA-Z][\w:-]*/y, type: "tag" },
+    { re: /[a-zA-Z-][\w-]*(?=\s*=)/y, type: "property" },
+    { re: G, type: "string" },
+    { re: fe, type: "string" },
+    { re: /&[\w#]+;/y, type: "keyword" }
+  ]
+}, Zs = /* @__PURE__ */ new Set([
   "const",
   "let",
   "var",
@@ -5680,89 +5675,244 @@ const qs = /* @__PURE__ */ new Set([
   "abstract",
   "keyof",
   "satisfies"
-]), dt = [
-  { re: Rs, type: "comment" },
-  { re: Zo, type: "comment" },
-  { re: G, type: "string" },
-  { re: fe, type: "string" },
-  { re: /`(?:\\.|[^`\\])*`/y, type: "string" },
-  { re: /-?\b0[xXbBoO][0-9a-fA-F]+\b|-?\b\d+\.?\d*(?:[eE][+-]?\d+)?\b/y, type: "number" },
-  xe(/[A-Za-z_$][\w$]*/y, Fs)
-], Zs = [
-  { re: Zo, type: "comment" },
-  { re: G, type: "string" },
-  { re: fe, type: "string" },
-  { re: /@[\w-]+/y, type: "keyword" },
-  { re: /!important/y, type: "keyword" },
-  { re: /#[0-9a-fA-F]{3,8}\b/y, type: "number" },
-  { re: /-?\b\d+\.?\d*[a-zA-Z%]*\b/y, type: "number" },
-  { re: /[a-zA-Z-]+(?=\s*:)/y, type: "property" },
-  xe(/[a-zA-Z-]+/y, /* @__PURE__ */ new Set())
-], Mo = [
-  { re: /<!--[\s\S]*?-->/y, type: "comment" },
-  { re: /<\/?[a-zA-Z][\w:-]*/y, type: "tag" },
-  { re: /[a-zA-Z-][\w-]*(?=\s*=)/y, type: "property" },
-  { re: G, type: "string" },
-  { re: fe, type: "string" },
-  { re: /&[\w#]+;/y, type: "keyword" }
-], Ks = /* @__PURE__ */ new Set([
-  "def",
-  "end",
-  "if",
-  "elsif",
-  "else",
-  "unless",
-  "while",
-  "until",
-  "for",
-  "in",
-  "do",
-  "class",
-  "module",
+]), Fo = {
+  id: "javascript",
+  label: "JavaScript",
+  aliases: ["js"],
+  rules: [
+    { re: qs, type: "comment" },
+    { re: Uo, type: "comment" },
+    { re: G, type: "string" },
+    { re: fe, type: "string" },
+    { re: /`(?:\\.|[^`\\])*`/y, type: "string" },
+    { re: /-?\b0[xXbBoO][0-9a-fA-F]+\b|-?\b\d+\.?\d*(?:[eE][+-]?\d+)?\b/y, type: "number" },
+    xe(/[A-Za-z_$][\w$]*/y, Zs)
+  ]
+}, Fs = {
+  id: "json",
+  label: "JSON",
+  rules: [
+    Nt(G),
+    { re: at, type: "number" },
+    xe(/[A-Za-z_]\w*/y, /* @__PURE__ */ new Set(["true", "false", "null"]))
+  ]
+}, Ks = { id: "plaintext", label: "Plain Text", aliases: ["text"], rules: [] }, Ws = /* @__PURE__ */ new Set([
   "begin",
-  "rescue",
-  "ensure",
-  "raise",
-  "return",
-  "yield",
   "break",
-  "next",
-  "redo",
-  "retry",
-  "case",
-  "when",
-  "then",
+  "catch",
+  "class",
+  "continue",
+  "data",
+  "default",
+  "do",
+  "dynamicparam",
+  "else",
+  "elseif",
+  "end",
+  "enum",
+  "exit",
+  "filter",
+  "finally",
+  "for",
+  "foreach",
+  "function",
+  "hidden",
+  "if",
+  "in",
+  "param",
+  "process",
+  "return",
+  "static",
+  "switch",
+  "throw",
+  "trap",
+  "try",
+  "until",
+  "using",
+  "while",
+  "workflow"
+]), Xs = [
+  "eq",
+  "ne",
+  "gt",
+  "ge",
+  "lt",
+  "le",
+  "like",
+  "notlike",
+  "match",
+  "notmatch",
+  "contains",
+  "notcontains",
+  "in",
+  "notin",
+  "replace",
+  "split"
+], Gs = /* @__PURE__ */ new Set([
+  ...Xs.flatMap((t) => [t, `c${t}`, `i${t}`]),
   "and",
   "or",
   "not",
-  "nil",
-  "true",
-  "false",
-  "self",
-  "super",
-  "require",
-  "require_relative",
-  "include",
-  "extend",
-  "attr_accessor",
-  "attr_reader",
-  "attr_writer",
-  "private",
-  "protected",
-  "public",
-  "lambda",
-  "proc",
-  "new"
-]), Lo = [
-  { re: Vt, type: "comment" },
-  { re: /:[A-Za-z_]\w*[?!]?/y, type: "string" },
-  { re: /@{1,2}[A-Za-z_]\w*|\$[A-Za-z_]\w*/y, type: "function" },
-  { re: G, type: "string" },
-  { re: fe, type: "string" },
-  { re: at, type: "number" },
-  { re: /[A-Z]\w*/y, type: "property" },
-  xe(/[a-z_]\w*[?!]?/y, Ks)
-], Ws = /* @__PURE__ */ new Set([
+  "xor",
+  "band",
+  "bor",
+  "bxor",
+  "bnot",
+  "shl",
+  "shr",
+  "is",
+  "isnot",
+  "as",
+  "join",
+  "f"
+]), Ys = /* @__PURE__ */ new Set([
+  "add",
+  "clear",
+  "close",
+  "copy",
+  "enter",
+  "exit",
+  "find",
+  "format",
+  "get",
+  "hide",
+  "join",
+  "lock",
+  "move",
+  "new",
+  "open",
+  "optimize",
+  "pop",
+  "push",
+  "redo",
+  "remove",
+  "rename",
+  "reset",
+  "resize",
+  "search",
+  "select",
+  "set",
+  "show",
+  "skip",
+  "split",
+  "step",
+  "switch",
+  "undo",
+  "unlock",
+  "watch",
+  "connect",
+  "disconnect",
+  "read",
+  "receive",
+  "send",
+  "write",
+  "backup",
+  "checkpoint",
+  "compare",
+  "compress",
+  "convert",
+  "convertfrom",
+  "convertto",
+  "dismount",
+  "edit",
+  "expand",
+  "export",
+  "group",
+  "import",
+  "initialize",
+  "limit",
+  "merge",
+  "mount",
+  "out",
+  "publish",
+  "restore",
+  "save",
+  "sync",
+  "unpublish",
+  "update",
+  "approve",
+  "assert",
+  "build",
+  "complete",
+  "confirm",
+  "deny",
+  "deploy",
+  "disable",
+  "enable",
+  "install",
+  "invoke",
+  "register",
+  "request",
+  "restart",
+  "resume",
+  "start",
+  "stop",
+  "submit",
+  "suspend",
+  "uninstall",
+  "unregister",
+  "wait",
+  "debug",
+  "measure",
+  "ping",
+  "repair",
+  "resolve",
+  "test",
+  "trace",
+  "block",
+  "grant",
+  "protect",
+  "revoke",
+  "unblock",
+  "unprotect",
+  "use",
+  "foreach",
+  "where",
+  "sort",
+  "tee"
+]);
+function Lo(t, e, r) {
+  return e[r - t.length - 1] ?? "";
+}
+const Js = {
+  id: "powershell",
+  label: "PowerShell",
+  aliases: ["pwsh", "ps1"],
+  rules: [
+    { re: /<#[\s\S]*?#>/y, type: "comment" },
+    { re: nt, type: "comment" },
+    // Here-strings: the closing quote must start its own line.
+    { re: /@"[\s\S]*?\n"@/y, type: "string" },
+    { re: /@'[\s\S]*?\n'@/y, type: "string" },
+    // Backtick is the escape character; a doubled quote is a literal quote.
+    { re: /"(?:`[\s\S]|""|[^"`])*"/y, type: "string" },
+    { re: /'(?:''|[^'])*'/y, type: "string" },
+    { re: /\$(?:true|false|null)\b/iy, type: "keyword" },
+    // $var, $env:Path, $script:count, ${odd name}, and the automatic $_ $$ $? $^.
+    { re: /\$\{[^}]*\}|\$(?:[A-Za-z_]\w*:)?[A-Za-z_]\w*|\$[$?^]/y, type: "function" },
+    // Splatting: @params.
+    { re: /@[A-Za-z_]\w*/y, type: "function" },
+    // Type literals: [string], [Net.ServicePointManager], [List[string]].
+    { re: /\[[A-Za-z_][\w.]*(?:\[[\w.,\s]*\])?\]/y, type: "property" },
+    {
+      re: /[A-Za-z]+-[A-Za-z]\w*/y,
+      type: (t) => Ys.has(t.slice(0, t.indexOf("-")).toLowerCase()) ? "function" : "plain"
+    },
+    {
+      re: /-[A-Za-z]\w*/y,
+      // A hyphen inside a word is not a parameter: openvox-agent-x64.msi, 8.11.0-rc1.
+      type: (t, e, r) => /[\w.]/.test(Lo(t, e, r)) ? "plain" : Gs.has(t.slice(1).toLowerCase()) ? "keyword" : "property"
+    },
+    { re: /\b0x[0-9a-f]+\b|\b\d+(?:\.\d+)?(?:e[+-]?\d+)?(?:[kmgtp]b)?\b/iy, type: "number" },
+    {
+      re: /[A-Za-z_]\w*/y,
+      type: (t, e, r) => {
+        const s = Lo(t, e, r);
+        return !(s === "." || s === ":" && e[r - t.length - 2] === ":") && Ws.has(t.toLowerCase()) ? "keyword" : e[io(e, r)] === "(" ? "function" : "plain";
+      }
+    }
+  ]
+}, Qs = /* @__PURE__ */ new Set([
   "class",
   "define",
   "node",
@@ -5818,66 +5968,180 @@ const qs = /* @__PURE__ */ new Set([
   "Callable",
   "Data",
   "Scalar"
-]), Ao = [
-  { re: Vt, type: "comment" },
-  { re: G, type: "string" },
-  { re: fe, type: "string" },
-  { re: /\$[\w:]+/y, type: "function" },
-  { re: /[a-zA-Z_][\w:]*(?=\s*\{)/y, type: "tag" },
-  { re: /[a-z_]\w*(?=\s*=>)/y, type: "property" },
-  { re: at, type: "number" },
-  xe(/[A-Za-z_][\w:]*/y, Ws)
-], Xs = {
-  bash: ct,
-  sh: ct,
-  shell: ct,
-  zsh: ct,
-  yaml: Oo,
-  yml: Oo,
-  json: Us,
-  javascript: dt,
-  js: dt,
-  typescript: dt,
-  ts: dt,
-  css: Zs,
-  html: Mo,
-  xml: Mo,
-  ruby: Lo,
-  rb: Lo,
-  puppet: Ao,
-  pp: Ao
-}, Gs = {
-  bash: "Bash",
-  sh: "Shell",
-  shell: "Shell",
-  zsh: "Zsh",
-  yaml: "YAML",
-  yml: "YAML",
-  json: "JSON",
-  javascript: "JavaScript",
-  js: "JavaScript",
-  typescript: "TypeScript",
-  ts: "TypeScript",
-  css: "CSS",
-  html: "HTML",
-  xml: "XML",
-  ruby: "Ruby",
-  rb: "Ruby",
-  puppet: "Puppet",
-  pp: "Puppet",
-  plaintext: "Plain Text",
-  text: "Plain Text"
-};
-function Ys(t, e) {
-  const r = Xs[e];
-  return r ? Ns(t, r) : [{ type: "plain", text: t }];
+]), ei = {
+  id: "puppet",
+  label: "Puppet",
+  aliases: ["pp"],
+  rules: [
+    { re: nt, type: "comment" },
+    { re: G, type: "string" },
+    { re: fe, type: "string" },
+    { re: /\$[\w:]+/y, type: "function" },
+    { re: /[a-zA-Z_][\w:]*(?=\s*\{)/y, type: "tag" },
+    { re: /[a-z_]\w*(?=\s*=>)/y, type: "property" },
+    { re: at, type: "number" },
+    xe(/[A-Za-z_][\w:]*/y, Qs)
+  ]
+}, ti = /* @__PURE__ */ new Set([
+  "def",
+  "end",
+  "if",
+  "elsif",
+  "else",
+  "unless",
+  "while",
+  "until",
+  "for",
+  "in",
+  "do",
+  "class",
+  "module",
+  "begin",
+  "rescue",
+  "ensure",
+  "raise",
+  "return",
+  "yield",
+  "break",
+  "next",
+  "redo",
+  "retry",
+  "case",
+  "when",
+  "then",
+  "and",
+  "or",
+  "not",
+  "nil",
+  "true",
+  "false",
+  "self",
+  "super",
+  "require",
+  "require_relative",
+  "include",
+  "extend",
+  "attr_accessor",
+  "attr_reader",
+  "attr_writer",
+  "private",
+  "protected",
+  "public",
+  "lambda",
+  "proc",
+  "new"
+]), oi = {
+  id: "ruby",
+  label: "Ruby",
+  aliases: ["rb"],
+  rules: [
+    { re: nt, type: "comment" },
+    { re: /:[A-Za-z_]\w*[?!]?/y, type: "string" },
+    { re: /@{1,2}[A-Za-z_]\w*|\$[A-Za-z_]\w*/y, type: "function" },
+    { re: G, type: "string" },
+    { re: fe, type: "string" },
+    { re: at, type: "number" },
+    { re: /[A-Z]\w*/y, type: "property" },
+    xe(/[a-z_]\w*[?!]?/y, ti)
+  ]
+}, ri = {
+  id: "shell",
+  label: "Shell",
+  aliases: ["sh"],
+  rules: ao.rules
+}, si = {
+  id: "typescript",
+  label: "TypeScript",
+  aliases: ["ts"],
+  rules: Fo.rules
+}, ii = {
+  id: "xml",
+  label: "XML",
+  rules: Zo.rules
+}, ai = /* @__PURE__ */ new Set([
+  "true",
+  "false",
+  "yes",
+  "no",
+  "null",
+  "on",
+  "off",
+  "True",
+  "False",
+  "Yes",
+  "No",
+  "Null",
+  "On",
+  "Off",
+  "TRUE",
+  "FALSE",
+  "YES",
+  "NO",
+  "NULL",
+  "ON",
+  "OFF"
+]), ni = {
+  id: "yaml",
+  label: "YAML",
+  aliases: ["yml"],
+  rules: [
+    { re: nt, type: "comment" },
+    Nt(G),
+    Nt(fe),
+    { re: /[A-Za-z_][\w .-]*?(?=:(\s|$))/y, type: "property" },
+    { re: /[&*!][A-Za-z_][\w:.]*/y, type: "function" },
+    { re: at, type: "number" },
+    xe(/[A-Za-z_][\w-]*/y, ai)
+  ]
+}, li = {
+  id: "zsh",
+  label: "Zsh",
+  rules: ao.rules
+}, ci = [
+  Ks,
+  ao,
+  ri,
+  li,
+  Js,
+  ni,
+  Fs,
+  Fo,
+  si,
+  Us,
+  Zo,
+  ii,
+  oi,
+  ei
+], no = /* @__PURE__ */ new Map(), Bt = /* @__PURE__ */ new Set();
+function Ko(t) {
+  for (const e of [t.id, ...t.aliases ?? []])
+    no.set(e, t);
 }
-var Js = Object.defineProperty, Qs = Object.getOwnPropertyDescriptor, M = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? Qs(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+ci.forEach(Ko);
+function Yi(t) {
+  for (const e of t.rules)
+    if (!e.re.sticky)
+      throw new Error(`vox-code-block: rule ${e.re} in language "${t.id}" needs the sticky (y) flag`);
+  Ko(t), Bt.forEach((e) => e());
+}
+function di(t) {
+  return Bt.add(t), () => Bt.delete(t);
+}
+function hi(t) {
+  var e;
+  return ((e = no.get(t)) == null ? void 0 : e.label) ?? t;
+}
+function pi(t, e) {
+  var s;
+  const r = (s = no.get(e)) == null ? void 0 : s.rules;
+  return r != null && r.length ? Ns(t, r) : [{ type: "plain", text: t }];
+}
+var vi = Object.defineProperty, ui = Object.getOwnPropertyDescriptor, M = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? ui(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && Js(e, r, o), o;
+  return s && o && vi(e, r, o), o;
 };
-function ei(t) {
+function xi(t) {
   const e = t.split(`
 `);
   for (; e.length && e[0].trim() === ""; ) e.shift();
@@ -5889,7 +6153,7 @@ function ei(t) {
   return e.map((o) => o.slice(s)).join(`
 `);
 }
-function ti(t) {
+function fi(t) {
   const e = [[]];
   for (const r of t)
     r.text.split(`
@@ -5902,12 +6166,16 @@ let C = class extends u {
   constructor() {
     super(...arguments), this.language = "", this.filename = "", this.lineNumbers = !1, this.noCopy = !1, this.noHeader = !1, this.noBorder = !1, this.copyLabel = "Copy code", this.copiedLabel = "Copied", this.copiedMessage = "Copied to clipboard", this._code = "", this._copied = !1;
   }
+  connectedCallback() {
+    super.connectedCallback(), this._unsubscribeLanguages = di(() => this.requestUpdate());
+  }
   disconnectedCallback() {
-    super.disconnectedCallback(), clearTimeout(this._copyResetTimer);
+    var t;
+    super.disconnectedCallback(), clearTimeout(this._copyResetTimer), (t = this._unsubscribeLanguages) == null || t.call(this);
   }
   _handleSlotChange(t) {
     const r = t.target.assignedNodes({ flatten: !0 }).map((s) => s.textContent ?? "").join("");
-    this._code = ei(r);
+    this._code = xi(r);
   }
   async _copy() {
     var t;
@@ -5922,7 +6190,7 @@ let C = class extends u {
     }, 1500);
   }
   render() {
-    const t = Gs[this.language] ?? this.language, e = ti(Ys(this._code, this.language));
+    const t = hi(this.language), e = fi(pi(this._code, this.language));
     return l`
       <div class="block">
         ${this.noHeader ? v : l`
@@ -5939,7 +6207,7 @@ let C = class extends u {
                         aria-label=${this._copied ? this.copiedLabel : this.copyLabel}
                       >
                         <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                          ${N[this._copied ? "check" : "copy"]}
+                          ${q[this._copied ? "check" : "copy"]}
                         </svg>
                       </button>
                     `}
@@ -6162,12 +6430,12 @@ M([
 C = M([
   h("vox-code-block")
 ], C);
-var oi = Object.defineProperty, ri = Object.getOwnPropertyDescriptor, Ko = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? ri(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var gi = Object.defineProperty, bi = Object.getOwnPropertyDescriptor, Wo = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? bi(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && oi(e, r, o), o;
+  return s && o && gi(e, r, o), o;
 };
-let mt = class extends u {
+let bt = class extends u {
   constructor() {
     super(...arguments), this.heading = "", this.hasBody = !1, this.hasActions = !1;
   }
@@ -6193,7 +6461,7 @@ let mt = class extends u {
     `;
   }
 };
-mt.styles = d`
+bt.styles = d`
     :host {
       display: block;
       font-family: var(--vox-font-family-base);
@@ -6248,18 +6516,18 @@ mt.styles = d`
       display: none;
     }
   `;
-Ko([
+Wo([
   n()
-], mt.prototype, "heading", 2);
-mt = Ko([
+], bt.prototype, "heading", 2);
+bt = Wo([
   h("vox-cta-band")
-], mt);
-var si = Object.defineProperty, ii = Object.getOwnPropertyDescriptor, Wo = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? ii(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+], bt);
+var mi = Object.defineProperty, yi = Object.getOwnPropertyDescriptor, Xo = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? yi(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && si(e, r, o), o;
+  return s && o && mi(e, r, o), o;
 };
-let yt = class extends u {
+let mt = class extends u {
   constructor() {
     super(...arguments), this.name = "", this.hasIcon = !1;
   }
@@ -6277,7 +6545,7 @@ let yt = class extends u {
     `;
   }
 };
-yt.styles = d`
+mt.styles = d`
     :host {
       display: inline-flex;
       align-items: center;
@@ -6309,18 +6577,18 @@ yt.styles = d`
       border: 0;
     }
   `;
-Wo([
+Xo([
   n()
-], yt.prototype, "name", 2);
-yt = Wo([
+], mt.prototype, "name", 2);
+mt = Xo([
   h("vox-datum")
-], yt);
-var ai = Object.defineProperty, ni = Object.getOwnPropertyDescriptor, Xo = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? ni(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+], mt);
+var wi = Object.defineProperty, $i = Object.getOwnPropertyDescriptor, Go = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? $i(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && ai(e, r, o), o;
+  return s && o && wi(e, r, o), o;
 };
-let wt = class extends u {
+let yt = class extends u {
   constructor() {
     super(...arguments), this.heading = "";
   }
@@ -6335,7 +6603,7 @@ let wt = class extends u {
     `;
   }
 };
-wt.styles = d`
+yt.styles = d`
     :host {
       display: block;
       font-family: var(--vox-font-family-base);
@@ -6379,18 +6647,18 @@ wt.styles = d`
       margin-top: var(--vox-space-4);
     }
   `;
-Xo([
+Go([
   n()
-], wt.prototype, "heading", 2);
-wt = Xo([
+], yt.prototype, "heading", 2);
+yt = Go([
   h("vox-empty-state")
-], wt);
-var li = Object.defineProperty, ci = Object.getOwnPropertyDescriptor, ao = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? ci(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+], yt);
+var _i = Object.defineProperty, Ci = Object.getOwnPropertyDescriptor, lo = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Ci(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && li(e, r, o), o;
+  return s && o && _i(e, r, o), o;
 };
-let Ft = class extends u {
+let Ut = class extends u {
   render() {
     return l`
       <footer>
@@ -6402,7 +6670,7 @@ let Ft = class extends u {
     `;
   }
 };
-Ft.styles = d`
+Ut.styles = d`
     :host {
       display: block;
       font-family: var(--vox-font-family-base);
@@ -6430,10 +6698,10 @@ Ft.styles = d`
       color: var(--vox-color-text-2);
     }
   `;
-Ft = ao([
+Ut = lo([
   h("vox-footer")
-], Ft);
-let $t = class extends u {
+], Ut);
+let wt = class extends u {
   constructor() {
     super(...arguments), this.heading = "";
   }
@@ -6444,7 +6712,7 @@ let $t = class extends u {
     `;
   }
 };
-$t.styles = d`
+wt.styles = d`
     :host {
       display: block;
       font-family: var(--vox-font-family-base);
@@ -6476,18 +6744,18 @@ $t.styles = d`
       text-decoration: underline;
     }
   `;
-ao([
+lo([
   n()
-], $t.prototype, "heading", 2);
-$t = ao([
+], wt.prototype, "heading", 2);
+wt = lo([
   h("vox-footer-column")
-], $t);
-var di = Object.defineProperty, hi = Object.getOwnPropertyDescriptor, Dt = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? hi(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+], wt);
+var ki = Object.defineProperty, Oi = Object.getOwnPropertyDescriptor, jt = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Oi(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && di(e, r, o), o;
+  return s && o && ki(e, r, o), o;
 };
-const pi = "240px";
+const Mi = "240px";
 let Le = class extends u {
   constructor() {
     super(...arguments), this.cols = 0, this.gap = "md";
@@ -6497,7 +6765,7 @@ let Le = class extends u {
     if (t && this.min) {
       const e = `(100% - ${t - 1} * var(--_vox-grid-gap, 0px)) / ${t}`;
       this.style.gridTemplateColumns = `repeat(auto-fill, minmax(min(100%, max(${this.min}, ${e})), 1fr))`;
-    } else t ? this.style.gridTemplateColumns = `repeat(${t}, minmax(0, 1fr))` : this.style.gridTemplateColumns = `repeat(auto-fit, minmax(min(${this.min || pi}, 100%), 1fr))`;
+    } else t ? this.style.gridTemplateColumns = `repeat(${t}, minmax(0, 1fr))` : this.style.gridTemplateColumns = `repeat(auto-fit, minmax(min(${this.min || Mi}, 100%), 1fr))`;
   }
   render() {
     return l`<slot></slot>`;
@@ -6521,22 +6789,22 @@ Le.styles = d`
       --_vox-grid-gap: var(--vox-space-6);
     }
   `;
-Dt([
+jt([
   n({ type: Number })
 ], Le.prototype, "cols", 2);
-Dt([
+jt([
   n()
 ], Le.prototype, "min", 2);
-Dt([
+jt([
   n({ reflect: !0 })
 ], Le.prototype, "gap", 2);
-Le = Dt([
+Le = jt([
   h("vox-grid")
 ], Le);
-var vi = Object.defineProperty, ui = Object.getOwnPropertyDescriptor, no = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? ui(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var Li = Object.defineProperty, Ai = Object.getOwnPropertyDescriptor, co = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Ai(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && vi(e, r, o), o;
+  return s && o && Li(e, r, o), o;
 };
 let Ge = class extends u {
   constructor() {
@@ -6616,19 +6884,19 @@ Ge.styles = d`
       display: none;
     }
   `;
-no([
+co([
   n()
 ], Ge.prototype, "eyebrow", 2);
-no([
+co([
   n()
 ], Ge.prototype, "heading", 2);
-Ge = no([
+Ge = co([
   h("vox-hero")
 ], Ge);
-var xi = Object.defineProperty, fi = Object.getOwnPropertyDescriptor, ge = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? fi(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var Pi = Object.defineProperty, Ei = Object.getOwnPropertyDescriptor, ge = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Ei(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && xi(e, r, o), o;
+  return s && o && Pi(e, r, o), o;
 };
 let Zt = class extends u {
   render() {
@@ -6645,7 +6913,7 @@ Zt.styles = d`
 Zt = ge([
   h("vox-link-hub")
 ], Zt);
-let F = class extends u {
+let Z = class extends u {
   constructor() {
     super(...arguments), this.href = "#", this.heading = "", this.newTabLabel = "(opens in a new tab)", this.hasIcon = !1;
   }
@@ -6677,7 +6945,7 @@ let F = class extends u {
     `;
   }
 };
-F.styles = d`
+Z.styles = d`
     :host {
       display: block;
       font-family: var(--vox-font-family-base);
@@ -6780,26 +7048,26 @@ F.styles = d`
   `;
 ge([
   n()
-], F.prototype, "href", 2);
+], Z.prototype, "href", 2);
 ge([
   n()
-], F.prototype, "heading", 2);
+], Z.prototype, "heading", 2);
 ge([
   n()
-], F.prototype, "target", 2);
+], Z.prototype, "target", 2);
 ge([
   n()
-], F.prototype, "rel", 2);
+], Z.prototype, "rel", 2);
 ge([
   n({ attribute: "new-tab-label" })
-], F.prototype, "newTabLabel", 2);
-F = ge([
+], Z.prototype, "newTabLabel", 2);
+Z = ge([
   h("vox-link-hub-item")
-], F);
-var gi = Object.defineProperty, bi = Object.getOwnPropertyDescriptor, lo = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? bi(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+], Z);
+var Si = Object.defineProperty, zi = Object.getOwnPropertyDescriptor, ho = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? zi(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && gi(e, r, o), o;
+  return s && o && Si(e, r, o), o;
 };
 let Ye = class extends u {
   constructor() {
@@ -6867,21 +7135,21 @@ Ye.styles = d`
       white-space: nowrap;
     }
   `;
-lo([
+ho([
   n({ reflect: !0 })
 ], Ye.prototype, "size", 2);
-lo([
+ho([
   n()
 ], Ye.prototype, "label", 2);
-Ye = lo([
+Ye = ho([
   h("vox-loader")
 ], Ye);
-var mi = Object.defineProperty, yi = Object.getOwnPropertyDescriptor, Go = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? yi(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var ji = Object.defineProperty, Vi = Object.getOwnPropertyDescriptor, Yo = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Vi(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && mi(e, r, o), o;
+  return s && o && ji(e, r, o), o;
 };
-let _t = class extends u {
+let $t = class extends u {
   constructor() {
     super(...arguments), this.label = "Pagination";
   }
@@ -6893,7 +7161,7 @@ let _t = class extends u {
     `;
   }
 };
-_t.styles = d`
+$t.styles = d`
     :host {
       display: block;
       font-family: var(--vox-font-family-base);
@@ -6934,16 +7202,16 @@ _t.styles = d`
       font-weight: 600;
     }
   `;
-Go([
+Yo([
   n()
-], _t.prototype, "label", 2);
-_t = Go([
+], $t.prototype, "label", 2);
+$t = Yo([
   h("vox-pagination")
-], _t);
-var wi = Object.defineProperty, $i = Object.getOwnPropertyDescriptor, co = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? $i(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+], $t);
+var Di = Object.defineProperty, Ti = Object.getOwnPropertyDescriptor, po = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Ti(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && wi(e, r, o), o;
+  return s && o && Di(e, r, o), o;
 };
 let Je = class extends u {
   constructor() {
@@ -7005,26 +7273,26 @@ Je.styles = d`
       color: var(--vox-color-text-2);
     }
   `;
-co([
+po([
   n()
 ], Je.prototype, "attribution", 2);
-co([
+po([
   n()
 ], Je.prototype, "detail", 2);
-Je = co([
+Je = po([
   h("vox-quote")
 ], Je);
-var _i = Object.defineProperty, Ci = Object.getOwnPropertyDescriptor, ze = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? Ci(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var Hi = Object.defineProperty, Ii = Object.getOwnPropertyDescriptor, ze = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Ii(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && _i(e, r, o), o;
+  return s && o && Hi(e, r, o), o;
 };
-let Kt = class extends u {
+let Ft = class extends u {
   render() {
     return l`<slot></slot>`;
   }
 };
-Kt.styles = d`
+Ft.styles = d`
     :host {
       display: grid;
       /* minmax(0, max-content), not bare max-content: a bare max-content
@@ -7037,9 +7305,9 @@ Kt.styles = d`
       column-gap: var(--vox-space-4);
     }
   `;
-Kt = ze([
+Ft = ze([
   h("vox-record-list")
-], Kt);
+], Ft);
 let le = class extends u {
   constructor() {
     super(...arguments), this.heading = "", this.size = "md", this.linkLabel = "View {heading}", this.hasMeta = !1, this.hasEnd = !1;
@@ -7252,12 +7520,12 @@ ze([
 le = ze([
   h("vox-record-list-item")
 ], le);
-var ki = Object.defineProperty, Oi = Object.getOwnPropertyDescriptor, be = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? Oi(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var Ri = Object.defineProperty, qi = Object.getOwnPropertyDescriptor, be = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? qi(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && ki(e, r, o), o;
+  return s && o && Ri(e, r, o), o;
 };
-let Ct = class extends u {
+let _t = class extends u {
   constructor() {
     super(...arguments), this.heading = "", this.hasDescription = !1;
   }
@@ -7280,7 +7548,7 @@ let Ct = class extends u {
     `;
   }
 };
-Ct.styles = d`
+_t.styles = d`
     :host {
       display: block;
       font-family: var(--vox-font-family-base);
@@ -7314,10 +7582,10 @@ Ct.styles = d`
   `;
 be([
   n()
-], Ct.prototype, "heading", 2);
-Ct = be([
+], _t.prototype, "heading", 2);
+_t = be([
   h("vox-sponsor-tier")
-], Ct);
+], _t);
 let ce = class extends u {
   constructor() {
     super(...arguments), this.name = "", this.hasBody = !1;
@@ -7425,10 +7693,10 @@ be([
 ce = be([
   h("vox-sponsor")
 ], ce);
-var Mi = Object.defineProperty, Li = Object.getOwnPropertyDescriptor, ho = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? Li(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var Ni = Object.defineProperty, Bi = Object.getOwnPropertyDescriptor, vo = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Bi(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && Mi(e, r, o), o;
+  return s && o && Ni(e, r, o), o;
 };
 let Qe = class extends u {
   constructor() {
@@ -7469,21 +7737,21 @@ Qe.styles = d`
       color: var(--vox-color-text-2);
     }
   `;
-ho([
+vo([
   n()
 ], Qe.prototype, "value", 2);
-ho([
+vo([
   n()
 ], Qe.prototype, "label", 2);
-Qe = ho([
+Qe = vo([
   h("vox-stat")
 ], Qe);
-var Ai = Object.defineProperty, Pi = Object.getOwnPropertyDescriptor, Y = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? Pi(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+var Ui = Object.defineProperty, Zi = Object.getOwnPropertyDescriptor, Y = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Zi(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && Ai(e, r, o), o;
+  return s && o && Ui(e, r, o), o;
 };
-let kt = class extends u {
+let Ct = class extends u {
   constructor() {
     super(...arguments), this.label = "Progress";
   }
@@ -7500,7 +7768,7 @@ let kt = class extends u {
     `;
   }
 };
-kt.styles = d`
+Ct.styles = d`
     :host {
       display: block;
     }
@@ -7516,11 +7784,11 @@ kt.styles = d`
   `;
 Y([
   n()
-], kt.prototype, "label", 2);
-kt = Y([
+], Ct.prototype, "label", 2);
+Ct = Y([
   h("vox-step-indicator")
-], kt);
-let Z = class extends u {
+], Ct);
+let F = class extends u {
   constructor() {
     super(...arguments), this.label = "", this.state = "upcoming", this.number = 1, this.completeText = "complete", this.upcomingText = "upcoming";
   }
@@ -7546,7 +7814,7 @@ let Z = class extends u {
     `;
   }
 };
-Z.styles = d`
+F.styles = d`
     :host {
       display: block;
       font-family: var(--vox-font-family-base);
@@ -7631,40 +7899,40 @@ Z.styles = d`
   `;
 Y([
   n()
-], Z.prototype, "label", 2);
+], F.prototype, "label", 2);
 Y([
   n({ reflect: !0 })
-], Z.prototype, "state", 2);
+], F.prototype, "state", 2);
 Y([
   n({ type: Number })
-], Z.prototype, "number", 2);
+], F.prototype, "number", 2);
 Y([
   n({ attribute: "complete-text" })
-], Z.prototype, "completeText", 2);
+], F.prototype, "completeText", 2);
 Y([
   n({ attribute: "upcoming-text" })
-], Z.prototype, "upcomingText", 2);
-Z = Y([
+], F.prototype, "upcomingText", 2);
+F = Y([
   h("vox-step")
-], Z);
-var Ei = Object.defineProperty, Si = Object.getOwnPropertyDescriptor, Tt = (t, e, r, s) => {
-  for (var o = s > 1 ? void 0 : s ? Si(e, r) : e, i = t.length - 1, a; i >= 0; i--)
+], F);
+var Fi = Object.defineProperty, Ki = Object.getOwnPropertyDescriptor, Vt = (t, e, r, s) => {
+  for (var o = s > 1 ? void 0 : s ? Ki(e, r) : e, i = t.length - 1, a; i >= 0; i--)
     (a = t[i]) && (o = (s ? a(e, r, o) : a(o)) || o);
-  return s && o && Ei(e, r, o), o;
+  return s && o && Fi(e, r, o), o;
 };
-let Wt = class extends u {
+let Kt = class extends u {
   render() {
     return l`<slot></slot>`;
   }
 };
-Wt.styles = d`
+Kt.styles = d`
     :host {
       display: block;
     }
   `;
-Wt = Tt([
+Kt = Vt([
   h("vox-timeline")
-], Wt);
+], Kt);
 let et = class extends u {
   constructor() {
     super(...arguments), this.heading = "", this.date = "";
@@ -7731,23 +7999,23 @@ et.styles = d`
       color: var(--vox-color-text-2);
     }
   `;
-Tt([
+Vt([
   n()
 ], et.prototype, "heading", 2);
-Tt([
+Vt([
   n()
 ], et.prototype, "date", 2);
-et = Tt([
+et = Vt([
   h("vox-timeline-item")
 ], et);
 export {
-  gt as VoxAccordion,
+  ft as VoxAccordion,
   ne as VoxAccordionItem,
   U as VoxAlert,
   se as VoxAvatar,
-  bt as VoxBadge,
-  qe as VoxBillboard,
-  ut as VoxBreadcrumbs,
+  gt as VoxBadge,
+  Ne as VoxBillboard,
+  vt as VoxBreadcrumbs,
   V as VoxButton,
   We as VoxCalendarTile,
   Xe as VoxCallout,
@@ -7756,31 +8024,31 @@ export {
   C as VoxCodeBlock,
   w as VoxCombobox,
   we as VoxCta,
-  mt as VoxCtaBand,
-  yt as VoxDatum,
+  bt as VoxCtaBand,
+  mt as VoxDatum,
   B as VoxDialog,
   ae as VoxDisclosure,
   Ke as VoxDropdown,
-  wt as VoxEmptyState,
+  yt as VoxEmptyState,
   P as VoxFileInput,
-  Ft as VoxFooter,
-  $t as VoxFooterColumn,
+  Ut as VoxFooter,
+  wt as VoxFooterColumn,
   Le as VoxGrid,
   E as VoxHeader,
   Ge as VoxHero,
   re as VoxIcon,
   $ as VoxInput,
-  qt as VoxInputGroup,
+  Rt as VoxInputGroup,
   Zt as VoxLinkHub,
-  F as VoxLinkHubItem,
+  Z as VoxLinkHubItem,
   Ye as VoxLoader,
   Oe as VoxMenu,
-  _t as VoxPagination,
+  $t as VoxPagination,
   Je as VoxQuote,
   Ce as VoxRadio,
   Re as VoxRadioGroup,
   A as VoxRange,
-  Kt as VoxRecordList,
+  Ft as VoxRecordList,
   le as VoxRecordListItem,
   D as VoxSelect,
   S as VoxSeriesNav,
@@ -7788,19 +8056,22 @@ export {
   ie as VoxSidenavGroup,
   Be as VoxSidenavItem,
   ce as VoxSponsor,
-  Ct as VoxSponsorTier,
+  _t as VoxSponsorTier,
   Qe as VoxStat,
-  Z as VoxStep,
-  kt as VoxStepIndicator,
-  xt as VoxSubnav,
-  Ne as VoxSwitch,
+  F as VoxStep,
+  Ct as VoxStepIndicator,
+  ut as VoxSubnav,
+  qe as VoxSwitch,
   Ue as VoxTab,
-  Fe as VoxTabPanel,
-  Bt as VoxTabs,
-  q as VoxTextarea,
+  Ze as VoxTabPanel,
+  qt as VoxTabs,
+  N as VoxTextarea,
   $e as VoxThemeToggle,
-  Wt as VoxTimeline,
+  Kt as VoxTimeline,
   et as VoxTimelineItem,
-  ft as VoxToc,
-  Ze as VoxTocItem
+  xt as VoxToc,
+  Fe as VoxTocItem,
+  xe as identifierRule,
+  Nt as quotedPropertyRule,
+  Yi as registerLanguage
 };
