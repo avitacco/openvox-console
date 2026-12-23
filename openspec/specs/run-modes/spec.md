@@ -39,25 +39,11 @@ configured with a run mode it does not recognize.
 
 ### Requirement: Mode-determined service surface
 Each run mode SHALL activate a defined set of HTTP routes, network
-listeners, and background workers, and SHALL NOT activate the others:
-
-- `all` SHALL activate every surface, equivalent to the system's behavior
-  before run modes existed.
-- `web` SHALL serve the console UI and the REST API, including code
-  deployment endpoints and webhooks, and SHALL NOT terminate node transport
-  connections or run scheduled background work. It SHALL follow each job
-  started through its API to that job's end.
-- `enc` SHALL serve only the ENC classification endpoint and the system's own
-  operational endpoints (health and metrics), and SHALL NOT serve the console
-  UI, the REST API, node transport connections, or background workers.
-- `orchestrator` SHALL terminate node transport connections and dispatch
-  orchestration jobs, and SHALL NOT serve the console UI or the REST API.
-- `worker` SHALL run background workers, and SHALL NOT serve the console UI,
-  the REST API, or node transport connections.
-
-A request to a route the active mode does not serve SHALL be answered with a
-not-found response, and SHALL NOT be answered as though the route existed but
-failed.
+listeners and background workers, and SHALL NOT activate the others.
+`all` SHALL activate every surface, equivalent to the system's behavior
+before run modes existed. A request to a route the active mode does not
+serve SHALL be answered with a not-found response, and SHALL NOT be
+answered as though the route existed but failed.
 
 #### Scenario: A mode serves its own routes
 - **WHEN** a client requests a route belonging to the active mode's surface
@@ -69,11 +55,31 @@ failed.
 - **THEN** the system responds with a not-found status
 - **AND** the response does not indicate an internal failure
 
+### Requirement: Surface of the web and ENC modes
+`web` SHALL serve the console UI and the REST API, including code
+deployment endpoints and webhooks, and SHALL follow each job started
+through its API to that job's end. It SHALL NOT terminate node transport
+connections or run scheduled background work. `enc` SHALL serve only the
+ENC classification endpoint and the operational endpoints (health and
+metrics), and SHALL NOT serve the console UI, the REST API, node
+transport connections, or background workers.
+
 #### Scenario: A mode does not run another mode's background work
 - **WHEN** an instance runs in `web` mode
 - **THEN** it does not run the scheduled background workers that `worker`
   mode runs
 - **AND** those workers still run on instances in `worker` or `all` mode
+
+### Requirement: Surface of the orchestrator and worker modes
+`orchestrator` SHALL terminate node transport connections and dispatch
+orchestration jobs, and SHALL NOT serve the console UI or the REST API.
+`worker` SHALL run background workers, and SHALL NOT serve the console
+UI, the REST API, or node transport connections.
+
+#### Scenario: Neither mode serves the console
+- **WHEN** a client requests the console UI or the REST API from an
+  instance running in `orchestrator` or `worker` mode
+- **THEN** the system responds with a not-found status
 
 ### Requirement: Mode-scoped configuration requirements
 The system SHALL require at startup only the configuration the active run

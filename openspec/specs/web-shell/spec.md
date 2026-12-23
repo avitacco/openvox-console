@@ -28,21 +28,12 @@ exists.
 
 ### Requirement: Voxblocks component library
 The frontend SHALL be built on the `voxblocks` component library (the
-OpenVox project's shared web-component design system) for its UI elements,
-rather than a separate or ad hoc component set, so the console's look and
-interaction patterns stay consistent with other OpenVox web properties.
-
-Components SHALL be used according to their documented interfaces. A
-property value SHALL be one the component accepts: these components
-ignore unrecognised values rather than reporting them, so a wrong value
-degrades the element silently - losing its colour, its icon or its
-styling - with nothing to alert anyone.
-
-Where the library offers a control suited to a particular shape of data,
-the console SHALL use it rather than a less suitable one. In particular,
-a filter over a set of options large enough to be awkward to scan SHALL
-offer type-ahead narrowing, while a filter over a short fixed set SHALL
-NOT - the extra interaction costs more than it saves there.
+OpenVox project's shared web-component design system) for its UI
+elements, rather than a separate or ad hoc component set. Components
+SHALL be used according to their documented interfaces, and a property
+value SHALL be one the component accepts: they ignore values they do not
+recognise, so a wrong one degrades the element with nothing to alert
+anyone.
 
 #### Scenario: Placeholder shell uses voxblocks components
 - **WHEN** the placeholder UI shell renders
@@ -54,6 +45,13 @@ NOT - the extra interaction costs more than it saves there.
   of permitted values
 - **THEN** the value is one of those values, so the component renders
   with its intended styling and iconography
+
+### Requirement: Controls suit their data
+Where the library offers a control suited to a particular shape of data,
+the console SHALL use it rather than a less suitable one. In particular,
+a filter over a set of options large enough to be awkward to scan SHALL
+offer type-ahead narrowing, while a filter over a short fixed set SHALL
+NOT.
 
 #### Scenario: Filtering a large set of options
 - **WHEN** a filter's options are drawn from recorded data and can grow
@@ -132,14 +130,10 @@ cancel actions, rather than the browser's native `confirm()` popup.
 ### Requirement: Work in progress is acknowledged
 The console SHALL indicate that a request is in progress when the wait
 is long enough for a user to notice, rather than leaving a view empty
-while it loads. An empty view is indistinguishable from a broken one,
-and the console's fleet-wide queries are among its slowest.
-
-The indication SHALL NOT appear for waits short enough that it would
-flash and vanish, which reads as a fault rather than as feedback.
-
-An indicator SHALL NOT outlive the work it describes: once the result
-has rendered, no indicator may remain or reappear.
+while it loads. The indication SHALL NOT appear for waits short enough
+that it would flash and vanish. An indicator SHALL NOT outlive the work
+it describes: once the result has rendered, no indicator may remain or
+reappear.
 
 #### Scenario: A slow request
 - **WHEN** a view's data takes long enough to fetch to be noticeable
@@ -153,3 +147,19 @@ has rendered, no indicator may remain or reappear.
 #### Scenario: A failed request
 - **WHEN** a view's data cannot be fetched
 - **THEN** the error is displayed and no loading indicator remains
+
+### Requirement: Usable at phone width
+The console SHALL be usable on a screen 320 CSS pixels wide or wider. On
+a narrow screen the navigation SHALL be above the page, folded behind a
+button, rather than beside it. No page SHALL scroll sideways as a whole;
+a table or a row of tabs wider than the screen SHALL scroll by itself.
+
+#### Scenario: Opening a page on a phone
+- **WHEN** a user opens a console page on a screen 390 CSS pixels wide
+- **THEN** the page's content has the full width of the screen
+- **AND** the navigation is opened with a button above it
+
+#### Scenario: A wide table on a phone
+- **WHEN** a page shows a table wider than the screen
+- **THEN** the table scrolls sideways within the page, and the page does
+  not

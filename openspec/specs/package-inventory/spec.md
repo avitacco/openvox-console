@@ -158,16 +158,14 @@ how other mutating actions in that category are audited.
   the affected node
 
 ### Requirement: Only installed packages are reported
-The system SHALL report, for a node, only packages that are actually
-installed on it. A package that the node's package manager still records
-but that is not installed - notably an apt package that has been removed
-without being purged, whose configuration files are retained - SHALL NOT be
-reported. An entry that does not represent installed software at all -
-notably the repository signing keys that the `rpm` provider lists alongside
-real packages once they have been imported - SHALL NOT be reported. A
-package that is installed SHALL be reported regardless of the
-administrator's selection state for it, so that a held or pinned package is
-still reported and still assessed for vulnerabilities.
+The system SHALL report, for a node, only packages that are installed on
+it. A package the package manager still records but that is not
+installed, notably an apt package removed without being purged, SHALL
+NOT be reported. Nor SHALL an entry that is not installed software at
+all, notably the repository signing keys the `rpm` provider lists. An
+installed package SHALL be reported whatever the administrator's
+selection state for it, so a held or pinned one is still assessed for
+vulnerabilities.
 
 #### Scenario: An apt package removed but not purged is not reported
 - **WHEN** a node running the current package-inventory fact has an apt
@@ -220,13 +218,10 @@ still reported and still assessed for vulnerabilities.
 ### Requirement: Package catalogue browsing
 The system SHALL let a user browse the packages installed across the
 fleet as a paginated catalogue, without first knowing a package's name.
-
-The catalogue SHALL be narrowable by package name, by version, by
-provider, and by node group, in any combination. Filtering by node group
-SHALL require the permission needed to read groups: the catalogue is
-otherwise readable by anyone who may read nodes, and group filtering
-would otherwise disclose which nodes belong to a group to someone not
-permitted to know.
+The catalogue SHALL be narrowable by package name, version, provider and
+node group, in any combination. Filtering by node group SHALL require
+the permission needed to read groups, since it would otherwise disclose
+a group's nodes to anyone who may read nodes.
 
 #### Scenario: Browsing without a search term
 - **WHEN** a user with `nodes:read` opens the package catalogue

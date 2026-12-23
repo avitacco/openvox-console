@@ -2,8 +2,8 @@
 
 ## Purpose
 
-Saves a Puppet run or task to start later, once or on a repeating
-interval, as its owner and with the owner's access at the moment it
+Saves a Puppet run, task, plan or patch run to start later, once or on a
+repeating interval, as its owner and with the owner's access at the moment it
 starts, and keeps a record of every time a schedule came due and what
 happened.
 
@@ -12,8 +12,8 @@ happened.
 ### Requirement: Saving a job to start later
 The system SHALL let a caller with `orchestrator:run` save a schedule: a
 name, an action (a Puppet run with its run options, a task with its
-environment, parameters and timeout, or a plan as a name and its list of
-steps), a target (a list of nodes, a query, or a node group), and when
+environment, parameters and timeout, a plan as a name and its list of
+steps, or a patch run with its patch options), a target (a list of nodes, a query, or a node group), and when
 to start. The caller SHALL become the schedule's owner.
 
 #### Scenario: Scheduling a no-op run on a group
@@ -394,3 +394,31 @@ naming the task and, for a plan, the step.
   which would make them its owner
 - **THEN** the request is refused, naming the task, and the schedule is
   unchanged
+
+### Requirement: Scheduled patch runs
+The system SHALL let a patch run be scheduled with the same options as one
+started by hand, checked when saved and again when it fires.
+
+#### Scenario: A weekly security patch run
+- **WHEN** an operator schedules a security-only patch run on "Web" every week
+- **THEN** each firing starts a patch run with those options on the nodes then
+  in the group
+
+#### Scenario: Invalid patch options
+- **WHEN** a patch schedule is saved with a batch size of 0
+- **THEN** it is refused, naming the batch size
+
+### Requirement: A firing into a closed window is skipped
+The system SHALL record a firing whose nodes are all closed, or that names a
+closed node, as skipped with the window as the reason. Saving a schedule whose
+coming starts fall in a closed window SHALL succeed with a warning.
+
+#### Scenario: Due during a blackout
+- **WHEN** a schedule on a group comes due while every node in it is in a
+  blackout
+- **THEN** no job starts and the firing is recorded as skipped, naming the
+  blackout
+
+#### Scenario: Saving a schedule that will be skipped
+- **WHEN** a schedule is saved whose next start is outside its nodes' window
+- **THEN** it is saved, and the response warns that it would be skipped

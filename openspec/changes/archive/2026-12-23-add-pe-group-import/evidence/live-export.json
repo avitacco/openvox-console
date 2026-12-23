@@ -1,0 +1,328 @@
+[
+ {
+  "name": "All Nodes",
+  "id": "00000000-0000-4000-8000-000000000000",
+  "parent": "00000000-0000-4000-8000-000000000000",
+  "environment": "production",
+  "environment_trumps": false,
+  "rule": [
+   "and",
+   [
+    "~",
+    "name",
+    ".*"
+   ]
+  ],
+  "classes": {},
+  "variables": {},
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3
+ },
+ {
+  "name": "PE Infrastructure",
+  "id": "00000001-0000-4000-9000-000000000000",
+  "parent": "00000000-0000-4000-8000-000000000000",
+  "environment": "production",
+  "environment_trumps": false,
+  "rule": null,
+  "classes": {
+   "puppet_enterprise": {
+    "puppet_master_host": "pe.example.com"
+   }
+  },
+  "variables": {},
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3
+ },
+ {
+  "name": "PE Agent",
+  "id": "00000002-0000-4000-9000-000000000000",
+  "parent": "00000001-0000-4000-9000-000000000000",
+  "environment": "production",
+  "environment_trumps": false,
+  "rule": [
+   "and",
+   [
+    "~",
+    "name",
+    ".*"
+   ]
+  ],
+  "classes": {
+   "puppet_enterprise::profile::agent": {}
+  },
+  "variables": {},
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3
+ },
+ {
+  "name": "All Environments",
+  "id": "00000003-0000-4000-9000-000000000000",
+  "parent": "00000000-0000-4000-8000-000000000000",
+  "environment": "production",
+  "environment_trumps": false,
+  "rule": [
+   "and",
+   [
+    "~",
+    "name",
+    ".*"
+   ]
+  ],
+  "classes": {},
+  "variables": {},
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3
+ },
+ {
+  "name": "Production environment",
+  "id": "00000004-0000-4000-9000-000000000000",
+  "parent": "00000003-0000-4000-9000-000000000000",
+  "environment": "production",
+  "environment_trumps": true,
+  "rule": [
+   "and",
+   [
+    "~",
+    "name",
+    ".*"
+   ]
+  ],
+  "classes": {},
+  "variables": {},
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3
+ },
+ {
+  "name": "Web tier",
+  "id": "0000000a-0000-4000-9000-000000000000",
+  "parent": "00000000-0000-4000-8000-000000000000",
+  "environment": "production",
+  "environment_trumps": false,
+  "rule": [
+   "or",
+   [
+    "and",
+    [
+     "=",
+     [
+      "fact",
+      "os",
+      "family"
+     ],
+     "RedHat"
+    ],
+    [
+     "or",
+     [
+      "=",
+      [
+       "fact",
+       "role"
+      ],
+      "web"
+     ],
+     [
+      "=",
+      [
+       "fact",
+       "role"
+      ],
+      "proxy"
+     ]
+    ]
+   ],
+   [
+    "=",
+    "name",
+    "node03.fleet.test"
+   ],
+   [
+    "=",
+    "name",
+    "node05.fleet.test"
+   ]
+  ],
+  "classes": {
+   "profile::web": {
+    "port": 8080,
+    "secret": "hunter2-live"
+   }
+  },
+  "variables": {},
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3,
+  "config_data": {
+   "nginx": {
+    "port": 8080
+   }
+  }
+ },
+ {
+  "name": "Modern web",
+  "id": "0000000b-0000-4000-9000-000000000000",
+  "parent": "0000000a-0000-4000-9000-000000000000",
+  "environment": "production",
+  "environment_trumps": false,
+  "rule": [
+   "and",
+   [
+    ">=",
+    [
+     "fact",
+     "os",
+     "release",
+     "major"
+    ],
+    "9"
+   ]
+  ],
+  "classes": {
+   "profile::web": {
+    "port": 9090
+   }
+  },
+  "variables": {
+   "tier": "modern"
+  },
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3
+ },
+ {
+  "name": "Databases",
+  "id": "00000014-0000-4000-9000-000000000000",
+  "parent": "00000000-0000-4000-8000-000000000000",
+  "environment": "production",
+  "environment_trumps": false,
+  "rule": null,
+  "classes": {
+   "profile::db": {}
+  },
+  "variables": {},
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3
+ },
+ {
+  "name": "Gold databases",
+  "id": "00000015-0000-4000-9000-000000000000",
+  "parent": "00000014-0000-4000-9000-000000000000",
+  "environment": "production",
+  "environment_trumps": false,
+  "rule": [
+   "and",
+   [
+    "=",
+    [
+     "fact",
+     "role"
+    ],
+    "db"
+   ],
+   [
+    "=",
+    [
+     "trusted",
+     "extensions",
+     "1.3.6.1.4.1.34380.1.2.1"
+    ],
+    "gold"
+   ]
+  ],
+  "classes": {
+   "ntp": {
+    "servers": [
+     "a"
+    ]
+   }
+  },
+  "variables": {},
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3
+ },
+ {
+  "name": "Other databases",
+  "id": "00000016-0000-4000-9000-000000000000",
+  "parent": "00000014-0000-4000-9000-000000000000",
+  "environment": "production",
+  "environment_trumps": false,
+  "rule": [
+   "and",
+   [
+    "=",
+    [
+     "fact",
+     "role"
+    ],
+    "db"
+   ],
+   [
+    "not",
+    [
+     "=",
+     [
+      "trusted",
+      "extensions",
+      "1.3.6.1.4.1.34380.1.2.1"
+     ],
+     "gold"
+    ]
+   ]
+  ],
+  "classes": {},
+  "variables": {},
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3
+ },
+ {
+  "name": "Not Linux",
+  "id": "0000001e-0000-4000-9000-000000000000",
+  "parent": "00000000-0000-4000-8000-000000000000",
+  "environment": "production",
+  "environment_trumps": false,
+  "rule": [
+   "and",
+   [
+    "not",
+    [
+     "=",
+     [
+      "fact",
+      "kernel"
+     ],
+     "Linux"
+    ]
+   ]
+  ],
+  "classes": {
+   "profile::windows": {
+    "note": "cost \\$5"
+   }
+  },
+  "variables": {},
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3
+ },
+ {
+  "name": "Early nodes",
+  "id": "0000001f-0000-4000-9000-000000000000",
+  "parent": "00000000-0000-4000-8000-000000000000",
+  "environment": "production",
+  "environment_trumps": false,
+  "rule": [
+   "or",
+   [
+    "~",
+    "name",
+    "^node0[0-4]\\."
+   ]
+  ],
+  "classes": {
+   "baseline": {
+    "level": "high"
+   }
+  },
+  "variables": {},
+  "last_edited": "2026-02-20T02:36:17.776Z",
+  "serial_number": 3
+ }
+]

@@ -12,20 +12,12 @@ deployment configuration and probing each instance by hand.
 
 ### Requirement: Every instance describes itself
 Every console instance SHALL be able to report its own status, in every
-run mode, comprising at minimum: its run mode, the address it serves HTTP
-on, its health, how long it has been running, its software version,
-which background workers it is running, and its own view of the cluster -
+run mode, comprising at minimum: its run mode, the address it serves
+HTTP on, its health, how long it has been running, its software version,
+the background workers it is running, and its own view of the cluster:
 how it is attached (standalone, routed peer, or leaf) and how many
-routed peers and leaf instances it can see.
-
-The cluster view is reported because no single instance can see the whole
-cluster: a leaf instance is visible only to the peer it is attached to.
-Each instance's view is therefore a piece of the picture, and only the
-combination of them is the picture.
-
-An instance SHALL report this regardless of its mode, because an instance
-that could not describe itself would be absent from the stack's status
-while still running - the most misleading answer available.
+routed peers and leaf instances it can see. No single instance can see
+the whole cluster, so each view is only a piece of it.
 
 #### Scenario: An instance reports its own status
 - **WHEN** a console instance is asked for its status
@@ -76,19 +68,12 @@ are running or whether any of them is unresponsive.
 
 ### Requirement: The expected set is established by combining every reply
 The system SHALL determine how many instances were expected to answer by
-combining the cluster views reported by every instance that did answer,
-rather than by trusting the view of the instance serving the request.
-
-An instance that is visible to any replying instance SHALL therefore be
-accounted for, even when it is not visible to the instance serving the
-request. This matters concretely: `enc` instances attach as leaves, and a
-leaf is visible only to the peer it attached to, so a status request
-served by a different peer would otherwise have no idea it exists.
-
-When the serving instance cannot establish an expected set at all -
-no instance replied with a usable cluster view - the system SHALL treat
-the picture as incomplete rather than assuming the replies it holds are
-everything.
+combining the cluster views of every instance that did, not from the
+view of the instance serving the request. An instance visible to any
+replying instance SHALL be accounted for, such as an `enc` leaf, which
+only the peer it attached to can see. When no instance replied with a
+usable cluster view, the system SHALL treat the picture as incomplete
+rather than assume the replies it holds are everything.
 
 #### Scenario: A leaf attached to another peer is accounted for
 - **WHEN** a leaf instance is attached to one peer, and the stack's

@@ -61,20 +61,13 @@ and if so, a short, specific reason why.
   regardless of whether it appears in openvoxdb's inventory yet
 
 ### Requirement: Dedicated nodes page
-The system SHALL provide a page, separate from the existing node
-inventory page, listing every node known to openvoxdb alongside its
-current node transport connection status, its most recent connection/
-disconnection timestamp (if known), and its Puppet certificate status
-(if known). The system SHALL let the user sort this list by any of
-those columns, and filter it by node name (substring match), connection
-status, and certificate status, applied across every known node rather
-than only those currently visible. The system SHALL exclude
-infrastructure certnames from this list by default, and SHALL let the
-user reveal them via an explicit control; when shown, an infrastructure
-row SHALL be visually distinguishable from a managed node's row. The
-system SHALL also provide a control that shows the operator how to
-onboard a new node, listing the install script location for every
-platform this project supports an install script for.
+The system SHALL provide a page, separate from the node inventory page,
+listing every node known to openvoxdb with its node transport connection
+status, most recent connection or disconnection timestamp (if known) and
+Puppet certificate status (if known). The user SHALL be able to sort by
+any of those columns, and filter by node name (substring match),
+connection status and certificate status, across every known node rather
+than only those visible.
 
 #### Scenario: Viewing the nodes page
 - **WHEN** a user opens the nodes page
@@ -111,6 +104,12 @@ platform this project supports an install script for.
 - **THEN** the system displays only the filtered nodes, in the selected
   sort order
 
+### Requirement: Infrastructure certificates on the nodes page
+The nodes page SHALL exclude infrastructure certnames by default, and
+SHALL let the user reveal them via an explicit control. When shown, an
+infrastructure row SHALL be visually distinguishable from a managed
+node's row.
+
 #### Scenario: Infrastructure certs are hidden by default
 - **WHEN** a user opens the nodes page without enabling the
   infrastructure-certs control
@@ -128,6 +127,11 @@ platform this project supports an install script for.
 - **THEN** the system's confirmation names that specific certificate's
   role/reason before proceeding, rather than the generic node-focused
   confirmation wording
+
+### Requirement: Nodes page shows how to add a node
+The nodes page SHALL provide a control that shows the operator how to
+onboard a new node, listing the install script location for every
+platform this project supports an install script for.
 
 #### Scenario: Viewing how to add a new node
 - **WHEN** a user selects the add-node control on the nodes page

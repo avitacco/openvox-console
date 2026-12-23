@@ -94,14 +94,13 @@ running, and does not count as a request in progress.
   finishes, and the rejected request is never executed later
 
 ### Requirement: Executes a package-inventory toggle request
-The system SHALL, on receiving a package-inventory toggle request, set
-whether the node reports package inventory (by writing or removing its
-`package_inventory` external fact accordingly) and, when a change was
-made, immediately run a Puppet run so the effect is reflected without
-waiting for the node's next scheduled run - and report the resulting
-state back over the connection. The system SHALL also support a
-status-only request that reports the current state without changing it
-or triggering a run.
+On a package-inventory toggle request the system SHALL set whether the
+node reports package inventory, by writing or removing its
+`package_inventory` external fact. When that made a change it SHALL
+immediately run Puppet, so that the effect does not wait for the next
+scheduled run. It SHALL report the resulting state back over the
+connection. It SHALL also support a status-only request that reports the
+state without changing it or triggering a run.
 
 #### Scenario: Enabling reporting on a node that does not yet report it
 - **WHEN** the client receives a toggle request to enable package

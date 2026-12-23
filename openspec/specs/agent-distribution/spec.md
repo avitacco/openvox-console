@@ -11,30 +11,12 @@ node-agent-client build exists.
 ## Requirements
 
 ### Requirement: Install script route
-The system SHALL serve an install script, appropriate to the
-requesting node's operating system, that ensures openvoxagent is
-installed (or upgraded to the version currently available from that
-OS's normal package source), enrolls the node with the Puppet
-certificate authority when it does not already hold a signed
-certificate, installs this console's own node-agent artifact for the
-node's platform via that platform's native installation mechanism (a
-package manager on platforms where one is used, or an equivalent
-self-installing mechanism providing the same safety guarantees),
-registered under that OS's native service manager and configured to
-connect to this console's NATS-based node transport, and sets up
-package-inventory reporting for that node's platform so its installed
-packages are included in its next Puppet run.
-
-#### Scenario: Fetching the install script
-- **WHEN** a request is made to the install script route for a
-  supported operating system
-- **THEN** the system returns a script, in a format runnable on that
-  OS, that installs or updates openvoxagent, installs the node-agent
-  artifact via that platform's native installation mechanism, registers
-  it under that OS's native service manager (systemd on Linux, the
-  Service Control Manager on Windows, launchd on macOS), pointed at
-  this console's node transport address, and sets up package-inventory
-  reporting for that platform
+The system SHALL serve an install script for the requesting node's
+operating system. The script SHALL ensure that openvoxagent is
+installed, or upgraded to the version the OS's normal package source
+offers, enroll a node that holds no signed certificate with the Puppet
+certificate authority, and set up package-inventory reporting, so that
+the node's packages are included in its next Puppet run.
 
 #### Scenario: Running the script on an already-provisioned node
 - **WHEN** the install script runs on a node that already has
@@ -88,6 +70,30 @@ packages are included in its next Puppet run.
 - **THEN** the script reports that failure, distinguishably from a
   request that is merely waiting to be signed
 
+#### Scenario: The script does the whole of a node's setup
+- **WHEN** the install script runs on a node without openvoxagent
+- **THEN** openvoxagent is installed, the node is enrolled, and its
+  packages are included in its next Puppet run
+
+### Requirement: Install script installs the node agent
+The install script SHALL install this console's own node-agent artifact
+for the node's platform through that platform's native installation
+mechanism: a package manager where one is used, or an equivalent
+self-installing mechanism with the same safety guarantees. The node
+agent SHALL be registered under the OS's native service manager and
+configured to connect to this console's NATS-based node transport.
+
+#### Scenario: Fetching the install script
+- **WHEN** a request is made to the install script route for a
+  supported operating system
+- **THEN** the system returns a script, in a format runnable on that
+  OS, that installs or updates openvoxagent, installs the node-agent
+  artifact via that platform's native installation mechanism, registers
+  it under that OS's native service manager (systemd on Linux, the
+  Service Control Manager on Windows, launchd on macOS), pointed at
+  this console's node transport address, and sets up package-inventory
+  reporting for that platform
+
 ### Requirement: Node-facing Puppet server address
 The system SHALL let an operator configure the Puppet server address
 that nodes themselves should use, separately from any address the
@@ -111,15 +117,13 @@ substituting a guessed address.
   still enrolls against it
 
 ### Requirement: Platform-matched binary
-The system SHALL serve a node-agent installable artifact matching the
-requesting node's operating system and architecture, for every
-platform this project supports: Linux (amd64, arm64), Windows (amd64),
-and macOS (amd64, arm64). Windows is amd64-only because OpenVox
-publishes no Windows ARM64 `openvoxagent` package for a node-agent
-build to pair with. The artifact served may be a native package or a
-self-installing binary, depending on the platform - what matters is
-that installing it does not require the requesting node to perform its
-own file-replacement handling.
+The system SHALL serve a node-agent installable artifact for the
+requesting node's operating system and architecture, for every supported
+platform: Linux (amd64, arm64), Windows (amd64 only, because OpenVox
+publishes no Windows ARM64 `openvoxagent` package to pair with) and
+macOS (amd64, arm64). The artifact may be a native package or a
+self-installing binary. Installing it SHALL NOT require the node to
+replace files itself.
 
 #### Scenario: Requesting the binary for a supported platform
 - **WHEN** a request for the node-agent artifact names a supported

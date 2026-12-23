@@ -10,21 +10,12 @@ without standing the stack up or reading the architecture documents.
 ## Requirements
 
 ### Requirement: Capability-oriented page set
-The site SHALL present a landing page that summarises what the console is
-and what it does, plus one page per major console capability covering, at
-minimum: node inventory and reporting, node classification, code
-deployment, orchestration, package and vulnerability tracking, and access
-control and audit.
-
-Each capability page SHALL explain what the capability does and show at
-least one screenshot of the console performing it. A page that describes a
-capability without showing it fails this requirement: the site's purpose is
-to show the product, and unillustrated prose is what the repository's
-existing documents already provide.
-
-Every claim a page makes SHALL correspond to behavior the console actually
-has. The site SHALL NOT describe planned, partial, or aspirational
-capabilities as though they were shipped.
+The site SHALL present a landing page that summarises what the console
+is and does, plus one page per major capability covering, at minimum:
+node inventory and reporting, node classification, code deployment,
+orchestration, package and vulnerability tracking, and access control
+and audit. Each capability page SHALL explain the capability and show at
+least one screenshot of the console performing it.
 
 #### Scenario: Landing page summarises the product
 - **WHEN** a visitor opens the site's landing page
@@ -35,6 +26,11 @@ capabilities as though they were shipped.
 - **WHEN** a visitor opens any capability page
 - **THEN** the page explains that capability and displays at least one
   screenshot of the console performing it
+
+### Requirement: Claims match the console
+Every claim a page makes SHALL correspond to behavior the console
+actually has. The site SHALL NOT describe planned, partial, or
+aspirational capabilities as though they were shipped.
 
 #### Scenario: A capability the console does not have
 - **WHEN** the site is reviewed against the console's current behavior
@@ -55,23 +51,11 @@ URL, with the current page marked so the visitor can tell where they are.
 - **THEN** that page's navigation entry is marked as current
 
 ### Requirement: Built on the shared design system
-The site SHALL be built on the `voxblocks` component library - the same
-design system the console's own frontend uses - so the site and the product
-it advertises read as one thing rather than two.
-
-Where the library provides a component for a piece of page structure, the
-site SHALL use that component rather than bespoke markup and CSS
-reproducing it. Hand-written styling is permitted only for presentation the
-library does not cover.
-
-The site SHALL use the same `voxblocks` version as the console's frontend.
-A site built against a different version would advertise a console that
-does not look like the one a visitor would install.
-
-Components SHALL be used according to their documented interfaces, and a
-property value SHALL be one the component accepts. These components ignore
-unrecognised values rather than reporting them, so a wrong value degrades
-the element silently, with nothing to alert anyone.
+The site SHALL be built on the `voxblocks` component library, in the
+same version as the console's frontend, so that it looks like the
+console a visitor would install. Where the library provides a component
+for a piece of page structure, the site SHALL use it. Hand-written
+styling is permitted only for presentation the library does not cover.
 
 #### Scenario: Page structure comes from the library
 - **WHEN** a site page renders a hero, a feature grid, a card, a callout,
@@ -82,6 +66,12 @@ the element silently, with nothing to alert anyone.
 #### Scenario: Design system version matches the console
 - **WHEN** the site and the console frontend are built from the same commit
 - **THEN** both resolve the same `voxblocks` version
+
+### Requirement: Components are used as documented
+The site SHALL use components according to their documented interfaces,
+and a property value SHALL be one the component accepts: components
+ignore values they do not recognise rather than reporting them, so a
+wrong one degrades the element with nothing to alert anyone.
 
 #### Scenario: A component is given a value it accepts
 - **WHEN** the site sets a component property that has a defined set of
@@ -115,37 +105,12 @@ showing, not merely naming the page.
 - **THEN** its text alternative describes what the console is showing in it
 
 ### Requirement: WCAG 2.2 level AA
-The site SHALL meet WCAG 2.2 level AA.
-
-Conformance SHALL be checked in both themes and at both a desktop and a
-phone viewport, because contrast depends on the theme and reflow depends
-on the width: a single pass cannot see either failure.
-
-In particular the site SHALL:
-
-- reflow to 320 CSS pixels without horizontal scrolling (SC 1.4.10);
-- survive the text-spacing overrides of SC 1.4.12 without clipping text;
-- meet the 4.5:1 contrast minimum for body text in both themes
-  (SC 1.4.3), including elements slotted into components, whose shadow
-  styles do not reach them and which therefore fall back to browser
-  defaults;
-- offer a way to bypass the header and navigation that repeat on every
-  page (SC 2.4.1);
-- keep every interactive element keyboard-reachable with a visible focus
-  indicator (SC 2.1.1, 2.4.7);
-- meet the 24-by-24 minimum target size (SC 2.5.8);
-- contain all content within landmarks, so nothing is skipped by someone
-  navigating by landmark.
-
-Automated checking SHALL verify that the rules it relies on actually ran.
-A rule that does not run reports no violations, which is indistinguishable
-from passing, and at least one relevant rule is disabled by default in the
-tooling.
-
-Checks a tool cannot make - whether alt text describes the right thing,
-whether link text means anything out of context, whether focus order
-matches the visual order - SHALL be reviewed by a person, and that review
-SHALL be recorded rather than merely performed.
+The site SHALL meet WCAG 2.2 level AA. In particular it SHALL reflow to
+320 CSS pixels without horizontal scrolling (SC 1.4.10), survive the
+text-spacing overrides of SC 1.4.12 without clipping text, and meet the
+4.5:1 contrast minimum for body text in both themes (SC 1.4.3),
+including elements slotted into components, which their shadow styles do
+not reach.
 
 #### Scenario: Reflow at the narrowest supported width
 - **WHEN** a page is rendered at 320 CSS pixels wide
@@ -156,32 +121,44 @@ SHALL be recorded rather than merely performed.
   the dark theme
 - **THEN** body text meets 4.5:1 in both
 
-#### Scenario: Bypassing the repeated navigation
-- **WHEN** a keyboard user begins tabbing through any page
-- **THEN** the first focusable element offers to skip past the header and
-  navigation to the content, and is visible once focused
-
-#### Scenario: A rule that did not run
-- **WHEN** the audit's tooling silently skips a rule the site relies on
-- **THEN** the audit fails rather than reporting no violations
-
 #### Scenario: Screenshots at phone width
 - **WHEN** a page carrying a console screenshot is viewed at phone width
 - **THEN** the screenshot is shown whole rather than cropped to an
   uninformative corner of itself
 
+### Requirement: Keyboard and landmark access
+The site SHALL offer a way to bypass the header and navigation that
+repeat on every page (SC 2.4.1), keep every interactive element
+keyboard-reachable with a visible focus indicator (SC 2.1.1, 2.4.7),
+meet the 24-by-24 minimum target size (SC 2.5.8), and contain all
+content within landmarks.
+
+#### Scenario: Bypassing the repeated navigation
+- **WHEN** a keyboard user begins tabbing through any page
+- **THEN** the first focusable element offers to skip past the header and
+  navigation to the content, and is visible once focused
+
+### Requirement: Conformance is checked
+Conformance SHALL be checked in both themes and at both a desktop and a
+phone viewport. Automated checking SHALL verify that the rules it relies
+on actually ran, since a rule that did not run reports no violations.
+Checks a tool cannot make, such as whether alt text describes the right
+thing, link text means anything out of context, or focus order matches
+the visual order, SHALL be reviewed by a person, and that review SHALL
+be recorded.
+
+#### Scenario: A rule that did not run
+- **WHEN** the audit's tooling silently skips a rule the site relies on
+- **THEN** the audit fails rather than reporting no violations
+
 ### Requirement: Self-contained static output
 The site's build SHALL produce static files requiring no application
-server, no backend, and no runtime data source. The site SHALL NOT call the
-console's API or depend on a running console.
-
-The output SHALL work when served from a subdirectory of a host, not only
-from a domain root, because it is published to a project page whose URL
-carries a path prefix. Internal links and asset references SHALL resolve
-correctly in that case.
-
-The site SHALL NOT be embedded in, or served by, the console binary: it is
-public marketing material, and the console serves an authenticated product.
+server, backend or runtime data source, and the site SHALL NOT call the
+console's API or depend on a running console. The output SHALL work from
+a subdirectory of a host as well as a domain root, with internal links
+and asset references resolving correctly, because it is published under
+a path prefix. The site SHALL NOT be embedded in, or served by, the
+console binary.
 
 #### Scenario: Serving the built output
 - **WHEN** the built site is served by any plain static file server
@@ -200,21 +177,10 @@ public marketing material, and the console serves an authenticated product.
 ### Requirement: Built locally, published by committing
 The site SHALL be built by a person on their own machine and committed,
 and the hosting SHALL serve those committed files directly. It SHALL NOT
-be rebuilt by CI on push.
-
-This is deliberate. A site built by a workflow is published without anyone
-having seen it; a broken layout, a caption describing the wrong thing, or
-a screenshot that did not render all reach visitors before they reach the
-author. Building locally makes looking at the result a step you cannot
-skip, because you are the one publishing it.
-
-A build SHALL NOT overwrite the committed screenshots, which are content
-rather than build output and cannot be regenerated without a seeded
-console.
-
-The build SHALL fail rather than emit a site with a missing or
-undeclared screenshot, so a forgotten capture is caught before anything
-is committed.
+be rebuilt by CI on push: building locally means that its author sees it
+before visitors do. A build SHALL NOT overwrite the committed
+screenshots, which are content rather than build output. The build SHALL
+fail rather than emit a site with a missing or undeclared screenshot.
 
 #### Scenario: Publishing a change to the site
 - **WHEN** an author rebuilds the site and commits the result

@@ -38,14 +38,12 @@ or publish another node's job traffic.
 
 ### Requirement: Node connection lookup
 The system SHALL provide a lookup, given a node identity, that returns
-either that node's live connection state (for routing a dispatch to it)
-or an indication that the node is not currently connected, behind an
-interface that does not assume a single-instance deployment.
-
-When multiple instances terminate node connections as peers, the lookup
-SHALL reflect connections held by any instance in the cluster, not only
-those held by the instance performing the lookup. A node connected to one
-instance SHALL NOT be reported as disconnected by another.
+that node's live connection state (for routing a dispatch to it) or an
+indication that it is not connected, behind an interface that does not
+assume a single-instance deployment. When several instances terminate
+node connections as peers, the lookup SHALL reflect connections held by
+any of them. A node connected to one instance SHALL NOT be reported as
+disconnected by another.
 
 #### Scenario: Looking up a connected node
 - **WHEN** a lookup is performed for a node identity with an active
@@ -92,22 +90,13 @@ on the instance whose connection closed.
   other connected node
 
 ### Requirement: Node connection notifications
-The system SHALL make node connection events observable by other parts of
-the console, so that a node connecting can trigger work rather than only
-update a status that something else must poll for.
-
-A notification SHALL identify the node that connected. Notifications
-SHALL be delivered without blocking the transport itself: a slow or
-failing observer SHALL NOT delay, drop or otherwise affect a node's
-ability to connect, to stay connected, or to be dispatched work.
-
-Because a connection notification can now cause work to happen, the
-system SHALL tolerate a notification being delivered more than once for
-what is logically the same connection - as can happen when a node
-reconnects during a network partition, or when more than one console
-instance observes the same event. Observers SHALL therefore be able to
-make their own handling idempotent, rather than relying on the transport
-to deliver exactly once.
+The system SHALL notify other parts of the console when a node connects,
+identifying the node, so that a connection can trigger work. Notifying
+SHALL NOT block the transport: a slow or failing observer SHALL NOT
+delay, drop or otherwise affect a node's ability to connect, stay
+connected, or be dispatched work. The system SHALL tolerate a
+notification delivered more than once for one logical connection, and
+observers SHALL be able to make their handling idempotent.
 
 #### Scenario: A node connects
 - **WHEN** a node establishes a connection over the node transport

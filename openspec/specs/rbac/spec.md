@@ -188,14 +188,13 @@ login.
   creating a duplicate
 
 ### Requirement: OIDC group-to-role reconciliation preserves manually assigned roles
-The system SHALL, on every successful OIDC login, reconcile the user's
-OIDC-originated role assignments against a configured claim (mapped to
-local role names via a configured mapping): roles named by the user's
-current claim values SHALL be assigned if not already, and roles
-previously assigned by this same mapping but no longer named by the
-user's current claim values SHALL be unassigned. Roles assigned to the
-user by an administrator through the existing Users page SHALL never be
-added or removed by this reconciliation.
+On every successful OIDC login the system SHALL reconcile the user's
+OIDC-originated roles with a configured claim, mapped to local role
+names by a configured mapping: roles the current claim values name SHALL
+be assigned if not already, and roles this mapping assigned earlier but
+the claim no longer names SHALL be unassigned. Roles an administrator
+assigned through the Users page SHALL never be added or removed by this
+reconciliation.
 
 #### Scenario: A new group grants a role on next login
 - **WHEN** a user's identity provider claim gains a value that maps to a
