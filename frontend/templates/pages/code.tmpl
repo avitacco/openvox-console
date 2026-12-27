@@ -5,6 +5,8 @@
         <vox-button id="previews-link" href="/previews.html" style="display: none" data-i18n>Preview a change</vox-button>
       </div>
 
+      <div id="access-banner"></div>
+
       <vox-tabs id="code-tabs">
         <vox-tab slot="tab" panel="repositories" data-i18n>Repositories</vox-tab>
         <vox-tab slot="tab" panel="deploys" data-i18n>Deploy history</vox-tab>
@@ -56,6 +58,12 @@
               <option value="running" data-i18n>Running</option>
               <option value="succeeded" data-i18n>Succeeded</option>
               <option value="failed" data-i18n>Failed</option>
+            </vox-select>
+            <vox-select id="activation-filter" label="Live state" data-i18n-attr="label">
+              <option value="" data-i18n>All</option>
+              <option value="live" data-i18n>Live</option>
+              <option value="not_live" data-i18n>Deployed, not live</option>
+              <option value="unknown" data-i18n>Not known</option>
             </vox-select>
             <vox-select id="sort-order" label="Order" data-i18n-attr="label">
               <option value="desc" data-i18n>Newest first</option>

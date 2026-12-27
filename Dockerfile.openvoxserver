@@ -28,7 +28,12 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
     go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" \
     -o /out/enc-bridge ./cmd/enc-bridge
 
-FROM ghcr.io/openvoxproject/openvoxserver:latest
+# Pinned by digest, so rebuilding a release gives the same server and a new
+# one arrives as a change that is reviewed and tested: version 9 stopped
+# letting the console clear the environment cache, and :latest brought it
+# in unnoticed. Dependabot proposes updates; docker-compose.override.yml,
+# which development runs, has to be changed to match (a test checks).
+FROM ghcr.io/openvoxproject/openvoxserver:9.3.0-3@sha256:5e8e253365193d004998b0e78ed0702698bec2a2e202c462a45a231fd5dd7a97
 
 # File modes are set on each COPY (--chmod), not with a RUN chmod: this base
 # image runs as the unprivileged puppet user, which cannot chmod the
@@ -46,16 +51,12 @@ COPY --from=build --chmod=0755 /out/enc-bridge /usr/local/bin/enc-bridge
 COPY --chmod=0755 openvoxserver-init/10-configure-enc.sh \
      /container-custom-entrypoint.d/10-configure-enc.sh
 
-# Allows the console's certificate to read each environment's classes
-# (/puppet/v3/environment_classes), which the stock auth.conf refuses.
-# Without it the console's class picker falls back to typed names.
-COPY --chmod=0755 openvoxserver-init/20-allow-class-discovery.sh \
-     /container-custom-entrypoint.d/20-allow-class-discovery.sh
-
-# Lets the console compile catalogs for change previews, when
-# CATALOG_PREVIEW_CERTNAME is set; without it this does nothing.
-COPY --chmod=0755 openvoxserver-init/40-allow-catalog-previews.sh \
-     /container-custom-entrypoint.d/40-allow-catalog-previews.sh
+# Everything the console may do on this server: clear the environment
+# cache after a deploy, read each environment's classes, and - only when
+# CATALOG_PREVIEW_CERTNAME is set - compile catalogs for change previews.
+# The stock auth.conf refuses it all three.
+COPY --chmod=0755 openvoxserver-init/20-console-access.sh \
+     /container-custom-entrypoint.d/20-console-access.sh
 
 # Lets nodes read their node groups' configuration data with lookup(),
 # ahead of the control repo's Hiera data: installs the Hiera function (the

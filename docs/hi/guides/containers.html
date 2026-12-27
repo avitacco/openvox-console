@@ -323,11 +323,21 @@ docker compose -f docker-compose.yml cp \
 <vox-code-block language="sh" copy-label="कोड कॉपी करें" copied-label="कॉपी हो गया" copied-message="क्लिपबोर्ड पर कॉपी हो गया"><code>CONSOLE_PUPPET_SERVER_URL=
 </code></vox-code-block>
 <p>इन्हें चलाने के लिए देखें <a href="run-jobs.html">Jobs चलाएँ</a>।</p>
-<h3 id="the-class-list">क्लास सूची</h3>
-<p>Node समूह का पृष्ठ आपके deploy किए गए कोड द्वारा परिभाषित क्लासें, उनके पैरामीटरों के साथ, प्रस्तुत करता है, ताकि उन्हें टाइप करने के बजाय चुना जा सके। कंसोल उन्हें openvoxserver से उसी कनेक्शन पर पढ़ता है जिस पर Tasks।</p>
-<p>openvoxserver डिफ़ॉल्ट रूप से किसी भी प्रमाणपत्र को क्लासें पढ़ने नहीं देता। compose फ़ाइल की server इमेज हर शुरुआत पर यह नियम जोड़ती है, जो <code>console</code> नाम वाले प्रमाणपत्र को अनुमति देता है - यानी ऊपर आपके द्वारा जारी openvoxdb क्लाइंट प्रमाणपत्र को। यदि आपने उसे किसी और नाम से जारी किया है, तो वह नाम <code>.env</code> में सेट कीजिए:</p>
-<vox-code-block language="sh" copy-label="कोड कॉपी करें" copied-label="कॉपी हो गया" copied-message="क्लिपबोर्ड पर कॉपी हो गया"><code>CLASS_DISCOVERY_CERTNAME=my-console-cert
+<h3 id="new-code-and-the-class-list">New code and the class list</h3>
+<p>openvoxserver keeps each environment&#39;s code in memory, so after a deploy
+the console tells it to load the new code. The console also reads the
+classes your code defines from it, so that a node group&#39;s page offers
+them, with their parameters, rather than have you type them. Both use the
+same connection as tasks.</p>
+<p>openvoxserver allows neither by default. The server image in the compose
+file adds the rules on every start, for the certificate named <code>console</code> -
+the openvoxdb client certificate you issued above - so there is nothing
+to configure. If you issued it under another name, set that name in
+<code>.env</code>:</p>
+<vox-code-block language="sh" copy-label="कोड कॉपी करें" copied-label="कॉपी हो गया" copied-message="क्लिपबोर्ड पर कॉपी हो गया"><code>CONSOLE_CERTNAME=my-console-cert
 </code></vox-code-block>
+<p>An install that already sets <code>CLASS_DISCOVERY_CERTNAME</code>, the older name
+of this setting, keeps working.</p>
 <p>इसे openvoxserver के भीतर से, कंसोल के प्रमाणपत्र के साथ जाँचिए। <code>HTTP 200</code> का अर्थ है कि सूची पढ़ी जा सकती है:</p>
 <vox-code-block language="sh" copy-label="कोड कॉपी करें" copied-label="कॉपी हो गया" copied-message="क्लिपबोर्ड पर कॉपी हो गया"><code>docker compose -f docker-compose.yml exec openvoxserver \
   curl -sS -o /dev/null -w &#39;HTTP %{http_code}\n&#39; \
@@ -336,7 +346,12 @@ docker compose -f docker-compose.yml cp \
   --cacert /etc/puppetlabs/puppet/ssl/certs/ca.pem \
   &#39;https://openvoxserver:8140/puppet/v3/environment_classes?environment=production&#39;
 </code></vox-code-block>
-<p><code>HTTP 403</code> का अर्थ है कि नियम में इस प्रमाणपत्र का नाम नहीं है। और कुछ इस पर निर्भर नहीं है: तब समूह पृष्ठ बताता है कि सूची उपलब्ध नहीं है, और क्लासें नाम से दर्ज की जाती हैं, जैसे सूची के आने से पहले होती थीं। देखें <a href="classify.html">Nodes का वर्गीकरण करें</a>।</p>
+<p><code>HTTP 403</code> means the rules do not name this certificate. The group page
+then says the list is unavailable, and classes are entered by name.
+Deployed code is not used until openvoxserver restarts either, which the
+<strong>Code</strong> page warns about: see
+<a href="deploy-code.html#when-deployed-code-is-not-live">When deployed code is not live</a>. See
+<a href="classify.html">Classify nodes</a>.</p>
 <h3 id="change-previews-optional">Change previews (optional)</h3>
 <p>The console can show what a branch of your Puppet code would change on
 your nodes before you merge it. It does that by having openvoxserver
@@ -454,6 +469,19 @@ environment: production
      --key /etc/puppetlabs/puppet/ssl/private_keys/openvoxserver.pem \
      https://127.0.0.1:8140/puppet-admin-api/v1/environment-cache&#39;
 </code></vox-code-block>
+<h3 id="do-without-the-environment-cache">Do without the environment cache</h3>
+<p>If the console cannot tell openvoxserver about new code, for example
+because something else manages its <code>auth.conf</code>, you can turn the cache
+off. In a compose file of your own, passed after the main one:</p>
+<vox-code-block language="yaml" copy-label="कोड कॉपी करें" copied-label="कॉपी हो गया" copied-message="क्लिपबोर्ड पर कॉपी हो गया"><code>services:
+  openvoxserver:
+    environment:
+      OPENVOXSERVER_ENVIRONMENT_TIMEOUT: &#34;0&#34;
+</code></vox-code-block>
+<p>New code is then used at once, without anyone telling the server. The
+cost is that openvoxserver loads and parses the whole environment again
+for every catalog, which takes more time and CPU the more modules you
+have. Prefer the default.</p>
 <h2 id="upgrade-later">बाद में अपग्रेड करें</h2>
 <p>किसी नए रिलीज़ पर जाने के लिए <code>.env</code> में <code>CONSOLE_IMAGE_TAG</code> और <code>OPENVOXSERVER_IMAGE_TAG</code> दोनों को उस पर सेट करें, बिना <code>v</code> के, और स्टैक को फिर से चालू करें। Compose केवल वही दोबारा बनाता है जो बदला है:</p>
 <vox-code-block language="sh" copy-label="कोड कॉपी करें" copied-label="कॉपी हो गया" copied-message="क्लिपबोर्ड पर कॉपी हो गया"><code>docker compose -f docker-compose.yml pull
@@ -529,7 +557,7 @@ docker compose -f docker-compose.yml up -d
         <vox-toc-item slot="children" href="#the-token-signing-key"><span>टोकन हस्ताक्षर कुंजी</span></vox-toc-item>
         <vox-toc-item slot="children" href="#the-certificate-admin-credential-optional"><span>certificate-admin क्रेडेंशियल (वैकल्पिक)</span></vox-toc-item>
         <vox-toc-item slot="children" href="#tasks"><span>Tasks</span></vox-toc-item>
-        <vox-toc-item slot="children" href="#the-class-list"><span>क्लास सूची</span></vox-toc-item>
+        <vox-toc-item slot="children" href="#new-code-and-the-class-list"><span>New code and the class list</span></vox-toc-item>
         <vox-toc-item slot="children" href="#change-previews-optional"><span>Change previews (optional)</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#start-everything-else"><span>बाक़ी सब कुछ शुरू करें</span>
@@ -543,6 +571,7 @@ docker compose -f docker-compose.yml up -d
         <vox-toc-item slot="children" href="#issue-enc-bridge-a-token"><span>enc-bridge के लिए टोकन जारी करें</span></vox-toc-item>
         <vox-toc-item slot="children" href="#give-openvoxserver-the-token"><span>openvoxserver को टोकन दें</span></vox-toc-item>
         <vox-toc-item slot="children" href="#check-classification"><span>वर्गीकरण जाँचें</span></vox-toc-item>
+        <vox-toc-item slot="children" href="#do-without-the-environment-cache"><span>Do without the environment cache</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#upgrade-later"><span>बाद में अपग्रेड करें</span>
       </vox-toc-item>

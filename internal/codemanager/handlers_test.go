@@ -672,6 +672,8 @@ func TestRegister_RoutePermissions(t *testing.T) {
 		{http.MethodGet, "/api/v1/code-deploys", "code:read"},
 		{http.MethodGet, "/api/v1/code-deploys/refs", "code:read"},
 		{http.MethodPost, "/api/v1/code-deploys", "code:deploy"},
+		{http.MethodGet, "/api/v1/code-deploys/access", "code:read"},
+		{http.MethodPost, "/api/v1/code-deploys/1/activate", "code:deploy"},
 	} {
 		rec := httptest.NewRecorder()
 		mux.ServeHTTP(rec, httptest.NewRequest(tc.method, tc.path, nil))

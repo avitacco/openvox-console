@@ -1,0 +1,13 @@
+# Proposes updates to the images the Dockerfiles are built on. Above all
+# openvoxserver, which Dockerfile.openvoxserver pins by digest: a new version
+# arrives as a pull request, and the end-to-end test (e2e.yml) runs on it.
+#
+# A new openvoxserver version also has to be set as the default in
+# docker-compose.override.yml, which Dependabot cannot do. A test fails on
+# the pull request until it is.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly

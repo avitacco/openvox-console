@@ -32,7 +32,8 @@ const (
 	// HealthDegraded means the instance is serving but at least one of
 	// its dependencies is failing. Deliberately distinct from
 	// unreachable: the instance is answering, which is itself
-	// information.
+	// information. A dependency is degraded when it answers but refuses
+	// the console something it needs.
 	HealthDegraded Health = "degraded"
 
 	// HealthUnreachable means a dependency could not be reached at all.

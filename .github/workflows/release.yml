@@ -1,7 +1,10 @@
 name: Release
 
 # Pushing a v* tag tests the commit, publishes both container images to
-# GHCR, and stamps a GitHub release. Nothing else triggers a build.
+# GHCR, and stamps a GitHub release. Nothing else publishes anything.
+#
+# The image jobs push as they build, so both wait for the end-to-end test:
+# images that do not get deployed code to a node are never published.
 #
 # Releases are immutable, so the release is created as a draft, every
 # asset is attached, and only then is it published - assets cannot be
@@ -26,9 +29,14 @@ jobs:
     permissions:
       contents: read
 
+  e2e:
+    uses: ./.github/workflows/e2e.yml
+    permissions:
+      contents: read
+
   image:
     name: Build image
-    needs: test
+    needs: [test, e2e]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -68,12 +76,12 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             VERSION=${{ github.ref_name }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=console
+          cache-to: type=gha,mode=max,scope=console
 
   openvoxserver-image:
     name: Build openvoxserver image
-    needs: test
+    needs: [test, e2e]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -116,8 +124,8 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             VERSION=${{ github.ref_name }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=server
+          cache-to: type=gha,mode=max,scope=server
 
   release:
     name: Publish release

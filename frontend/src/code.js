@@ -1,9 +1,11 @@
 import { requirePermission, hasPermission } from './app.js';
 import { initRepositories } from './code-repositories.js';
 import { initDeploys } from './deploys.js';
+import { loadAccessBanner } from './code-live.js';
 
 if (requirePermission('code:read')) {
   if (hasPermission('code:preview')) document.getElementById('previews-link').style.display = '';
+  loadAccessBanner();
   const tabs = document.getElementById('code-tabs');
 
   // Each view is initialised the first time its tab is shown, not on

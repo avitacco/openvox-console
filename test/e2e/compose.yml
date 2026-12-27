@@ -1,0 +1,29 @@
+# Added to the production docker-compose.yml by the end-to-end test
+# (e2e_test.go), which sets every variable used here. Nothing in it changes
+# how openvoxserver is set up: that is what is being tested.
+services:
+  console:
+    # Code deployment, as the "Deploy code" guide's compose.code.yml adds it.
+    environment:
+      CONSOLE_CONTROL_REPO_URL: http://git/control-repo.git
+      CONSOLE_CODE_DIR_PATH: /etc/puppetlabs/code
+    volumes:
+      - openvoxserver-code:/etc/puppetlabs/code
+
+  # The control repository, over git's plain HTTP protocol, which any file
+  # server can serve.
+  git:
+    image: busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+    command: ["httpd", "-f", "-p", "80", "-h", "/srv"]
+    volumes:
+      - ${E2E_REPO_DIR}:/srv:ro
+
+  agent:
+    image: ghcr.io/openvoxproject/openvoxagent:9.5.0@sha256:caccce93093b6d527abbdc3bf499b675e07496aa94b464e82e487d27dc2c6643
+    hostname: e2e-node
+    profiles: ["agent"]
+    volumes:
+      - agent-ssl:/etc/puppetlabs/puppet/ssl
+
+volumes:
+  agent-ssl:

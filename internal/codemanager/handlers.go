@@ -49,6 +49,9 @@ type Handlers struct {
 	// cacheFlush makes the Puppet servers reload an environment after
 	// a deploy. Nil skips the flush - see SetEnvironmentCacheFlush.
 	cacheFlush *EnvironmentCacheFlush
+	// access is the last check that the Puppet servers let the console
+	// make code live - see CheckAccess.
+	access accessState
 	// webhookWait overrides defaultWebhookWait; zero uses the default.
 	// Set by tests.
 	webhookWait time.Duration
@@ -101,7 +104,15 @@ func (h *Handlers) Register(mux *http.ServeMux, authorize func(permission string
 	// The unsuffixed route above stays for the default source, which is
 	// what every already-configured git host is pointed at.
 	mux.HandleFunc("POST /api/v1/code-deploys/webhook/{source}", h.webhookDeploy)
+	// Asks the Puppet servers again to load an environment's latest
+	// deploy, without deploying anything: .../{id}/activate. The action is
+	// a wildcard because ServeMux refuses {id}/activate beside
+	// webhook/{source} - "webhook/activate" would match both - while
+	// webhook/{source} is plainly the more specific of these two.
+	mux.HandleFunc("POST /api/v1/code-deploys/{id}/{action}", authorize("code:deploy", h.activateDeploy))
 	mux.HandleFunc("GET /api/v1/code-deploys", authorize("code:read", h.listDeploys))
+	// Whether the Puppet servers let the console make deployed code live.
+	mux.HandleFunc("GET /api/v1/code-deploys/access", authorize("code:read", h.getAccess))
 	// Populates the source filter and the manual-deploy picker.
 	mux.HandleFunc("GET /api/v1/code-deploys/sources", authorize("code:read", h.listSources))
 	// Populates the ref filter with real deployed values rather than a
@@ -337,6 +348,16 @@ func (h *Handlers) listDeploys(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	if activation := r.URL.Query().Get("activation"); activation != "" {
+		switch activation {
+		case ActivationLive, ActivationNotLive, ActivationUnknown:
+			filter.Activation = activation
+		default:
+			writeError(w, http.StatusBadRequest, fmt.Errorf("invalid activation %q: must be %q, %q, or %q", activation, ActivationLive, ActivationNotLive, ActivationUnknown))
+			return
+		}
+	}
+
 	deploys, total, err := h.store.ListDeploys(r.Context(), page, pageSize, filter)
 	if err != nil {
 		writeError(w, http.StatusBadGateway, err)
@@ -445,10 +466,15 @@ func (h *Handlers) runDeployLocked(ctx context.Context, source Source, branch, r
 		return fail(err)
 	}
 
-	// The new code is live on disk from here on, so the deploy has
-	// succeeded whatever the flush does; a failed flush is reported, not
-	// turned into a failed deploy.
-	h.flushEnvironmentCache(ctx, deployment.Environment, r)
+	// The new code is on disk from here on, so the deploy has succeeded
+	// whatever the Puppet servers answer, and it finishes being recorded
+	// even if whoever asked for it has gone away.
+	ctx = context.WithoutCancel(ctx)
+	detail := h.flushEnvironmentCache(ctx, deployment.Environment)
+	h.reportNotLive(r, environment, detail)
+	if err := h.store.SetActivation(ctx, id, detail); err != nil {
+		h.logger.Error("failed to record whether a deploy is live", "error", err, "deployID", id)
+	}
 
 	if err := h.store.CompleteDeploy(ctx, id, StatusSucceeded, "", &deployment.Environment, deployment.SizeBytes); err != nil {
 		h.logger.Error("failed to record deploy success", "error", err, "deployID", id)
@@ -464,6 +490,22 @@ func (h *Handlers) runDeployLocked(ctx context.Context, source Source, branch, r
 		return Deploy{}, fmt.Errorf("load completed deploy: %w", err)
 	}
 	return completed, nil
+}
+
+// reportNotLive logs and records, as activity, everything that kept a
+// deploy of environment from going live. The deploy itself stands, but
+// nodes keep getting catalogs built from the previous code, and that must
+// not pass unnoticed.
+func (h *Handlers) reportNotLive(r *http.Request, environment string, detail ActivationDetail) {
+	problems := detail.problems()
+	for _, problem := range problems {
+		h.logger.Warn("deployed code is on disk but not live; nodes keep getting the previous code until the Puppet server is told or restarted",
+			"environment", environment, "problem", problem)
+		h.recordActivity(r, "deploy.cache_flush_failed", fmt.Sprintf("deployed %s, but %s", environment, problem))
+	}
+	if len(problems) > 0 {
+		h.access.note(detail)
+	}
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

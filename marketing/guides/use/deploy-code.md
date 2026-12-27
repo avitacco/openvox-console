@@ -104,11 +104,58 @@ environments and last deploy; **Deploy** on a repository deploys its
 `production` branch. **Deploy now** on the **Deploy history** tab does
 the same for the default repository.
 
+A deploy is finished when nodes get the new code, not when it is on disk:
+the console then tells every Puppet server to load it. The deploy
+history shows the result.
+
+| Shown | Meaning |
+| --- | --- |
+| **Live** | every Puppet server was told, and the next Puppet run gets the new code |
+| **Deployed, not live** | the code is on disk, but at least one server was not told and keeps using the previous code |
+| **Deployed** | not known: the deploy is older than this check, or no Puppet server is configured |
+
 Deploys of the same environment never overlap, however many console
 instances run. Each appears in the deploy history, with who started it,
 and on the **Activity** page.
 
 ![](shot:code-deploys)
+
+## When deployed code is not live
+
+A deploy that is **Deployed, not live** names each server that was not
+told, and why. Fix the cause, then choose **Retry** on it in the deploy
+history: that tells the servers again, without deploying again. Restarting
+openvoxserver also makes it load the new code.
+
+The console checks regularly, and when it starts, that every server would
+accept being told. The Code page shows a warning when one would not, so
+you can find out before you deploy.
+
+**The server does not allow the console.** Its `auth.conf` has no rule for
+the console's certificate. OpenVox Server 9 needs one; version 8 let every
+certificate do this.
+
+- With containers, the server image adds the rule. Check that
+  `OPENVOXSERVER_IMAGE_TAG` is the same release as `CONSOLE_IMAGE_TAG`, and
+  that `CONSOLE_CERTNAME` is set if you issued the console's certificate
+  under a name other than `console`. Then bring the stack up again.
+- With packages, add it yourself: see
+  [Let the console make new code live](packages.html#let-the-console-make-new-code-live).
+
+**The server could not be reached.** The console tells the server at
+`CONSOLE_PUPPET_SERVER_URL`, and every other one that compiled a catalog in
+the last seven days, at `https://<certname>:8140`. For a compile server
+reached some other way, set its address:
+
+```sh
+CONSOLE_PUPPET_SERVER_ADDRESSES=compile1.example.com=https://10.0.0.5:8140
+```
+
+A compile server you have retired keeps deploys from being live until it
+is seven days old in the reports.
+
+**No Puppet server is configured.** Set `CONSOLE_PUPPET_SERVER_URL`.
+Without it, new code is used only after openvoxserver restarts.
 
 ## See what a change does first
 

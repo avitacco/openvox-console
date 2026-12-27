@@ -249,6 +249,31 @@ secrets:
 </vox-callout>
 <h2 id="deploy">Deploy</h2>
 <p><strong>Code</strong> खोलिए। <strong>रिपॉज़िटरी</strong> टैब हर रिपॉज़िटरी को उसके Environments और अंतिम deploy के साथ सूचीबद्ध करता है; किसी रिपॉज़िटरी पर <strong>Deploy</strong> उसकी <code>production</code> शाखा को deploy करता है। <strong>Deploy इतिहास</strong> टैब पर <strong>अभी deploy करें</strong> डिफ़ॉल्ट रिपॉज़िटरी के लिए यही करता है।</p>
+<p>A deploy is finished when nodes get the new code, not when it is on disk:
+the console then tells every Puppet server to load it. The deploy
+history shows the result.</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>Shown</th>
+<th>अर्थ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Live</strong></td>
+<td>every Puppet server was told, and the next Puppet run gets the new code</td>
+</tr>
+<tr>
+<td><strong>Deployed, not live</strong></td>
+<td>the code is on disk, but at least one server was not told and keeps using the previous code</td>
+</tr>
+<tr>
+<td><strong>Deployed</strong></td>
+<td>not known: the deploy is older than this check, or no Puppet server is configured</td>
+</tr>
+</tbody>
+</table></div>
 <p>एक ही Environment के deploy कभी एक-दूसरे पर नहीं चढ़ते, चाहे कितने भी कंसोल इंस्टेंस चल रहे हों। हर deploy, उसे शुरू करने वाले के नाम के साथ, deploy इतिहास में और <strong>गतिविधि</strong> पृष्ठ पर दिखता है।</p>
 <figure class="shot">
   <a class="shot-link" href="../../assets/screenshots/code-deploys-light-hi.png">
@@ -259,6 +284,35 @@ secrets:
     <span class="vox-sr-only">Open full size</span>
   </a>
 </figure>
+<h2 id="when-deployed-code-is-not-live">When deployed code is not live</h2>
+<p>A deploy that is <strong>Deployed, not live</strong> names each server that was not
+told, and why. Fix the cause, then choose <strong>Retry</strong> on it in the deploy
+history: that tells the servers again, without deploying again. Restarting
+openvoxserver also makes it load the new code.</p>
+<p>The console checks regularly, and when it starts, that every server would
+accept being told. The Code page shows a warning when one would not, so
+you can find out before you deploy.</p>
+<p><strong>The server does not allow the console.</strong> Its <code>auth.conf</code> has no rule for
+the console&#39;s certificate. OpenVox Server 9 needs one; version 8 let every
+certificate do this.</p>
+<ul>
+<li>With containers, the server image adds the rule. Check that
+<code>OPENVOXSERVER_IMAGE_TAG</code> is the same release as <code>CONSOLE_IMAGE_TAG</code>, and
+that <code>CONSOLE_CERTNAME</code> is set if you issued the console&#39;s certificate
+under a name other than <code>console</code>. Then bring the stack up again.</li>
+<li>With packages, add it yourself: see
+<a href="packages.html#let-the-console-make-new-code-live">Let the console make new code live</a>.</li>
+</ul>
+<p><strong>The server could not be reached.</strong> The console tells the server at
+<code>CONSOLE_PUPPET_SERVER_URL</code>, and every other one that compiled a catalog in
+the last seven days, at <code>https://&lt;certname&gt;:8140</code>. For a compile server
+reached some other way, set its address:</p>
+<vox-code-block language="sh" copy-label="कोड कॉपी करें" copied-label="कॉपी हो गया" copied-message="क्लिपबोर्ड पर कॉपी हो गया"><code>CONSOLE_PUPPET_SERVER_ADDRESSES=compile1.example.com=https://10.0.0.5:8140
+</code></vox-code-block>
+<p>A compile server you have retired keeps deploys from being live until it
+is seven days old in the reports.</p>
+<p><strong>No Puppet server is configured.</strong> Set <code>CONSOLE_PUPPET_SERVER_URL</code>.
+Without it, new code is used only after openvoxserver restarts.</p>
 <h2 id="see-what-a-change-does-first">See what a change does first</h2>
 <p>Push the change to a branch of its own and deploy that branch. No node
 uses its environment until a node group assigns it, so you can compare it
@@ -312,6 +366,8 @@ with production for as many nodes as you like: see
       <vox-toc-item href="#deploy-from-several-control-repositories"><span>कई control रिपॉज़िटरी से deploy करें</span>
       </vox-toc-item>
       <vox-toc-item href="#deploy"><span>Deploy</span>
+      </vox-toc-item>
+      <vox-toc-item href="#when-deployed-code-is-not-live"><span>When deployed code is not live</span>
       </vox-toc-item>
       <vox-toc-item href="#see-what-a-change-does-first"><span>See what a change does first</span>
       </vox-toc-item>

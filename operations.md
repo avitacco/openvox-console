@@ -997,8 +997,9 @@ Added by `add-class-discovery-and-run-options`.
 - **openvoxserver refuses this endpoint by default** (403; confirmed on the
   dev stack). It needs one `auth.conf` rule allowing the console's
   certificate. The server image adds it on every start
-  (`openvoxserver-init/20-allow-class-discovery.sh`, certificate name from
-  `CLASS_DISCOVERY_CERTNAME`, default `console`); a package install adds it
+  (`openvoxserver-init/20-console-access.sh`, certificate name from
+  `CONSOLE_CERTNAME`, else the older `CLASS_DISCOVERY_CERTNAME`, else
+  `console`); a package install adds it
   by hand - see the install guides.
 - Symptoms and causes, as `GET /api/v1/classes` reports them in `reason`:
   `not_configured` (no `CONSOLE_PUPPET_SERVER_URL`), `forbidden` (the rule is
@@ -1025,17 +1026,43 @@ Added by `add-class-discovery-and-run-options`.
     elsewhere, map it with `CONSOLE_PUPPET_SERVER_ADDRESSES`, as
     `certname=https://host:port` pairs separated by commas.
   - All servers are reached with the same credential as class discovery.
-    The stock `auth.conf` rule "puppet admin api clear caches" allows any
-    authenticated certificate.
+    Version 8's stock `auth.conf` lets every certificate clear the cache;
+    version 9's lets only certificates with the `pp_cli_auth` extension,
+    which the console's does not have, so it needs a rule of its own. The
+    server image adds it on every start (`20-console-access.sh`, which
+    owns every rule named `openvox console ...`); a package install adds it
+    by hand. The released images 0.6.0 and 0.7.0 are built on version 9
+    without the rule, so with them no deploy goes live without a restart.
   - The flushes run in parallel, each bounded to 30 seconds.
-- A failed flush leaves the deploy succeeded, because the code is on disk.
-  The console logs a warning and records a `deploy.cache_flush_failed`
+- A failed flush leaves the deploy succeeded, because the code is on disk,
+  and records it as not live: `activation` is `not_live` and
+  `activationDetail` has each server's answer. `activation` is `live` when
+  every server accepted, and null when that is not known (deploys from
+  before this was recorded, or no Puppet server configured). `POST
+  /api/v1/code-deploys/{id}/activate` (**Retry**) tells the servers again,
+  for the environment's latest successful deploy only, under its deploy
+  lease, without running g10k.
+  The console also logs a warning and records a `deploy.cache_flush_failed`
   activity entry naming the server. Nodes compiled by that server keep
   getting catalogs from the previous code until it is flushed by hand or
   restarted. A failed openvoxdb lookup is recorded the same way, and only
   the configured server is flushed. A compile server retired in the last
   seven days fails its flush, and is recorded, until it ages out of the
-  window.
+  window: until then no deploy is reported as live.
+- **Access is checked before it is needed.** Every instance serving the code
+  manager sends the same request, for the reserved environment name
+  `openvox_console_access_check`, to the same servers: at startup, hourly,
+  every five minutes while one does not accept it, and after a deploy or a
+  retry that did not go live. No environment has that name, so nothing is
+  dropped; the entries in openvoxserver's access log with it are these
+  checks. The result is in memory, per instance. It is in the log (only
+  when it changes), at `GET /api/v1/code-deploys/access`, on the Code page
+  when something is wrong, and on the Status page as `puppet-server`.
+  Nothing is checked when code deployment is not configured.
+- Without a flush nodes get a mix of versions, not simply the old one:
+  manifests and Ruby functions stay cached, templates and Hiera data are
+  read afresh. A test for this must look at a manifest or a function, as
+  `test/e2e` does.
 - The server sends no `ETag` unless its `environment-class-cache-enabled` is
   on, so each read is a full parse of the environment. One read per
   environment per five minutes per instance.
@@ -1719,7 +1746,7 @@ Added by `add-maintenance-windows`.
   facts and with both `persistence` flags off, and stores the differences.
   No node is contacted. Compiled catalogs exist in memory only.
 - **The rule.** openvoxserver's stock `auth.conf` denies that endpoint to
-  everyone. `openvoxserver-init/40-allow-catalog-previews.sh` adds a rule
+  everyone. `openvoxserver-init/20-console-access.sh` adds a rule
   for `CATALOG_PREVIEW_CERTNAME` on every boot, corrects it when the name
   changes, and removes it when the setting is gone; unset by default. The
   certificate named can compile any node's catalog, secrets included. The

@@ -509,6 +509,22 @@ pre.value {
   .repo-note { white-space: normal; }
 }
 
+/* Why deployed code is not live, under its badge. Bounded, so a long
+   reason wraps instead of widening the whole deploy history. */
+.live-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .3rem;
+  max-width: 22rem;
+}
+.live-state .live-reason { min-width: 14rem; }
+.live-reason {
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+}
+.repo-not-live { margin-top: .6rem; }
+
 /* Active filter chips on the Code page's deploy history. Arriving from
    a repository record applies a filter the reader did not set, so what
    is filtered has to be visible and clearable at the point the results

@@ -3,8 +3,10 @@ package app
 import (
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 
+	"github.com/voxpupuli/enterprise-console/internal/codemanager"
 	"github.com/voxpupuli/enterprise-console/internal/runtime"
 	"github.com/voxpupuli/enterprise-console/internal/stackstatus"
 )
@@ -254,4 +256,32 @@ func attachmentFor(cfg runtime.Config) stackstatus.Attachment {
 	default:
 		return stackstatus.AttachmentStandalone
 	}
+}
+
+// puppetServerDependencies reports each Puppet server a deploy is
+// announced to, from the last check that they let the console make code
+// live. primary is the configured server's URL.
+func puppetServerDependencies(primary string, access codemanager.AccessStatus) []stackstatus.Dependency {
+	if primary == "" {
+		return []stackstatus.Dependency{{Name: stackstatus.DepPuppetServer, Health: stackstatus.HealthNotConfigured}}
+	}
+	out := make([]stackstatus.Dependency, 0, len(access.Servers))
+	for _, s := range access.Servers {
+		d := stackstatus.Dependency{
+			Name: stackstatus.DepPuppetServer, Target: stackstatus.RedactTarget(s.URL),
+			Health: stackstatus.HealthOK, Detail: s.Reason,
+		}
+		if s.URL != strings.TrimRight(primary, "/") {
+			d.Name += " " + s.Server
+		}
+		switch s.Result {
+		case codemanager.ServerRefused:
+			d.Health = stackstatus.HealthDegraded
+			d.Detail = "deployed code will not go live on it: " + s.Reason
+		case codemanager.ServerUnreachable:
+			d.Health = stackstatus.HealthUnreachable
+		}
+		out = append(out, d)
+	}
+	return out
 }

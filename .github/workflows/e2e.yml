@@ -1,0 +1,61 @@
+name: End-to-end
+
+# Builds both images from this commit, runs the production compose file on
+# them, and checks that changed code reaches a node without a restart (see
+# test/e2e). ci.yml calls it when something it covers changes; release.yml
+# always does, and publishes nothing unless it passes.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: Deployed code reaches a node
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build the console image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: openvox-console:e2e
+          cache-from: type=gha,scope=console
+          cache-to: type=gha,mode=max,scope=console
+
+      - name: Build the openvoxserver image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: Dockerfile.openvoxserver
+          platforms: linux/amd64
+          load: true
+          tags: openvox-console-server:e2e
+          cache-from: type=gha,scope=server
+          cache-to: type=gha,mode=max,scope=server
+
+      - name: Test
+        env:
+          E2E_LOG_DIR: ${{ runner.temp }}/e2e-logs
+        run: go test -tags e2e -count=1 -timeout 30m -v ./test/e2e
+
+      - name: Keep the containers' logs
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: e2e-logs
+          path: ${{ runner.temp }}/e2e-logs
+          if-no-files-found: ignore

@@ -203,12 +203,15 @@ services:
       # environment of a process spawned per classification request.
       ENC_BRIDGE_URL: ${ENC_BRIDGE_URL:-http://console:8080}
       ENC_BRIDGE_TOKEN_FILE: /run/secrets/enc_bridge_token
-      # The certificate allowed to read each environment's classes
-      # (/puppet/v3/environment_classes), which fills the class picker
-      # on a node group's page. It is the console's own - the openvoxdb
-      # client certificate, named "console" in the install guide. Only
-      # change this if you issued that certificate under another name.
-      CLASS_DISCOVERY_CERTNAME: ${CLASS_DISCOVERY_CERTNAME:-console}
+      # The certificate the console presents to this server: allowed to
+      # clear the environment cache, so deployed code reaches nodes, and
+      # to read each environment's classes, which fills the class picker.
+      # It is the console's openvoxdb client certificate, named "console"
+      # in the install guide, and that name is the default here. Only set
+      # this if you issued it under another. CLASS_DISCOVERY_CERTNAME is
+      # the setting's older name, used when CONSOLE_CERTNAME is unset.
+      CONSOLE_CERTNAME: ${CONSOLE_CERTNAME:-}
+      CLASS_DISCOVERY_CERTNAME: ${CLASS_DISCOVERY_CERTNAME:-}
       # Optional: change previews, off while this is unset. Set it to the
       # same certificate to let the console compile catalogs.
       #

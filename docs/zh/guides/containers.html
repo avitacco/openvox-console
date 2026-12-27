@@ -323,11 +323,21 @@ docker compose -f docker-compose.yml cp \
 <vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>CONSOLE_PUPPET_SERVER_URL=
 </code></vox-code-block>
 <p>关于如何运行它们，参见<a href="run-jobs.html">运行 Jobs</a>。</p>
-<h3 id="the-class-list">类列表</h3>
-<p>Node 组的页面会提供你已 deploy 的代码所定义的类及其参数，供你选择而不必手动输入。控制台通过与 Tasks 相同的连接从 openvoxserver 读取它们。</p>
-<p>openvoxserver 默认不允许任何证书读取类。compose 文件中的服务器镜像会在每次启动时添加该规则，允许名为 <code>console</code> 的证书——也就是你在上面签发的 openvoxdb 客户端证书——读取类。如果你以其他名称签发了它，请在 <code>.env</code> 中设置该名称：</p>
-<vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>CLASS_DISCOVERY_CERTNAME=my-console-cert
+<h3 id="new-code-and-the-class-list">New code and the class list</h3>
+<p>openvoxserver keeps each environment&#39;s code in memory, so after a deploy
+the console tells it to load the new code. The console also reads the
+classes your code defines from it, so that a node group&#39;s page offers
+them, with their parameters, rather than have you type them. Both use the
+same connection as tasks.</p>
+<p>openvoxserver allows neither by default. The server image in the compose
+file adds the rules on every start, for the certificate named <code>console</code> -
+the openvoxdb client certificate you issued above - so there is nothing
+to configure. If you issued it under another name, set that name in
+<code>.env</code>:</p>
+<vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>CONSOLE_CERTNAME=my-console-cert
 </code></vox-code-block>
+<p>An install that already sets <code>CLASS_DISCOVERY_CERTNAME</code>, the older name
+of this setting, keeps working.</p>
 <p>在 openvoxserver 内部使用控制台的证书检查它。<code>HTTP 200</code> 表示可以读取该列表：</p>
 <vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>docker compose -f docker-compose.yml exec openvoxserver \
   curl -sS -o /dev/null -w &#39;HTTP %{http_code}\n&#39; \
@@ -336,7 +346,12 @@ docker compose -f docker-compose.yml cp \
   --cacert /etc/puppetlabs/puppet/ssl/certs/ca.pem \
   &#39;https://openvoxserver:8140/puppet/v3/environment_classes?environment=production&#39;
 </code></vox-code-block>
-<p><code>HTTP 403</code> 表示该规则没有指定这张证书。没有其他功能依赖于它：此时组页面会提示该列表不可用，类需要按名称输入，就像该列表出现之前那样。参见<a href="classify.html">为 Nodes 分类</a>。</p>
+<p><code>HTTP 403</code> means the rules do not name this certificate. The group page
+then says the list is unavailable, and classes are entered by name.
+Deployed code is not used until openvoxserver restarts either, which the
+<strong>Code</strong> page warns about: see
+<a href="deploy-code.html#when-deployed-code-is-not-live">When deployed code is not live</a>. See
+<a href="classify.html">Classify nodes</a>.</p>
 <h3 id="change-previews-optional">Change previews (optional)</h3>
 <p>The console can show what a branch of your Puppet code would change on
 your nodes before you merge it. It does that by having openvoxserver
@@ -454,6 +469,19 @@ environment: production
      --key /etc/puppetlabs/puppet/ssl/private_keys/openvoxserver.pem \
      https://127.0.0.1:8140/puppet-admin-api/v1/environment-cache&#39;
 </code></vox-code-block>
+<h3 id="do-without-the-environment-cache">Do without the environment cache</h3>
+<p>If the console cannot tell openvoxserver about new code, for example
+because something else manages its <code>auth.conf</code>, you can turn the cache
+off. In a compose file of your own, passed after the main one:</p>
+<vox-code-block language="yaml" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>services:
+  openvoxserver:
+    environment:
+      OPENVOXSERVER_ENVIRONMENT_TIMEOUT: &#34;0&#34;
+</code></vox-code-block>
+<p>New code is then used at once, without anyone telling the server. The
+cost is that openvoxserver loads and parses the whole environment again
+for every catalog, which takes more time and CPU the more modules you
+have. Prefer the default.</p>
 <h2 id="upgrade-later">日后升级</h2>
 <p>要升级到更新的版本，请将 <code>.env</code> 中的 <code>CONSOLE_IMAGE_TAG</code> 和 <code>OPENVOXSERVER_IMAGE_TAG</code> 都设为该版本（不带 <code>v</code>），然后重新启动栈。Compose 只会重建有变化的部分：</p>
 <vox-code-block language="sh" copy-label="复制代码" copied-label="已复制" copied-message="已复制到剪贴板"><code>docker compose -f docker-compose.yml pull
@@ -529,7 +557,7 @@ docker compose -f docker-compose.yml up -d
         <vox-toc-item slot="children" href="#the-token-signing-key"><span>令牌签名密钥</span></vox-toc-item>
         <vox-toc-item slot="children" href="#the-certificate-admin-credential-optional"><span>证书管理员凭据（可选）</span></vox-toc-item>
         <vox-toc-item slot="children" href="#tasks"><span>Tasks</span></vox-toc-item>
-        <vox-toc-item slot="children" href="#the-class-list"><span>类列表</span></vox-toc-item>
+        <vox-toc-item slot="children" href="#new-code-and-the-class-list"><span>New code and the class list</span></vox-toc-item>
         <vox-toc-item slot="children" href="#change-previews-optional"><span>Change previews (optional)</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#start-everything-else"><span>启动其余所有服务</span>
@@ -543,6 +571,7 @@ docker compose -f docker-compose.yml up -d
         <vox-toc-item slot="children" href="#issue-enc-bridge-a-token"><span>为 enc-bridge 签发令牌</span></vox-toc-item>
         <vox-toc-item slot="children" href="#give-openvoxserver-the-token"><span>把令牌交给 openvoxserver</span></vox-toc-item>
         <vox-toc-item slot="children" href="#check-classification"><span>检查分类</span></vox-toc-item>
+        <vox-toc-item slot="children" href="#do-without-the-environment-cache"><span>Do without the environment cache</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#upgrade-later"><span>日后升级</span>
       </vox-toc-item>

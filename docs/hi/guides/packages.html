@@ -434,6 +434,50 @@ CONSOLE_CA_CLIENT_CA_FILE=/etc/openvox-console/ca.pem
 CONSOLE_PUPPET_SERVER_URL=https://puppet.example.com:8140
 </code></vox-code-block>
 <p>Tasks को अपना कोई प्रमाणपत्र नहीं चाहिए: openvoxserver अपने CA के किसी भी प्रमाणपत्र को Tasks पढ़ने देता है, इसलिए openvoxdb क्लाइंट प्रमाणपत्र काम कर जाता है। इन्हें certificate-admin क्रेडेंशियल पर न लगाइए, जो Tasks पढ़ने की ज़रूरत से कहीं अधिक कर सकता है। इन्हें चलाने के लिए देखें <a href="run-jobs.html">Jobs चलाएँ</a>।</p>
+<h3 id="let-the-console-make-new-code-live">Let the console make new code live</h3>
+<p>openvoxserver keeps each environment&#39;s code in memory. After a deploy the
+console tells it to load the new code, and until it does, nodes keep
+getting the previous code. OpenVox Server 9 accepts that only from
+certificates with a special extension, which the console&#39;s does not have.
+Version 8 accepts it from any certificate, so there the rule is not needed
+yet, but you will need it when you upgrade. Adding it on version 8 also
+stops other certificates from making the request. Skip this step if you do
+not deploy code from the console.</p>
+<p>On openvoxserver&#39;s host, add this rule to the <code>rules</code> list in
+<code>/etc/puppetlabs/puppetserver/conf.d/auth.conf</code>. <code>console</code> is the name of
+the openvoxdb client certificate you issued above. The <code>sort-order</code> puts
+the rule ahead of the stock one, so it also repeats what that one allows:</p>
+<vox-code-block language="plaintext" copy-label="कोड कॉपी करें" copied-label="कॉपी हो गया" copied-message="क्लिपबोर्ड पर कॉपी हो गया"><code>{
+    match-request: {
+        path: &#34;/puppet-admin-api/v1/environment-cache&#34;
+        type: path
+        method: delete
+    }
+    allow: [
+        &#34;console&#34;
+        { extensions: { pp_cli_auth: &#34;true&#34; } }
+    ]
+    sort-order: 400
+    name: &#34;openvox console environment cache&#34;
+},
+</code></vox-code-block>
+<p>फिर openvoxserver को reload कीजिए:</p>
+<vox-code-block language="sh" copy-label="कोड कॉपी करें" copied-label="कॉपी हो गया" copied-message="क्लिपबोर्ड पर कॉपी हो गया"><code>sudo systemctl reload puppetserver
+</code></vox-code-block>
+<p>Do the same on every compile server.</p>
+<p>Check it from the console&#39;s host. This asks the server to forget an
+environment that does not exist, so it changes nothing. <code>HTTP 204</code> means
+the console may do it:</p>
+<vox-code-block language="sh" copy-label="कोड कॉपी करें" copied-label="कॉपी हो गया" copied-message="क्लिपबोर्ड पर कॉपी हो गया"><code>sudo curl -sS -o /dev/null -w &#39;HTTP %{http_code}\n&#39; -X DELETE \
+  --cert /etc/openvox-console/console-cert.pem \
+  --key /etc/openvox-console/console-key.pem \
+  --cacert /etc/openvox-console/ca.pem \
+  &#39;https://puppet.example.com:8140/puppet-admin-api/v1/environment-cache?environment=access_check&#39;
+</code></vox-code-block>
+<p><code>HTTP 403</code> means the rule is missing or names another certificate. Code
+deployed from the console then reaches nodes only after openvoxserver
+restarts, and the console says so: see
+<a href="deploy-code.html#when-deployed-code-is-not-live">When deployed code is not live</a>.</p>
 <h3 id="let-the-console-read-the-class-list">कंसोल को क्लास सूची पढ़ने दें</h3>
 <p>Node समूह का पृष्ठ आपके deploy किए गए कोड द्वारा परिभाषित क्लासें, उनके पैरामीटरों के साथ, प्रस्तुत करता है, ताकि उन्हें टाइप करने के बजाय चुना जा सके। कंसोल उन्हें openvoxserver से उसी कनेक्शन पर पढ़ता है जिस पर Tasks, लेकिन openvoxserver किसी भी प्रमाणपत्र को तब तक क्लासें पढ़ने नहीं देता जब तक कोई नियम ऐसा न कहे।</p>
 <p>openvoxserver के होस्ट पर, यह नियम <code>/etc/puppetlabs/puppetserver/conf.d/auth.conf</code> की <code>rules</code> सूची में, अंतिम <code>puppetlabs deny all</code> नियम के ऊपर जोड़िए। <code>console</code> उस openvoxdb क्लाइंट प्रमाणपत्र का नाम है जिसे आपने ऊपर जारी किया:</p>
@@ -712,6 +756,7 @@ sudo systemctl restart openvox-console
       <vox-toc-item href="#build-the-console"><span>कंसोल build करें</span>
       </vox-toc-item>
       <vox-toc-item href="#configure-the-console"><span>कंसोल कॉन्फ़िगर करें</span>
+        <vox-toc-item slot="children" href="#let-the-console-make-new-code-live"><span>Let the console make new code live</span></vox-toc-item>
         <vox-toc-item slot="children" href="#let-the-console-read-the-class-list"><span>कंसोल को क्लास सूची पढ़ने दें</span></vox-toc-item>
         <vox-toc-item slot="children" href="#let-the-console-preview-code-changes-optional"><span>Let the console preview code changes (optional)</span></vox-toc-item>
         <vox-toc-item slot="children" href="#keep-secrets-in-files"><span>गोपनीय मान फ़ाइलों में रखें</span></vox-toc-item>

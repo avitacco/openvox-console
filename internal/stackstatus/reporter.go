@@ -31,6 +31,7 @@ type Reporter struct {
 
 	deps    []Checker
 	targets map[string]string
+	extra   func() []Dependency
 
 	// view returns this instance's live cluster view. A function rather
 	// than a value because peers come and go while the process runs.
@@ -56,6 +57,11 @@ type Config struct {
 	// configured to reach it at. A name absent from this map, or mapped
 	// to an empty string, is reported as not configured.
 	Targets map[string]string
+
+	// Extra returns further dependencies whose state is already known,
+	// because something else checks them: which ones there are can change
+	// while the process runs. May be nil.
+	Extra func() []Dependency
 
 	// View returns the live cluster view.
 	View func() ClusterView
@@ -84,6 +90,7 @@ func NewReporter(cfg Config) *Reporter {
 		startedAt: time.Now().UTC(),
 		deps:      cfg.Dependencies,
 		targets:   cfg.Targets,
+		extra:     cfg.Extra,
 		view:      view,
 		now:       func() time.Time { return time.Now().UTC() },
 		limit:     checkTimeout,
@@ -114,12 +121,15 @@ func (r *Reporter) Report(ctx context.Context) Instance {
 	}
 
 	for _, dep := range r.deps {
-		d := r.check(ctx, dep)
-		inst.Dependencies = append(inst.Dependencies, d)
-
+		inst.Dependencies = append(inst.Dependencies, r.check(ctx, dep))
+	}
+	if r.extra != nil {
+		inst.Dependencies = append(inst.Dependencies, r.extra()...)
+	}
+	for _, d := range inst.Dependencies {
 		// Not-configured is a deployment choice, not a fault, so it
 		// does not degrade the instance.
-		if d.Health == HealthUnreachable {
+		if d.Health == HealthUnreachable || d.Health == HealthDegraded {
 			inst.Health = HealthDegraded
 		}
 	}

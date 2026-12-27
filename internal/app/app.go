@@ -123,6 +123,7 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 	// with certificate status above, a bad credential degrades tasks
 	// rather than taking the console down.
 	var taskCatalog *taskcatalog.Client
+	var taskCatalogErr error
 	if cfg.PuppetServerURL != "" {
 		client, err := taskcatalog.New(taskcatalog.Config{
 			URL:      cfg.PuppetServerURL,
@@ -132,6 +133,7 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 		})
 		if err != nil {
 			logger.Error("failed to initialize the task catalogue client; tasks are disabled", "error", err)
+			taskCatalogErr = err
 		} else {
 			taskCatalog = client
 		}
@@ -1028,7 +1030,7 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 	// servers are the configured one plus each server openvoxdb says
 	// compiled a catalog recently, all reached with the task catalogue's
 	// credential.
-	if taskCatalog != nil {
+	if cfg.PuppetServerURL != "" {
 		codemanagerHandlers.SetEnvironmentCacheFlush(&codemanager.EnvironmentCacheFlush{
 			Primary:   cfg.PuppetServerURL,
 			Addresses: cfg.PuppetServerAddresses,
@@ -1036,7 +1038,18 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 				return openvoxdbClient.ReportProducers(ctx, time.Now().Add(-compileServerWindow))
 			},
 			Flush: func(ctx context.Context, baseURL, environment string) error {
-				return taskCatalog.WithURL(baseURL).FlushEnvironmentCache(ctx, environment)
+				if taskCatalog == nil {
+					// A server is configured, but its credential could
+					// not be loaded: no deploy can go live, which must
+					// not read as "no server configured".
+					return fmt.Errorf("the console's credential for it could not be loaded: %w", taskCatalogErr)
+				}
+				err := taskCatalog.WithURL(baseURL).FlushEnvironmentCache(ctx, environment)
+				var forbidden *taskcatalog.ForbiddenError
+				if errors.As(err, &forbidden) {
+					return codemanager.Refused(err)
+				}
+				return err
 			},
 		})
 	}
@@ -1102,6 +1115,13 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 			stackstatus.DepNATS:      "embedded",
 			stackstatus.DepOpenvoxdb: stackstatus.RedactTarget(cfg.OpenvoxdbURL),
 			stackstatus.DepCAClient:  stackstatus.RedactTarget(cfg.CAClientURL),
+		},
+		Extra: func() []stackstatus.Dependency {
+			// Only where the check runs: see RunAccessChecks below.
+			if !surface.HasRoute(routeCodeManager) {
+				return nil
+			}
+			return puppetServerDependencies(cfg.PuppetServerURL, codemanagerHandlers.Access())
 		},
 		View: func() stackstatus.ClusterView {
 			local := bus.LocalView()
@@ -1241,6 +1261,12 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 
 	if surface.HasWorker(workerDependencyHealth) {
 		go runtime.PollDependencyHealth(ctx, metrics, db, bus)
+	}
+	// Runs with the code manager's routes rather than as a worker of its
+	// own: its result is what this instance's Code and Status pages show,
+	// so every instance serving them needs its own.
+	if surface.HasRoute(routeCodeManager) {
+		go codemanagerHandlers.RunAccessChecks(ctx)
 	}
 	if surface.HasWorker(workerDispatcher) {
 		go dispatcher.Run(ctx)

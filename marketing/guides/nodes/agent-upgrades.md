@@ -21,7 +21,7 @@ The node agent is the console's own service. The Puppet agent package
 beside it, `openvox-agent` or Puppet's `puppet-agent`, is a different
 thing, upgraded differently:
 
-| | Node agent | Puppet agent |
+| Detail | Node agent | Puppet agent |
 | --- | --- | --- |
 | Package | `node-agent-client`, from the console | `openvox-agent`, from the OpenVox repositories |
 | Which version | The one the console ships | The target you set on **Agent versions** |

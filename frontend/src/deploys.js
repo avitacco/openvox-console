@@ -1,4 +1,5 @@
 import { fetchJSON, sendJSON, escapeHtml, hasPermission, statusVariant, paginationHTML, bindPagination, loadFilterOptions, withLoading, t, formatDateTime, statusLabel } from './app.js';
+import { liveBadge, liveReasonsHTML, notLiveAlert, loadAccessBanner } from './code-live.js';
 
 // initDeploys wires the deploy history view. Exported rather than run
 // on import so the Code page can defer it until its tab is first shown,
@@ -15,6 +16,7 @@ export function initDeploys() {
   const refFilter = document.getElementById('ref-filter');
   const triggeredByFilter = document.getElementById('triggered-by-filter');
   const statusFilter = document.getElementById('status-filter');
+  const activationFilter = document.getElementById('activation-filter');
   const sortOrder = document.getElementById('sort-order');
   const activeFilters = document.getElementById('deploy-active-filters');
 
@@ -23,6 +25,36 @@ export function initDeploys() {
   }
 
   let currentPage = 1;
+
+  // A deploy that succeeded shows whether its code is live instead of
+  // "Succeeded", which would read as all being well when it is not. Only
+  // the environment's latest can be retried: any other's code is gone.
+  function statusCell(d) {
+    if (d.status !== 'succeeded') {
+      return `<vox-badge variant="${statusVariant(d.status)}">${escapeHtml(statusLabel(d.status))}</vox-badge>`;
+    }
+    const retry =
+      d.activation === 'not_live' && d.current && hasPermission('code:deploy')
+        ? `<vox-button size="sm" data-activate="${d.id}" aria-label="${escapeHtml(t('Retry making {environment} live', { environment: d.environment }))}">${escapeHtml(t('Retry'))}</vox-button>`
+        : '';
+    return `<div class="live-state">${liveBadge(d.activation)}${liveReasonsHTML(d.activation === 'live' ? null : d.activationDetail)}${retry}</div>`;
+  }
+
+  // Asks the Puppet servers again to load the code; nothing is deployed.
+  async function retryActivation(button) {
+    triggerError.innerHTML = '';
+    button.disabled = true;
+    try {
+      const deploy = await sendJSON(`/api/v1/code-deploys/${button.dataset.activate}/activate`, 'POST');
+      await load();
+      triggerError.innerHTML =
+        notLiveAlert(deploy) || `<vox-alert variant="success">${escapeHtml(t('{environment} is live.', { environment: deploy.environment }))}</vox-alert>`;
+      loadAccessBanner();
+    } catch (err) {
+      triggerError.innerHTML = `<vox-alert variant="danger">${escapeHtml(err.message)}</vox-alert>`;
+      button.disabled = false;
+    }
+  }
 
   function renderDeploys(page) {
     if (page.items.length === 0) {
@@ -41,7 +73,7 @@ export function initDeploys() {
         <td>${escapeHtml(d.source)}</td>
         <td>${d.environment ? escapeHtml(d.environment) : ''}</td>
         <td>${escapeHtml(d.ref)}</td>
-        <td><vox-badge variant="${statusVariant(d.status)}">${escapeHtml(statusLabel(d.status))}</vox-badge></td>
+        <td>${statusCell(d)}</td>
         <td>${escapeHtml(d.triggeredBy)}</td>
         <td>${escapeHtml(formatDateTime(d.startedAt))}</td>
         <td>${d.finishedAt ? escapeHtml(formatDateTime(d.finishedAt)) : ''}</td>
@@ -61,6 +93,10 @@ export function initDeploys() {
       </div>
       ${paginationHTML(page.page, page.pageSize, page.total)}`;
 
+    for (const button of results.querySelectorAll('[data-activate]')) {
+      button.addEventListener('click', () => retryActivation(button));
+    }
+
     bindPagination(results, (targetPage) => {
       currentPage = targetPage;
       load();
@@ -75,6 +111,12 @@ export function initDeploys() {
     { label: 'Ref', el: () => refFilter, empty: '' },
     { label: 'Triggered by', el: () => triggeredByFilter, empty: '' },
     { label: 'Status', el: () => statusFilter, empty: '' },
+    {
+      label: 'Live state',
+      el: () => activationFilter,
+      empty: '',
+      text: (value) => ({ live: t('Live'), not_live: t('Deployed, not live'), unknown: t('Not known') })[value],
+    },
   ];
 
   // Arriving from a repository record leaves ?source= in the URL.
@@ -107,7 +149,7 @@ export function initDeploys() {
         <button type="button" class="filter-chip" data-clear="${escapeHtml(f.label)}"
                 title="Clear this filter">
           <span class="filter-chip-label">${escapeHtml(f.label)}:</span>
-          ${escapeHtml(f.el().value)}
+          ${escapeHtml(f.text ? f.text(f.el().value) : f.el().value)}
           <span aria-hidden="true">&times;</span>
           <span class="vox-sr-only">Clear ${escapeHtml(f.label)} filter</span>
         </button>`
@@ -149,6 +191,7 @@ export function initDeploys() {
     if (refFilter.value) params.set('ref', refFilter.value);
     if (triggeredByFilter.value) params.set('triggeredBy', triggeredByFilter.value);
     if (statusFilter.value) params.set('status', statusFilter.value);
+    if (activationFilter.value) params.set('activation', activationFilter.value);
     if (sortOrder.value === 'asc') params.set('sort', 'asc');
     params.set('page', currentPage);
     return `/api/v1/code-deploys?${params.toString()}`;
@@ -175,7 +218,7 @@ export function initDeploys() {
   }
 
   triggeredByFilter.addEventListener('input', debouncedLoad);
-  for (const el of [sourceFilter, refFilter, statusFilter, sortOrder]) {
+  for (const el of [sourceFilter, refFilter, statusFilter, activationFilter, sortOrder]) {
     el.addEventListener('change', applyFilterChange);
   }
 
@@ -248,8 +291,10 @@ export function initDeploys() {
     try {
       const body = { environment: 'production' };
       if (triggerSource.value) body.source = triggerSource.value;
-      await sendJSON('/api/v1/code-deploys', 'POST', body);
+      const deploy = await sendJSON('/api/v1/code-deploys', 'POST', body);
+      triggerError.innerHTML = notLiveAlert(deploy);
       await load();
+      loadAccessBanner();
     } catch (err) {
       triggerError.innerHTML = `<vox-alert variant="danger">${escapeHtml(err.message)}</vox-alert>`;
     } finally {

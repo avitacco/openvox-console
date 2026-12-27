@@ -471,6 +471,63 @@ serves. Do not point them at the certificate-admin credential, which can
 do far more than reading tasks needs. See [Run jobs](run-jobs.html)
 for running them.
 
+### Let the console make new code live
+
+openvoxserver keeps each environment's code in memory. After a deploy the
+console tells it to load the new code, and until it does, nodes keep
+getting the previous code. OpenVox Server 9 accepts that only from
+certificates with a special extension, which the console's does not have.
+Version 8 accepts it from any certificate, so there the rule is not needed
+yet, but you will need it when you upgrade. Adding it on version 8 also
+stops other certificates from making the request. Skip this step if you do
+not deploy code from the console.
+
+On openvoxserver's host, add this rule to the `rules` list in
+`/etc/puppetlabs/puppetserver/conf.d/auth.conf`. `console` is the name of
+the openvoxdb client certificate you issued above. The `sort-order` puts
+the rule ahead of the stock one, so it also repeats what that one allows:
+
+```
+{
+    match-request: {
+        path: "/puppet-admin-api/v1/environment-cache"
+        type: path
+        method: delete
+    }
+    allow: [
+        "console"
+        { extensions: { pp_cli_auth: "true" } }
+    ]
+    sort-order: 400
+    name: "openvox console environment cache"
+},
+```
+
+Then reload openvoxserver:
+
+```sh
+sudo systemctl reload puppetserver
+```
+
+Do the same on every compile server.
+
+Check it from the console's host. This asks the server to forget an
+environment that does not exist, so it changes nothing. `HTTP 204` means
+the console may do it:
+
+```sh
+sudo curl -sS -o /dev/null -w 'HTTP %{http_code}\n' -X DELETE \
+  --cert /etc/openvox-console/console-cert.pem \
+  --key /etc/openvox-console/console-key.pem \
+  --cacert /etc/openvox-console/ca.pem \
+  'https://puppet.example.com:8140/puppet-admin-api/v1/environment-cache?environment=access_check'
+```
+
+`HTTP 403` means the rule is missing or names another certificate. Code
+deployed from the console then reaches nodes only after openvoxserver
+restarts, and the console says so: see
+[When deployed code is not live](deploy-code.html#when-deployed-code-is-not-live).
+
 ### Let the console read the class list
 
 A node group's page offers the classes your deployed code defines, with

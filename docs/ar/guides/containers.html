@@ -323,11 +323,21 @@ docker compose -f docker-compose.yml cp \
 <vox-code-block language="sh" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>CONSOLE_PUPPET_SERVER_URL=
 </code></vox-code-block>
 <p>راجع <a href="run-jobs.html">تشغيل الـ Jobs</a> لمعرفة كيفية تشغيلها.</p>
-<h3 id="the-class-list">قائمة الفئات</h3>
-<p>تعرض صفحة مجموعة الـ Nodes الفئات التي يعرّفها الكود الذي جرى له deploy، مع معاملاتها، فتُختار بدل أن تُكتب. تقرؤها وحدة التحكم من openvoxserver عبر الاتصال نفسه المستخدم للـ Tasks.</p>
-<p>لا يسمح openvoxserver افتراضيًا لأي شهادة بقراءة الفئات. وتضيف صورة الخادم في ملف compose القاعدة عند كل بدء، سامحةً للشهادة المسمّاة <code>console</code> - أي شهادة عميل openvoxdb التي أصدرتها أعلاه. وإذا أصدرتها باسم آخر، فاضبط ذلك الاسم في <code>.env</code>:</p>
-<vox-code-block language="sh" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>CLASS_DISCOVERY_CERTNAME=my-console-cert
+<h3 id="new-code-and-the-class-list">New code and the class list</h3>
+<p>openvoxserver keeps each environment&#39;s code in memory, so after a deploy
+the console tells it to load the new code. The console also reads the
+classes your code defines from it, so that a node group&#39;s page offers
+them, with their parameters, rather than have you type them. Both use the
+same connection as tasks.</p>
+<p>openvoxserver allows neither by default. The server image in the compose
+file adds the rules on every start, for the certificate named <code>console</code> -
+the openvoxdb client certificate you issued above - so there is nothing
+to configure. If you issued it under another name, set that name in
+<code>.env</code>:</p>
+<vox-code-block language="sh" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>CONSOLE_CERTNAME=my-console-cert
 </code></vox-code-block>
+<p>An install that already sets <code>CLASS_DISCOVERY_CERTNAME</code>, the older name
+of this setting, keeps working.</p>
 <p>تحقّق من ذلك من داخل openvoxserver، بشهادة وحدة التحكم. تعني <code>HTTP 200</code> أن القائمة قابلة للقراءة:</p>
 <vox-code-block language="sh" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>docker compose -f docker-compose.yml exec openvoxserver \
   curl -sS -o /dev/null -w &#39;HTTP %{http_code}\n&#39; \
@@ -336,7 +346,12 @@ docker compose -f docker-compose.yml cp \
   --cacert /etc/puppetlabs/puppet/ssl/certs/ca.pem \
   &#39;https://openvoxserver:8140/puppet/v3/environment_classes?environment=production&#39;
 </code></vox-code-block>
-<p>تعني <code>HTTP 403</code> أن القاعدة لا تذكر هذه الشهادة. ولا شيء آخر يعتمد على ذلك: إذ تقول صفحة المجموعة عندئذ إن القائمة غير متاحة، وتُدخَل الفئات بالاسم، كما كانت قبل وجود القائمة. راجع <a href="classify.html">تصنيف الـ Nodes</a>.</p>
+<p><code>HTTP 403</code> means the rules do not name this certificate. The group page
+then says the list is unavailable, and classes are entered by name.
+Deployed code is not used until openvoxserver restarts either, which the
+<strong>Code</strong> page warns about: see
+<a href="deploy-code.html#when-deployed-code-is-not-live">When deployed code is not live</a>. See
+<a href="classify.html">Classify nodes</a>.</p>
 <h3 id="change-previews-optional">Change previews (optional)</h3>
 <p>The console can show what a branch of your Puppet code would change on
 your nodes before you merge it. It does that by having openvoxserver
@@ -454,6 +469,19 @@ environment: production
      --key /etc/puppetlabs/puppet/ssl/private_keys/openvoxserver.pem \
      https://127.0.0.1:8140/puppet-admin-api/v1/environment-cache&#39;
 </code></vox-code-block>
+<h3 id="do-without-the-environment-cache">Do without the environment cache</h3>
+<p>If the console cannot tell openvoxserver about new code, for example
+because something else manages its <code>auth.conf</code>, you can turn the cache
+off. In a compose file of your own, passed after the main one:</p>
+<vox-code-block language="yaml" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>services:
+  openvoxserver:
+    environment:
+      OPENVOXSERVER_ENVIRONMENT_TIMEOUT: &#34;0&#34;
+</code></vox-code-block>
+<p>New code is then used at once, without anyone telling the server. The
+cost is that openvoxserver loads and parses the whole environment again
+for every catalog, which takes more time and CPU the more modules you
+have. Prefer the default.</p>
 <h2 id="upgrade-later">الترقية لاحقًا</h2>
 <p>للانتقال إلى إصدار أحدث، اضبط كلًّا من <code>CONSOLE_IMAGE_TAG</code> و<code>OPENVOXSERVER_IMAGE_TAG</code> في <code>.env</code> عليه، دون <code>v</code>، ثم شغّل الحزمة من جديد. لا يعيد Compose إنشاء إلا ما تغيّر:</p>
 <vox-code-block language="sh" copy-label="نسخ الكود" copied-label="نُسخ" copied-message="نُسخ إلى الحافظة"><code>docker compose -f docker-compose.yml pull
@@ -529,7 +557,7 @@ docker compose -f docker-compose.yml up -d
         <vox-toc-item slot="children" href="#the-token-signing-key"><span>مفتاح توقيع الرموز</span></vox-toc-item>
         <vox-toc-item slot="children" href="#the-certificate-admin-credential-optional"><span>بيانات اعتماد إدارة الشهادات (اختيارية)</span></vox-toc-item>
         <vox-toc-item slot="children" href="#tasks"><span>Tasks</span></vox-toc-item>
-        <vox-toc-item slot="children" href="#the-class-list"><span>قائمة الفئات</span></vox-toc-item>
+        <vox-toc-item slot="children" href="#new-code-and-the-class-list"><span>New code and the class list</span></vox-toc-item>
         <vox-toc-item slot="children" href="#change-previews-optional"><span>Change previews (optional)</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#start-everything-else"><span>شغّل كل ما تبقّى</span>
@@ -543,6 +571,7 @@ docker compose -f docker-compose.yml up -d
         <vox-toc-item slot="children" href="#issue-enc-bridge-a-token"><span>أصدِر رمزًا لـ enc-bridge</span></vox-toc-item>
         <vox-toc-item slot="children" href="#give-openvoxserver-the-token"><span>أعطِ openvoxserver الرمز</span></vox-toc-item>
         <vox-toc-item slot="children" href="#check-classification"><span>تحقّق من التصنيف</span></vox-toc-item>
+        <vox-toc-item slot="children" href="#do-without-the-environment-cache"><span>Do without the environment cache</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#upgrade-later"><span>الترقية لاحقًا</span>
       </vox-toc-item>

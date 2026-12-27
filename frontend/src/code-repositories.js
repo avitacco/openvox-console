@@ -1,4 +1,5 @@
 import { fetchJSON, sendJSON, escapeHtml, hasPermission, tn, t, formatDateTime } from './app.js';
+import { liveBadge, liveReasonsHTML, notLiveAlert, loadAccessBanner } from './code-live.js';
 
 // Compact rather than toLocaleString(): "9/20/2026, 6:15:37 PM" needs
 // roughly 165px, which forces the whole data grid wider than the page
@@ -119,6 +120,21 @@ function usageState(repo, countsAvailable) {
   };
 }
 
+// Each environment whose deployed code some Puppet server was not told
+// about, with the reasons. The deploy history the record links to has the
+// Retry.
+function notLive(repo) {
+  return (repo.notLive ?? [])
+    .map(
+      (n) => `
+        <div class="repo-not-live">
+          ${liveBadge('not_live')} <strong>${escapeHtml(n.environment)}</strong>
+          ${liveReasonsHTML(n.activationDetail)}
+        </div>`
+    )
+    .join('');
+}
+
 function deployButton(repo) {
   if (!hasPermission('code:deploy')) return '';
   return `<vox-button size="sm" data-deploy="${escapeHtml(repo.name)}">${t('Deploy')}</vox-button>`;
@@ -173,6 +189,7 @@ function renderRepositories(results, data) {
                             href="?tab=deploys&source=${encodeURIComponent(repo.name)}"
                             link-label="View ${escapeHtml(repo.name)} deploy history">
         <div class="repo-data">${data_}</div>
+        ${notLive(repo)}
         <div slot="end" class="repo-state">
           <div class="repo-state-row">
             <vox-badge variant="${state.variant}" title="${escapeHtml(state.title)}">${escapeHtml(state.label)}</vox-badge>
@@ -200,8 +217,10 @@ function bindDeployButtons(results) {
       if (errors) errors.innerHTML = '';
       button.disabled = true;
       try {
-        await sendJSON('/api/v1/code-deploys', 'POST', { source, environment: 'production' });
+        const deploy = await sendJSON('/api/v1/code-deploys', 'POST', { source, environment: 'production' });
+        if (errors) errors.innerHTML = notLiveAlert(deploy);
         await initRepositories();
+        loadAccessBanner();
       } catch (err) {
         if (errors) {
           errors.innerHTML = `<vox-alert variant="danger">Deploying ${escapeHtml(source)} failed: ${escapeHtml(err.message)}</vox-alert>`;

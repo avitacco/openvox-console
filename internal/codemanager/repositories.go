@@ -37,6 +37,9 @@ type Repository struct {
 	// LastDeployedAt is when this repository last deployed
 	// successfully. Nil when it never has.
 	LastDeployedAt *time.Time `json:"lastDeployedAt,omitempty"`
+	// NotLive are the environments whose latest deploy from this
+	// repository is on disk but not live - see Deploy.Activation.
+	NotLive []NotLiveEnvironment `json:"notLive,omitempty"`
 }
 
 // RepositoriesResponse is the overview endpoint's JSON shape.
@@ -116,6 +119,7 @@ func (h *Handlers) listRepositories(w http.ResponseWriter, r *http.Request) {
 			repo.Environments = summary.Environments
 			repo.LastDeployedAt = summary.LastDeployAt
 			repo.SizeBytes = summary.SizeBytes
+			repo.NotLive = summary.NotLive
 		}
 
 		if response.NodeCountsAvailable {

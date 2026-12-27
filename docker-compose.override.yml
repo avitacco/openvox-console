@@ -46,8 +46,9 @@ services:
     # ENC init script over it (below), so an edit + `make build` takes
     # effect on the next recreate. Production runs the published
     # openvox-console-server image, which bakes both in - see
-    # Dockerfile.openvoxserver.
-    image: ghcr.io/openvoxproject/openvoxserver:${OPENVOX_VERSION:-latest}
+    # Dockerfile.openvoxserver. The default is the exact version that image
+    # is built on, so both run the same server.
+    image: ghcr.io/openvoxproject/openvoxserver:${OPENVOX_VERSION:-9.3.0-3@sha256:5e8e253365193d004998b0e78ed0702698bec2a2e202c462a45a231fd5dd7a97}
     environment:
       # The console runs on the host, so it reaches this service via
       # localhost - the server cert needs that as a SAN or TLS fails.

@@ -35,6 +35,29 @@ type Deploy struct {
 	FinishedAt  *time.Time `json:"finishedAt,omitempty"`
 	TriggeredBy string     `json:"triggeredBy"`
 	ErrorDetail string     `json:"errorDetail,omitempty"`
+	// Activation is whether a successful deploy's code is live:
+	// ActivationLive, ActivationNotLive, or nil when that is not known.
+	// Status stays "succeeded" in every case.
+	Activation       *string           `json:"activation"`
+	ActivationDetail *ActivationDetail `json:"activationDetail,omitempty"`
+	// Current is true for its environment's latest successful deploy: the
+	// code on disk, and so the only one whose activation can be retried.
+	Current bool `json:"current"`
+}
+
+// deployColumns are the columns scanDeploy reads, in its order.
+const deployColumns = `id, source, ref, environment, size_bytes, status, started_at, finished_at, triggered_by, COALESCE(error_detail, ''),
+	activation, activation_detail,
+	(status = 'succeeded' AND environment IS NOT NULL AND NOT EXISTS (
+		SELECT 1 FROM deploys newer
+		WHERE newer.environment = deploys.environment AND newer.status = 'succeeded'
+		  AND (newer.started_at, newer.id) > (deploys.started_at, deploys.id)))`
+
+func scanDeploy(row pgx.Row) (Deploy, error) {
+	var d Deploy
+	err := row.Scan(&d.ID, &d.Source, &d.Ref, &d.Environment, &d.SizeBytes, &d.Status, &d.StartedAt, &d.FinishedAt, &d.TriggeredBy, &d.ErrorDetail,
+		&d.Activation, &d.ActivationDetail, &d.Current)
+	return d, err
 }
 
 // Deploy status values.
@@ -146,7 +169,10 @@ type DeployFilter struct {
 	Ref         string
 	Status      string
 	TriggeredBy string
-	SortAsc     bool
+	// Activation is ActivationLive, ActivationNotLive or
+	// ActivationUnknown. Each selects successful deploys only.
+	Activation string
+	SortAsc    bool
 }
 
 // ListDeploys returns one page of recorded deploy attempts matching
@@ -167,6 +193,11 @@ func (s *Store) ListDeploys(ctx context.Context, page, pageSize int, filter Depl
 	addFilter("ref", filter.Ref)
 	addFilter("status", filter.Status)
 	addFilter("triggered_by", filter.TriggeredBy)
+	if filter.Activation == ActivationUnknown {
+		conditions = append(conditions, "status = 'succeeded' AND activation IS NULL")
+	} else {
+		addFilter("activation", filter.Activation)
+	}
 
 	where := ""
 	if len(conditions) > 0 {
@@ -188,9 +219,8 @@ func (s *Store) ListDeploys(ctx context.Context, page, pageSize int, filter Depl
 	}
 	args = append(args, pageSize, (page-1)*pageSize)
 	query := fmt.Sprintf(
-		`SELECT id, source, ref, environment, size_bytes, status, started_at, finished_at, triggered_by, COALESCE(error_detail, '')
-		 FROM deploys %s ORDER BY started_at %s, id %s LIMIT $%d OFFSET $%d`,
-		where, order, order, len(args)-1, len(args),
+		`SELECT %s FROM deploys %s ORDER BY started_at %s, id %s LIMIT $%d OFFSET $%d`,
+		deployColumns, where, order, order, len(args)-1, len(args),
 	)
 	rows, err := s.pool.Query(ctx, query, args...)
 	if err != nil {
@@ -200,8 +230,8 @@ func (s *Store) ListDeploys(ctx context.Context, page, pageSize int, filter Depl
 
 	deploys := make([]Deploy, 0)
 	for rows.Next() {
-		var d Deploy
-		if err := rows.Scan(&d.ID, &d.Source, &d.Ref, &d.Environment, &d.SizeBytes, &d.Status, &d.StartedAt, &d.FinishedAt, &d.TriggeredBy, &d.ErrorDetail); err != nil {
+		d, err := scanDeploy(rows)
+		if err != nil {
 			return nil, 0, fmt.Errorf("list deploys: %w", err)
 		}
 		deploys = append(deploys, d)
@@ -211,12 +241,7 @@ func (s *Store) ListDeploys(ctx context.Context, page, pageSize int, filter Depl
 
 // GetDeploy returns the deploy identified by id, or ErrNotFound.
 func (s *Store) GetDeploy(ctx context.Context, id int64) (Deploy, error) {
-	var d Deploy
-	err := s.pool.QueryRow(ctx,
-		`SELECT id, source, ref, environment, size_bytes, status, started_at, finished_at, triggered_by, COALESCE(error_detail, '')
-		 FROM deploys WHERE id = $1`,
-		id,
-	).Scan(&d.ID, &d.Source, &d.Ref, &d.Environment, &d.SizeBytes, &d.Status, &d.StartedAt, &d.FinishedAt, &d.TriggeredBy, &d.ErrorDetail)
+	d, err := scanDeploy(s.pool.QueryRow(ctx, `SELECT `+deployColumns+` FROM deploys WHERE id = $1`, id))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Deploy{}, ErrNotFound
 	}
@@ -224,6 +249,36 @@ func (s *Store) GetDeploy(ctx context.Context, id int64) (Deploy, error) {
 		return Deploy{}, fmt.Errorf("get deploy: %w", err)
 	}
 	return d, nil
+}
+
+// SetActivation records whether the deploy's code is live, replacing what
+// was recorded before.
+func (s *Store) SetActivation(ctx context.Context, id int64, detail ActivationDetail) error {
+	tag, err := s.pool.Exec(ctx, `UPDATE deploys SET activation = $1, activation_detail = $2 WHERE id = $3`,
+		nullIfEmpty(detail.Activation()), detail, id)
+	if err != nil {
+		return fmt.Errorf("record activation: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
+// CurrentDeployID returns environment's latest successful deploy, or
+// ErrNotFound if it has none.
+func (s *Store) CurrentDeployID(ctx context.Context, environment string) (int64, error) {
+	var id int64
+	err := s.pool.QueryRow(ctx,
+		`SELECT id FROM deploys WHERE environment = $1 AND status = 'succeeded' ORDER BY started_at DESC, id DESC LIMIT 1`,
+		environment).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, ErrNotFound
+	}
+	if err != nil {
+		return 0, fmt.Errorf("get current deploy: %w", err)
+	}
+	return id, nil
 }
 
 func nullIfEmpty(s string) any {
@@ -240,6 +295,17 @@ type SourceDeploySummary struct {
 	Environments []string
 	LastDeployAt *time.Time
 	SizeBytes    *int64
+	// NotLive are the environments whose latest successful deploy is not
+	// live.
+	NotLive []NotLiveEnvironment
+}
+
+// NotLiveEnvironment is an environment whose deployed code is on disk but
+// that some Puppet server was not told about.
+type NotLiveEnvironment struct {
+	Environment string            `json:"environment"`
+	DeployID    int64             `json:"deployId"`
+	Detail      *ActivationDetail `json:"activationDetail,omitempty"`
 }
 
 // DeploySummaryBySource aggregates successful deploy history per source.
@@ -257,10 +323,10 @@ type SourceDeploySummary struct {
 func (s *Store) DeploySummaryBySource(ctx context.Context) (map[string]SourceDeploySummary, error) {
 	rows, err := s.pool.Query(ctx,
 		`SELECT DISTINCT ON (source, environment)
-		        source, environment, started_at, size_bytes
+		        source, environment, started_at, size_bytes, id, COALESCE(activation, ''), activation_detail
 		 FROM deploys
 		 WHERE status = $1 AND environment IS NOT NULL
-		 ORDER BY source, environment, started_at DESC`,
+		 ORDER BY source, environment, started_at DESC, id DESC`,
 		StatusSucceeded,
 	)
 	if err != nil {
@@ -275,13 +341,19 @@ func (s *Store) DeploySummaryBySource(ctx context.Context) (map[string]SourceDep
 			environment string
 			startedAt   time.Time
 			sizeBytes   *int64
+			id          int64
+			activation  string
+			detail      *ActivationDetail
 		)
-		if err := rows.Scan(&source, &environment, &startedAt, &sizeBytes); err != nil {
+		if err := rows.Scan(&source, &environment, &startedAt, &sizeBytes, &id, &activation, &detail); err != nil {
 			return nil, fmt.Errorf("summarize deploys by source: %w", err)
 		}
 
 		summary := summaries[source]
 		summary.Environments = append(summary.Environments, environment)
+		if activation == ActivationNotLive {
+			summary.NotLive = append(summary.NotLive, NotLiveEnvironment{Environment: environment, DeployID: id, Detail: detail})
+		}
 		if summary.LastDeployAt == nil || startedAt.After(*summary.LastDeployAt) {
 			at := startedAt
 			summary.LastDeployAt = &at

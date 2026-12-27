@@ -23,9 +23,12 @@ func seed(ctx context.Context, opts options) error {
 		stages = append(stages, stage{name: "reset (remove previously seeded nodes)", run: resetFleet})
 	}
 	stages = append(stages,
+		// Before the fleet: its reports name a server that does not exist
+		// as the one that compiled them. A deploy also tells every server
+		// found that way, so after the fleet none would go live.
+		stage{name: "code deploys (real g10k runs against the fixture repos)", run: seedDeploys},
 		stage{name: "fleet (facts, catalogs and reports into openvoxdb)", run: seedFleet},
 		stage{name: "console records (groups, roles, users, service tokens)", run: seedConsole},
-		stage{name: "code deploys (real g10k runs against the fixture repos)", run: seedDeploys},
 		stage{name: "job history (fabricated, via the orchestrator's own store)", run: seedJobs},
 		stage{name: "vulnerability findings (via the engine's own apply path)", run: seedVulnerabilities},
 		stage{name: "pending updates (via the patch inventory's own store)", run: seedPatches},

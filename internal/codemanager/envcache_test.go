@@ -48,8 +48,11 @@ func servers(certnames ...string) func(context.Context) ([]string, error) {
 	return func(context.Context) ([]string, error) { return certnames, nil }
 }
 
-func runFlush(h *Handlers) {
-	h.flushEnvironmentCache(context.Background(), "production", httptest.NewRequest(http.MethodPost, "/", nil))
+// runFlush tells the servers and reports the problems, as a deploy does.
+func runFlush(h *Handlers) ActivationDetail {
+	detail := h.flushEnvironmentCache(context.Background(), "production")
+	h.reportNotLive(httptest.NewRequest(http.MethodPost, "/", nil), "production", detail)
+	return detail
 }
 
 func TestFlushEnvironmentCache_FlushesConfiguredAndDiscoveredServers(t *testing.T) {
@@ -129,6 +132,67 @@ func TestFlushEnvironmentCache_UnwiredIsNoop(t *testing.T) {
 	runFlush(h)
 	if len(recorded) != 0 {
 		t.Errorf("recorded = %+v", recorded)
+	}
+}
+
+func TestActivation(t *testing.T) {
+	const primary = "https://openvoxserver:8140"
+	const compile1 = "https://compile1:8140"
+	refusal := Refused(errors.New("not allowed"))
+	for name, tc := range map[string]struct {
+		flush      *EnvironmentCacheFlush
+		fail       map[string]error
+		activation string
+		results    []string
+		reasons    string
+	}{
+		"all accepted": {
+			flush:      &EnvironmentCacheFlush{Primary: primary, Servers: servers("compile1")},
+			activation: ActivationLive, results: []string{ServerAccepted, ServerAccepted},
+		},
+		"one refused": {
+			flush:      &EnvironmentCacheFlush{Primary: primary, Servers: servers("compile1")},
+			fail:       map[string]error{compile1: refusal},
+			activation: ActivationNotLive, results: []string{ServerAccepted, ServerRefused}, reasons: "not allowed",
+		},
+		"one unreachable": {
+			flush:      &EnvironmentCacheFlush{Primary: primary, Servers: servers("compile1")},
+			fail:       map[string]error{primary: errors.New("connection refused")},
+			activation: ActivationNotLive, results: []string{ServerUnreachable, ServerAccepted}, reasons: "connection refused",
+		},
+		"discovery failed": {
+			flush: &EnvironmentCacheFlush{Primary: primary, Servers: func(context.Context) ([]string, error) {
+				return nil, errors.New("openvoxdb is down")
+			}},
+			activation: ActivationNotLive, results: []string{ServerAccepted}, reasons: "openvoxdb is down",
+		},
+		"nothing configured": {activation: "", reasons: ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var recorded []recordedActivity
+			h := flushTestHandlers(&recorded)
+			if tc.flush != nil {
+				tc.flush.Flush = (&recordingFlush{fail: tc.fail}).flush
+				h.SetEnvironmentCacheFlush(tc.flush)
+			}
+			got := runFlush(h)
+			if got.Activation() != tc.activation {
+				t.Errorf("activation = %q, want %q", got.Activation(), tc.activation)
+			}
+			var results []string
+			for _, s := range got.Servers {
+				results = append(results, s.Result)
+			}
+			if !slices.Equal(results, tc.results) {
+				t.Errorf("results = %v, want %v", results, tc.results)
+			}
+			if problems := strings.Join(got.problems(), "; "); !strings.Contains(problems, tc.reasons) || (tc.reasons == "") != (problems == "") {
+				t.Errorf("problems = %q, want %q in it", problems, tc.reasons)
+			}
+			if (got.NotConfigured == "CONSOLE_PUPPET_SERVER_URL") != (tc.flush == nil) {
+				t.Errorf("notConfigured = %q", got.NotConfigured)
+			}
+		})
 	}
 }
 

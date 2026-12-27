@@ -12,6 +12,10 @@ const (
 	DepNATS      = "nats"
 	DepOpenvoxdb = "openvoxdb"
 	DepCAClient  = "ca-client"
+	// DepPuppetServer is the configured Puppet server. A further one is
+	// named "puppet-server <certname>": names are unique, because
+	// instances' reports of one dependency are compared by name.
+	DepPuppetServer = "puppet-server"
 )
 
 // openvoxdbQuerier is the subset of *openvoxdb.Client the check needs.

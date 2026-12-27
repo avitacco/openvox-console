@@ -271,21 +271,26 @@ CONSOLE_PUPPET_SERVER_URL=
 
 See [Run jobs](run-jobs.html) for running them.
 
-### The class list
+### New code and the class list
 
-A node group's page offers the classes your deployed code defines, with
-their parameters, so they are picked rather than typed. The console
-reads them from openvoxserver over the same connection as tasks.
+openvoxserver keeps each environment's code in memory, so after a deploy
+the console tells it to load the new code. The console also reads the
+classes your code defines from it, so that a node group's page offers
+them, with their parameters, rather than have you type them. Both use the
+same connection as tasks.
 
-openvoxserver does not let any certificate read classes by default. The
-server image in the compose file adds the rule on every start, allowing
-the certificate named `console` - the openvoxdb client certificate you
-issued above. If you issued it under another name, set that name in
+openvoxserver allows neither by default. The server image in the compose
+file adds the rules on every start, for the certificate named `console` -
+the openvoxdb client certificate you issued above - so there is nothing
+to configure. If you issued it under another name, set that name in
 `.env`:
 
 ```sh
-CLASS_DISCOVERY_CERTNAME=my-console-cert
+CONSOLE_CERTNAME=my-console-cert
 ```
+
+An install that already sets `CLASS_DISCOVERY_CERTNAME`, the older name
+of this setting, keeps working.
 
 Check it from inside openvoxserver, with the console's certificate.
 `HTTP 200` means the list can be read:
@@ -299,9 +304,11 @@ docker compose -f docker-compose.yml exec openvoxserver \
   'https://openvoxserver:8140/puppet/v3/environment_classes?environment=production'
 ```
 
-`HTTP 403` means the rule does not name this certificate. Nothing else
-depends on it: the group page then says the list is unavailable, and
-classes are entered by name, as they were before the list existed. See
+`HTTP 403` means the rules do not name this certificate. The group page
+then says the list is unavailable, and classes are entered by name.
+Deployed code is not used until openvoxserver restarts either, which the
+**Code** page warns about: see
+[When deployed code is not live](deploy-code.html#when-deployed-code-is-not-live). See
 [Classify nodes](classify.html).
 
 ### Change previews (optional)
@@ -431,6 +438,24 @@ docker compose -f docker-compose.yml exec openvoxserver sh -c \
      --key /etc/puppetlabs/puppet/ssl/private_keys/openvoxserver.pem \
      https://127.0.0.1:8140/puppet-admin-api/v1/environment-cache'
 ```
+
+### Do without the environment cache
+
+If the console cannot tell openvoxserver about new code, for example
+because something else manages its `auth.conf`, you can turn the cache
+off. In a compose file of your own, passed after the main one:
+
+```yaml
+services:
+  openvoxserver:
+    environment:
+      OPENVOXSERVER_ENVIRONMENT_TIMEOUT: "0"
+```
+
+New code is then used at once, without anyone telling the server. The
+cost is that openvoxserver loads and parses the whole environment again
+for every catalog, which takes more time and CPU the more modules you
+have. Prefer the default.
 
 ## Upgrade later
 

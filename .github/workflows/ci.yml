@@ -75,3 +75,45 @@ jobs:
         # -p 1 because the Postgres-backed tests share one database and
         # would otherwise race each other across packages.
         run: go test -p 1 ./...
+
+      # These need Ruby with the hocon gem, which the runner lacks and the
+      # server image has; above they are skipped. Here a missing Ruby fails
+      # them instead.
+      - name: Test openvoxserver's start scripts in its image
+        run: |
+          image=$(sed -n 's/^FROM \(ghcr[^ ]*\)$/\1/p' Dockerfile.openvoxserver)
+          CGO_ENABLED=0 go test -c -o "$RUNNER_TEMP/init.test" ./openvoxserver-init
+          docker run --rm --entrypoint /init.test -e CONSOLE_TEST_REQUIRE_HOCON=1 \
+            -v "$RUNNER_TEMP/init.test:/init.test:ro" -v "$PWD:/src:ro" -w /src/openvoxserver-init \
+            "$image" -test.v
+
+  changes:
+    name: Does this need the end-to-end test?
+    # A release runs that test itself, whatever changed.
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+    runs-on: ubuntu-latest
+    outputs:
+      e2e: ${{ steps.diff.outputs.e2e }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          e2e=true
+          # With no usable base (a new branch, a force push), run it.
+          if git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            git diff --quiet "$BASE" HEAD -- \
+              Dockerfile Dockerfile.openvoxserver openvoxserver-init 'docker-compose*.yml' \
+              internal/codemanager internal/taskcatalog test/e2e .github/workflows && e2e=false
+          fi
+          echo "e2e=$e2e" >> "$GITHUB_OUTPUT"
+
+  e2e:
+    needs: changes
+    if: needs.changes.outputs.e2e == 'true'
+    uses: ./.github/workflows/e2e.yml
+    permissions:
+      contents: read

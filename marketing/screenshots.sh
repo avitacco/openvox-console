@@ -74,6 +74,11 @@ G10K_BIN_PATH=${CONSOLE_G10K_BIN_PATH:-$PWD/bin/g10k}
 # what a developer has deployed.
 CODE_DIR_PATH=${CONSOLE_CODE_DIR_PATH:-$PWD/.dev/demo-code}
 
+# The development stack's openvoxserver. A deploy is shown as live once a
+# Puppet server has been told about it. It is only asked to forget
+# environments, which it then reads again.
+PUPPET_SERVER_URL=${PUPPET_SERVER_URL:-https://localhost:8140}
+
 log() { printf '\n== %s\n' "$1"; }
 
 # --- hostnames -------------------------------------------------------
@@ -143,6 +148,7 @@ CONSOLE_BOOTSTRAP_ADMIN_PASSWORD="${DEMO_ADMIN_PASSWORD}" \
 CONSOLE_CODE_SOURCES_PATH="${CODE_SOURCES_PATH}" \
 CONSOLE_G10K_BIN_PATH="${G10K_BIN_PATH}" \
 CONSOLE_CODE_DIR_PATH="${CODE_DIR_PATH}" \
+CONSOLE_PUPPET_SERVER_URL="${PUPPET_SERVER_URL}" \
 CONSOLE_CONTROL_REPO_URL="" \
 CONSOLE_OIDC_ISSUER="" \
 CONSOLE_CLUSTER_ADDR="${CLUSTER_HOST}:${CLUSTER_ROUTE_PORT}" \

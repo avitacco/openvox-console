@@ -323,11 +323,21 @@ docker compose -f docker-compose.yml cp \
 <vox-code-block language="sh" copy-label="Code kopieren" copied-label="Kopiert" copied-message="In die Zwischenablage kopiert"><code>CONSOLE_PUPPET_SERVER_URL=
 </code></vox-code-block>
 <p>Siehe <a href="run-jobs.html">Jobs ausführen</a> zum Ausführen.</p>
-<h3 id="the-class-list">Die Klassenliste</h3>
-<p>Die Seite einer Node-Gruppe bietet die Klassen an, die Ihr deployter Code definiert, mit ihren Parametern, sodass sie ausgewählt statt eingetippt werden. Die Konsole liest sie über dieselbe Verbindung wie Tasks von openvoxserver.</p>
-<p>openvoxserver lässt standardmäßig kein Zertifikat Klassen lesen. Das Server-Image in der Compose-Datei fügt die Regel bei jedem Start hinzu und erlaubt das Zertifikat namens <code>console</code> – das oben ausgestellte openvoxdb-Client-Zertifikat. Haben Sie es unter einem anderen Namen ausgestellt, setzen Sie diesen Namen in <code>.env</code>:</p>
-<vox-code-block language="sh" copy-label="Code kopieren" copied-label="Kopiert" copied-message="In die Zwischenablage kopiert"><code>CLASS_DISCOVERY_CERTNAME=my-console-cert
+<h3 id="new-code-and-the-class-list">New code and the class list</h3>
+<p>openvoxserver keeps each environment&#39;s code in memory, so after a deploy
+the console tells it to load the new code. The console also reads the
+classes your code defines from it, so that a node group&#39;s page offers
+them, with their parameters, rather than have you type them. Both use the
+same connection as tasks.</p>
+<p>openvoxserver allows neither by default. The server image in the compose
+file adds the rules on every start, for the certificate named <code>console</code> -
+the openvoxdb client certificate you issued above - so there is nothing
+to configure. If you issued it under another name, set that name in
+<code>.env</code>:</p>
+<vox-code-block language="sh" copy-label="Code kopieren" copied-label="Kopiert" copied-message="In die Zwischenablage kopiert"><code>CONSOLE_CERTNAME=my-console-cert
 </code></vox-code-block>
+<p>An install that already sets <code>CLASS_DISCOVERY_CERTNAME</code>, the older name
+of this setting, keeps working.</p>
 <p>Prüfen Sie es aus openvoxserver heraus, mit dem Zertifikat der Konsole. <code>HTTP 200</code> bedeutet, dass die Liste gelesen werden kann:</p>
 <vox-code-block language="sh" copy-label="Code kopieren" copied-label="Kopiert" copied-message="In die Zwischenablage kopiert"><code>docker compose -f docker-compose.yml exec openvoxserver \
   curl -sS -o /dev/null -w &#39;HTTP %{http_code}\n&#39; \
@@ -336,7 +346,12 @@ docker compose -f docker-compose.yml cp \
   --cacert /etc/puppetlabs/puppet/ssl/certs/ca.pem \
   &#39;https://openvoxserver:8140/puppet/v3/environment_classes?environment=production&#39;
 </code></vox-code-block>
-<p><code>HTTP 403</code> bedeutet, dass die Regel dieses Zertifikat nicht nennt. Nichts anderes hängt davon ab: Die Gruppenseite meldet dann, dass die Liste nicht verfügbar ist, und Klassen werden per Namen eingegeben, wie vor der Einführung der Liste. Siehe <a href="classify.html">Nodes klassifizieren</a>.</p>
+<p><code>HTTP 403</code> means the rules do not name this certificate. The group page
+then says the list is unavailable, and classes are entered by name.
+Deployed code is not used until openvoxserver restarts either, which the
+<strong>Code</strong> page warns about: see
+<a href="deploy-code.html#when-deployed-code-is-not-live">When deployed code is not live</a>. See
+<a href="classify.html">Classify nodes</a>.</p>
 <h3 id="change-previews-optional">Change previews (optional)</h3>
 <p>The console can show what a branch of your Puppet code would change on
 your nodes before you merge it. It does that by having openvoxserver
@@ -454,6 +469,19 @@ environment: production
      --key /etc/puppetlabs/puppet/ssl/private_keys/openvoxserver.pem \
      https://127.0.0.1:8140/puppet-admin-api/v1/environment-cache&#39;
 </code></vox-code-block>
+<h3 id="do-without-the-environment-cache">Do without the environment cache</h3>
+<p>If the console cannot tell openvoxserver about new code, for example
+because something else manages its <code>auth.conf</code>, you can turn the cache
+off. In a compose file of your own, passed after the main one:</p>
+<vox-code-block language="yaml" copy-label="Code kopieren" copied-label="Kopiert" copied-message="In die Zwischenablage kopiert"><code>services:
+  openvoxserver:
+    environment:
+      OPENVOXSERVER_ENVIRONMENT_TIMEOUT: &#34;0&#34;
+</code></vox-code-block>
+<p>New code is then used at once, without anyone telling the server. The
+cost is that openvoxserver loads and parses the whole environment again
+for every catalog, which takes more time and CPU the more modules you
+have. Prefer the default.</p>
 <h2 id="upgrade-later">Später aktualisieren</h2>
 <p>Um auf ein neueres Release zu wechseln, setzen Sie <code>CONSOLE_IMAGE_TAG</code> und <code>OPENVOXSERVER_IMAGE_TAG</code> in <code>.env</code> darauf, ohne das <code>v</code>, und starten Sie den Stack erneut. Compose erstellt nur neu, was sich geändert hat:</p>
 <vox-code-block language="sh" copy-label="Code kopieren" copied-label="Kopiert" copied-message="In die Zwischenablage kopiert"><code>docker compose -f docker-compose.yml pull
@@ -529,7 +557,7 @@ docker compose -f docker-compose.yml up -d
         <vox-toc-item slot="children" href="#the-token-signing-key"><span>Der Token-Signaturschlüssel</span></vox-toc-item>
         <vox-toc-item slot="children" href="#the-certificate-admin-credential-optional"><span>Die Zertifikatsadministrator-Berechtigung (optional)</span></vox-toc-item>
         <vox-toc-item slot="children" href="#tasks"><span>Tasks</span></vox-toc-item>
-        <vox-toc-item slot="children" href="#the-class-list"><span>Die Klassenliste</span></vox-toc-item>
+        <vox-toc-item slot="children" href="#new-code-and-the-class-list"><span>New code and the class list</span></vox-toc-item>
         <vox-toc-item slot="children" href="#change-previews-optional"><span>Change previews (optional)</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#start-everything-else"><span>Alles Übrige starten</span>
@@ -543,6 +571,7 @@ docker compose -f docker-compose.yml up -d
         <vox-toc-item slot="children" href="#issue-enc-bridge-a-token"><span>enc-bridge ein Token ausstellen</span></vox-toc-item>
         <vox-toc-item slot="children" href="#give-openvoxserver-the-token"><span>openvoxserver das Token geben</span></vox-toc-item>
         <vox-toc-item slot="children" href="#check-classification"><span>Klassifizierung prüfen</span></vox-toc-item>
+        <vox-toc-item slot="children" href="#do-without-the-environment-cache"><span>Do without the environment cache</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#upgrade-later"><span>Später aktualisieren</span>
       </vox-toc-item>

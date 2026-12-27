@@ -9,7 +9,7 @@ VERSION := $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 -include .env
 export
 
-.PHONY: build frontend agent-binaries agent-packages docker-build up down openvox-up openvox-down openvox-test g10k-install control-repo-fixture code-sources-fixture demo-code rbac-keys rbac-rotate-key postgres-replication-up postgres-replication-down postgres-replication-failover run test clean demo-seed screenshots-up screenshots-down marketing marketing-build marketing-serve marketing-screenshots marketing-a11y
+.PHONY: build frontend agent-binaries agent-packages docker-build up down openvox-up openvox-down openvox-test g10k-install control-repo-fixture code-sources-fixture demo-code rbac-keys rbac-rotate-key postgres-replication-up postgres-replication-down postgres-replication-failover run test e2e clean demo-seed screenshots-up screenshots-down marketing marketing-build marketing-serve marketing-screenshots marketing-a11y
 
 # Compose invocation for a screenshot capture run. All three files, in
 # this order: naming any -f turns off compose's automatic loading of
@@ -206,6 +206,11 @@ run: build ## Run the binary locally against the dependency services (make up fi
 
 test: ## Run the test suite (Postgres-backed tests need `make up` + CONSOLE_TEST_POSTGRES_DSN in .env)
 	go test ./...
+
+e2e: ## Build both images and check that deployed code reaches a node (what a release has to pass; takes a few minutes)
+	docker build --pull --build-arg VERSION=$(VERSION) -t openvox-console:e2e .
+	docker build --pull --build-arg VERSION=$(VERSION) -f Dockerfile.openvoxserver -t openvox-console-server:e2e .
+	go test -tags e2e -count=1 -timeout 30m -v ./test/e2e
 
 clean:
 	rm -rf bin

@@ -18,9 +18,11 @@ const environmentCachePath = "/puppet-admin-api/v1/environment-cache"
 // image's setting - the server otherwise keeps compiling the code it
 // first loaded until it restarts, however many deploys happen meanwhile.
 //
-// The stock auth.conf allows any authenticated certificate to make this
-// request ("puppet admin api clear caches"); a server whose auth.conf is
-// stricter answers with a ForbiddenError.
+// Which certificates may make this request depends on the server's
+// auth.conf. OpenVox Server 8's own rule allows every certificate; version
+// 9's allows only those with the pp_cli_auth extension, which the console's
+// does not have, so a rule for it has to be added (the console's server
+// image does). A server without one answers with a ForbiddenError.
 func (c *Client) FlushEnvironmentCache(ctx context.Context, environment string) error {
 	if c == nil {
 		return ErrNotConfigured
