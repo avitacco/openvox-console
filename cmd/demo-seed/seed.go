@@ -31,6 +31,7 @@ func seed(ctx context.Context, opts options) error {
 		stage{name: "console records (groups, roles, users, service tokens)", run: seedConsole},
 		stage{name: "job history (fabricated, via the orchestrator's own store)", run: seedJobs},
 		stage{name: "vulnerability findings (via the engine's own apply path)", run: seedVulnerabilities},
+		stage{name: "vulnerability alerts (written directly, so that nothing is sent)", run: seedAlerts},
 		stage{name: "pending updates (via the patch inventory's own store)", run: seedPatches},
 		stage{name: "compliance history (via the compliance store)", run: seedCompliance},
 		stage{name: "Puppet agent packages (via the agent package store)", run: seedPuppetAgents},

@@ -23,6 +23,9 @@ msgstr "Akcja"
 
 #: src/benchmark.js:207
 #: src/benchmarks.js:70
+#: src/vulnerability-alerts.js:131
+#: src/vulnerability-alerts.js:172
+#: src/vulnerability-alerts.js:374
 #: src/vulnerability-providers.js:75
 msgid "Actions"
 msgstr "Akcje"
@@ -59,7 +62,8 @@ msgstr "Dodaj dostawcę"
 msgid "Admin"
 msgstr "Administracja"
 
-#: src/vulnerabilities.js:95
+#: src/vulnerabilities.js:100
+#: src/vulnerability-alerts.js:131
 #: templates/pages/vulnerability.tmpl:12
 msgid "Affected nodes"
 msgstr "Nodes, których dotyczy"
@@ -98,9 +102,9 @@ msgstr "Nodes, których dotyczy"
 #: templates/pages/patches.tmpl:19
 #: templates/pages/patches.tmpl:20
 #: templates/pages/report.tmpl:12
-#: templates/pages/vulnerabilities.tmpl:12
-#: templates/pages/vulnerabilities.tmpl:20
-#: templates/pages/vulnerabilities.tmpl:25
+#: templates/pages/vulnerabilities.tmpl:15
+#: templates/pages/vulnerabilities.tmpl:23
+#: templates/pages/vulnerabilities.tmpl:28
 msgid "All"
 msgstr "Wszystkie"
 
@@ -134,6 +138,7 @@ msgstr "Dotyczy tylko tej przeglądarki. Bez wyboru w tym miejscu konsola używa
 #: src/run-task.js:45
 #: src/user-groups.js:87
 #: src/users.js:40
+#: src/vulnerability-alerts.js:238
 #: src/vulnerability-providers.js:157
 #: templates/pages/group-import.tmpl:44
 #: templates/pages/plan-edit.tmpl:42
@@ -232,7 +237,8 @@ msgid "Created"
 msgstr "Utworzono"
 
 #: src/app.js:787
-#: templates/pages/vulnerabilities.tmpl:13
+#: src/vulnerability-alerts.js:51
+#: templates/pages/vulnerabilities.tmpl:16
 msgid "Critical"
 msgstr "Krytyczna"
 
@@ -257,6 +263,9 @@ msgstr "Dashboard"
 #: src/user-groups.js:119
 #: src/user-groups.js:156
 #: src/users.js:130
+#: src/vulnerability-alerts.js:187
+#: src/vulnerability-alerts.js:213
+#: src/vulnerability-alerts.js:381
 #: src/vulnerability-providers.js:67
 #: src/window-edit.js:126
 #: templates/pages/group.tmpl:132
@@ -292,6 +301,8 @@ msgstr "Rozłączony"
 
 #: src/agentless.js:155
 #: src/agentless.js:74
+#: src/vulnerability-alerts.js:187
+#: src/vulnerability-alerts.js:381
 #: src/vulnerability-providers.js:66
 #: templates/pages/plan.tmpl:13
 #: templates/pages/schedule.tmpl:14
@@ -305,6 +316,7 @@ msgid "Edit as JSON"
 msgstr "Edytuj jako JSON"
 
 #: src/users.js:141
+#: src/vulnerability-alerts.js:20
 #: templates/pages/preferences.tmpl:18
 msgid "Email"
 msgstr "E-mail"
@@ -313,6 +325,10 @@ msgstr "E-mail"
 msgid "Email (optional)"
 msgstr "E-mail (opcjonalnie)"
 
+#: src/vulnerability-alerts.js:172
+#: src/vulnerability-alerts.js:183
+#: src/vulnerability-alerts.js:374
+#: src/vulnerability-alerts.js:379
 #: src/vulnerability-providers.js:153
 #: src/vulnerability-providers.js:59
 #: src/vulnerability-providers.js:75
@@ -321,6 +337,9 @@ msgstr "Włączony"
 
 #: src/benchmark.js:199
 #: src/node.js:476
+#: src/vulnerability-alerts.js:131
+#: src/vulnerability-alerts.js:46
+#: src/vulnerability-alerts.js:47
 msgid "Ended"
 msgstr "Koniec"
 
@@ -376,6 +395,7 @@ msgstr "Facts"
 #: src/plan-common.js:72
 #: src/puppet-agent.js:222
 #: src/trend-chart.js:27
+#: src/vulnerability-alerts.js:36
 #: templates/pages/approvals.tmpl:23
 #: templates/pages/code.tmpl:60
 #: templates/pages/compliance.tmpl:51
@@ -433,12 +453,12 @@ msgid "First seen"
 msgstr "Pierwsze wykrycie"
 
 #: src/node.js:854
-#: src/vulnerabilities.js:95
-#: templates/pages/vulnerabilities.tmpl:19
+#: src/vulnerabilities.js:100
+#: templates/pages/vulnerabilities.tmpl:22
 msgid "Fix"
 msgstr "Poprawka"
 
-#: templates/pages/vulnerabilities.tmpl:21
+#: templates/pages/vulnerabilities.tmpl:24
 msgid "Fix available"
 msgstr "Poprawka dostępna"
 
@@ -463,7 +483,8 @@ msgid "Groups"
 msgstr "Grupy"
 
 #: src/app.js:788
-#: templates/pages/vulnerabilities.tmpl:14
+#: src/vulnerability-alerts.js:52
+#: templates/pages/vulnerabilities.tmpl:17
 msgid "High"
 msgstr "Wysoka"
 
@@ -545,7 +566,8 @@ msgid "Log out"
 msgstr "Wyloguj się"
 
 #: src/app.js:790
-#: templates/pages/vulnerabilities.tmpl:16
+#: src/vulnerability-alerts.js:54
+#: templates/pages/vulnerabilities.tmpl:19
 msgid "Low"
 msgstr "Niska"
 
@@ -568,19 +590,21 @@ msgid "Matching nodes"
 msgstr "Pasujące Nodes"
 
 #: src/app.js:789
-#: templates/pages/vulnerabilities.tmpl:15
+#: src/vulnerability-alerts.js:53
+#: templates/pages/vulnerabilities.tmpl:18
 msgid "Medium"
 msgstr "Średnia"
 
 #: src/report.js:48
+#: src/vulnerability-alerts.js:518
 msgid "Message"
 msgstr "Komunikat"
 
-#: templates/pages/vulnerabilities.tmpl:30
+#: templates/pages/vulnerabilities.tmpl:33
 msgid "Most affected nodes first"
 msgstr "Najwięcej Nodes najpierw"
 
-#: templates/pages/vulnerabilities.tmpl:29
+#: templates/pages/vulnerabilities.tmpl:32
 msgid "Most severe first"
 msgstr "Najpoważniejsze najpierw"
 
@@ -599,6 +623,12 @@ msgstr "Najpoważniejsze najpierw"
 #: src/user-groups.js:167
 #: src/user-groups.js:84
 #: src/users.js:141
+#: src/vulnerability-alerts.js:172
+#: src/vulnerability-alerts.js:284
+#: src/vulnerability-alerts.js:328
+#: src/vulnerability-alerts.js:374
+#: src/vulnerability-alerts.js:428
+#: src/vulnerability-alerts.js:472
 #: src/vulnerability-providers.js:150
 #: src/vulnerability-providers.js:75
 #: src/windows.js:49
@@ -675,7 +705,7 @@ msgstr "Brak zdarzeń dla tego Reportu"
 msgid "No facts reported"
 msgstr "Nie zgłoszono żadnych Facts"
 
-#: templates/pages/vulnerabilities.tmpl:22
+#: templates/pages/vulnerabilities.tmpl:25
 msgid "No fix released"
 msgstr "Nie opublikowano poprawki"
 
@@ -779,6 +809,7 @@ msgstr "Node"
 #: src/agent-tokens.js:77
 #: src/group-import.js:291
 #: src/roles.js:145
+#: src/vulnerability-alerts.js:288
 #: src/windows.js:49
 #: templates/pages/group-import.tmpl:4
 #: templates/pages/group.tmpl:4
@@ -815,11 +846,11 @@ msgstr "Nazwa Node"
 msgid "Nodes"
 msgstr "Nodes"
 
-#: src/vulnerabilities.js:47
+#: src/vulnerabilities.js:52
 msgid "Nodes assessed"
 msgstr "Ocenione Nodes"
 
-#: src/vulnerabilities.js:48
+#: src/vulnerabilities.js:53
 msgid "Nodes not assessed"
 msgstr "Nieocenione Nodes"
 
@@ -876,7 +907,7 @@ msgstr "Kolejność"
 #: src/patches.js:131
 #: src/run-patch.js:76
 #: src/vulnerability.js:54
-#: templates/pages/vulnerabilities.tmpl:27
+#: templates/pages/vulnerabilities.tmpl:30
 msgid "Package"
 msgstr "Pakiet"
 
@@ -887,7 +918,7 @@ msgstr "Nazwa pakietu"
 #: src/node.js:854
 #: src/run-patch.js:127
 #: src/run-patch.js:150
-#: src/vulnerabilities.js:95
+#: src/vulnerabilities.js:100
 #: templates/layout.html.tmpl:69
 #: templates/pages/node.tmpl:31
 #: templates/pages/packages.tmpl:3
@@ -899,6 +930,7 @@ msgid "Pagination"
 msgstr "Paginacja"
 
 #: src/agentless.js:281
+#: src/vulnerability-alerts.js:15
 #: templates/pages/login.tmpl:11
 #: templates/pages/users.tmpl:21
 msgid "Password"
@@ -957,18 +989,18 @@ msgstr "Właściwość"
 #: src/packages.js:146
 #: src/vulnerability.js:54
 #: templates/pages/packages.tmpl:10
-#: templates/pages/vulnerabilities.tmpl:24
+#: templates/pages/vulnerabilities.tmpl:27
 msgid "Provider"
 msgstr "Dostawca"
 
 #: src/node.js:854
 #: src/packages.js:79
-#: src/vulnerabilities.js:95
+#: src/vulnerabilities.js:100
 #: templates/pages/vulnerability-providers.tmpl:5
 msgid "Providers"
 msgstr "Dostawcy"
 
-#: src/vulnerabilities.js:49
+#: src/vulnerabilities.js:54
 msgid "Providers enabled"
 msgstr "Włączeni dostawcy"
 
@@ -1097,6 +1129,7 @@ msgstr "Uruchomienia"
 #: src/agentless.js:339
 #: src/agentless.js:409
 #: src/benchmark-common.js:186
+#: src/vulnerability-alerts.js:237
 #: src/vulnerability-providers.js:156
 #: templates/pages/agent-versions.tmpl:21
 #: templates/pages/compliance.tmpl:70
@@ -1130,9 +1163,10 @@ msgstr "Tokeny serwisowe"
 #: src/benchmark.js:135
 #: src/node-benchmarks.js:73
 #: src/node.js:854
-#: src/vulnerabilities.js:95
+#: src/vulnerabilities.js:100
+#: src/vulnerability-alerts.js:131
 #: src/vulnerability.js:54
-#: templates/pages/vulnerabilities.tmpl:11
+#: templates/pages/vulnerabilities.tmpl:14
 msgid "Severity"
 msgstr "Waga"
 
@@ -1168,7 +1202,7 @@ msgstr "Podpisano"
 msgid "Skipped"
 msgstr "Pominięto"
 
-#: templates/pages/vulnerabilities.tmpl:28
+#: templates/pages/vulnerabilities.tmpl:31
 msgid "Sort"
 msgstr "Sortowanie"
 
@@ -1187,6 +1221,9 @@ msgstr "Źródło do wdrożenia"
 #: src/patches.js:242
 #: src/previews.js:148
 #: src/schedule-common.js:102
+#: src/vulnerability-alerts.js:131
+#: src/vulnerability-alerts.js:40
+#: src/vulnerability-alerts.js:41
 msgid "Started"
 msgstr "Rozpoczęto"
 
@@ -1224,6 +1261,7 @@ msgid "Success"
 msgstr "Sukces"
 
 #: src/activity.js:39
+#: src/vulnerability-alerts.js:48
 msgid "Summary"
 msgstr "Podsumowanie"
 
@@ -1266,6 +1304,10 @@ msgstr "Parametry zakresu globalnego (JSON)"
 msgid "Triggered by"
 msgstr "Uruchomione przez"
 
+#: src/vulnerability-alerts.js:374
+#: src/vulnerability-alerts.js:426
+#: src/vulnerability-alerts.js:427
+#: src/vulnerability-alerts.js:472
 #: src/vulnerability-providers.js:148
 #: src/vulnerability-providers.js:149
 #: src/vulnerability-providers.js:75
@@ -1284,9 +1326,10 @@ msgstr "Bez zmian"
 #: src/benchmark-common.js:22
 #: src/i18n.js:177
 #: src/puppet-agent.js:17
+#: src/vulnerability-alerts.js:55
 #: templates/pages/agent-versions.tmpl:34
 #: templates/pages/nodes.tmpl:26
-#: templates/pages/vulnerabilities.tmpl:17
+#: templates/pages/vulnerabilities.tmpl:20
 msgid "Unknown"
 msgstr "Nieznany"
 
@@ -1327,13 +1370,14 @@ msgstr "Wersje"
 #: templates/layout.html.tmpl:85
 #: templates/pages/node.tmpl:33
 #: templates/pages/vulnerabilities.tmpl:4
+#: templates/pages/vulnerability-alerts.tmpl:4
 #: templates/pages/vulnerability-providers.tmpl:4
 #: templates/pages/vulnerability.tmpl:4
 msgid "Vulnerabilities"
 msgstr "Podatności"
 
 #: src/node.js:854
-#: src/vulnerabilities.js:95
+#: src/vulnerabilities.js:100
 msgid "Vulnerability"
 msgstr "Podatność"
 
@@ -1356,7 +1400,7 @@ msgstr "np. Linux"
 msgid "e.g. kernel"
 msgstr "np. kernel"
 
-#: templates/pages/vulnerabilities.tmpl:27
+#: templates/pages/vulnerabilities.tmpl:30
 msgid "e.g. openssl"
 msgstr "np. openssl"
 
@@ -1394,7 +1438,7 @@ msgstr "Automatycznie"
 msgid "Job"
 msgstr "Job"
 
-#: templates/pages/vulnerabilities.tmpl:5
+#: templates/pages/vulnerabilities.tmpl:7
 msgid "Manage providers"
 msgstr "Zarządzaj dostawcami"
 
@@ -1575,7 +1619,7 @@ msgstr[2] ", +{count} więcej"
 
 #: src/node.js:724
 #: src/patches.js:132
-#: src/vulnerabilities.js:87
+#: src/vulnerabilities.js:92
 msgid "Available"
 msgstr "Dostępna"
 
@@ -1600,7 +1644,7 @@ msgstr "Ostatni błąd: {error}"
 msgid "Last success: {when}"
 msgstr "Ostatnie powodzenie: {when}"
 
-#: src/vulnerabilities.js:87
+#: src/vulnerabilities.js:92
 msgid "None released"
 msgstr "Brak wydanej"
 
@@ -1629,6 +1673,7 @@ msgstr "Logowanie&hellip;"
 #: src/agentless.js:111
 #: src/agentless.js:313
 #: src/status.js:133
+#: src/vulnerability-alerts.js:11
 msgid "Address"
 msgstr "Adres"
 
@@ -2294,6 +2339,7 @@ msgid "A value is stored. Leave this empty to keep it."
 msgstr "Wartość jest zapisana. Pozostaw to pole puste, aby ją zachować."
 
 #: src/schedule-common.js:92
+#: src/vulnerability-alerts.js:23
 msgid "Active"
 msgstr "Aktywny"
 
@@ -2442,6 +2488,7 @@ msgstr "Grupa Nodes:"
 
 #: src/benchmark-common.js:168
 #: src/target-picker.js:219
+#: src/vulnerability-alerts.js:346
 #: src/window-edit.js:44
 msgid "Node groups cannot be listed: your role needs to be able to read them."
 msgstr "Nie można wyświetlić grup Nodes: Twoja rola musi mieć możliwość ich odczytu."
@@ -2578,6 +2625,7 @@ msgstr "Uruchomiony przez harmonogram:"
 #: src/previews.js:147
 #: src/schedule.js:65
 #: src/schedules.js:49
+#: src/vulnerability-alerts.js:131
 #: src/windows.js:50
 #: templates/pages/compliance.tmpl:46
 msgid "State"
@@ -2671,6 +2719,7 @@ msgstr "tygodnie"
 #: src/preview.js:101
 #: src/run-patch.js:50
 #: src/target-picker.js:166
+#: src/vulnerability-alerts.js:98
 msgid "{count} node"
 msgid_plural "{count} nodes"
 msgstr[0] "{count} Node"
@@ -3114,6 +3163,7 @@ msgstr "Nazwa użytkownika i hasło są wymagane."
 
 #: src/approvals.js:17
 #: src/plan-common.js:69
+#: src/vulnerability-alerts.js:34
 #: src/windows.js:23
 msgid "Waiting"
 msgstr "Oczekuje"
@@ -3525,6 +3575,7 @@ msgid "Finding the nodes in {group}…"
 msgstr "Wyszukiwanie węzłów w grupie {group}…"
 
 #: src/run-patch.js:76
+#: src/vulnerability-alerts.js:15
 msgid "From"
 msgstr "Z"
 
@@ -3614,6 +3665,7 @@ msgstr "Ostatnie uruchomienia poprawek"
 
 #: src/previews.js:148
 #: src/run-patch.js:76
+#: src/vulnerability-alerts.js:518
 msgid "Result"
 msgstr "Wynik"
 
@@ -3639,6 +3691,7 @@ msgid "The updates each node is missing, as its own package manager reports them
 msgstr "Aktualizacje, których brakuje każdemu węzłowi, według jego własnego menedżera pakietów. Skanowanie tylko sprawdza. Uruchomienie poprawek rozpoczęte dla grupy węzłów instaluje aktualizacje partiami."
 
 #: src/run-patch.js:76
+#: src/vulnerability-alerts.js:16
 msgid "To"
 msgstr "Do"
 
@@ -3774,6 +3827,8 @@ msgstr "Usunąć ten cel?"
 
 #: src/agentless.js:305
 #: src/agentless.js:394
+#: src/vulnerability-alerts.js:283
+#: src/vulnerability-alerts.js:424
 msgid "Edit {name}"
 msgstr "Edytuj {name}"
 
@@ -3847,6 +3902,7 @@ msgid "Pinned key"
 msgstr "Przypięty klucz"
 
 #: src/agentless.js:314
+#: src/vulnerability-alerts.js:13
 msgid "Port"
 msgstr "Port"
 
@@ -4270,6 +4326,7 @@ msgstr "Wartości poufne nigdy nie są pokazywane. Zatwierdzenie uruchomi dokła
 #: templates/pages/agent-versions.tmpl:29
 #: templates/pages/approvals.tmpl:17
 #: templates/pages/benchmark.tmpl:55
+#: templates/pages/vulnerability-alerts.tmpl:20
 msgid "Show"
 msgstr "Pokaż"
 
@@ -4605,6 +4662,7 @@ msgstr "Blokada"
 msgid "Blackout: nodes may not be changed during it"
 msgstr "Blokada: w jej trakcie nie wolno zmieniać Nodes"
 
+#: src/app.js:824
 #: src/node.js:916
 msgid "Closed"
 msgstr "Zamknięty"
@@ -4765,6 +4823,7 @@ msgstr "Żadne okno nie obowiązuje."
 msgid "Once this window is over, its nodes stay closed until you change or delete it."
 msgstr "Gdy to okno się skończy, jego Nodes pozostaną zamknięte, dopóki go nie zmienisz lub nie usuniesz."
 
+#: src/node.js:843
 #: src/node.js:915
 msgid "Open"
 msgstr "Otwarty"
@@ -4835,6 +4894,7 @@ msgstr "{day} (3. raz w miesiącu)"
 #~ msgid "This node does not open in the next year, so jobs cannot change it without an override. Check the windows of its node groups."
 #~ msgstr ""
 
+#: src/vulnerability-alerts.js:18
 #: templates/pages/window-edit.tmpl:90
 msgid "Time zone"
 msgstr "Strefa czasowa"
@@ -5134,6 +5194,8 @@ msgstr "Puppet Enterprise nie znajduje już tych klas w swoim kodzie: {names}"
 #: src/benchmark.js:135
 #: src/benchmark.js:206
 #: src/node-benchmarks.js:73
+#: src/vulnerability-alerts.js:131
+#: src/vulnerability-alerts.js:518
 msgid "Rule"
 msgstr "Reguła"
 
@@ -6106,6 +6168,8 @@ msgid "Rule:"
 msgstr "Reguła:"
 
 #: src/benchmark-common.js:110
+#: src/vulnerability-alerts.js:171
+#: templates/pages/vulnerability-alerts.tmpl:30
 msgid "Rules"
 msgstr "Reguły"
 
@@ -6421,3 +6485,418 @@ msgstr "Nie udało się połączyć z {server}: {reason}"
 #: src/code-live.js:23
 msgid "{server} does not allow the console to make new code live."
 msgstr "{server} nie pozwala konsoli aktywować nowego kodu."
+
+#: src/vulnerability-alerts.js:424
+#: templates/pages/vulnerability-alerts.tmpl:39
+msgid "Add destination"
+msgstr "Dodaj cel"
+
+#: src/vulnerability-alerts.js:283
+#: templates/pages/vulnerability-alerts.tmpl:31
+msgid "Add rule"
+msgstr "Dodaj regułę"
+
+#: src/vulnerability-alerts.js:130
+#: templates/pages/vulnerabilities.tmpl:6
+#: templates/pages/vulnerability-alerts.tmpl:19
+#: templates/pages/vulnerability-alerts.tmpl:5
+msgid "Alerts"
+msgstr "Alerty"
+
+#: src/vulnerability-alerts.js:178
+msgid "All nodes"
+msgstr "Wszystkie Nodes"
+
+#: src/vulnerability-alerts.js:17
+msgid "At once"
+msgstr "Od razu"
+
+#: src/vulnerability-alerts.js:24
+#: src/vulnerability-alerts.js:44
+#: src/vulnerability-alerts.js:45
+msgid "Cannot be confirmed"
+msgstr "Nie można potwierdzić"
+
+#: src/app.js:816
+msgid "Closed: fixed"
+msgstr "Zamknięte: naprawione"
+
+#: src/app.js:819
+msgid "Closed: node removed"
+msgstr "Zamknięte: Node usunięty"
+
+#: src/app.js:818
+msgid "Closed: provider disabled"
+msgstr "Zamknięte: dostawca wyłączony"
+
+#: src/app.js:817
+msgid "Closed: the node is no longer assessed, so it is not known whether this is fixed"
+msgstr "Zamknięte: Node nie jest już oceniany, więc nie wiadomo, czy to naprawiono"
+
+#: src/vulnerability-alerts.js:211
+msgid "Delete {name}?"
+msgstr "Usunąć {name}?"
+
+#: src/vulnerability-alerts.js:340
+msgid "Deleted group {id}"
+msgstr "Usunięta grupa {id}"
+
+#: src/vulnerability-alerts.js:518
+msgid "Destination"
+msgstr "Cel"
+
+#: src/vulnerability-alerts.js:172
+#: src/vulnerability-alerts.js:289
+#: src/vulnerability-alerts.js:328
+#: src/vulnerability-alerts.js:373
+#: templates/pages/vulnerability-alerts.tmpl:38
+msgid "Destinations"
+msgstr "Cele"
+
+#: src/vulnerability-alerts.js:111
+#: src/vulnerability-alerts.js:148
+msgid "Dismiss"
+msgstr "Odrzuć"
+
+#: src/vulnerability-alerts.js:146
+msgid "Dismiss this alert?"
+msgstr "Odrzucić ten alert?"
+
+#: src/vulnerability-alerts.js:31
+msgid "Dismissed"
+msgstr "Odrzucony"
+
+#: src/vulnerability-alerts.js:10
+msgid "EU"
+msgstr "UE"
+
+#: src/vulnerability-alerts.js:10
+msgid "EU accounts have eu in their PagerDuty address."
+msgstr "Konta w UE mają eu w adresie PagerDuty."
+
+#: src/vulnerability-alerts.js:12
+msgid "Each request is signed with it, so that the receiver can check where it came from."
+msgstr "Każde żądanie jest nim podpisywane, aby odbiorca mógł sprawdzić jego pochodzenie."
+
+#: src/vulnerability-alerts.js:13
+msgid "Encryption"
+msgstr "Szyfrowanie"
+
+#: src/vulnerability-alerts.js:357
+msgid "Failing, trying again"
+msgstr "Nie działa, nastąpi ponowna próba"
+
+#: src/vulnerability-alerts.js:27
+msgid "Fixed"
+msgstr "Naprawiono"
+
+#: src/vulnerability-alerts.js:18
+msgid "For once a day, such as Europe/Amsterdam."
+msgstr "Dla wysyłki raz dziennie, na przykład Europe/Amsterdam."
+
+#: src/vulnerability-alerts.js:17
+msgid "For once a day."
+msgstr "Dla wysyłki raz dziennie."
+
+#: src/vulnerability-alerts.js:9
+msgid "From an Events API v2 integration on the PagerDuty service."
+msgstr "Z integracji Events API v2 w usłudze PagerDuty."
+
+#: src/vulnerability-alerts.js:9
+msgid "Integration key"
+msgstr "Klucz integracji"
+
+#: src/vulnerability-alerts.js:191
+msgid "Its alerts end, and its destinations are told so."
+msgstr "Jej alerty się kończą, a cele są o tym powiadamiane."
+
+#: src/vulnerability-alerts.js:384
+msgid "Its settings, credentials and list of messages are removed."
+msgstr "Ustawienia, dane logowania i lista wiadomości zostaną usunięte."
+
+#: src/vulnerability-alerts.js:374
+msgid "Last message"
+msgstr "Ostatnia wiadomość"
+
+#: src/vulnerability-alerts.js:15
+msgid "Leave empty for a server that needs no sign-in."
+msgstr "Zostaw puste, jeśli serwer nie wymaga logowania."
+
+#: src/vulnerability-alerts.js:285
+#: src/vulnerability-alerts.js:328
+msgid "Lowest severity"
+msgstr "Najniższa waga"
+
+#: src/vulnerability-alerts.js:13
+msgid "Mail server"
+msgstr "Serwer poczty"
+
+#: src/vulnerability-alerts.js:172
+msgid "Matching now"
+msgstr "Pasuje teraz"
+
+#: src/vulnerability-alerts.js:517
+#: templates/pages/vulnerability-alerts.tmpl:45
+msgid "Messages of the past 30 days"
+msgstr "Wiadomości z ostatnich 30 dni"
+
+#: src/vulnerability-alerts.js:366
+msgid "Messages to {name} are not arriving: {reason}"
+msgstr "Wiadomości do {name} nie docierają: {reason}"
+
+#: src/vulnerability-alerts.js:29
+msgid "No longer matches the rule"
+msgstr "Nie pasuje już do reguły"
+
+#: src/vulnerability-alerts.js:28
+msgid "Nodes removed"
+msgstr "Nodes usunięte"
+
+#: src/vulnerability-alerts.js:14
+msgid "None"
+msgstr "Brak"
+
+#: src/vulnerability-alerts.js:37
+msgid "Not sent"
+msgstr "Nie wysłano"
+
+#: src/vulnerability-alerts.js:17
+msgid "Once a day"
+msgstr "Raz dziennie"
+
+#: src/vulnerability-alerts.js:16
+msgid "One or more addresses, separated by commas."
+msgstr "Jeden lub więcej adresów, rozdzielonych przecinkami."
+
+#: src/vulnerability-alerts.js:177
+#: src/vulnerability-alerts.js:286
+msgid "Only with a fix available"
+msgstr "Tylko z dostępną poprawką"
+
+#: templates/pages/vulnerability-alerts.tmpl:21
+msgid "Open alerts"
+msgstr "Otwarte alerty"
+
+#: templates/pages/vulnerability-alerts.tmpl:22
+msgid "Past alerts"
+msgstr "Zakończone alerty"
+
+#: src/vulnerability-alerts.js:11
+msgid "Receives a POST request with JSON for each message."
+msgstr "Otrzymuje żądanie POST z JSON dla każdej wiadomości."
+
+#: src/vulnerability-alerts.js:14
+msgid "STARTTLS"
+msgstr "STARTTLS"
+
+#: src/vulnerability-alerts.js:13
+msgid "STARTTLS usually goes with port 587, TLS with port 465."
+msgstr "STARTTLS używa zwykle portu 587, a TLS portu 465."
+
+#: src/vulnerability-alerts.js:17
+msgid "Send"
+msgstr "Wysyłka"
+
+#: src/vulnerability-alerts.js:381
+#: src/vulnerability-alerts.js:484
+#: src/vulnerability-alerts.js:492
+msgid "Send test"
+msgstr "Wyślij test"
+
+#: src/vulnerability-alerts.js:35
+msgid "Sent"
+msgstr "Wysłano"
+
+#: src/vulnerability-alerts.js:10
+msgid "Service region"
+msgstr "Region usługi"
+
+#: src/vulnerability-alerts.js:42
+#: src/vulnerability-alerts.js:43
+msgid "Severity raised"
+msgstr "Waga wzrosła"
+
+#: src/vulnerability-alerts.js:12
+msgid "Signing secret"
+msgstr "Sekret podpisu"
+
+#: src/vulnerability-alerts.js:131
+msgid "Subject"
+msgstr "Temat"
+
+#: src/vulnerability-alerts.js:30
+msgid "Syncing again"
+msgstr "Znów się synchronizuje"
+
+#: src/vulnerability-alerts.js:14
+msgid "TLS"
+msgstr "TLS"
+
+#: src/vulnerability-alerts.js:172
+msgid "Tells about"
+msgstr "Powiadamia o"
+
+#: src/vulnerability-alerts.js:404
+msgid "The test message could not be sent: {reason}"
+msgstr "Nie udało się wysłać wiadomości testowej: {reason}"
+
+#: src/vulnerability-alerts.js:403
+msgid "The test message was sent."
+msgstr "Wiadomość testowa została wysłana."
+
+#: src/vulnerability-alerts.js:439
+msgid "This address is not encrypted. Anyone on the way can read the messages."
+msgstr "Ten adres nie jest szyfrowany. Każdy po drodze może odczytać wiadomości."
+
+#: src/vulnerability-alerts.js:518
+msgid "Time"
+msgstr "Czas"
+
+#: src/vulnerability-alerts.js:17
+msgid "Time of day"
+msgstr "Godzina"
+
+#: src/vulnerability-alerts.js:10
+msgid "US"
+msgstr "USA"
+
+#: src/vulnerability-alerts.js:15
+msgid "User name"
+msgstr "Nazwa użytkownika"
+
+#: templates/pages/vulnerability-alerts.tmpl:7
+msgid "Vulnerability alerts"
+msgstr "Alerty o podatnościach"
+
+#: src/vulnerability-alerts.js:20
+msgid "Webhook"
+msgstr "Webhook"
+
+#: src/vulnerability-alerts.js:177
+msgid "With or without a fix"
+msgstr "Z poprawką lub bez"
+
+#: src/vulnerability-alerts.js:408
+msgid "{label} (optional)"
+msgstr "{label} (opcjonalnie)"
+
+#: src/vulnerability-alerts.js:202
+msgid "{name} is off."
+msgstr "{name}: wyłączono."
+
+#: src/vulnerability-alerts.js:202
+msgid "{name} is on."
+msgstr "{name}: włączono."
+
+#: src/vulnerability-alerts.js:219
+msgid "{name} was deleted."
+msgstr "{name}: usunięto."
+
+#: src/vulnerability-alerts.js:154
+msgid "{name} was dismissed."
+msgstr "{name}: odrzucono."
+
+#: src/vulnerability-alerts.js:273
+msgid "{name} was saved."
+msgstr "{name}: zapisano."
+
+#: src/vulnerability-alerts.js:176
+msgid "{severity} and higher"
+msgstr "{severity} i wyższa"
+
+#: src/vulnerability-alerts.js:287
+msgid "Also tell when a provider stops syncing"
+msgstr "Powiadamiaj też, gdy dostawca przestanie się synchronizować"
+
+#: src/vulnerability-alerts.js:288
+msgid "Choose none for all nodes."
+msgstr "Nie wybieraj żadnej, aby objąć wszystkie Nodes."
+
+#: src/vulnerability-alerts.js:430
+msgid "Messages contain vulnerabilities, packages and up to ten node names. Make sure that they may be sent there."
+msgstr "Wiadomości zawierają podatności, pakiety i do dziesięciu nazw Nodes. Upewnij się, że wolno je tam wysyłać."
+
+#: src/vulnerability-alerts.js:527
+msgid "Next attempt: {when}"
+msgstr "Następna próba: {when}"
+
+#: src/vulnerability-alerts.js:126
+msgid "No alert has ended in the past 90 days."
+msgstr "W ostatnich 90 dniach nie zakończył się żaden alert."
+
+#: src/vulnerability-alerts.js:126
+msgid "No alert is open."
+msgstr "Brak otwartych alertów."
+
+#: src/vulnerability-alerts.js:356
+#: src/vulnerability-alerts.js:513
+msgid "Nothing sent yet"
+msgstr "Nic jeszcze nie wysłano"
+
+#: src/vulnerability-alerts.js:97
+msgid "Provider {name} is not syncing"
+msgstr "Dostawca {name} się nie synchronizuje"
+
+#: src/vulnerability-alerts.js:418
+msgid "Remove the saved one"
+msgstr "Usuń zapisaną wartość"
+
+#: src/vulnerability-alerts.js:417
+msgid "Set. Leave empty to keep it."
+msgstr "Ustawiono. Zostaw puste, aby zachować."
+
+#: src/vulnerability-alerts.js:147
+msgid "The console cannot tell whether {name} is fixed. Its destinations are told that a person dismissed it, and a PagerDuty incident is resolved."
+msgstr "Konsola nie może stwierdzić, czy {name} naprawiono. Cele zostaną powiadomione, że alert odrzuciła osoba, a incydent PagerDuty zostanie rozwiązany."
+
+#: src/vulnerability-alerts.js:290
+msgid "There are no destinations yet."
+msgstr "Nie ma jeszcze celów."
+
+#: src/vulnerability-alerts.js:369
+msgid "There are no destinations yet. Add PagerDuty, an email address or a webhook."
+msgstr "Nie ma jeszcze celów. Dodaj PagerDuty, adres e-mail lub webhook."
+
+#: src/vulnerability-alerts.js:167
+msgid "There are no rules, so nobody is told anything."
+msgstr "Nie ma reguł, więc nikt nie jest powiadamiany."
+
+#: src/vulnerability-alerts.js:167
+msgid "There are no rules, so nobody is told anything. Add a destination first."
+msgstr "Nie ma reguł, więc nikt nie jest powiadamiany. Najpierw dodaj cel."
+
+#: src/vulnerability-alerts.js:317
+msgid "Those the rule did not match before are sent as one summary, and not to PagerDuty. New ones are sent as alerts."
+msgstr "Te, które wcześniej nie pasowały do reguły, są wysyłane w jednym podsumowaniu, ale nie do PagerDuty. Nowe są wysyłane jako alerty."
+
+#: src/vulnerability-alerts.js:176
+msgid "Any severity"
+msgstr "Dowolna waga"
+
+#: src/vulnerability-alerts.js:523
+msgid "{count} alert"
+msgid_plural "{count} alerts"
+msgstr[0] "{count} alert"
+msgstr[1] "{count} alerty"
+msgstr[2] "{count} alertów"
+
+#: src/vulnerability-alerts.js:178
+msgid "{count} node group"
+msgid_plural "{count} node groups"
+msgstr[0] "{count} grupa Nodes"
+msgstr[1] "{count} grupy Nodes"
+msgstr[2] "{count} grup Nodes"
+
+#: src/vulnerability-alerts.js:100
+msgid "{count} node is no longer assessed"
+msgid_plural "{count} nodes are no longer assessed"
+msgstr[0] "{count} Node nie jest już oceniany"
+msgstr[1] "{count} Nodes nie są już oceniane"
+msgstr[2] "{count} Nodes nie jest już ocenianych"
+
+#: src/vulnerability-alerts.js:315
+msgid "{count} vulnerability matches now"
+msgid_plural "{count} vulnerabilities match now"
+msgstr[0] "{count} podatność pasuje teraz"
+msgstr[1] "{count} podatności pasują teraz"
+msgstr[2] "{count} podatności pasuje teraz"

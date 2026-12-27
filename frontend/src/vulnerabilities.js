@@ -22,6 +22,11 @@ if (requirePermission('vulnerabilities:read')) {
 
   if (canManage) {
     providersLink.style.display = '';
+    // Refused to a role limited to node groups, which only the server can
+    // tell.
+    fetchJSON('/api/v1/vulnerability-alert-destination-types')
+      .then(() => { document.getElementById('alerts-link').style.display = ''; })
+      .catch(() => {});
     // Listing providers needs vulnerabilities:manage, so the provider
     // filter is only offered to users who have it.
     fetchJSON('/api/v1/vulnerability-providers')

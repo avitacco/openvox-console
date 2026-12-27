@@ -150,6 +150,7 @@
       <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/vulnerability-alerts.html"><span>Get alerts about vulnerabilities</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="التشغيل">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>الانتقال إلى قاعدة بيانات احتياطية عند الفشل</span></vox-sidenav-item>
@@ -165,7 +166,9 @@
     <p class="guide-summary">أعِدّ مزوّدي الثغرات، واقرأ الاكتشافات الخاصة بالأسطول، واعرف ما يستطيع كل مزوّد رؤيته وما لا يستطيع.</p>
 
     
-    
+    <vox-callout variant="info" heading="لم تكتمل الترجمة بعد">
+      <p>لم تُترجم أجزاء من هذا الدليل إلى هذه اللغة بعد، وهي معروضة بالإنجليزية.</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>تُبلّغ وحدة التحكم عن الـ Nodes المتأثرة بكل ثغرة معروفة، مدمجةً من <strong>مزوّد</strong> واحد أو أكثر. وتطابق بيانات كل مزوّد مع الحزم التي يبلّغ عنها كل Node، لذا تحتاج الـ Nodes إلى تشغيل الإبلاغ عن الحزم: راجع <a href="add.html">إضافة Nodes</a>.</p>
@@ -260,6 +263,42 @@ chmod 600 secrets.key
 </tr>
 </tbody>
 </table></div>
+<p>A finding closes when no provider reports it any more. A node&#39;s
+<strong>Vulnerabilities</strong> section says why:</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>Closed because</th>
+<th>المعنى</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fixed</td>
+<td>the provider looked at the node again, and the vulnerability is gone</td>
+</tr>
+<tr>
+<td>the node is no longer assessed</td>
+<td>the provider can no longer see the node&#39;s packages, so nobody knows whether it is fixed</td>
+</tr>
+<tr>
+<td>provider disabled</td>
+<td>the only provider reporting it was turned off or deleted</td>
+</tr>
+<tr>
+<td>node removed</td>
+<td>the node has left the fleet</td>
+</tr>
+</tbody>
+</table></div>
+<p>If the provider can assess the node again and does not find it, the
+finding changes to fixed. Findings closed by a console older than
+this reason may say fixed when the node was in fact no longer assessed.</p>
+<h2 id="be-told-about-new-ones">Be told about new ones</h2>
+<p>You do not have to watch this page. The console can tell PagerDuty, a
+mailbox or your own service about the vulnerabilities you choose, and
+when they are gone: see <a href="vulnerability-alerts.html">Get alerts about
+vulnerabilities</a>.</p>
 <h2 id="what-to-expect-from-osv">ما تتوقعه من OSV</h2>
 <ul>
 <li>على Debian وUbuntu، لا تزال تظهر ثغرات كثيرة تصنّفها التوزيعة على أنها ضئيلة الأهمية، أو قررت عدم إصلاحها، على هيئة اكتشافات لم يصدر لها إصلاح. ولهذا تبدأ القائمة من «يتوفر إصلاح».</li>
@@ -296,6 +335,8 @@ chmod 600 secrets.key
         <vox-toc-item slot="children" href="#tenable"><span>Tenable</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#read-the-findings"><span>اقرأ الاكتشافات</span>
+      </vox-toc-item>
+      <vox-toc-item href="#be-told-about-new-ones"><span>Be told about new ones</span>
       </vox-toc-item>
       <vox-toc-item href="#what-to-expect-from-osv"><span>ما تتوقعه من OSV</span>
       </vox-toc-item>

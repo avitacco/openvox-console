@@ -53,6 +53,9 @@ const (
 	// are driven by connect notifications.
 	workerAgentUpgrade  = "agent-upgrade-coordinator"
 	workerVulnScheduler = "vulnerability-scheduler"
+	// workerVulnAlerts emits finding events, compares alert rules and
+	// sends messages, under leases, wherever vulnerabilities are synced.
+	workerVulnAlerts = "vulnerability-alerts"
 	// workerPatchScanner scans connected nodes for pending updates on
 	// an interval. Any instance can dispatch, and a lease keeps one
 	// scanning at a time, so it sits with the other leased workers.
@@ -148,6 +151,7 @@ var modeSurfaces = map[runtime.Mode]Surface{
 			workerInitialRun,
 			workerAgentUpgrade,
 			workerVulnScheduler,
+			workerVulnAlerts,
 			workerPatchScanner,
 			workerComplianceRecorder,
 			workerJobReaper,
@@ -210,6 +214,7 @@ var modeSurfaces = map[runtime.Mode]Surface{
 		Workers: []string{
 			workerDependencyHealth,
 			workerVulnScheduler,
+			workerVulnAlerts,
 			workerPatchScanner,
 			workerComplianceRecorder,
 			workerJobReaper,

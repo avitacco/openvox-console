@@ -434,8 +434,77 @@ a log collector, with one level per category:
 | `CONSOLE_AUDIT_AUTH` | sign-ins and sign-outs |
 | `CONSOLE_AUDIT_CODE` | code deploys |
 | `CONSOLE_AUDIT_ORCHESTRATOR` | jobs, maintenance windows and overrides of them, and tasks refused to someone whose roles do not allow them |
-| `CONSOLE_AUDIT_VULNERABILITIES` | vulnerability providers |
+| `CONSOLE_AUDIT_VULNERABILITIES` | vulnerability providers, alert rules and destinations |
+| `CONSOLE_AUDIT_FINDINGS` | every change to a vulnerability finding; `off` unless you set it |
 
 Each is `off`, `writes` (the default: changes and sign-ins) or `full`
 (also every view). Audit events go to the console's own log output unless
 `CONSOLE_AUDIT_LOG_PATH` names a file.
+
+### Send vulnerability findings to a SIEM
+
+Set `CONSOLE_AUDIT_FINDINGS=writes`, with the same value on every console
+instance. The audit log then gets one line for each finding that is
+opened, reopened, changed or closed:
+
+```json
+{"time":"2026-12-27T03:10:26.88240503Z","level":"INFO","msg":"audit","action":"vulnerability.finding.closed","actor":"system","category":"findings","resourceType":"vulnerability","resourceId":"CVE-2026-92392","after":{"closeReason":"not_assessed","eventId":"c477c1f0-f146-4446-bc21-6b0d69af5717","fixAvailable":true,"node":"web01.example.com","occurredAt":"2026-12-27T03:10:26.092695Z","severity":"high"}}
+```
+
+| Field | Holds |
+| --- | --- |
+| `action` | `vulnerability.finding.` and `opened`, `reopened`, `changed` or `closed` |
+| `resourceId` | the vulnerability |
+| `after.node` | the node |
+| `after.severity`, `after.fixAvailable` | as they are after the change |
+| `after.closeReason` | for `closed`: `fixed`, `not_assessed`, `provider_disabled` or `node_removed` |
+| `after.occurredAt` | when it changed; `time` is when it was written |
+| `after.eventId` | the same if a line is ever written twice, so you can drop the second |
+
+Findings that were already open when you turn this on are not written. The
+first sync of a new provider can write one line for every finding.
+
+Most SIEMs come with a program that collects logs. If yours does not,
+[Vector](https://vector.dev) can read the audit lines and send them on.
+For the console in a container, with Vector allowed to read the Docker
+socket, `vector.yaml` is:
+
+```yaml
+sources:
+  console:
+    type: docker_logs
+    include_containers: ["openvox-console"]
+transforms:
+  audit:
+    type: remap
+    inputs: ["console"]
+    drop_on_error: true
+    drop_on_abort: true
+    source: |
+      . = object!(parse_json!(string!(.message)))
+      if .msg != "audit" { abort }
+sinks:
+  siem:
+    type: http
+    inputs: ["audit"]
+    uri: https://siem.example.com/ingest
+    encoding: { codec: json }
+```
+
+`include_containers` matches the start of the container's name. Replace
+the `siem` part with the one for your SIEM.
+
+For the console installed from packages, set `CONSOLE_AUDIT_LOG_PATH` to a
+file that the console's user can write and Vector can read, such as
+`/var/log/openvox-console/audit.log`, and use this source instead. The
+console does not rotate the file.
+
+```yaml
+sources:
+  console:
+    type: file
+    include: ["/var/log/openvox-console/audit.log"]
+```
+
+To be told only about the vulnerabilities that matter to you, see [Get
+alerts about vulnerabilities](vulnerability-alerts.html).

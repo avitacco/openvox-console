@@ -707,6 +707,45 @@ change's `evidence/` directory under `openspec/changes/`, or its dated copy unde
   fixture archives, not against the real directory.
 
 
+## Vulnerability alerts and finding events
+
+Setting up rules and destinations is in the **Get alerts about
+vulnerabilities** guide
+([`use/vulnerability-alerts.md`](marketing/guides/use/vulnerability-alerts.md));
+sending findings to a SIEM is in **Control access**
+([`use/access.md`](marketing/guides/use/access.md)).
+
+**Engineering notes** kept here:
+
+- **Where it runs.** `internal/alerts.Worker` runs in `all` and `worker`
+  modes. One instance at a time writes finding events and compares rules
+  (lease `vulnerability-alerts`), and each destination has its own lease
+  (`vulnerability-alerts/deliver/<id>`), so a slow one holds up nobody else.
+  If the instance stops, another takes over when the lease runs out.
+- **Alerts come from comparing, not from events.** To find out why an alert
+  did or did not start, look at `vulnerability_findings` and the rule; there
+  is no event to have been missed. `alert_state.compared_at` says when rules
+  were last compared; set it to `NULL` to have it done at once.
+- **`alert_state.console_id` is part of every PagerDuty key.** A database
+  copied to a second console, such as a test copy of production, has the same
+  id, rules and keys, and will update and resolve production's incidents.
+  Turn the destinations off in the copy before starting its console:
+  `UPDATE alert_destinations SET enabled = false;`
+- **What is kept:** written finding events for a day, deliveries for 30 days,
+  ended alerts for 90 days.
+- **Adding a destination type** is one file in `internal/alerts` and an entry
+  in its list of types. The page builds its form from the type's fields;
+  their texts must also be in `frontend/src/vulnerability-alerts.js` to be
+  translated, which a test checks.
+
+**What was verified, and how:** two console instances sharing a database, a
+real node with a real Ubuntu advisory from OSV (`curl` before and after its
+fix), and one start, one "cannot be confirmed" and one end at each
+destination. The instance that was sending was killed while a webhook was
+failing, and the other finished the job with the same event id. Mail went
+through a real SMTP server over STARTTLS. PagerDuty was a local HTTPS
+stand-in; its format follows PagerDuty's documentation.
+
 ## Tasks: the Puppet server credential, and where tasks actually run
 
 How to run a task is in the **Run jobs** guide

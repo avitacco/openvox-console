@@ -150,6 +150,7 @@
       <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/vulnerability-alerts.html"><span>Get alerts about vulnerabilities</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="संचालन">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>standby डेटाबेस पर failover करें</span></vox-sidenav-item>
@@ -165,7 +166,9 @@
     <p class="guide-summary">कमज़ोरी प्रदाता सेट अप कीजिए, फ़्लीट के निष्कर्ष पढ़िए, और जानिए कि हर प्रदाता क्या देख सकता है और क्या नहीं।</p>
 
     
-    
+    <vox-callout variant="info" heading="अभी पूरी तरह अनूदित नहीं">
+      <p>इस गाइड के कुछ हिस्से अभी इस भाषा में अनूदित नहीं हुए हैं, और अंग्रेज़ी में दिखाए गए हैं।</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>कंसोल बताता है कि कौन-से Nodes किन ज्ञात कमज़ोरियों से प्रभावित हैं, एक या अधिक <strong>प्रदाताओं</strong> के डेटा को मिलाकर। यह हर प्रदाता के डेटा का मिलान हर Node द्वारा बताए गए पैकेजों से करता है, इसलिए Nodes पर पैकेज रिपोर्टिंग चालू होनी चाहिए: देखें <a href="add.html">Nodes जोड़ें</a>।</p>
@@ -260,6 +263,42 @@ chmod 600 secrets.key
 </tr>
 </tbody>
 </table></div>
+<p>A finding closes when no provider reports it any more. A node&#39;s
+<strong>Vulnerabilities</strong> section says why:</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>Closed because</th>
+<th>अर्थ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fixed</td>
+<td>the provider looked at the node again, and the vulnerability is gone</td>
+</tr>
+<tr>
+<td>the node is no longer assessed</td>
+<td>the provider can no longer see the node&#39;s packages, so nobody knows whether it is fixed</td>
+</tr>
+<tr>
+<td>provider disabled</td>
+<td>the only provider reporting it was turned off or deleted</td>
+</tr>
+<tr>
+<td>node removed</td>
+<td>the node has left the fleet</td>
+</tr>
+</tbody>
+</table></div>
+<p>If the provider can assess the node again and does not find it, the
+finding changes to fixed. Findings closed by a console older than
+this reason may say fixed when the node was in fact no longer assessed.</p>
+<h2 id="be-told-about-new-ones">Be told about new ones</h2>
+<p>You do not have to watch this page. The console can tell PagerDuty, a
+mailbox or your own service about the vulnerabilities you choose, and
+when they are gone: see <a href="vulnerability-alerts.html">Get alerts about
+vulnerabilities</a>.</p>
 <h2 id="what-to-expect-from-osv">OSV से क्या अपेक्षा करें</h2>
 <ul>
 <li>Debian और Ubuntu पर, ऐसी कई कमज़ोरियाँ जिन्हें डिस्ट्रीब्यूशन नगण्य मानता है, या जिन्हें ठीक न करने का निर्णय ले चुका है, फिर भी दिखती हैं — ऐसे निष्कर्षों के रूप में जिनका कोई सुधार जारी नहीं हुआ। इसीलिए सूची &#34;fix available&#34; से शुरू होती है।</li>
@@ -296,6 +335,8 @@ chmod 600 secrets.key
         <vox-toc-item slot="children" href="#tenable"><span>Tenable</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#read-the-findings"><span>निष्कर्ष पढ़ें</span>
+      </vox-toc-item>
+      <vox-toc-item href="#be-told-about-new-ones"><span>Be told about new ones</span>
       </vox-toc-item>
       <vox-toc-item href="#what-to-expect-from-osv"><span>OSV से क्या अपेक्षा करें</span>
       </vox-toc-item>

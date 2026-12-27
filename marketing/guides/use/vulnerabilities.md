@@ -105,6 +105,27 @@ assessed**, with each provider's reason, never as clean:
 | not seen by Tenable | no Tenable asset matched the node |
 | not yet synced | the provider has not finished a sync |
 
+A finding closes when no provider reports it any more. A node's
+**Vulnerabilities** section says why:
+
+| Closed because | Means |
+| --- | --- |
+| fixed | the provider looked at the node again, and the vulnerability is gone |
+| the node is no longer assessed | the provider can no longer see the node's packages, so nobody knows whether it is fixed |
+| provider disabled | the only provider reporting it was turned off or deleted |
+| node removed | the node has left the fleet |
+
+If the provider can assess the node again and does not find it, the
+finding changes to fixed. Findings closed by a console older than
+this reason may say fixed when the node was in fact no longer assessed.
+
+## Be told about new ones
+
+You do not have to watch this page. The console can tell PagerDuty, a
+mailbox or your own service about the vulnerabilities you choose, and
+when they are gone: see [Get alerts about
+vulnerabilities](vulnerability-alerts.html).
+
 ## What to expect from OSV
 
 - On Debian and Ubuntu, many vulnerabilities the distribution rates as

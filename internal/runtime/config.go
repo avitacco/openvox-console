@@ -202,6 +202,7 @@ type Config struct {
 	AuditCode            auditlog.Level
 	AuditOrchestrator    auditlog.Level
 	AuditVulnerabilities auditlog.Level
+	AuditFindings        auditlog.Level
 
 	// Optional: file path to emit audit events to instead of the
 	// console's standard log output. Empty means stdout, alongside
@@ -398,21 +399,23 @@ func LoadConfig(getenv func(string) string) (Config, error) {
 	cfg.ClusterMode = clusterMode
 
 	auditLevels := []struct {
-		env  string
-		dest *auditlog.Level
+		env   string
+		dest  *auditlog.Level
+		unset auditlog.Level
 	}{
-		{"CONSOLE_AUDIT_NODES", &cfg.AuditNodes},
-		{"CONSOLE_AUDIT_CLASSIFIER", &cfg.AuditClassifier},
-		{"CONSOLE_AUDIT_RBAC", &cfg.AuditRBAC},
-		{"CONSOLE_AUDIT_AUTH", &cfg.AuditAuth},
-		{"CONSOLE_AUDIT_CODE", &cfg.AuditCode},
-		{"CONSOLE_AUDIT_ORCHESTRATOR", &cfg.AuditOrchestrator},
-		{"CONSOLE_AUDIT_VULNERABILITIES", &cfg.AuditVulnerabilities},
+		{"CONSOLE_AUDIT_NODES", &cfg.AuditNodes, auditlog.LevelWrites},
+		{"CONSOLE_AUDIT_CLASSIFIER", &cfg.AuditClassifier, auditlog.LevelWrites},
+		{"CONSOLE_AUDIT_RBAC", &cfg.AuditRBAC, auditlog.LevelWrites},
+		{"CONSOLE_AUDIT_AUTH", &cfg.AuditAuth, auditlog.LevelWrites},
+		{"CONSOLE_AUDIT_CODE", &cfg.AuditCode, auditlog.LevelWrites},
+		{"CONSOLE_AUDIT_ORCHESTRATOR", &cfg.AuditOrchestrator, auditlog.LevelWrites},
+		{"CONSOLE_AUDIT_VULNERABILITIES", &cfg.AuditVulnerabilities, auditlog.LevelWrites},
+		{"CONSOLE_AUDIT_FINDINGS", &cfg.AuditFindings, auditlog.LevelOff},
 	}
 	for _, a := range auditLevels {
 		raw := getenv(a.env)
 		if raw == "" {
-			*a.dest = auditlog.LevelWrites
+			*a.dest = a.unset
 			continue
 		}
 		level, err := auditlog.ParseLevel(raw)

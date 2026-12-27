@@ -840,7 +840,7 @@ function renderVulnerabilities() {
       <tr>
         <th scope="row"><a href="/vulnerability.html?id=${encodeURIComponent(f.vulnId)}">${escapeHtml(f.vulnId)}</a></th>
         <td>${f.status === 'open' ? severityBadge(f.severity) : '—'}</td>
-        <td>${f.status === 'open' ? 'Open' : `Closed (${escapeHtml(closeReasonText(f.closeReason))})`}</td>
+        <td>${escapeHtml(f.status === 'open' ? t('Open') : closeReasonText(f.closeReason))}</td>
         <td>${f.status !== 'open' ? '—' : f.fixAvailable ? 'Available' : 'None released'}</td>
         <td>${escapeHtml(f.packages.join(', ')) || '—'}</td>
         <td>${escapeHtml(formatDateTime(f.firstSeen))}</td>

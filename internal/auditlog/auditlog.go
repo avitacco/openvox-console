@@ -25,6 +25,10 @@ const (
 	// CategoryVulnerabilities covers vulnerability provider management
 	// and findings views (add-vulnerability-tracking).
 	CategoryVulnerabilities Category = "vulnerabilities"
+	// CategoryFindings carries changes to the findings themselves - one
+	// opening, closing or changing - for a SIEM to collect. Its default is
+	// off, unlike the others: a first sync can produce thousands.
+	CategoryFindings Category = "findings"
 )
 
 // Level is how much a Category emits. Levels are ordered: Full satisfies

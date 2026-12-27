@@ -150,6 +150,7 @@
       <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/vulnerability-alerts.html"><span>Get alerts about vulnerabilities</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="Betrieb">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>Auf eine Standby-Datenbank umschalten</span></vox-sidenav-item>
@@ -165,7 +166,9 @@
     <p class="guide-summary">Richten Sie Anbieter für Sicherheitslücken ein, lesen Sie die Befunde für die Flotte und erfahren Sie, was jeder Anbieter sehen kann und was nicht.</p>
 
     
-    
+    <vox-callout variant="info" heading="Noch nicht vollständig übersetzt">
+      <p>Teile dieser Anleitung sind noch nicht in diese Sprache übersetzt und werden auf Englisch angezeigt.</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>Die Konsole meldet, welche Nodes von welchen bekannten Sicherheitslücken betroffen sind, zusammengeführt aus einem oder mehreren <strong>Anbietern</strong>. Sie gleicht die Daten jedes Anbieters mit den Paketen ab, die jeder Node meldet, daher muss bei den Nodes das Melden von Paketen eingeschaltet sein: siehe <a href="add.html">Nodes hinzufügen</a>.</p>
@@ -260,6 +263,42 @@ chmod 600 secrets.key
 </tr>
 </tbody>
 </table></div>
+<p>A finding closes when no provider reports it any more. A node&#39;s
+<strong>Vulnerabilities</strong> section says why:</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>Closed because</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fixed</td>
+<td>the provider looked at the node again, and the vulnerability is gone</td>
+</tr>
+<tr>
+<td>the node is no longer assessed</td>
+<td>the provider can no longer see the node&#39;s packages, so nobody knows whether it is fixed</td>
+</tr>
+<tr>
+<td>provider disabled</td>
+<td>the only provider reporting it was turned off or deleted</td>
+</tr>
+<tr>
+<td>node removed</td>
+<td>the node has left the fleet</td>
+</tr>
+</tbody>
+</table></div>
+<p>If the provider can assess the node again and does not find it, the
+finding changes to fixed. Findings closed by a console older than
+this reason may say fixed when the node was in fact no longer assessed.</p>
+<h2 id="be-told-about-new-ones">Be told about new ones</h2>
+<p>You do not have to watch this page. The console can tell PagerDuty, a
+mailbox or your own service about the vulnerabilities you choose, and
+when they are gone: see <a href="vulnerability-alerts.html">Get alerts about
+vulnerabilities</a>.</p>
 <h2 id="what-to-expect-from-osv">Was Sie von OSV erwarten können</h2>
 <ul>
 <li>Unter Debian und Ubuntu erscheinen viele Sicherheitslücken, die die Distribution als vernachlässigbar einstuft oder nicht beheben will, trotzdem als Befunde ohne veröffentlichte Behebung. Deshalb beginnt die Liste bei „Behebung verfügbar“.</li>
@@ -296,6 +335,8 @@ chmod 600 secrets.key
         <vox-toc-item slot="children" href="#tenable"><span>Tenable</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#read-the-findings"><span>Die Befunde lesen</span>
+      </vox-toc-item>
+      <vox-toc-item href="#be-told-about-new-ones"><span>Be told about new ones</span>
       </vox-toc-item>
       <vox-toc-item href="#what-to-expect-from-osv"><span>Was Sie von OSV erwarten können</span>
       </vox-toc-item>

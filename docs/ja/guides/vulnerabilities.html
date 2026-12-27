@@ -150,6 +150,7 @@
       <vox-sidenav-item href="../guides/change-previews.html"><span>Preview a code change</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/compliance.html"><span>Report on compliance</span></vox-sidenav-item>
       <vox-sidenav-item href="../guides/benchmark-scans.html"><span>Scan nodes against a security benchmark</span></vox-sidenav-item>
+      <vox-sidenav-item href="../guides/vulnerability-alerts.html"><span>Get alerts about vulnerabilities</span></vox-sidenav-item>
       </vox-sidenav-group>
     <vox-sidenav-group heading="運用">
       <vox-sidenav-item href="../guides/postgres-failover.html"><span>スタンバイデータベースにフェイルオーバーする</span></vox-sidenav-item>
@@ -165,7 +166,9 @@
     <p class="guide-summary">脆弱性プロバイダーを設定し、フリートの検出結果を読み、各プロバイダーに見えるものと見えないものを把握します。</p>
 
     
-    
+    <vox-callout variant="info" heading="まだ翻訳が完了していません">
+      <p>このガイドの一部はまだこの言語に翻訳されておらず、英語で表示されています。</p>
+    </vox-callout>
 
     <div class="guide-body vox-prose">
 <p>コンソールは、1 つ以上の<strong>プロバイダー</strong>からの情報をまとめて、どの Node がどの既知の脆弱性の影響を受けているかを報告します。各プロバイダーのデータを各 Node が報告するパッケージと照合するため、Node でパッケージの報告を有効にしておく必要があります: <a href="add.html">Node を追加する</a>を参照してください。</p>
@@ -260,6 +263,42 @@ chmod 600 secrets.key
 </tr>
 </tbody>
 </table></div>
+<p>A finding closes when no provider reports it any more. A node&#39;s
+<strong>Vulnerabilities</strong> section says why:</p>
+<div class="guide-table" tabindex="0"><table class="vox-table">
+<thead>
+<tr>
+<th>Closed because</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fixed</td>
+<td>the provider looked at the node again, and the vulnerability is gone</td>
+</tr>
+<tr>
+<td>the node is no longer assessed</td>
+<td>the provider can no longer see the node&#39;s packages, so nobody knows whether it is fixed</td>
+</tr>
+<tr>
+<td>provider disabled</td>
+<td>the only provider reporting it was turned off or deleted</td>
+</tr>
+<tr>
+<td>node removed</td>
+<td>the node has left the fleet</td>
+</tr>
+</tbody>
+</table></div>
+<p>If the provider can assess the node again and does not find it, the
+finding changes to fixed. Findings closed by a console older than
+this reason may say fixed when the node was in fact no longer assessed.</p>
+<h2 id="be-told-about-new-ones">Be told about new ones</h2>
+<p>You do not have to watch this page. The console can tell PagerDuty, a
+mailbox or your own service about the vulnerabilities you choose, and
+when they are gone: see <a href="vulnerability-alerts.html">Get alerts about
+vulnerabilities</a>.</p>
 <h2 id="what-to-expect-from-osv">OSV に期待できること</h2>
 <ul>
 <li>Debian と Ubuntu では、ディストリビューションが無視できると評価した脆弱性や、修正しないと決めた脆弱性の多くも、修正がリリースされていない検出結果として表示されます。一覧が「fix available」から始まるのはそのためです。</li>
@@ -296,6 +335,8 @@ chmod 600 secrets.key
         <vox-toc-item slot="children" href="#tenable"><span>Tenable</span></vox-toc-item>
       </vox-toc-item>
       <vox-toc-item href="#read-the-findings"><span>検出結果を読む</span>
+      </vox-toc-item>
+      <vox-toc-item href="#be-told-about-new-ones"><span>Be told about new ones</span>
       </vox-toc-item>
       <vox-toc-item href="#what-to-expect-from-osv"><span>OSV に期待できること</span>
       </vox-toc-item>

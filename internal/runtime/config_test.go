@@ -376,6 +376,9 @@ func TestLoadConfig_AuditLevelsDefaultToWrites(t *testing.T) {
 			t.Errorf("%s = %v, want LevelWrites by default", name, level)
 		}
 	}
+	if cfg.AuditFindings != auditlog.LevelOff {
+		t.Errorf("AuditFindings = %v, want LevelOff by default", cfg.AuditFindings)
+	}
 }
 
 func TestLoadConfig_AuditLevelExplicitValue(t *testing.T) {
@@ -406,7 +409,7 @@ func TestLoadConfig_AuditLevelInvalidValueIsRejected(t *testing.T) {
 	for _, env := range []string{
 		"CONSOLE_AUDIT_NODES", "CONSOLE_AUDIT_CLASSIFIER", "CONSOLE_AUDIT_RBAC",
 		"CONSOLE_AUDIT_AUTH", "CONSOLE_AUDIT_CODE", "CONSOLE_AUDIT_ORCHESTRATOR",
-		"CONSOLE_AUDIT_VULNERABILITIES",
+		"CONSOLE_AUDIT_VULNERABILITIES", "CONSOLE_AUDIT_FINDINGS",
 	} {
 		_, err := LoadConfig(envMap(validEnv(map[string]string{env: "bogus"})))
 		if err == nil {

@@ -98,3 +98,50 @@ The console SHALL audit each agent tool call at the same levels as the equivalen
 #### Scenario: No secrets
 - **WHEN** a request includes a sensitive parameter
 - **THEN** no audit entry contains its value
+
+### Requirement: Finding events are emitted
+The system SHALL emit an audit event when a vulnerability finding opens,
+reopens, closes, or changes severity or fix availability, in a findings
+category of its own. Each event SHALL carry a unique event id, the node,
+the vulnerability, its severity, whether a fix exists, when it happened
+and, for a closed finding, why.
+
+#### Scenario: A finding opens
+- **WHEN** the findings category is `writes` and a sync finds a new
+  vulnerability on two nodes
+- **THEN** two events are emitted, one for each node
+
+#### Scenario: A finding closes
+- **WHEN** the findings category is `writes` and a finding closes because
+  its provider was disabled
+- **THEN** the event gives that reason, and does not say fixed
+
+#### Scenario: Nothing changed
+- **WHEN** a sync reports what the previous one reported
+- **THEN** no finding event is emitted
+
+### Requirement: Finding events are off by default
+The findings category SHALL default to `off`, unlike the other
+categories. Turning it on SHALL emit only what happens afterwards.
+
+#### Scenario: Upgrading without setting it
+- **WHEN** the console is upgraded and no level is set for findings
+- **THEN** no finding event is emitted, and other categories are unchanged
+
+#### Scenario: Turning it on
+- **WHEN** the level is set to `writes` on a console with open findings
+- **THEN** no event is emitted for the findings that are already open
+
+### Requirement: Finding events survive a restart
+While the findings category is on, the system SHALL emit every finding
+event at least once, including those recorded just before an instance
+stopped, and SHALL emit a repeated event with the same event id.
+
+#### Scenario: An instance stops after a sync
+- **WHEN** an instance stops after recording a sync's changes and before
+  emitting them
+- **THEN** another instance, or the same one once started, emits them
+
+#### Scenario: Several instances
+- **WHEN** several instances run
+- **THEN** one of them emits each event, not every one

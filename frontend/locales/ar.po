@@ -58,6 +58,9 @@ msgstr "إجراء"
 
 #: src/benchmark.js:207
 #: src/benchmarks.js:70
+#: src/vulnerability-alerts.js:131
+#: src/vulnerability-alerts.js:172
+#: src/vulnerability-alerts.js:374
 #: src/vulnerability-providers.js:75
 msgid "Actions"
 msgstr "إجراءات"
@@ -98,7 +101,8 @@ msgstr "إضافة مزوّد"
 msgid "Admin"
 msgstr "الإدارة"
 
-#: src/vulnerabilities.js:95
+#: src/vulnerabilities.js:100
+#: src/vulnerability-alerts.js:131
 #: templates/pages/vulnerability.tmpl:12
 msgid "Affected nodes"
 msgstr "الـ Nodes المتأثرة"
@@ -137,9 +141,9 @@ msgstr "الـ Nodes المتأثرة"
 #: templates/pages/patches.tmpl:19
 #: templates/pages/patches.tmpl:20
 #: templates/pages/report.tmpl:12
-#: templates/pages/vulnerabilities.tmpl:12
-#: templates/pages/vulnerabilities.tmpl:20
-#: templates/pages/vulnerabilities.tmpl:25
+#: templates/pages/vulnerabilities.tmpl:15
+#: templates/pages/vulnerabilities.tmpl:23
+#: templates/pages/vulnerabilities.tmpl:28
 msgid "All"
 msgstr "الكل"
 
@@ -169,7 +173,7 @@ msgstr "تلقائي"
 
 #: src/node.js:724
 #: src/patches.js:132
-#: src/vulnerabilities.js:87
+#: src/vulnerabilities.js:92
 msgid "Available"
 msgstr "متاح"
 
@@ -187,6 +191,7 @@ msgstr "متاح"
 #: src/run-task.js:45
 #: src/user-groups.js:87
 #: src/users.js:40
+#: src/vulnerability-alerts.js:238
 #: src/vulnerability-providers.js:157
 #: templates/pages/group-import.tmpl:44
 #: templates/pages/plan-edit.tmpl:42
@@ -293,7 +298,8 @@ msgid "Created"
 msgstr "تاريخ الإنشاء"
 
 #: src/app.js:787
-#: templates/pages/vulnerabilities.tmpl:13
+#: src/vulnerability-alerts.js:51
+#: templates/pages/vulnerabilities.tmpl:16
 msgid "Critical"
 msgstr "حرج"
 
@@ -318,6 +324,9 @@ msgstr "Dashboard"
 #: src/user-groups.js:119
 #: src/user-groups.js:156
 #: src/users.js:130
+#: src/vulnerability-alerts.js:187
+#: src/vulnerability-alerts.js:213
+#: src/vulnerability-alerts.js:381
 #: src/vulnerability-providers.js:67
 #: src/window-edit.js:126
 #: templates/pages/group.tmpl:132
@@ -361,6 +370,8 @@ msgstr "غير متصل"
 
 #: src/agentless.js:155
 #: src/agentless.js:74
+#: src/vulnerability-alerts.js:187
+#: src/vulnerability-alerts.js:381
 #: src/vulnerability-providers.js:66
 #: templates/pages/plan.tmpl:13
 #: templates/pages/schedule.tmpl:14
@@ -374,6 +385,7 @@ msgid "Edit as JSON"
 msgstr "تحرير كـ JSON"
 
 #: src/users.js:141
+#: src/vulnerability-alerts.js:20
 #: templates/pages/preferences.tmpl:18
 msgid "Email"
 msgstr "البريد الإلكتروني"
@@ -382,6 +394,10 @@ msgstr "البريد الإلكتروني"
 msgid "Email (optional)"
 msgstr "البريد الإلكتروني (اختياري)"
 
+#: src/vulnerability-alerts.js:172
+#: src/vulnerability-alerts.js:183
+#: src/vulnerability-alerts.js:374
+#: src/vulnerability-alerts.js:379
 #: src/vulnerability-providers.js:153
 #: src/vulnerability-providers.js:59
 #: src/vulnerability-providers.js:75
@@ -390,6 +406,9 @@ msgstr "مُفعَّل"
 
 #: src/benchmark.js:199
 #: src/node.js:476
+#: src/vulnerability-alerts.js:131
+#: src/vulnerability-alerts.js:46
+#: src/vulnerability-alerts.js:47
 msgid "Ended"
 msgstr "انتهى"
 
@@ -445,6 +464,7 @@ msgstr "Facts"
 #: src/plan-common.js:72
 #: src/puppet-agent.js:222
 #: src/trend-chart.js:27
+#: src/vulnerability-alerts.js:36
 #: templates/pages/approvals.tmpl:23
 #: templates/pages/code.tmpl:60
 #: templates/pages/compliance.tmpl:51
@@ -506,12 +526,12 @@ msgid "First seen"
 msgstr "أول ظهور"
 
 #: src/node.js:854
-#: src/vulnerabilities.js:95
-#: templates/pages/vulnerabilities.tmpl:19
+#: src/vulnerabilities.js:100
+#: templates/pages/vulnerabilities.tmpl:22
 msgid "Fix"
 msgstr "الإصلاح"
 
-#: templates/pages/vulnerabilities.tmpl:21
+#: templates/pages/vulnerabilities.tmpl:24
 msgid "Fix available"
 msgstr "يتوفر إصلاح"
 
@@ -541,7 +561,8 @@ msgid "Healthy"
 msgstr "سليم"
 
 #: src/app.js:788
-#: templates/pages/vulnerabilities.tmpl:14
+#: src/vulnerability-alerts.js:52
+#: templates/pages/vulnerabilities.tmpl:17
 msgid "High"
 msgstr "عالٍ"
 
@@ -663,7 +684,8 @@ msgid "Log out"
 msgstr "تسجيل الخروج"
 
 #: src/app.js:790
-#: templates/pages/vulnerabilities.tmpl:16
+#: src/vulnerability-alerts.js:54
+#: templates/pages/vulnerabilities.tmpl:19
 msgid "Low"
 msgstr "منخفض"
 
@@ -671,7 +693,7 @@ msgstr "منخفض"
 msgid "Main"
 msgstr "التنقل الرئيسي"
 
-#: templates/pages/vulnerabilities.tmpl:5
+#: templates/pages/vulnerabilities.tmpl:7
 msgid "Manage providers"
 msgstr "إدارة المزوّدين"
 
@@ -690,19 +712,21 @@ msgid "Matching nodes"
 msgstr "الـ Nodes المطابقة"
 
 #: src/app.js:789
-#: templates/pages/vulnerabilities.tmpl:15
+#: src/vulnerability-alerts.js:53
+#: templates/pages/vulnerabilities.tmpl:18
 msgid "Medium"
 msgstr "متوسط"
 
 #: src/report.js:48
+#: src/vulnerability-alerts.js:518
 msgid "Message"
 msgstr "الرسالة"
 
-#: templates/pages/vulnerabilities.tmpl:30
+#: templates/pages/vulnerabilities.tmpl:33
 msgid "Most affected nodes first"
 msgstr "الأكثر تأثرًا بالـ Nodes أولًا"
 
-#: templates/pages/vulnerabilities.tmpl:29
+#: templates/pages/vulnerabilities.tmpl:32
 msgid "Most severe first"
 msgstr "الأشد خطورة أولًا"
 
@@ -721,6 +745,12 @@ msgstr "الأشد خطورة أولًا"
 #: src/user-groups.js:167
 #: src/user-groups.js:84
 #: src/users.js:141
+#: src/vulnerability-alerts.js:172
+#: src/vulnerability-alerts.js:284
+#: src/vulnerability-alerts.js:328
+#: src/vulnerability-alerts.js:374
+#: src/vulnerability-alerts.js:428
+#: src/vulnerability-alerts.js:472
 #: src/vulnerability-providers.js:150
 #: src/vulnerability-providers.js:75
 #: src/windows.js:49
@@ -797,7 +827,7 @@ msgstr "لا توجد أحداث لهذا الـ Report"
 msgid "No facts reported"
 msgstr "لم يُبلَّغ عن أي Facts"
 
-#: templates/pages/vulnerabilities.tmpl:22
+#: templates/pages/vulnerabilities.tmpl:25
 msgid "No fix released"
 msgstr "لم يصدر إصلاح"
 
@@ -921,6 +951,7 @@ msgstr "Node"
 #: src/agent-tokens.js:77
 #: src/group-import.js:291
 #: src/roles.js:145
+#: src/vulnerability-alerts.js:288
 #: src/windows.js:49
 #: templates/pages/group-import.tmpl:4
 #: templates/pages/group.tmpl:4
@@ -957,15 +988,15 @@ msgstr "اسم الـ Node"
 msgid "Nodes"
 msgstr "Nodes"
 
-#: src/vulnerabilities.js:47
+#: src/vulnerabilities.js:52
 msgid "Nodes assessed"
 msgstr "الـ Nodes المُقيَّمة"
 
-#: src/vulnerabilities.js:48
+#: src/vulnerabilities.js:53
 msgid "Nodes not assessed"
 msgstr "الـ Nodes غير المُقيَّمة"
 
-#: src/vulnerabilities.js:87
+#: src/vulnerabilities.js:92
 msgid "None released"
 msgstr "لم يصدر أي إصلاح"
 
@@ -1034,7 +1065,7 @@ msgstr "الترتيب"
 #: src/patches.js:131
 #: src/run-patch.js:76
 #: src/vulnerability.js:54
-#: templates/pages/vulnerabilities.tmpl:27
+#: templates/pages/vulnerabilities.tmpl:30
 msgid "Package"
 msgstr "الحزمة"
 
@@ -1045,7 +1076,7 @@ msgstr "اسم الحزمة"
 #: src/node.js:854
 #: src/run-patch.js:127
 #: src/run-patch.js:150
-#: src/vulnerabilities.js:95
+#: src/vulnerabilities.js:100
 #: templates/layout.html.tmpl:69
 #: templates/pages/node.tmpl:31
 #: templates/pages/packages.tmpl:3
@@ -1057,6 +1088,7 @@ msgid "Pagination"
 msgstr "ترقيم الصفحات"
 
 #: src/agentless.js:281
+#: src/vulnerability-alerts.js:15
 #: templates/pages/login.tmpl:11
 #: templates/pages/users.tmpl:21
 msgid "Password"
@@ -1115,18 +1147,18 @@ msgstr "الخاصية"
 #: src/packages.js:146
 #: src/vulnerability.js:54
 #: templates/pages/packages.tmpl:10
-#: templates/pages/vulnerabilities.tmpl:24
+#: templates/pages/vulnerabilities.tmpl:27
 msgid "Provider"
 msgstr "المزوّد"
 
 #: src/node.js:854
 #: src/packages.js:79
-#: src/vulnerabilities.js:95
+#: src/vulnerabilities.js:100
 #: templates/pages/vulnerability-providers.tmpl:5
 msgid "Providers"
 msgstr "المزوّدون"
 
-#: src/vulnerabilities.js:49
+#: src/vulnerabilities.js:54
 msgid "Providers enabled"
 msgstr "المزوّدون المُفعَّلون"
 
@@ -1270,6 +1302,7 @@ msgstr "عمليات التنفيذ"
 #: src/agentless.js:339
 #: src/agentless.js:409
 #: src/benchmark-common.js:186
+#: src/vulnerability-alerts.js:237
 #: src/vulnerability-providers.js:156
 #: templates/pages/agent-versions.tmpl:21
 #: templates/pages/compliance.tmpl:70
@@ -1307,9 +1340,10 @@ msgstr "اضبط CONSOLE_CONTROL_REPO_URL لمستودع تحكم واحد، أ�
 #: src/benchmark.js:135
 #: src/node-benchmarks.js:73
 #: src/node.js:854
-#: src/vulnerabilities.js:95
+#: src/vulnerabilities.js:100
+#: src/vulnerability-alerts.js:131
 #: src/vulnerability.js:54
-#: templates/pages/vulnerabilities.tmpl:11
+#: templates/pages/vulnerabilities.tmpl:14
 msgid "Severity"
 msgstr "الخطورة"
 
@@ -1345,7 +1379,7 @@ msgstr "موقَّعة"
 msgid "Skipped"
 msgstr "تم التخطي"
 
-#: templates/pages/vulnerabilities.tmpl:28
+#: templates/pages/vulnerabilities.tmpl:31
 msgid "Sort"
 msgstr "الفرز"
 
@@ -1364,6 +1398,9 @@ msgstr "المصدر المراد عمل deploy له"
 #: src/patches.js:242
 #: src/previews.js:148
 #: src/schedule-common.js:102
+#: src/vulnerability-alerts.js:131
+#: src/vulnerability-alerts.js:40
+#: src/vulnerability-alerts.js:41
 msgid "Started"
 msgstr "بدأ"
 
@@ -1401,6 +1438,7 @@ msgid "Success"
 msgstr "نجاح"
 
 #: src/activity.js:39
+#: src/vulnerability-alerts.js:48
 msgid "Summary"
 msgstr "الملخص"
 
@@ -1447,6 +1485,10 @@ msgstr "معاملات النطاق الأعلى (JSON)"
 msgid "Triggered by"
 msgstr "بدأه"
 
+#: src/vulnerability-alerts.js:374
+#: src/vulnerability-alerts.js:426
+#: src/vulnerability-alerts.js:427
+#: src/vulnerability-alerts.js:472
 #: src/vulnerability-providers.js:148
 #: src/vulnerability-providers.js:149
 #: src/vulnerability-providers.js:75
@@ -1469,9 +1511,10 @@ msgstr "غير مُصنَّف"
 #: src/benchmark-common.js:22
 #: src/i18n.js:177
 #: src/puppet-agent.js:17
+#: src/vulnerability-alerts.js:55
 #: templates/pages/agent-versions.tmpl:34
 #: templates/pages/nodes.tmpl:26
-#: templates/pages/vulnerabilities.tmpl:17
+#: templates/pages/vulnerabilities.tmpl:20
 msgid "Unknown"
 msgstr "غير معروف"
 
@@ -1530,13 +1573,14 @@ msgstr "عرض الـ Report"
 #: templates/layout.html.tmpl:85
 #: templates/pages/node.tmpl:33
 #: templates/pages/vulnerabilities.tmpl:4
+#: templates/pages/vulnerability-alerts.tmpl:4
 #: templates/pages/vulnerability-providers.tmpl:4
 #: templates/pages/vulnerability.tmpl:4
 msgid "Vulnerabilities"
 msgstr "الثغرات"
 
 #: src/node.js:854
-#: src/vulnerabilities.js:95
+#: src/vulnerabilities.js:100
 msgid "Vulnerability"
 msgstr "الثغرة"
 
@@ -1564,7 +1608,7 @@ msgstr "مثال: Linux"
 msgid "e.g. kernel"
 msgstr "مثال: kernel"
 
-#: templates/pages/vulnerabilities.tmpl:27
+#: templates/pages/vulnerabilities.tmpl:30
 msgid "e.g. openssl"
 msgstr "مثال: openssl"
 
@@ -1639,6 +1683,7 @@ msgstr "جارٍ تسجيل الدخول&hellip;"
 #: src/agentless.js:111
 #: src/agentless.js:313
 #: src/status.js:133
+#: src/vulnerability-alerts.js:11
 msgid "Address"
 msgstr "العنوان"
 
@@ -2322,6 +2367,7 @@ msgid "A value is stored. Leave this empty to keep it."
 msgstr "توجد قيمة مخزّنة. اترك هذا الحقل فارغًا للإبقاء عليها."
 
 #: src/schedule-common.js:92
+#: src/vulnerability-alerts.js:23
 msgid "Active"
 msgstr "نشطة"
 
@@ -2470,6 +2516,7 @@ msgstr "مجموعة Nodes:"
 
 #: src/benchmark-common.js:168
 #: src/target-picker.js:219
+#: src/vulnerability-alerts.js:346
 #: src/window-edit.js:44
 msgid "Node groups cannot be listed: your role needs to be able to read them."
 msgstr "لا يمكن سرد مجموعات Nodes: يحتاج دورك إلى صلاحية قراءتها."
@@ -2606,6 +2653,7 @@ msgstr "بدأته الجدولة:"
 #: src/previews.js:147
 #: src/schedule.js:65
 #: src/schedules.js:49
+#: src/vulnerability-alerts.js:131
 #: src/windows.js:50
 #: templates/pages/compliance.tmpl:46
 msgid "State"
@@ -2702,6 +2750,7 @@ msgstr "أسابيع"
 #: src/preview.js:101
 #: src/run-patch.js:50
 #: src/target-picker.js:166
+#: src/vulnerability-alerts.js:98
 msgid "{count} node"
 msgid_plural "{count} nodes"
 msgstr[0] "{count} Node"
@@ -3166,6 +3215,7 @@ msgstr "اسم المستخدم وكلمة المرور مطلوبان."
 
 #: src/approvals.js:17
 #: src/plan-common.js:69
+#: src/vulnerability-alerts.js:34
 #: src/windows.js:23
 msgid "Waiting"
 msgstr "في الانتظار"
@@ -3598,6 +3648,7 @@ msgid "Finding the nodes in {group}…"
 msgstr "جارٍ البحث عن العقد في {group}…"
 
 #: src/run-patch.js:76
+#: src/vulnerability-alerts.js:15
 msgid "From"
 msgstr "من"
 
@@ -3690,6 +3741,7 @@ msgstr "عمليات الترقيع الأخيرة"
 
 #: src/previews.js:148
 #: src/run-patch.js:76
+#: src/vulnerability-alerts.js:518
 msgid "Result"
 msgstr "النتيجة"
 
@@ -3715,6 +3767,7 @@ msgid "The updates each node is missing, as its own package manager reports them
 msgstr "التحديثات الناقصة في كل عقدة، كما يبلغ عنها مدير الحزم الخاص بها. الفحص يكتفي بالاطلاع، أما تشغيل الترقيع الذي يبدأ لمجموعة عقد فيثبّت التحديثات على دفعات."
 
 #: src/run-patch.js:76
+#: src/vulnerability-alerts.js:16
 msgid "To"
 msgstr "إلى"
 
@@ -3865,6 +3918,8 @@ msgstr "حذف هذا الهدف؟"
 
 #: src/agentless.js:305
 #: src/agentless.js:394
+#: src/vulnerability-alerts.js:283
+#: src/vulnerability-alerts.js:424
 msgid "Edit {name}"
 msgstr "تحرير {name}"
 
@@ -3938,6 +3993,7 @@ msgid "Pinned key"
 msgstr "المفتاح المثبَّت"
 
 #: src/agentless.js:314
+#: src/vulnerability-alerts.js:13
 msgid "Port"
 msgstr "المنفذ"
 
@@ -4361,6 +4417,7 @@ msgstr "لا تُعرض القيم الحساسة أبدًا. تؤدي المو�
 #: templates/pages/agent-versions.tmpl:29
 #: templates/pages/approvals.tmpl:17
 #: templates/pages/benchmark.tmpl:55
+#: templates/pages/vulnerability-alerts.tmpl:20
 msgid "Show"
 msgstr "عرض"
 
@@ -4720,6 +4777,7 @@ msgstr "فترة حظر"
 msgid "Blackout: nodes may not be changed during it"
 msgstr "فترة حظر: لا يجوز تغيير الـ Nodes خلالها"
 
+#: src/app.js:824
 #: src/node.js:916
 msgid "Closed"
 msgstr "مغلق"
@@ -4883,6 +4941,7 @@ msgstr "لا تنطبق أي نافذة."
 msgid "Once this window is over, its nodes stay closed until you change or delete it."
 msgstr "بعد انتهاء هذه النافذة، تبقى الـ Nodes الخاصة بها مغلقة حتى تغيّرها أو تحذفها."
 
+#: src/node.js:843
 #: src/node.js:915
 msgid "Open"
 msgstr "مفتوح"
@@ -4953,6 +5012,7 @@ msgstr "{day} (المرة الثالثة في الشهر)"
 #~ msgid "This node does not open in the next year, so jobs cannot change it without an override. Check the windows of its node groups."
 #~ msgstr ""
 
+#: src/vulnerability-alerts.js:18
 #: templates/pages/window-edit.tmpl:90
 msgid "Time zone"
 msgstr "المنطقة الزمنية"
@@ -5276,6 +5336,8 @@ msgstr "لم يعد Puppet Enterprise يجد هذه الفئات في شيفرت
 #: src/benchmark.js:135
 #: src/benchmark.js:206
 #: src/node-benchmarks.js:73
+#: src/vulnerability-alerts.js:131
+#: src/vulnerability-alerts.js:518
 msgid "Rule"
 msgstr "القاعدة"
 
@@ -6299,6 +6361,8 @@ msgid "Rule:"
 msgstr "القاعدة:"
 
 #: src/benchmark-common.js:110
+#: src/vulnerability-alerts.js:171
+#: templates/pages/vulnerability-alerts.tmpl:30
 msgid "Rules"
 msgstr "القواعد"
 
@@ -6638,3 +6702,430 @@ msgstr "تعذّر الوصول إلى {server}: {reason}"
 #: src/code-live.js:23
 msgid "{server} does not allow the console to make new code live."
 msgstr "لا يسمح {server} للـ console بتفعيل الكود الجديد."
+
+#: src/vulnerability-alerts.js:424
+#: templates/pages/vulnerability-alerts.tmpl:39
+msgid "Add destination"
+msgstr "إضافة وجهة"
+
+#: src/vulnerability-alerts.js:283
+#: templates/pages/vulnerability-alerts.tmpl:31
+msgid "Add rule"
+msgstr "إضافة قاعدة"
+
+#: src/vulnerability-alerts.js:130
+#: templates/pages/vulnerabilities.tmpl:6
+#: templates/pages/vulnerability-alerts.tmpl:19
+#: templates/pages/vulnerability-alerts.tmpl:5
+msgid "Alerts"
+msgstr "التنبيهات"
+
+#: src/vulnerability-alerts.js:178
+msgid "All nodes"
+msgstr "كل الـ Nodes"
+
+#: src/vulnerability-alerts.js:17
+msgid "At once"
+msgstr "فورًا"
+
+#: src/vulnerability-alerts.js:24
+#: src/vulnerability-alerts.js:44
+#: src/vulnerability-alerts.js:45
+msgid "Cannot be confirmed"
+msgstr "لا يمكن التأكد"
+
+#: src/app.js:816
+msgid "Closed: fixed"
+msgstr "مغلقة: تم الإصلاح"
+
+#: src/app.js:819
+msgid "Closed: node removed"
+msgstr "مغلقة: أُزيل الـ Node"
+
+#: src/app.js:818
+msgid "Closed: provider disabled"
+msgstr "مغلقة: المزوّد معطّل"
+
+#: src/app.js:817
+msgid "Closed: the node is no longer assessed, so it is not known whether this is fixed"
+msgstr "مغلقة: لم يعد الـ Node يُفحص، لذا لا يُعرف إن كان قد تم إصلاحها"
+
+#: src/vulnerability-alerts.js:211
+msgid "Delete {name}?"
+msgstr "حذف {name}؟"
+
+#: src/vulnerability-alerts.js:340
+msgid "Deleted group {id}"
+msgstr "مجموعة محذوفة {id}"
+
+#: src/vulnerability-alerts.js:518
+msgid "Destination"
+msgstr "الوجهة"
+
+#: src/vulnerability-alerts.js:172
+#: src/vulnerability-alerts.js:289
+#: src/vulnerability-alerts.js:328
+#: src/vulnerability-alerts.js:373
+#: templates/pages/vulnerability-alerts.tmpl:38
+msgid "Destinations"
+msgstr "الوجهات"
+
+#: src/vulnerability-alerts.js:111
+#: src/vulnerability-alerts.js:148
+msgid "Dismiss"
+msgstr "صرف التنبيه"
+
+#: src/vulnerability-alerts.js:146
+msgid "Dismiss this alert?"
+msgstr "هل تريد صرف هذا التنبيه؟"
+
+#: src/vulnerability-alerts.js:31
+msgid "Dismissed"
+msgstr "صُرف"
+
+#: src/vulnerability-alerts.js:10
+msgid "EU"
+msgstr "الاتحاد الأوروبي"
+
+#: src/vulnerability-alerts.js:10
+msgid "EU accounts have eu in their PagerDuty address."
+msgstr "تحتوي عناوين PagerDuty لحسابات الاتحاد الأوروبي على eu."
+
+#: src/vulnerability-alerts.js:12
+msgid "Each request is signed with it, so that the receiver can check where it came from."
+msgstr "يُوقَّع كل طلب به، ليتمكن المستلم من التحقق من مصدره."
+
+#: src/vulnerability-alerts.js:13
+msgid "Encryption"
+msgstr "التشفير"
+
+#: src/vulnerability-alerts.js:357
+msgid "Failing, trying again"
+msgstr "يفشل، ستُعاد المحاولة"
+
+#: src/vulnerability-alerts.js:27
+msgid "Fixed"
+msgstr "تم الإصلاح"
+
+#: src/vulnerability-alerts.js:18
+msgid "For once a day, such as Europe/Amsterdam."
+msgstr "للإرسال مرة في اليوم، مثل Europe/Amsterdam."
+
+#: src/vulnerability-alerts.js:17
+msgid "For once a day."
+msgstr "للإرسال مرة في اليوم."
+
+#: src/vulnerability-alerts.js:9
+msgid "From an Events API v2 integration on the PagerDuty service."
+msgstr "من تكامل Events API v2 في خدمة PagerDuty."
+
+#: src/vulnerability-alerts.js:9
+msgid "Integration key"
+msgstr "مفتاح التكامل"
+
+#: src/vulnerability-alerts.js:191
+msgid "Its alerts end, and its destinations are told so."
+msgstr "تنتهي تنبيهاتها، وتُبلَّغ وجهاتها بذلك."
+
+#: src/vulnerability-alerts.js:384
+msgid "Its settings, credentials and list of messages are removed."
+msgstr "تُزال إعداداتها وبيانات اعتمادها وقائمة رسائلها."
+
+#: src/vulnerability-alerts.js:374
+msgid "Last message"
+msgstr "آخر رسالة"
+
+#: src/vulnerability-alerts.js:15
+msgid "Leave empty for a server that needs no sign-in."
+msgstr "اتركه فارغًا إذا كان الخادم لا يتطلب تسجيل الدخول."
+
+#: src/vulnerability-alerts.js:285
+#: src/vulnerability-alerts.js:328
+msgid "Lowest severity"
+msgstr "أدنى خطورة"
+
+#: src/vulnerability-alerts.js:13
+msgid "Mail server"
+msgstr "خادم البريد"
+
+#: src/vulnerability-alerts.js:172
+msgid "Matching now"
+msgstr "المطابق الآن"
+
+#: src/vulnerability-alerts.js:517
+#: templates/pages/vulnerability-alerts.tmpl:45
+msgid "Messages of the past 30 days"
+msgstr "رسائل آخر 30 يومًا"
+
+#: src/vulnerability-alerts.js:366
+msgid "Messages to {name} are not arriving: {reason}"
+msgstr "الرسائل إلى {name} لا تصل: {reason}"
+
+#: src/vulnerability-alerts.js:29
+msgid "No longer matches the rule"
+msgstr "لم يعد يطابق القاعدة"
+
+#: src/vulnerability-alerts.js:28
+msgid "Nodes removed"
+msgstr "أُزيلت الـ Nodes"
+
+#: src/vulnerability-alerts.js:14
+msgid "None"
+msgstr "بدون"
+
+#: src/vulnerability-alerts.js:37
+msgid "Not sent"
+msgstr "لم تُرسل"
+
+#: src/vulnerability-alerts.js:17
+msgid "Once a day"
+msgstr "مرة في اليوم"
+
+#: src/vulnerability-alerts.js:16
+msgid "One or more addresses, separated by commas."
+msgstr "عنوان واحد أو أكثر، تفصل بينها فواصل."
+
+#: src/vulnerability-alerts.js:177
+#: src/vulnerability-alerts.js:286
+msgid "Only with a fix available"
+msgstr "فقط عند توفر إصلاح"
+
+#: templates/pages/vulnerability-alerts.tmpl:21
+msgid "Open alerts"
+msgstr "التنبيهات المفتوحة"
+
+#: templates/pages/vulnerability-alerts.tmpl:22
+msgid "Past alerts"
+msgstr "التنبيهات السابقة"
+
+#: src/vulnerability-alerts.js:11
+msgid "Receives a POST request with JSON for each message."
+msgstr "يستقبل طلب POST يحتوي على JSON لكل رسالة."
+
+#: src/vulnerability-alerts.js:14
+msgid "STARTTLS"
+msgstr "STARTTLS"
+
+#: src/vulnerability-alerts.js:13
+msgid "STARTTLS usually goes with port 587, TLS with port 465."
+msgstr "يستخدم STARTTLS عادةً المنفذ 587، وTLS المنفذ 465."
+
+#: src/vulnerability-alerts.js:17
+msgid "Send"
+msgstr "الإرسال"
+
+#: src/vulnerability-alerts.js:381
+#: src/vulnerability-alerts.js:484
+#: src/vulnerability-alerts.js:492
+msgid "Send test"
+msgstr "إرسال اختبار"
+
+#: src/vulnerability-alerts.js:35
+msgid "Sent"
+msgstr "أُرسلت"
+
+#: src/vulnerability-alerts.js:10
+msgid "Service region"
+msgstr "منطقة الخدمة"
+
+#: src/vulnerability-alerts.js:42
+#: src/vulnerability-alerts.js:43
+msgid "Severity raised"
+msgstr "ارتفعت الخطورة"
+
+#: src/vulnerability-alerts.js:12
+msgid "Signing secret"
+msgstr "سر التوقيع"
+
+#: src/vulnerability-alerts.js:131
+msgid "Subject"
+msgstr "الموضوع"
+
+#: src/vulnerability-alerts.js:30
+msgid "Syncing again"
+msgstr "عاد إلى المزامنة"
+
+#: src/vulnerability-alerts.js:14
+msgid "TLS"
+msgstr "TLS"
+
+#: src/vulnerability-alerts.js:172
+msgid "Tells about"
+msgstr "يُبلِّغ عن"
+
+#: src/vulnerability-alerts.js:404
+msgid "The test message could not be sent: {reason}"
+msgstr "تعذّر إرسال رسالة الاختبار: {reason}"
+
+#: src/vulnerability-alerts.js:403
+msgid "The test message was sent."
+msgstr "أُرسلت رسالة الاختبار."
+
+#: src/vulnerability-alerts.js:439
+msgid "This address is not encrypted. Anyone on the way can read the messages."
+msgstr "هذا العنوان غير مشفّر. يمكن لأي شخص على الطريق قراءة الرسائل."
+
+#: src/vulnerability-alerts.js:518
+msgid "Time"
+msgstr "الوقت"
+
+#: src/vulnerability-alerts.js:17
+msgid "Time of day"
+msgstr "وقت اليوم"
+
+#: src/vulnerability-alerts.js:10
+msgid "US"
+msgstr "الولايات المتحدة"
+
+#: src/vulnerability-alerts.js:15
+msgid "User name"
+msgstr "اسم المستخدم"
+
+#: templates/pages/vulnerability-alerts.tmpl:7
+msgid "Vulnerability alerts"
+msgstr "تنبيهات الثغرات"
+
+#: src/vulnerability-alerts.js:20
+msgid "Webhook"
+msgstr "Webhook"
+
+#: src/vulnerability-alerts.js:177
+msgid "With or without a fix"
+msgstr "مع إصلاح أو بدونه"
+
+#: src/vulnerability-alerts.js:408
+msgid "{label} (optional)"
+msgstr "{label} (اختياري)"
+
+#: src/vulnerability-alerts.js:202
+msgid "{name} is off."
+msgstr "{name} متوقف."
+
+#: src/vulnerability-alerts.js:202
+msgid "{name} is on."
+msgstr "{name} مُشغَّل."
+
+#: src/vulnerability-alerts.js:219
+msgid "{name} was deleted."
+msgstr "تم حذف {name}."
+
+#: src/vulnerability-alerts.js:154
+msgid "{name} was dismissed."
+msgstr "تم صرف {name}."
+
+#: src/vulnerability-alerts.js:273
+msgid "{name} was saved."
+msgstr "تم حفظ {name}."
+
+#: src/vulnerability-alerts.js:176
+msgid "{severity} and higher"
+msgstr "{severity} وما فوق"
+
+#: src/vulnerability-alerts.js:287
+msgid "Also tell when a provider stops syncing"
+msgstr "الإبلاغ أيضًا عند توقف مزوّد عن المزامنة"
+
+#: src/vulnerability-alerts.js:288
+msgid "Choose none for all nodes."
+msgstr "لا تختر أيًا منها ليشمل ذلك كل الـ Nodes."
+
+#: src/vulnerability-alerts.js:430
+msgid "Messages contain vulnerabilities, packages and up to ten node names. Make sure that they may be sent there."
+msgstr "تحتوي الرسائل على ثغرات وحزم وما يصل إلى عشرة أسماء Nodes. تأكد من أنه يجوز إرسالها إلى هناك."
+
+#: src/vulnerability-alerts.js:527
+msgid "Next attempt: {when}"
+msgstr "المحاولة التالية: {when}"
+
+#: src/vulnerability-alerts.js:126
+msgid "No alert has ended in the past 90 days."
+msgstr "لم ينتهِ أي تنبيه خلال آخر 90 يومًا."
+
+#: src/vulnerability-alerts.js:126
+msgid "No alert is open."
+msgstr "لا يوجد تنبيه مفتوح."
+
+#: src/vulnerability-alerts.js:356
+#: src/vulnerability-alerts.js:513
+msgid "Nothing sent yet"
+msgstr "لم يُرسل شيء بعد"
+
+#: src/vulnerability-alerts.js:97
+msgid "Provider {name} is not syncing"
+msgstr "المزوّد {name} لا يتزامن"
+
+#: src/vulnerability-alerts.js:418
+msgid "Remove the saved one"
+msgstr "إزالة القيمة المحفوظة"
+
+#: src/vulnerability-alerts.js:417
+msgid "Set. Leave empty to keep it."
+msgstr "مُعيَّن. اتركه فارغًا للإبقاء عليه."
+
+#: src/vulnerability-alerts.js:147
+msgid "The console cannot tell whether {name} is fixed. Its destinations are told that a person dismissed it, and a PagerDuty incident is resolved."
+msgstr "لا يمكن للـ console معرفة ما إذا كان قد تم إصلاح {name}. تُبلَّغ وجهاته بأن شخصًا صرفه، وتُغلق حادثة PagerDuty."
+
+#: src/vulnerability-alerts.js:290
+msgid "There are no destinations yet."
+msgstr "لا توجد وجهات بعد."
+
+#: src/vulnerability-alerts.js:369
+msgid "There are no destinations yet. Add PagerDuty, an email address or a webhook."
+msgstr "لا توجد وجهات بعد. أضف PagerDuty أو عنوان بريد إلكتروني أو webhook."
+
+#: src/vulnerability-alerts.js:167
+msgid "There are no rules, so nobody is told anything."
+msgstr "لا توجد قواعد، لذا لا يُبلَّغ أحد بشيء."
+
+#: src/vulnerability-alerts.js:167
+msgid "There are no rules, so nobody is told anything. Add a destination first."
+msgstr "لا توجد قواعد، لذا لا يُبلَّغ أحد بشيء. أضف وجهة أولًا."
+
+#: src/vulnerability-alerts.js:317
+msgid "Those the rule did not match before are sent as one summary, and not to PagerDuty. New ones are sent as alerts."
+msgstr "ما لم تكن القاعدة تشمله من قبل يُرسل في ملخص واحد، وليس إلى PagerDuty. أما الجديد فيُرسل كتنبيهات."
+
+#: src/vulnerability-alerts.js:176
+msgid "Any severity"
+msgstr "أي خطورة"
+
+#: src/vulnerability-alerts.js:523
+msgid "{count} alert"
+msgid_plural "{count} alerts"
+msgstr[0] "لا تنبيهات ({count})"
+msgstr[1] "تنبيه واحد ({count})"
+msgstr[2] "تنبيهان ({count})"
+msgstr[3] "{count} تنبيهات"
+msgstr[4] "{count} تنبيهًا"
+msgstr[5] "{count} تنبيه"
+
+#: src/vulnerability-alerts.js:178
+msgid "{count} node group"
+msgid_plural "{count} node groups"
+msgstr[0] "{count} مجموعة Nodes"
+msgstr[1] "مجموعة Nodes واحدة ({count})"
+msgstr[2] "مجموعتا Nodes ({count})"
+msgstr[3] "{count} مجموعات Nodes"
+msgstr[4] "{count} مجموعة Nodes"
+msgstr[5] "{count} مجموعة Nodes"
+
+#: src/vulnerability-alerts.js:100
+msgid "{count} node is no longer assessed"
+msgid_plural "{count} nodes are no longer assessed"
+msgstr[0] "{count} Nodes لم تعد تُفحص"
+msgstr[1] "{count} Node لم يعد يُفحص"
+msgstr[2] "{count} Nodes لم تعد تُفحص"
+msgstr[3] "{count} Nodes لم تعد تُفحص"
+msgstr[4] "{count} Nodes لم تعد تُفحص"
+msgstr[5] "{count} Nodes لم تعد تُفحص"
+
+#: src/vulnerability-alerts.js:315
+msgid "{count} vulnerability matches now"
+msgid_plural "{count} vulnerabilities match now"
+msgstr[0] "لا ثغرات مطابقة الآن ({count})"
+msgstr[1] "ثغرة واحدة مطابقة الآن ({count})"
+msgstr[2] "ثغرتان مطابقتان الآن ({count})"
+msgstr[3] "{count} ثغرات مطابقة الآن"
+msgstr[4] "{count} ثغرة مطابقة الآن"
+msgstr[5] "{count} ثغرة مطابقة الآن"

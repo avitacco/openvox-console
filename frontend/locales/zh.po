@@ -23,6 +23,9 @@ msgstr "操作"
 
 #: src/benchmark.js:207
 #: src/benchmarks.js:70
+#: src/vulnerability-alerts.js:131
+#: src/vulnerability-alerts.js:172
+#: src/vulnerability-alerts.js:374
 #: src/vulnerability-providers.js:75
 msgid "Actions"
 msgstr "操作"
@@ -59,7 +62,8 @@ msgstr "添加提供方"
 msgid "Admin"
 msgstr "管理"
 
-#: src/vulnerabilities.js:95
+#: src/vulnerabilities.js:100
+#: src/vulnerability-alerts.js:131
 #: templates/pages/vulnerability.tmpl:12
 msgid "Affected nodes"
 msgstr "受影响的 Nodes"
@@ -98,9 +102,9 @@ msgstr "受影响的 Nodes"
 #: templates/pages/patches.tmpl:19
 #: templates/pages/patches.tmpl:20
 #: templates/pages/report.tmpl:12
-#: templates/pages/vulnerabilities.tmpl:12
-#: templates/pages/vulnerabilities.tmpl:20
-#: templates/pages/vulnerabilities.tmpl:25
+#: templates/pages/vulnerabilities.tmpl:15
+#: templates/pages/vulnerabilities.tmpl:23
+#: templates/pages/vulnerabilities.tmpl:28
 msgid "All"
 msgstr "全部"
 
@@ -134,6 +138,7 @@ msgstr "仅适用于此浏览器。未在此处选择时，控制台将跟随浏
 #: src/run-task.js:45
 #: src/user-groups.js:87
 #: src/users.js:40
+#: src/vulnerability-alerts.js:238
 #: src/vulnerability-providers.js:157
 #: templates/pages/group-import.tmpl:44
 #: templates/pages/plan-edit.tmpl:42
@@ -232,7 +237,8 @@ msgid "Created"
 msgstr "创建时间"
 
 #: src/app.js:787
-#: templates/pages/vulnerabilities.tmpl:13
+#: src/vulnerability-alerts.js:51
+#: templates/pages/vulnerabilities.tmpl:16
 msgid "Critical"
 msgstr "严重"
 
@@ -257,6 +263,9 @@ msgstr "Dashboard"
 #: src/user-groups.js:119
 #: src/user-groups.js:156
 #: src/users.js:130
+#: src/vulnerability-alerts.js:187
+#: src/vulnerability-alerts.js:213
+#: src/vulnerability-alerts.js:381
 #: src/vulnerability-providers.js:67
 #: src/window-edit.js:126
 #: templates/pages/group.tmpl:132
@@ -292,6 +301,8 @@ msgstr "已断开"
 
 #: src/agentless.js:155
 #: src/agentless.js:74
+#: src/vulnerability-alerts.js:187
+#: src/vulnerability-alerts.js:381
 #: src/vulnerability-providers.js:66
 #: templates/pages/plan.tmpl:13
 #: templates/pages/schedule.tmpl:14
@@ -305,6 +316,7 @@ msgid "Edit as JSON"
 msgstr "以 JSON 编辑"
 
 #: src/users.js:141
+#: src/vulnerability-alerts.js:20
 #: templates/pages/preferences.tmpl:18
 msgid "Email"
 msgstr "电子邮件"
@@ -313,6 +325,10 @@ msgstr "电子邮件"
 msgid "Email (optional)"
 msgstr "电子邮件（可选）"
 
+#: src/vulnerability-alerts.js:172
+#: src/vulnerability-alerts.js:183
+#: src/vulnerability-alerts.js:374
+#: src/vulnerability-alerts.js:379
 #: src/vulnerability-providers.js:153
 #: src/vulnerability-providers.js:59
 #: src/vulnerability-providers.js:75
@@ -321,6 +337,9 @@ msgstr "已启用"
 
 #: src/benchmark.js:199
 #: src/node.js:476
+#: src/vulnerability-alerts.js:131
+#: src/vulnerability-alerts.js:46
+#: src/vulnerability-alerts.js:47
 msgid "Ended"
 msgstr "结束"
 
@@ -376,6 +395,7 @@ msgstr "Facts"
 #: src/plan-common.js:72
 #: src/puppet-agent.js:222
 #: src/trend-chart.js:27
+#: src/vulnerability-alerts.js:36
 #: templates/pages/approvals.tmpl:23
 #: templates/pages/code.tmpl:60
 #: templates/pages/compliance.tmpl:51
@@ -433,12 +453,12 @@ msgid "First seen"
 msgstr "首次发现"
 
 #: src/node.js:854
-#: src/vulnerabilities.js:95
-#: templates/pages/vulnerabilities.tmpl:19
+#: src/vulnerabilities.js:100
+#: templates/pages/vulnerabilities.tmpl:22
 msgid "Fix"
 msgstr "修复"
 
-#: templates/pages/vulnerabilities.tmpl:21
+#: templates/pages/vulnerabilities.tmpl:24
 msgid "Fix available"
 msgstr "有可用修复"
 
@@ -463,7 +483,8 @@ msgid "Groups"
 msgstr "组"
 
 #: src/app.js:788
-#: templates/pages/vulnerabilities.tmpl:14
+#: src/vulnerability-alerts.js:52
+#: templates/pages/vulnerabilities.tmpl:17
 msgid "High"
 msgstr "高"
 
@@ -545,7 +566,8 @@ msgid "Log out"
 msgstr "退出登录"
 
 #: src/app.js:790
-#: templates/pages/vulnerabilities.tmpl:16
+#: src/vulnerability-alerts.js:54
+#: templates/pages/vulnerabilities.tmpl:19
 msgid "Low"
 msgstr "低"
 
@@ -568,19 +590,21 @@ msgid "Matching nodes"
 msgstr "匹配的 Nodes"
 
 #: src/app.js:789
-#: templates/pages/vulnerabilities.tmpl:15
+#: src/vulnerability-alerts.js:53
+#: templates/pages/vulnerabilities.tmpl:18
 msgid "Medium"
 msgstr "中"
 
 #: src/report.js:48
+#: src/vulnerability-alerts.js:518
 msgid "Message"
 msgstr "消息"
 
-#: templates/pages/vulnerabilities.tmpl:30
+#: templates/pages/vulnerabilities.tmpl:33
 msgid "Most affected nodes first"
 msgstr "受影响 Nodes 最多优先"
 
-#: templates/pages/vulnerabilities.tmpl:29
+#: templates/pages/vulnerabilities.tmpl:32
 msgid "Most severe first"
 msgstr "最严重优先"
 
@@ -599,6 +623,12 @@ msgstr "最严重优先"
 #: src/user-groups.js:167
 #: src/user-groups.js:84
 #: src/users.js:141
+#: src/vulnerability-alerts.js:172
+#: src/vulnerability-alerts.js:284
+#: src/vulnerability-alerts.js:328
+#: src/vulnerability-alerts.js:374
+#: src/vulnerability-alerts.js:428
+#: src/vulnerability-alerts.js:472
 #: src/vulnerability-providers.js:150
 #: src/vulnerability-providers.js:75
 #: src/windows.js:49
@@ -675,7 +705,7 @@ msgstr "此 Report 无事件"
 msgid "No facts reported"
 msgstr "未上报 Facts"
 
-#: templates/pages/vulnerabilities.tmpl:22
+#: templates/pages/vulnerabilities.tmpl:25
 msgid "No fix released"
 msgstr "尚未发布修复"
 
@@ -779,6 +809,7 @@ msgstr "Node"
 #: src/agent-tokens.js:77
 #: src/group-import.js:291
 #: src/roles.js:145
+#: src/vulnerability-alerts.js:288
 #: src/windows.js:49
 #: templates/pages/group-import.tmpl:4
 #: templates/pages/group.tmpl:4
@@ -815,11 +846,11 @@ msgstr "Node 名称"
 msgid "Nodes"
 msgstr "Nodes"
 
-#: src/vulnerabilities.js:47
+#: src/vulnerabilities.js:52
 msgid "Nodes assessed"
 msgstr "已评估的 Nodes"
 
-#: src/vulnerabilities.js:48
+#: src/vulnerabilities.js:53
 msgid "Nodes not assessed"
 msgstr "未评估的 Nodes"
 
@@ -876,7 +907,7 @@ msgstr "顺序"
 #: src/patches.js:131
 #: src/run-patch.js:76
 #: src/vulnerability.js:54
-#: templates/pages/vulnerabilities.tmpl:27
+#: templates/pages/vulnerabilities.tmpl:30
 msgid "Package"
 msgstr "软件包"
 
@@ -887,7 +918,7 @@ msgstr "软件包名称"
 #: src/node.js:854
 #: src/run-patch.js:127
 #: src/run-patch.js:150
-#: src/vulnerabilities.js:95
+#: src/vulnerabilities.js:100
 #: templates/layout.html.tmpl:69
 #: templates/pages/node.tmpl:31
 #: templates/pages/packages.tmpl:3
@@ -899,6 +930,7 @@ msgid "Pagination"
 msgstr "分页"
 
 #: src/agentless.js:281
+#: src/vulnerability-alerts.js:15
 #: templates/pages/login.tmpl:11
 #: templates/pages/users.tmpl:21
 msgid "Password"
@@ -957,18 +989,18 @@ msgstr "属性"
 #: src/packages.js:146
 #: src/vulnerability.js:54
 #: templates/pages/packages.tmpl:10
-#: templates/pages/vulnerabilities.tmpl:24
+#: templates/pages/vulnerabilities.tmpl:27
 msgid "Provider"
 msgstr "提供方"
 
 #: src/node.js:854
 #: src/packages.js:79
-#: src/vulnerabilities.js:95
+#: src/vulnerabilities.js:100
 #: templates/pages/vulnerability-providers.tmpl:5
 msgid "Providers"
 msgstr "提供方"
 
-#: src/vulnerabilities.js:49
+#: src/vulnerabilities.js:54
 msgid "Providers enabled"
 msgstr "已启用的提供方"
 
@@ -1095,6 +1127,7 @@ msgstr "运行记录"
 #: src/agentless.js:339
 #: src/agentless.js:409
 #: src/benchmark-common.js:186
+#: src/vulnerability-alerts.js:237
 #: src/vulnerability-providers.js:156
 #: templates/pages/agent-versions.tmpl:21
 #: templates/pages/compliance.tmpl:70
@@ -1128,9 +1161,10 @@ msgstr "服务令牌"
 #: src/benchmark.js:135
 #: src/node-benchmarks.js:73
 #: src/node.js:854
-#: src/vulnerabilities.js:95
+#: src/vulnerabilities.js:100
+#: src/vulnerability-alerts.js:131
 #: src/vulnerability.js:54
-#: templates/pages/vulnerabilities.tmpl:11
+#: templates/pages/vulnerabilities.tmpl:14
 msgid "Severity"
 msgstr "严重程度"
 
@@ -1166,7 +1200,7 @@ msgstr "已签名"
 msgid "Skipped"
 msgstr "已跳过"
 
-#: templates/pages/vulnerabilities.tmpl:28
+#: templates/pages/vulnerabilities.tmpl:31
 msgid "Sort"
 msgstr "排序"
 
@@ -1185,6 +1219,9 @@ msgstr "要 deploy 的来源"
 #: src/patches.js:242
 #: src/previews.js:148
 #: src/schedule-common.js:102
+#: src/vulnerability-alerts.js:131
+#: src/vulnerability-alerts.js:40
+#: src/vulnerability-alerts.js:41
 msgid "Started"
 msgstr "开始"
 
@@ -1222,6 +1259,7 @@ msgid "Success"
 msgstr "成功"
 
 #: src/activity.js:39
+#: src/vulnerability-alerts.js:48
 msgid "Summary"
 msgstr "摘要"
 
@@ -1264,6 +1302,10 @@ msgstr "顶层作用域参数 (JSON)"
 msgid "Triggered by"
 msgstr "触发者"
 
+#: src/vulnerability-alerts.js:374
+#: src/vulnerability-alerts.js:426
+#: src/vulnerability-alerts.js:427
+#: src/vulnerability-alerts.js:472
 #: src/vulnerability-providers.js:148
 #: src/vulnerability-providers.js:149
 #: src/vulnerability-providers.js:75
@@ -1282,9 +1324,10 @@ msgstr "未更改"
 #: src/benchmark-common.js:22
 #: src/i18n.js:177
 #: src/puppet-agent.js:17
+#: src/vulnerability-alerts.js:55
 #: templates/pages/agent-versions.tmpl:34
 #: templates/pages/nodes.tmpl:26
-#: templates/pages/vulnerabilities.tmpl:17
+#: templates/pages/vulnerabilities.tmpl:20
 msgid "Unknown"
 msgstr "未知"
 
@@ -1325,13 +1368,14 @@ msgstr "版本"
 #: templates/layout.html.tmpl:85
 #: templates/pages/node.tmpl:33
 #: templates/pages/vulnerabilities.tmpl:4
+#: templates/pages/vulnerability-alerts.tmpl:4
 #: templates/pages/vulnerability-providers.tmpl:4
 #: templates/pages/vulnerability.tmpl:4
 msgid "Vulnerabilities"
 msgstr "漏洞"
 
 #: src/node.js:854
-#: src/vulnerabilities.js:95
+#: src/vulnerabilities.js:100
 msgid "Vulnerability"
 msgstr "漏洞"
 
@@ -1354,7 +1398,7 @@ msgstr "例如 Linux"
 msgid "e.g. kernel"
 msgstr "例如 kernel"
 
-#: templates/pages/vulnerabilities.tmpl:27
+#: templates/pages/vulnerabilities.tmpl:30
 msgid "e.g. openssl"
 msgstr "例如 openssl"
 
@@ -1386,7 +1430,7 @@ msgstr "自动"
 msgid "Job"
 msgstr "Job"
 
-#: templates/pages/vulnerabilities.tmpl:5
+#: templates/pages/vulnerabilities.tmpl:7
 msgid "Manage providers"
 msgstr "管理提供方"
 
@@ -1563,7 +1607,7 @@ msgstr[0] "，+{count} 个"
 
 #: src/node.js:724
 #: src/patches.js:132
-#: src/vulnerabilities.js:87
+#: src/vulnerabilities.js:92
 msgid "Available"
 msgstr "可用"
 
@@ -1588,7 +1632,7 @@ msgstr "上次错误：{error}"
 msgid "Last success: {when}"
 msgstr "上次成功：{when}"
 
-#: src/vulnerabilities.js:87
+#: src/vulnerabilities.js:92
 msgid "None released"
 msgstr "尚未发布"
 
@@ -1617,6 +1661,7 @@ msgstr "正在登录&hellip;"
 #: src/agentless.js:111
 #: src/agentless.js:313
 #: src/status.js:133
+#: src/vulnerability-alerts.js:11
 msgid "Address"
 msgstr "地址"
 
@@ -2270,6 +2315,7 @@ msgid "A value is stored. Leave this empty to keep it."
 msgstr "已存储一个值。留空即可保留它。"
 
 #: src/schedule-common.js:92
+#: src/vulnerability-alerts.js:23
 msgid "Active"
 msgstr "活动"
 
@@ -2418,6 +2464,7 @@ msgstr "Node 组："
 
 #: src/benchmark-common.js:168
 #: src/target-picker.js:219
+#: src/vulnerability-alerts.js:346
 #: src/window-edit.js:44
 msgid "Node groups cannot be listed: your role needs to be able to read them."
 msgstr "无法列出 Node 组：您的角色需要有读取它们的权限。"
@@ -2554,6 +2601,7 @@ msgstr "由计划启动："
 #: src/previews.js:147
 #: src/schedule.js:65
 #: src/schedules.js:49
+#: src/vulnerability-alerts.js:131
 #: src/windows.js:50
 #: templates/pages/compliance.tmpl:46
 msgid "State"
@@ -2645,6 +2693,7 @@ msgstr "周"
 #: src/preview.js:101
 #: src/run-patch.js:50
 #: src/target-picker.js:166
+#: src/vulnerability-alerts.js:98
 msgid "{count} node"
 msgid_plural "{count} nodes"
 msgstr[0] "{count} 个 Node"
@@ -3074,6 +3123,7 @@ msgstr "用户名和密码为必填。"
 
 #: src/approvals.js:17
 #: src/plan-common.js:69
+#: src/vulnerability-alerts.js:34
 #: src/windows.js:23
 msgid "Waiting"
 msgstr "等待中"
@@ -3471,6 +3521,7 @@ msgid "Finding the nodes in {group}…"
 msgstr "正在查找 {group} 中的节点…"
 
 #: src/run-patch.js:76
+#: src/vulnerability-alerts.js:15
 msgid "From"
 msgstr "原版本"
 
@@ -3558,6 +3609,7 @@ msgstr "最近的补丁运行"
 
 #: src/previews.js:148
 #: src/run-patch.js:76
+#: src/vulnerability-alerts.js:518
 msgid "Result"
 msgstr "结果"
 
@@ -3583,6 +3635,7 @@ msgid "The updates each node is missing, as its own package manager reports them
 msgstr "各节点缺少的更新，由其自身的包管理器报告。扫描只查看。针对节点组启动的补丁运行会分批安装更新。"
 
 #: src/run-patch.js:76
+#: src/vulnerability-alerts.js:16
 msgid "To"
 msgstr "新版本"
 
@@ -3708,6 +3761,8 @@ msgstr "删除此目标？"
 
 #: src/agentless.js:305
 #: src/agentless.js:394
+#: src/vulnerability-alerts.js:283
+#: src/vulnerability-alerts.js:424
 msgid "Edit {name}"
 msgstr "编辑 {name}"
 
@@ -3781,6 +3836,7 @@ msgid "Pinned key"
 msgstr "已固定的密钥"
 
 #: src/agentless.js:314
+#: src/vulnerability-alerts.js:13
 msgid "Port"
 msgstr "端口"
 
@@ -4204,6 +4260,7 @@ msgstr "敏感值永远不会显示。批准后将以代理的令牌在上述 No
 #: templates/pages/agent-versions.tmpl:29
 #: templates/pages/approvals.tmpl:17
 #: templates/pages/benchmark.tmpl:55
+#: templates/pages/vulnerability-alerts.tmpl:20
 msgid "Show"
 msgstr "显示"
 
@@ -4523,6 +4580,7 @@ msgstr "禁止变更期"
 msgid "Blackout: nodes may not be changed during it"
 msgstr "禁止变更期：期间不得更改 Node"
 
+#: src/app.js:824
 #: src/node.js:916
 msgid "Closed"
 msgstr "已关闭"
@@ -4681,6 +4739,7 @@ msgstr "没有适用的窗口。"
 msgid "Once this window is over, its nodes stay closed until you change or delete it."
 msgstr "此窗口结束后，其 Node 将保持关闭，直到您更改或删除它。"
 
+#: src/node.js:843
 #: src/node.js:915
 msgid "Open"
 msgstr "开放"
@@ -4751,6 +4810,7 @@ msgstr "每月第三个{day}"
 #~ msgid "This node does not open in the next year, so jobs cannot change it without an override. Check the windows of its node groups."
 #~ msgstr ""
 
+#: src/vulnerability-alerts.js:18
 #: templates/pages/window-edit.tmpl:90
 msgid "Time zone"
 msgstr "时区"
@@ -5034,6 +5094,8 @@ msgstr "Puppet Enterprise 在其代码中已找不到这些类：{names}"
 #: src/benchmark.js:135
 #: src/benchmark.js:206
 #: src/node-benchmarks.js:73
+#: src/vulnerability-alerts.js:131
+#: src/vulnerability-alerts.js:518
 msgid "Rule"
 msgstr "规则"
 
@@ -5972,6 +6034,8 @@ msgid "Rule:"
 msgstr "规则："
 
 #: src/benchmark-common.js:110
+#: src/vulnerability-alerts.js:171
+#: templates/pages/vulnerability-alerts.tmpl:30
 msgid "Rules"
 msgstr "规则"
 
@@ -6271,3 +6335,410 @@ msgstr "无法连接到 {server}：{reason}"
 #: src/code-live.js:23
 msgid "{server} does not allow the console to make new code live."
 msgstr "{server} 不允许 console 使新代码生效。"
+
+#: src/vulnerability-alerts.js:424
+#: templates/pages/vulnerability-alerts.tmpl:39
+msgid "Add destination"
+msgstr "添加接收方"
+
+#: src/vulnerability-alerts.js:283
+#: templates/pages/vulnerability-alerts.tmpl:31
+msgid "Add rule"
+msgstr "添加规则"
+
+#: src/vulnerability-alerts.js:130
+#: templates/pages/vulnerabilities.tmpl:6
+#: templates/pages/vulnerability-alerts.tmpl:19
+#: templates/pages/vulnerability-alerts.tmpl:5
+msgid "Alerts"
+msgstr "警报"
+
+#: src/vulnerability-alerts.js:178
+msgid "All nodes"
+msgstr "所有 Nodes"
+
+#: src/vulnerability-alerts.js:17
+msgid "At once"
+msgstr "立即"
+
+#: src/vulnerability-alerts.js:24
+#: src/vulnerability-alerts.js:44
+#: src/vulnerability-alerts.js:45
+msgid "Cannot be confirmed"
+msgstr "无法确认"
+
+#: src/app.js:816
+msgid "Closed: fixed"
+msgstr "已关闭：已修复"
+
+#: src/app.js:819
+msgid "Closed: node removed"
+msgstr "已关闭：Node 已移除"
+
+#: src/app.js:818
+msgid "Closed: provider disabled"
+msgstr "已关闭：提供方已禁用"
+
+#: src/app.js:817
+msgid "Closed: the node is no longer assessed, so it is not known whether this is fixed"
+msgstr "已关闭：不再评估该 Node，因此不知道是否已修复"
+
+#: src/vulnerability-alerts.js:211
+msgid "Delete {name}?"
+msgstr "删除 {name}？"
+
+#: src/vulnerability-alerts.js:340
+msgid "Deleted group {id}"
+msgstr "已删除的组 {id}"
+
+#: src/vulnerability-alerts.js:518
+msgid "Destination"
+msgstr "接收方"
+
+#: src/vulnerability-alerts.js:172
+#: src/vulnerability-alerts.js:289
+#: src/vulnerability-alerts.js:328
+#: src/vulnerability-alerts.js:373
+#: templates/pages/vulnerability-alerts.tmpl:38
+msgid "Destinations"
+msgstr "接收方"
+
+#: src/vulnerability-alerts.js:111
+#: src/vulnerability-alerts.js:148
+msgid "Dismiss"
+msgstr "忽略"
+
+#: src/vulnerability-alerts.js:146
+msgid "Dismiss this alert?"
+msgstr "忽略此警报？"
+
+#: src/vulnerability-alerts.js:31
+msgid "Dismissed"
+msgstr "已忽略"
+
+#: src/vulnerability-alerts.js:10
+msgid "EU"
+msgstr "欧盟"
+
+#: src/vulnerability-alerts.js:10
+msgid "EU accounts have eu in their PagerDuty address."
+msgstr "欧盟账户的 PagerDuty 地址中带有 eu。"
+
+#: src/vulnerability-alerts.js:12
+msgid "Each request is signed with it, so that the receiver can check where it came from."
+msgstr "每个请求都用它签名，以便接收端核实来源。"
+
+#: src/vulnerability-alerts.js:13
+msgid "Encryption"
+msgstr "加密"
+
+#: src/vulnerability-alerts.js:357
+msgid "Failing, trying again"
+msgstr "发送失败，将重试"
+
+#: src/vulnerability-alerts.js:27
+msgid "Fixed"
+msgstr "已修复"
+
+#: src/vulnerability-alerts.js:18
+msgid "For once a day, such as Europe/Amsterdam."
+msgstr "用于每天一次，例如 Europe/Amsterdam。"
+
+#: src/vulnerability-alerts.js:17
+msgid "For once a day."
+msgstr "用于每天一次。"
+
+#: src/vulnerability-alerts.js:9
+msgid "From an Events API v2 integration on the PagerDuty service."
+msgstr "来自 PagerDuty 服务上的 Events API v2 集成。"
+
+#: src/vulnerability-alerts.js:9
+msgid "Integration key"
+msgstr "集成密钥"
+
+#: src/vulnerability-alerts.js:191
+msgid "Its alerts end, and its destinations are told so."
+msgstr "其警报会结束，并会告知其接收方。"
+
+#: src/vulnerability-alerts.js:384
+msgid "Its settings, credentials and list of messages are removed."
+msgstr "其设置、凭据和消息列表都会被删除。"
+
+#: src/vulnerability-alerts.js:374
+msgid "Last message"
+msgstr "最近一条消息"
+
+#: src/vulnerability-alerts.js:15
+msgid "Leave empty for a server that needs no sign-in."
+msgstr "如果服务器不需要登录，请留空。"
+
+#: src/vulnerability-alerts.js:285
+#: src/vulnerability-alerts.js:328
+msgid "Lowest severity"
+msgstr "最低严重程度"
+
+#: src/vulnerability-alerts.js:13
+msgid "Mail server"
+msgstr "邮件服务器"
+
+#: src/vulnerability-alerts.js:172
+msgid "Matching now"
+msgstr "当前匹配"
+
+#: src/vulnerability-alerts.js:517
+#: templates/pages/vulnerability-alerts.tmpl:45
+msgid "Messages of the past 30 days"
+msgstr "过去 30 天的消息"
+
+#: src/vulnerability-alerts.js:366
+msgid "Messages to {name} are not arriving: {reason}"
+msgstr "发往 {name} 的消息未送达：{reason}"
+
+#: src/vulnerability-alerts.js:29
+msgid "No longer matches the rule"
+msgstr "不再匹配规则"
+
+#: src/vulnerability-alerts.js:28
+msgid "Nodes removed"
+msgstr "Nodes 已移除"
+
+#: src/vulnerability-alerts.js:14
+msgid "None"
+msgstr "无"
+
+#: src/vulnerability-alerts.js:37
+msgid "Not sent"
+msgstr "未发送"
+
+#: src/vulnerability-alerts.js:17
+msgid "Once a day"
+msgstr "每天一次"
+
+#: src/vulnerability-alerts.js:16
+msgid "One or more addresses, separated by commas."
+msgstr "一个或多个地址，用逗号分隔。"
+
+#: src/vulnerability-alerts.js:177
+#: src/vulnerability-alerts.js:286
+msgid "Only with a fix available"
+msgstr "仅当有修复可用时"
+
+#: templates/pages/vulnerability-alerts.tmpl:21
+msgid "Open alerts"
+msgstr "未结束的警报"
+
+#: templates/pages/vulnerability-alerts.tmpl:22
+msgid "Past alerts"
+msgstr "过去的警报"
+
+#: src/vulnerability-alerts.js:11
+msgid "Receives a POST request with JSON for each message."
+msgstr "每条消息都会收到一个包含 JSON 的 POST 请求。"
+
+#: src/vulnerability-alerts.js:14
+msgid "STARTTLS"
+msgstr "STARTTLS"
+
+#: src/vulnerability-alerts.js:13
+msgid "STARTTLS usually goes with port 587, TLS with port 465."
+msgstr "STARTTLS 通常使用端口 587，TLS 使用端口 465。"
+
+#: src/vulnerability-alerts.js:17
+msgid "Send"
+msgstr "发送"
+
+#: src/vulnerability-alerts.js:381
+#: src/vulnerability-alerts.js:484
+#: src/vulnerability-alerts.js:492
+msgid "Send test"
+msgstr "发送测试"
+
+#: src/vulnerability-alerts.js:35
+msgid "Sent"
+msgstr "已发送"
+
+#: src/vulnerability-alerts.js:10
+msgid "Service region"
+msgstr "服务区域"
+
+#: src/vulnerability-alerts.js:42
+#: src/vulnerability-alerts.js:43
+msgid "Severity raised"
+msgstr "严重程度上升"
+
+#: src/vulnerability-alerts.js:12
+msgid "Signing secret"
+msgstr "签名密钥"
+
+#: src/vulnerability-alerts.js:131
+msgid "Subject"
+msgstr "主题"
+
+#: src/vulnerability-alerts.js:30
+msgid "Syncing again"
+msgstr "已恢复同步"
+
+#: src/vulnerability-alerts.js:14
+msgid "TLS"
+msgstr "TLS"
+
+#: src/vulnerability-alerts.js:172
+msgid "Tells about"
+msgstr "通知内容"
+
+#: src/vulnerability-alerts.js:404
+msgid "The test message could not be sent: {reason}"
+msgstr "无法发送测试消息：{reason}"
+
+#: src/vulnerability-alerts.js:403
+msgid "The test message was sent."
+msgstr "测试消息已发送。"
+
+#: src/vulnerability-alerts.js:439
+msgid "This address is not encrypted. Anyone on the way can read the messages."
+msgstr "此地址未加密。途中的任何人都能读取消息。"
+
+#: src/vulnerability-alerts.js:518
+msgid "Time"
+msgstr "时间"
+
+#: src/vulnerability-alerts.js:17
+msgid "Time of day"
+msgstr "发送时刻"
+
+#: src/vulnerability-alerts.js:10
+msgid "US"
+msgstr "美国"
+
+#: src/vulnerability-alerts.js:15
+msgid "User name"
+msgstr "用户名"
+
+#: templates/pages/vulnerability-alerts.tmpl:7
+msgid "Vulnerability alerts"
+msgstr "漏洞警报"
+
+#: src/vulnerability-alerts.js:20
+msgid "Webhook"
+msgstr "Webhook"
+
+#: src/vulnerability-alerts.js:177
+msgid "With or without a fix"
+msgstr "无论是否有修复"
+
+#: src/vulnerability-alerts.js:408
+msgid "{label} (optional)"
+msgstr "{label}（可选）"
+
+#: src/vulnerability-alerts.js:202
+msgid "{name} is off."
+msgstr "{name} 已关闭。"
+
+#: src/vulnerability-alerts.js:202
+msgid "{name} is on."
+msgstr "{name} 已开启。"
+
+#: src/vulnerability-alerts.js:219
+msgid "{name} was deleted."
+msgstr "{name} 已删除。"
+
+#: src/vulnerability-alerts.js:154
+msgid "{name} was dismissed."
+msgstr "{name} 已忽略。"
+
+#: src/vulnerability-alerts.js:273
+msgid "{name} was saved."
+msgstr "{name} 已保存。"
+
+#: src/vulnerability-alerts.js:176
+msgid "{severity} and higher"
+msgstr "{severity}及以上"
+
+#: src/vulnerability-alerts.js:287
+msgid "Also tell when a provider stops syncing"
+msgstr "提供方停止同步时也通知"
+
+#: src/vulnerability-alerts.js:288
+msgid "Choose none for all nodes."
+msgstr "不选择任何组即表示所有 Nodes。"
+
+#: src/vulnerability-alerts.js:430
+msgid "Messages contain vulnerabilities, packages and up to ten node names. Make sure that they may be sent there."
+msgstr "消息包含漏洞、软件包以及最多十个 Node 名称。请确认可以将它们发送到那里。"
+
+#: src/vulnerability-alerts.js:527
+msgid "Next attempt: {when}"
+msgstr "下次尝试：{when}"
+
+#: src/vulnerability-alerts.js:126
+msgid "No alert has ended in the past 90 days."
+msgstr "过去 90 天内没有警报结束。"
+
+#: src/vulnerability-alerts.js:126
+msgid "No alert is open."
+msgstr "没有未结束的警报。"
+
+#: src/vulnerability-alerts.js:356
+#: src/vulnerability-alerts.js:513
+msgid "Nothing sent yet"
+msgstr "尚未发送任何消息"
+
+#: src/vulnerability-alerts.js:97
+msgid "Provider {name} is not syncing"
+msgstr "提供方 {name} 未在同步"
+
+#: src/vulnerability-alerts.js:418
+msgid "Remove the saved one"
+msgstr "删除已保存的值"
+
+#: src/vulnerability-alerts.js:417
+msgid "Set. Leave empty to keep it."
+msgstr "已设置。留空则保留。"
+
+#: src/vulnerability-alerts.js:147
+msgid "The console cannot tell whether {name} is fixed. Its destinations are told that a person dismissed it, and a PagerDuty incident is resolved."
+msgstr "console 无法判断 {name} 是否已修复。会告知其接收方该警报由人工忽略，PagerDuty 事件将标记为已解决。"
+
+#: src/vulnerability-alerts.js:290
+msgid "There are no destinations yet."
+msgstr "还没有接收方。"
+
+#: src/vulnerability-alerts.js:369
+msgid "There are no destinations yet. Add PagerDuty, an email address or a webhook."
+msgstr "还没有接收方。请添加 PagerDuty、电子邮件地址或 webhook。"
+
+#: src/vulnerability-alerts.js:167
+msgid "There are no rules, so nobody is told anything."
+msgstr "没有规则，因此不会通知任何人。"
+
+#: src/vulnerability-alerts.js:167
+msgid "There are no rules, so nobody is told anything. Add a destination first."
+msgstr "没有规则，因此不会通知任何人。请先添加接收方。"
+
+#: src/vulnerability-alerts.js:317
+msgid "Those the rule did not match before are sent as one summary, and not to PagerDuty. New ones are sent as alerts."
+msgstr "规则之前未匹配的漏洞会合并为一条摘要发送，且不会发送到 PagerDuty。新的漏洞会作为警报发送。"
+
+#: src/vulnerability-alerts.js:176
+msgid "Any severity"
+msgstr "任何严重程度"
+
+#: src/vulnerability-alerts.js:523
+msgid "{count} alert"
+msgid_plural "{count} alerts"
+msgstr[0] "{count} 个警报"
+
+#: src/vulnerability-alerts.js:178
+msgid "{count} node group"
+msgid_plural "{count} node groups"
+msgstr[0] "{count} 个 Node 组"
+
+#: src/vulnerability-alerts.js:100
+msgid "{count} node is no longer assessed"
+msgid_plural "{count} nodes are no longer assessed"
+msgstr[0] "不再评估 {count} 个 Node"
+
+#: src/vulnerability-alerts.js:315
+msgid "{count} vulnerability matches now"
+msgid_plural "{count} vulnerabilities match now"
+msgstr[0] "当前有 {count} 个漏洞匹配"

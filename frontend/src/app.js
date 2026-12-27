@@ -812,10 +812,16 @@ export function coverageReasonText(reason) {
   return COVERAGE_REASONS[reason] || reason || 'not assessed';
 }
 
-const CLOSE_REASONS = { fixed: 'fixed', provider_disabled: 'provider disabled', node_removed: 'node removed' };
+const CLOSE_REASONS = {
+  fixed: N_('Closed: fixed'),
+  not_assessed: N_('Closed: the node is no longer assessed, so it is not known whether this is fixed'),
+  provider_disabled: N_('Closed: provider disabled'),
+  node_removed: N_('Closed: node removed'),
+};
 
+// Why a finding closed, as a whole sentence.
 export function closeReasonText(reason) {
-  return CLOSE_REASONS[reason] || reason || 'closed';
+  return CLOSE_REASONS[reason] ? t(CLOSE_REASONS[reason]) : reason || t('Closed');
 }
 
 // Only https links from provider data are rendered as links, so a

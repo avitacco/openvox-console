@@ -23,6 +23,9 @@ msgstr "Дія"
 
 #: src/benchmark.js:207
 #: src/benchmarks.js:70
+#: src/vulnerability-alerts.js:131
+#: src/vulnerability-alerts.js:172
+#: src/vulnerability-alerts.js:374
 #: src/vulnerability-providers.js:75
 msgid "Actions"
 msgstr "Дії"
@@ -59,7 +62,8 @@ msgstr "Додати постачальника"
 msgid "Admin"
 msgstr "Адміністрування"
 
-#: src/vulnerabilities.js:95
+#: src/vulnerabilities.js:100
+#: src/vulnerability-alerts.js:131
 #: templates/pages/vulnerability.tmpl:12
 msgid "Affected nodes"
 msgstr "Уражені Nodes"
@@ -98,9 +102,9 @@ msgstr "Уражені Nodes"
 #: templates/pages/patches.tmpl:19
 #: templates/pages/patches.tmpl:20
 #: templates/pages/report.tmpl:12
-#: templates/pages/vulnerabilities.tmpl:12
-#: templates/pages/vulnerabilities.tmpl:20
-#: templates/pages/vulnerabilities.tmpl:25
+#: templates/pages/vulnerabilities.tmpl:15
+#: templates/pages/vulnerabilities.tmpl:23
+#: templates/pages/vulnerabilities.tmpl:28
 msgid "All"
 msgstr "Усі"
 
@@ -134,6 +138,7 @@ msgstr "Застосовується лише до цього браузера. 
 #: src/run-task.js:45
 #: src/user-groups.js:87
 #: src/users.js:40
+#: src/vulnerability-alerts.js:238
 #: src/vulnerability-providers.js:157
 #: templates/pages/group-import.tmpl:44
 #: templates/pages/plan-edit.tmpl:42
@@ -232,7 +237,8 @@ msgid "Created"
 msgstr "Створено"
 
 #: src/app.js:787
-#: templates/pages/vulnerabilities.tmpl:13
+#: src/vulnerability-alerts.js:51
+#: templates/pages/vulnerabilities.tmpl:16
 msgid "Critical"
 msgstr "Критична"
 
@@ -257,6 +263,9 @@ msgstr "Dashboard"
 #: src/user-groups.js:119
 #: src/user-groups.js:156
 #: src/users.js:130
+#: src/vulnerability-alerts.js:187
+#: src/vulnerability-alerts.js:213
+#: src/vulnerability-alerts.js:381
 #: src/vulnerability-providers.js:67
 #: src/window-edit.js:126
 #: templates/pages/group.tmpl:132
@@ -292,6 +301,8 @@ msgstr "Від'єднано"
 
 #: src/agentless.js:155
 #: src/agentless.js:74
+#: src/vulnerability-alerts.js:187
+#: src/vulnerability-alerts.js:381
 #: src/vulnerability-providers.js:66
 #: templates/pages/plan.tmpl:13
 #: templates/pages/schedule.tmpl:14
@@ -305,6 +316,7 @@ msgid "Edit as JSON"
 msgstr "Змінити як JSON"
 
 #: src/users.js:141
+#: src/vulnerability-alerts.js:20
 #: templates/pages/preferences.tmpl:18
 msgid "Email"
 msgstr "Ел. пошта"
@@ -313,6 +325,10 @@ msgstr "Ел. пошта"
 msgid "Email (optional)"
 msgstr "Ел. пошта (необов'язково)"
 
+#: src/vulnerability-alerts.js:172
+#: src/vulnerability-alerts.js:183
+#: src/vulnerability-alerts.js:374
+#: src/vulnerability-alerts.js:379
 #: src/vulnerability-providers.js:153
 #: src/vulnerability-providers.js:59
 #: src/vulnerability-providers.js:75
@@ -321,6 +337,9 @@ msgstr "Увімкнено"
 
 #: src/benchmark.js:199
 #: src/node.js:476
+#: src/vulnerability-alerts.js:131
+#: src/vulnerability-alerts.js:46
+#: src/vulnerability-alerts.js:47
 msgid "Ended"
 msgstr "Завершення"
 
@@ -376,6 +395,7 @@ msgstr "Facts"
 #: src/plan-common.js:72
 #: src/puppet-agent.js:222
 #: src/trend-chart.js:27
+#: src/vulnerability-alerts.js:36
 #: templates/pages/approvals.tmpl:23
 #: templates/pages/code.tmpl:60
 #: templates/pages/compliance.tmpl:51
@@ -433,12 +453,12 @@ msgid "First seen"
 msgstr "Уперше виявлено"
 
 #: src/node.js:854
-#: src/vulnerabilities.js:95
-#: templates/pages/vulnerabilities.tmpl:19
+#: src/vulnerabilities.js:100
+#: templates/pages/vulnerabilities.tmpl:22
 msgid "Fix"
 msgstr "Виправлення"
 
-#: templates/pages/vulnerabilities.tmpl:21
+#: templates/pages/vulnerabilities.tmpl:24
 msgid "Fix available"
 msgstr "Виправлення доступне"
 
@@ -463,7 +483,8 @@ msgid "Groups"
 msgstr "Групи"
 
 #: src/app.js:788
-#: templates/pages/vulnerabilities.tmpl:14
+#: src/vulnerability-alerts.js:52
+#: templates/pages/vulnerabilities.tmpl:17
 msgid "High"
 msgstr "Висока"
 
@@ -545,7 +566,8 @@ msgid "Log out"
 msgstr "Вийти"
 
 #: src/app.js:790
-#: templates/pages/vulnerabilities.tmpl:16
+#: src/vulnerability-alerts.js:54
+#: templates/pages/vulnerabilities.tmpl:19
 msgid "Low"
 msgstr "Низька"
 
@@ -568,19 +590,21 @@ msgid "Matching nodes"
 msgstr "Відповідні Nodes"
 
 #: src/app.js:789
-#: templates/pages/vulnerabilities.tmpl:15
+#: src/vulnerability-alerts.js:53
+#: templates/pages/vulnerabilities.tmpl:18
 msgid "Medium"
 msgstr "Середня"
 
 #: src/report.js:48
+#: src/vulnerability-alerts.js:518
 msgid "Message"
 msgstr "Повідомлення"
 
-#: templates/pages/vulnerabilities.tmpl:30
+#: templates/pages/vulnerabilities.tmpl:33
 msgid "Most affected nodes first"
 msgstr "Спершу з найбільшою кількістю Nodes"
 
-#: templates/pages/vulnerabilities.tmpl:29
+#: templates/pages/vulnerabilities.tmpl:32
 msgid "Most severe first"
 msgstr "Спершу найсерйозніші"
 
@@ -599,6 +623,12 @@ msgstr "Спершу найсерйозніші"
 #: src/user-groups.js:167
 #: src/user-groups.js:84
 #: src/users.js:141
+#: src/vulnerability-alerts.js:172
+#: src/vulnerability-alerts.js:284
+#: src/vulnerability-alerts.js:328
+#: src/vulnerability-alerts.js:374
+#: src/vulnerability-alerts.js:428
+#: src/vulnerability-alerts.js:472
 #: src/vulnerability-providers.js:150
 #: src/vulnerability-providers.js:75
 #: src/windows.js:49
@@ -675,7 +705,7 @@ msgstr "Немає подій для цього Report"
 msgid "No facts reported"
 msgstr "Facts не передано"
 
-#: templates/pages/vulnerabilities.tmpl:22
+#: templates/pages/vulnerabilities.tmpl:25
 msgid "No fix released"
 msgstr "Виправлення не випущено"
 
@@ -779,6 +809,7 @@ msgstr "Node"
 #: src/agent-tokens.js:77
 #: src/group-import.js:291
 #: src/roles.js:145
+#: src/vulnerability-alerts.js:288
 #: src/windows.js:49
 #: templates/pages/group-import.tmpl:4
 #: templates/pages/group.tmpl:4
@@ -815,11 +846,11 @@ msgstr "Ім'я Node"
 msgid "Nodes"
 msgstr "Nodes"
 
-#: src/vulnerabilities.js:47
+#: src/vulnerabilities.js:52
 msgid "Nodes assessed"
 msgstr "Перевірені Nodes"
 
-#: src/vulnerabilities.js:48
+#: src/vulnerabilities.js:53
 msgid "Nodes not assessed"
 msgstr "Неперевірені Nodes"
 
@@ -876,7 +907,7 @@ msgstr "Порядок"
 #: src/patches.js:131
 #: src/run-patch.js:76
 #: src/vulnerability.js:54
-#: templates/pages/vulnerabilities.tmpl:27
+#: templates/pages/vulnerabilities.tmpl:30
 msgid "Package"
 msgstr "Пакунок"
 
@@ -887,7 +918,7 @@ msgstr "Ім'я пакунка"
 #: src/node.js:854
 #: src/run-patch.js:127
 #: src/run-patch.js:150
-#: src/vulnerabilities.js:95
+#: src/vulnerabilities.js:100
 #: templates/layout.html.tmpl:69
 #: templates/pages/node.tmpl:31
 #: templates/pages/packages.tmpl:3
@@ -899,6 +930,7 @@ msgid "Pagination"
 msgstr "Посторінкова навігація"
 
 #: src/agentless.js:281
+#: src/vulnerability-alerts.js:15
 #: templates/pages/login.tmpl:11
 #: templates/pages/users.tmpl:21
 msgid "Password"
@@ -957,18 +989,18 @@ msgstr "Властивість"
 #: src/packages.js:146
 #: src/vulnerability.js:54
 #: templates/pages/packages.tmpl:10
-#: templates/pages/vulnerabilities.tmpl:24
+#: templates/pages/vulnerabilities.tmpl:27
 msgid "Provider"
 msgstr "Постачальник"
 
 #: src/node.js:854
 #: src/packages.js:79
-#: src/vulnerabilities.js:95
+#: src/vulnerabilities.js:100
 #: templates/pages/vulnerability-providers.tmpl:5
 msgid "Providers"
 msgstr "Постачальники"
 
-#: src/vulnerabilities.js:49
+#: src/vulnerabilities.js:54
 msgid "Providers enabled"
 msgstr "Увімкнені постачальники"
 
@@ -1097,6 +1129,7 @@ msgstr "Запуски"
 #: src/agentless.js:339
 #: src/agentless.js:409
 #: src/benchmark-common.js:186
+#: src/vulnerability-alerts.js:237
 #: src/vulnerability-providers.js:156
 #: templates/pages/agent-versions.tmpl:21
 #: templates/pages/compliance.tmpl:70
@@ -1130,9 +1163,10 @@ msgstr "Сервісні токени"
 #: src/benchmark.js:135
 #: src/node-benchmarks.js:73
 #: src/node.js:854
-#: src/vulnerabilities.js:95
+#: src/vulnerabilities.js:100
+#: src/vulnerability-alerts.js:131
 #: src/vulnerability.js:54
-#: templates/pages/vulnerabilities.tmpl:11
+#: templates/pages/vulnerabilities.tmpl:14
 msgid "Severity"
 msgstr "Серйозність"
 
@@ -1168,7 +1202,7 @@ msgstr "Підписано"
 msgid "Skipped"
 msgstr "Пропущено"
 
-#: templates/pages/vulnerabilities.tmpl:28
+#: templates/pages/vulnerabilities.tmpl:31
 msgid "Sort"
 msgstr "Сортування"
 
@@ -1187,6 +1221,9 @@ msgstr "Джерело для deploy"
 #: src/patches.js:242
 #: src/previews.js:148
 #: src/schedule-common.js:102
+#: src/vulnerability-alerts.js:131
+#: src/vulnerability-alerts.js:40
+#: src/vulnerability-alerts.js:41
 msgid "Started"
 msgstr "Початок"
 
@@ -1224,6 +1261,7 @@ msgid "Success"
 msgstr "Успіх"
 
 #: src/activity.js:39
+#: src/vulnerability-alerts.js:48
 msgid "Summary"
 msgstr "Зведення"
 
@@ -1266,6 +1304,10 @@ msgstr "Параметри верхнього рівня (JSON)"
 msgid "Triggered by"
 msgstr "Запущено"
 
+#: src/vulnerability-alerts.js:374
+#: src/vulnerability-alerts.js:426
+#: src/vulnerability-alerts.js:427
+#: src/vulnerability-alerts.js:472
 #: src/vulnerability-providers.js:148
 #: src/vulnerability-providers.js:149
 #: src/vulnerability-providers.js:75
@@ -1284,9 +1326,10 @@ msgstr "Без змін"
 #: src/benchmark-common.js:22
 #: src/i18n.js:177
 #: src/puppet-agent.js:17
+#: src/vulnerability-alerts.js:55
 #: templates/pages/agent-versions.tmpl:34
 #: templates/pages/nodes.tmpl:26
-#: templates/pages/vulnerabilities.tmpl:17
+#: templates/pages/vulnerabilities.tmpl:20
 msgid "Unknown"
 msgstr "Невідомо"
 
@@ -1327,13 +1370,14 @@ msgstr "Версії"
 #: templates/layout.html.tmpl:85
 #: templates/pages/node.tmpl:33
 #: templates/pages/vulnerabilities.tmpl:4
+#: templates/pages/vulnerability-alerts.tmpl:4
 #: templates/pages/vulnerability-providers.tmpl:4
 #: templates/pages/vulnerability.tmpl:4
 msgid "Vulnerabilities"
 msgstr "Вразливості"
 
 #: src/node.js:854
-#: src/vulnerabilities.js:95
+#: src/vulnerabilities.js:100
 msgid "Vulnerability"
 msgstr "Вразливість"
 
@@ -1356,7 +1400,7 @@ msgstr "напр. Linux"
 msgid "e.g. kernel"
 msgstr "напр. kernel"
 
-#: templates/pages/vulnerabilities.tmpl:27
+#: templates/pages/vulnerabilities.tmpl:30
 msgid "e.g. openssl"
 msgstr "напр. openssl"
 
@@ -1394,7 +1438,7 @@ msgstr "Автоматично"
 msgid "Job"
 msgstr "Job"
 
-#: templates/pages/vulnerabilities.tmpl:5
+#: templates/pages/vulnerabilities.tmpl:7
 msgid "Manage providers"
 msgstr "Керування постачальниками"
 
@@ -1575,7 +1619,7 @@ msgstr[2] ", +{count} ще"
 
 #: src/node.js:724
 #: src/patches.js:132
-#: src/vulnerabilities.js:87
+#: src/vulnerabilities.js:92
 msgid "Available"
 msgstr "Доступно"
 
@@ -1600,7 +1644,7 @@ msgstr "Остання помилка: {error}"
 msgid "Last success: {when}"
 msgstr "Останній успіх: {when}"
 
-#: src/vulnerabilities.js:87
+#: src/vulnerabilities.js:92
 msgid "None released"
 msgstr "Не випущено"
 
@@ -1629,6 +1673,7 @@ msgstr "Вхід&hellip;"
 #: src/agentless.js:111
 #: src/agentless.js:313
 #: src/status.js:133
+#: src/vulnerability-alerts.js:11
 msgid "Address"
 msgstr "Адреса"
 
@@ -2294,6 +2339,7 @@ msgid "A value is stored. Leave this empty to keep it."
 msgstr "Значення збережено. Залиште поле порожнім, щоб зберегти його."
 
 #: src/schedule-common.js:92
+#: src/vulnerability-alerts.js:23
 msgid "Active"
 msgstr "Активний"
 
@@ -2442,6 +2488,7 @@ msgstr "Група Nodes:"
 
 #: src/benchmark-common.js:168
 #: src/target-picker.js:219
+#: src/vulnerability-alerts.js:346
 #: src/window-edit.js:44
 msgid "Node groups cannot be listed: your role needs to be able to read them."
 msgstr "Групи Nodes не можна показати: ваша роль повинна мати право їх читати."
@@ -2578,6 +2625,7 @@ msgstr "Запущено розкладом:"
 #: src/previews.js:147
 #: src/schedule.js:65
 #: src/schedules.js:49
+#: src/vulnerability-alerts.js:131
 #: src/windows.js:50
 #: templates/pages/compliance.tmpl:46
 msgid "State"
@@ -2671,6 +2719,7 @@ msgstr "тижнів"
 #: src/preview.js:101
 #: src/run-patch.js:50
 #: src/target-picker.js:166
+#: src/vulnerability-alerts.js:98
 msgid "{count} node"
 msgid_plural "{count} nodes"
 msgstr[0] "{count} Node"
@@ -3114,6 +3163,7 @@ msgstr "Потрібні ім'я користувача та пароль."
 
 #: src/approvals.js:17
 #: src/plan-common.js:69
+#: src/vulnerability-alerts.js:34
 #: src/windows.js:23
 msgid "Waiting"
 msgstr "Очікування"
@@ -3525,6 +3575,7 @@ msgid "Finding the nodes in {group}…"
 msgstr "Пошук вузлів у {group}…"
 
 #: src/run-patch.js:76
+#: src/vulnerability-alerts.js:15
 msgid "From"
 msgstr "Було"
 
@@ -3614,6 +3665,7 @@ msgstr "Останні запуски виправлень"
 
 #: src/previews.js:148
 #: src/run-patch.js:76
+#: src/vulnerability-alerts.js:518
 msgid "Result"
 msgstr "Результат"
 
@@ -3639,6 +3691,7 @@ msgid "The updates each node is missing, as its own package manager reports them
 msgstr "Оновлення, яких бракує кожному вузлу, за даними його власного менеджера пакетів. Сканування лише дивиться. Запуск виправлень, розпочатий для групи вузлів, встановлює оновлення партіями."
 
 #: src/run-patch.js:76
+#: src/vulnerability-alerts.js:16
 msgid "To"
 msgstr "Стало"
 
@@ -3774,6 +3827,8 @@ msgstr "Видалити цю ціль?"
 
 #: src/agentless.js:305
 #: src/agentless.js:394
+#: src/vulnerability-alerts.js:283
+#: src/vulnerability-alerts.js:424
 msgid "Edit {name}"
 msgstr "Змінити {name}"
 
@@ -3847,6 +3902,7 @@ msgid "Pinned key"
 msgstr "Закріплений ключ"
 
 #: src/agentless.js:314
+#: src/vulnerability-alerts.js:13
 msgid "Port"
 msgstr "Порт"
 
@@ -4270,6 +4326,7 @@ msgstr "Конфіденційні значення ніколи не показ
 #: templates/pages/agent-versions.tmpl:29
 #: templates/pages/approvals.tmpl:17
 #: templates/pages/benchmark.tmpl:55
+#: templates/pages/vulnerability-alerts.tmpl:20
 msgid "Show"
 msgstr "Показати"
 
@@ -4605,6 +4662,7 @@ msgstr "Заборона"
 msgid "Blackout: nodes may not be changed during it"
 msgstr "Заборона: у цей час Nodes не можна змінювати"
 
+#: src/app.js:824
 #: src/node.js:916
 msgid "Closed"
 msgstr "Закритий"
@@ -4765,6 +4823,7 @@ msgstr "Жодне вікно не діє."
 msgid "Once this window is over, its nodes stay closed until you change or delete it."
 msgstr "Коли це вікно закінчиться, його Nodes залишаться закритими, доки ви його не зміните або не видалите."
 
+#: src/node.js:843
 #: src/node.js:915
 msgid "Open"
 msgstr "Відкритий"
@@ -4835,6 +4894,7 @@ msgstr "{day} (3-й раз у місяці)"
 #~ msgid "This node does not open in the next year, so jobs cannot change it without an override. Check the windows of its node groups."
 #~ msgstr ""
 
+#: src/vulnerability-alerts.js:18
 #: templates/pages/window-edit.tmpl:90
 msgid "Time zone"
 msgstr "Часовий пояс"
@@ -5134,6 +5194,8 @@ msgstr "Puppet Enterprise більше не знаходить цих класі
 #: src/benchmark.js:135
 #: src/benchmark.js:206
 #: src/node-benchmarks.js:73
+#: src/vulnerability-alerts.js:131
+#: src/vulnerability-alerts.js:518
 msgid "Rule"
 msgstr "Правило"
 
@@ -6106,6 +6168,8 @@ msgid "Rule:"
 msgstr "Правило:"
 
 #: src/benchmark-common.js:110
+#: src/vulnerability-alerts.js:171
+#: templates/pages/vulnerability-alerts.tmpl:30
 msgid "Rules"
 msgstr "Правила"
 
@@ -6421,3 +6485,418 @@ msgstr "Не вдалося зв'язатися з {server}: {reason}"
 #: src/code-live.js:23
 msgid "{server} does not allow the console to make new code live."
 msgstr "{server} не дозволяє консолі активувати новий код."
+
+#: src/vulnerability-alerts.js:424
+#: templates/pages/vulnerability-alerts.tmpl:39
+msgid "Add destination"
+msgstr "Додати отримувача"
+
+#: src/vulnerability-alerts.js:283
+#: templates/pages/vulnerability-alerts.tmpl:31
+msgid "Add rule"
+msgstr "Додати правило"
+
+#: src/vulnerability-alerts.js:130
+#: templates/pages/vulnerabilities.tmpl:6
+#: templates/pages/vulnerability-alerts.tmpl:19
+#: templates/pages/vulnerability-alerts.tmpl:5
+msgid "Alerts"
+msgstr "Сповіщення"
+
+#: src/vulnerability-alerts.js:178
+msgid "All nodes"
+msgstr "Усі Nodes"
+
+#: src/vulnerability-alerts.js:17
+msgid "At once"
+msgstr "Одразу"
+
+#: src/vulnerability-alerts.js:24
+#: src/vulnerability-alerts.js:44
+#: src/vulnerability-alerts.js:45
+msgid "Cannot be confirmed"
+msgstr "Неможливо підтвердити"
+
+#: src/app.js:816
+msgid "Closed: fixed"
+msgstr "Закрито: виправлено"
+
+#: src/app.js:819
+msgid "Closed: node removed"
+msgstr "Закрито: Node видалено"
+
+#: src/app.js:818
+msgid "Closed: provider disabled"
+msgstr "Закрито: постачальника вимкнено"
+
+#: src/app.js:817
+msgid "Closed: the node is no longer assessed, so it is not known whether this is fixed"
+msgstr "Закрито: Node більше не перевіряється, тому невідомо, чи це виправлено"
+
+#: src/vulnerability-alerts.js:211
+msgid "Delete {name}?"
+msgstr "Видалити {name}?"
+
+#: src/vulnerability-alerts.js:340
+msgid "Deleted group {id}"
+msgstr "Видалена група {id}"
+
+#: src/vulnerability-alerts.js:518
+msgid "Destination"
+msgstr "Отримувач"
+
+#: src/vulnerability-alerts.js:172
+#: src/vulnerability-alerts.js:289
+#: src/vulnerability-alerts.js:328
+#: src/vulnerability-alerts.js:373
+#: templates/pages/vulnerability-alerts.tmpl:38
+msgid "Destinations"
+msgstr "Отримувачі"
+
+#: src/vulnerability-alerts.js:111
+#: src/vulnerability-alerts.js:148
+msgid "Dismiss"
+msgstr "Відхилити"
+
+#: src/vulnerability-alerts.js:146
+msgid "Dismiss this alert?"
+msgstr "Відхилити це сповіщення?"
+
+#: src/vulnerability-alerts.js:31
+msgid "Dismissed"
+msgstr "Відхилено"
+
+#: src/vulnerability-alerts.js:10
+msgid "EU"
+msgstr "ЄС"
+
+#: src/vulnerability-alerts.js:10
+msgid "EU accounts have eu in their PagerDuty address."
+msgstr "Облікові записи ЄС мають eu в адресі PagerDuty."
+
+#: src/vulnerability-alerts.js:12
+msgid "Each request is signed with it, so that the receiver can check where it came from."
+msgstr "Ним підписується кожен запит, щоб сторона, що приймає, могла перевірити його походження."
+
+#: src/vulnerability-alerts.js:13
+msgid "Encryption"
+msgstr "Шифрування"
+
+#: src/vulnerability-alerts.js:357
+msgid "Failing, trying again"
+msgstr "Збій, буде повторна спроба"
+
+#: src/vulnerability-alerts.js:27
+msgid "Fixed"
+msgstr "Виправлено"
+
+#: src/vulnerability-alerts.js:18
+msgid "For once a day, such as Europe/Amsterdam."
+msgstr "Для надсилання раз на день, наприклад Europe/Amsterdam."
+
+#: src/vulnerability-alerts.js:17
+msgid "For once a day."
+msgstr "Для надсилання раз на день."
+
+#: src/vulnerability-alerts.js:9
+msgid "From an Events API v2 integration on the PagerDuty service."
+msgstr "З інтеграції Events API v2 у сервісі PagerDuty."
+
+#: src/vulnerability-alerts.js:9
+msgid "Integration key"
+msgstr "Ключ інтеграції"
+
+#: src/vulnerability-alerts.js:191
+msgid "Its alerts end, and its destinations are told so."
+msgstr "Його сповіщення завершаться, і отримувачі дізнаються про це."
+
+#: src/vulnerability-alerts.js:384
+msgid "Its settings, credentials and list of messages are removed."
+msgstr "Налаштування, облікові дані та список повідомлень буде видалено."
+
+#: src/vulnerability-alerts.js:374
+msgid "Last message"
+msgstr "Останнє повідомлення"
+
+#: src/vulnerability-alerts.js:15
+msgid "Leave empty for a server that needs no sign-in."
+msgstr "Залиште порожнім, якщо сервер не потребує входу."
+
+#: src/vulnerability-alerts.js:285
+#: src/vulnerability-alerts.js:328
+msgid "Lowest severity"
+msgstr "Найнижча серйозність"
+
+#: src/vulnerability-alerts.js:13
+msgid "Mail server"
+msgstr "Поштовий сервер"
+
+#: src/vulnerability-alerts.js:172
+msgid "Matching now"
+msgstr "Відповідає зараз"
+
+#: src/vulnerability-alerts.js:517
+#: templates/pages/vulnerability-alerts.tmpl:45
+msgid "Messages of the past 30 days"
+msgstr "Повідомлення за останні 30 днів"
+
+#: src/vulnerability-alerts.js:366
+msgid "Messages to {name} are not arriving: {reason}"
+msgstr "Повідомлення для {name} не доходять: {reason}"
+
+#: src/vulnerability-alerts.js:29
+msgid "No longer matches the rule"
+msgstr "Більше не відповідає правилу"
+
+#: src/vulnerability-alerts.js:28
+msgid "Nodes removed"
+msgstr "Nodes видалено"
+
+#: src/vulnerability-alerts.js:14
+msgid "None"
+msgstr "Немає"
+
+#: src/vulnerability-alerts.js:37
+msgid "Not sent"
+msgstr "Не надіслано"
+
+#: src/vulnerability-alerts.js:17
+msgid "Once a day"
+msgstr "Раз на день"
+
+#: src/vulnerability-alerts.js:16
+msgid "One or more addresses, separated by commas."
+msgstr "Одна або кілька адрес через кому."
+
+#: src/vulnerability-alerts.js:177
+#: src/vulnerability-alerts.js:286
+msgid "Only with a fix available"
+msgstr "Лише за наявності виправлення"
+
+#: templates/pages/vulnerability-alerts.tmpl:21
+msgid "Open alerts"
+msgstr "Відкриті сповіщення"
+
+#: templates/pages/vulnerability-alerts.tmpl:22
+msgid "Past alerts"
+msgstr "Минулі сповіщення"
+
+#: src/vulnerability-alerts.js:11
+msgid "Receives a POST request with JSON for each message."
+msgstr "Отримує запит POST з JSON для кожного повідомлення."
+
+#: src/vulnerability-alerts.js:14
+msgid "STARTTLS"
+msgstr "STARTTLS"
+
+#: src/vulnerability-alerts.js:13
+msgid "STARTTLS usually goes with port 587, TLS with port 465."
+msgstr "STARTTLS зазвичай використовує порт 587, TLS — порт 465."
+
+#: src/vulnerability-alerts.js:17
+msgid "Send"
+msgstr "Надсилання"
+
+#: src/vulnerability-alerts.js:381
+#: src/vulnerability-alerts.js:484
+#: src/vulnerability-alerts.js:492
+msgid "Send test"
+msgstr "Надіслати тест"
+
+#: src/vulnerability-alerts.js:35
+msgid "Sent"
+msgstr "Надіслано"
+
+#: src/vulnerability-alerts.js:10
+msgid "Service region"
+msgstr "Регіон сервісу"
+
+#: src/vulnerability-alerts.js:42
+#: src/vulnerability-alerts.js:43
+msgid "Severity raised"
+msgstr "Серйозність підвищилася"
+
+#: src/vulnerability-alerts.js:12
+msgid "Signing secret"
+msgstr "Секрет підпису"
+
+#: src/vulnerability-alerts.js:131
+msgid "Subject"
+msgstr "Тема"
+
+#: src/vulnerability-alerts.js:30
+msgid "Syncing again"
+msgstr "Знову синхронізується"
+
+#: src/vulnerability-alerts.js:14
+msgid "TLS"
+msgstr "TLS"
+
+#: src/vulnerability-alerts.js:172
+msgid "Tells about"
+msgstr "Повідомляє про"
+
+#: src/vulnerability-alerts.js:404
+msgid "The test message could not be sent: {reason}"
+msgstr "Не вдалося надіслати тестове повідомлення: {reason}"
+
+#: src/vulnerability-alerts.js:403
+msgid "The test message was sent."
+msgstr "Тестове повідомлення надіслано."
+
+#: src/vulnerability-alerts.js:439
+msgid "This address is not encrypted. Anyone on the way can read the messages."
+msgstr "Ця адреса не зашифрована. Будь-хто на шляху може прочитати повідомлення."
+
+#: src/vulnerability-alerts.js:518
+msgid "Time"
+msgstr "Час"
+
+#: src/vulnerability-alerts.js:17
+msgid "Time of day"
+msgstr "Час доби"
+
+#: src/vulnerability-alerts.js:10
+msgid "US"
+msgstr "США"
+
+#: src/vulnerability-alerts.js:15
+msgid "User name"
+msgstr "Ім'я користувача"
+
+#: templates/pages/vulnerability-alerts.tmpl:7
+msgid "Vulnerability alerts"
+msgstr "Сповіщення про вразливості"
+
+#: src/vulnerability-alerts.js:20
+msgid "Webhook"
+msgstr "Вебхук"
+
+#: src/vulnerability-alerts.js:177
+msgid "With or without a fix"
+msgstr "З виправленням або без"
+
+#: src/vulnerability-alerts.js:408
+msgid "{label} (optional)"
+msgstr "{label} (необов'язково)"
+
+#: src/vulnerability-alerts.js:202
+msgid "{name} is off."
+msgstr "{name}: вимкнено."
+
+#: src/vulnerability-alerts.js:202
+msgid "{name} is on."
+msgstr "{name}: увімкнено."
+
+#: src/vulnerability-alerts.js:219
+msgid "{name} was deleted."
+msgstr "{name}: видалено."
+
+#: src/vulnerability-alerts.js:154
+msgid "{name} was dismissed."
+msgstr "{name}: відхилено."
+
+#: src/vulnerability-alerts.js:273
+msgid "{name} was saved."
+msgstr "{name}: збережено."
+
+#: src/vulnerability-alerts.js:176
+msgid "{severity} and higher"
+msgstr "{severity} і вище"
+
+#: src/vulnerability-alerts.js:287
+msgid "Also tell when a provider stops syncing"
+msgstr "Повідомляти також, якщо постачальник перестав синхронізуватися"
+
+#: src/vulnerability-alerts.js:288
+msgid "Choose none for all nodes."
+msgstr "Не вибирайте жодної, щоб охопити всі Nodes."
+
+#: src/vulnerability-alerts.js:430
+msgid "Messages contain vulnerabilities, packages and up to ten node names. Make sure that they may be sent there."
+msgstr "Повідомлення містять вразливості, пакети та до десяти імен Nodes. Переконайтеся, що їх можна туди надсилати."
+
+#: src/vulnerability-alerts.js:527
+msgid "Next attempt: {when}"
+msgstr "Наступна спроба: {when}"
+
+#: src/vulnerability-alerts.js:126
+msgid "No alert has ended in the past 90 days."
+msgstr "За останні 90 днів жодне сповіщення не завершилося."
+
+#: src/vulnerability-alerts.js:126
+msgid "No alert is open."
+msgstr "Відкритих сповіщень немає."
+
+#: src/vulnerability-alerts.js:356
+#: src/vulnerability-alerts.js:513
+msgid "Nothing sent yet"
+msgstr "Ще нічого не надіслано"
+
+#: src/vulnerability-alerts.js:97
+msgid "Provider {name} is not syncing"
+msgstr "Постачальник {name} не синхронізується"
+
+#: src/vulnerability-alerts.js:418
+msgid "Remove the saved one"
+msgstr "Видалити збережене значення"
+
+#: src/vulnerability-alerts.js:417
+msgid "Set. Leave empty to keep it."
+msgstr "Задано. Залиште порожнім, щоб зберегти."
+
+#: src/vulnerability-alerts.js:147
+msgid "The console cannot tell whether {name} is fixed. Its destinations are told that a person dismissed it, and a PagerDuty incident is resolved."
+msgstr "Консоль не може визначити, чи виправлено {name}. Отримувачам повідомлять, що сповіщення відхилила людина, а інцидент PagerDuty буде закрито."
+
+#: src/vulnerability-alerts.js:290
+msgid "There are no destinations yet."
+msgstr "Отримувачів ще немає."
+
+#: src/vulnerability-alerts.js:369
+msgid "There are no destinations yet. Add PagerDuty, an email address or a webhook."
+msgstr "Отримувачів ще немає. Додайте PagerDuty, адресу електронної пошти або вебхук."
+
+#: src/vulnerability-alerts.js:167
+msgid "There are no rules, so nobody is told anything."
+msgstr "Правил немає, тому ніхто не отримує повідомлень."
+
+#: src/vulnerability-alerts.js:167
+msgid "There are no rules, so nobody is told anything. Add a destination first."
+msgstr "Правил немає, тому ніхто не отримує повідомлень. Спершу додайте отримувача."
+
+#: src/vulnerability-alerts.js:317
+msgid "Those the rule did not match before are sent as one summary, and not to PagerDuty. New ones are sent as alerts."
+msgstr "Те, що раніше не відповідало правилу, надсилається одним підсумком, але не в PagerDuty. Нове надсилається як сповіщення."
+
+#: src/vulnerability-alerts.js:176
+msgid "Any severity"
+msgstr "Будь-яка серйозність"
+
+#: src/vulnerability-alerts.js:523
+msgid "{count} alert"
+msgid_plural "{count} alerts"
+msgstr[0] "{count} сповіщення"
+msgstr[1] "{count} сповіщення"
+msgstr[2] "{count} сповіщень"
+
+#: src/vulnerability-alerts.js:178
+msgid "{count} node group"
+msgid_plural "{count} node groups"
+msgstr[0] "{count} група Nodes"
+msgstr[1] "{count} групи Nodes"
+msgstr[2] "{count} груп Nodes"
+
+#: src/vulnerability-alerts.js:100
+msgid "{count} node is no longer assessed"
+msgid_plural "{count} nodes are no longer assessed"
+msgstr[0] "{count} Node більше не перевіряється"
+msgstr[1] "{count} Nodes більше не перевіряються"
+msgstr[2] "{count} Nodes більше не перевіряються"
+
+#: src/vulnerability-alerts.js:315
+msgid "{count} vulnerability matches now"
+msgid_plural "{count} vulnerabilities match now"
+msgstr[0] "Зараз відповідає {count} вразливість"
+msgstr[1] "Зараз відповідають {count} вразливості"
+msgstr[2] "Зараз відповідають {count} вразливостей"

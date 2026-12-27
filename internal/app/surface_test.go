@@ -73,6 +73,8 @@ var preSplitBaseline = Surface{
 		"agent-upgrade-coordinator",
 		// go vulnScheduler.Run(ctx)
 		"vulnerability-scheduler",
+		// go alertWorker.Run(ctx)
+		"vulnerability-alerts",
 		// Added by add-patch-inventory: the periodic patch scan.
 		"patch-scanner",
 		// Added by add-policy-compliance: the daily compliance record.
@@ -179,7 +181,7 @@ func TestModeSurfacesMatchSpec(t *testing.T) {
 			// web starts jobs through the REST API it serves, and the
 			// instance that starts a job is the one that follows it.
 			mustHaveWorker: []string{workerStatusResponder, workerDispatcher},
-			mustNotWorker:  []string{workerInitialRun, workerAgentUpgrade, workerVulnScheduler, workerPatchScanner, workerComplianceRecorder, workerJobReaper, workerScheduler, workerBenchmarkScanner},
+			mustNotWorker:  []string{workerInitialRun, workerAgentUpgrade, workerVulnScheduler, workerVulnAlerts, workerPatchScanner, workerComplianceRecorder, workerJobReaper, workerScheduler, workerBenchmarkScanner},
 		},
 		{
 			// "enc SHALL serve only the ENC classification endpoint and
@@ -197,7 +199,7 @@ func TestModeSurfacesMatchSpec(t *testing.T) {
 			mustHaveListen: []string{listenerHTTP},
 			mustNotListen:  []string{listenerNodeTransport},
 			mustHaveWorker: []string{workerStatusResponder},
-			mustNotWorker:  []string{workerDispatcher, workerInitialRun, workerAgentUpgrade, workerVulnScheduler, workerPatchScanner, workerComplianceRecorder, workerScheduler, workerBenchmarkScanner},
+			mustNotWorker:  []string{workerDispatcher, workerInitialRun, workerAgentUpgrade, workerVulnScheduler, workerVulnAlerts, workerPatchScanner, workerComplianceRecorder, workerScheduler, workerBenchmarkScanner},
 		},
 		{
 			// "orchestrator SHALL terminate node transport connections and
@@ -210,7 +212,7 @@ func TestModeSurfacesMatchSpec(t *testing.T) {
 			// The scheduler runs beside the dispatcher: the job a
 			// schedule starts is dispatched by the instance that fired it.
 			mustHaveWorker: []string{workerDispatcher, workerInitialRun, workerAgentUpgrade, workerScheduler, workerBenchmarkScanner, workerStatusResponder},
-			mustNotWorker:  []string{workerVulnScheduler, workerPatchScanner, workerComplianceRecorder},
+			mustNotWorker:  []string{workerVulnScheduler, workerVulnAlerts, workerPatchScanner, workerComplianceRecorder},
 		},
 		{
 			// "worker SHALL run background workers, and SHALL NOT serve
@@ -221,7 +223,7 @@ func TestModeSurfacesMatchSpec(t *testing.T) {
 			mustNotRoutes:  []string{routeWebUI, routeRBAC, routeENC, routeCodeManager, routeOrchestrator, routeStatus},
 			mustHaveListen: []string{listenerHTTP},
 			mustNotListen:  []string{listenerNodeTransport},
-			mustHaveWorker: []string{workerVulnScheduler, workerPatchScanner, workerComplianceRecorder, workerStatusResponder},
+			mustHaveWorker: []string{workerVulnScheduler, workerVulnAlerts, workerPatchScanner, workerComplianceRecorder, workerStatusResponder},
 			mustNotWorker:  []string{workerDispatcher, workerInitialRun, workerAgentUpgrade, workerScheduler, workerBenchmarkScanner},
 		},
 	}

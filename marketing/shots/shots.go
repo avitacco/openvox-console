@@ -328,6 +328,13 @@ var All = withDefaults([]Shot{
 		MustContain: "OSV advisory feed",
 	},
 	{
+		Name:        "vulnerability-alerts",
+		Path:        "/vulnerability-alerts.html",
+		Caption:     N_("The Vulnerability alerts page: the alerts that are open now, the rule that raised them, and the destinations it tells"),
+		ReadyWhen:   "#destinations tbody tr",
+		MustContain: "Security mailbox",
+	},
+	{
 		Name:        "activity",
 		Path:        "/activity.html",
 		Caption:     N_("The audit trail recording who changed what in the console and when"),

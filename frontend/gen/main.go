@@ -36,6 +36,7 @@ var pages = []page{
 	{Name: "agent-versions.html", Title: "Agent versions - OpenVox Console", Script: "agent-versions", ShowHeader: true, ActiveNav: "agent-versions"},
 	{Name: "vulnerabilities.html", Title: "Vulnerabilities - OpenVox Console", Script: "vulnerabilities", ShowHeader: true, ActiveNav: "vulnerabilities"},
 	{Name: "vulnerability.html", Title: "Vulnerability - OpenVox Console", Script: "vulnerability", ShowHeader: true, ActiveNav: "vulnerabilities"},
+	{Name: "vulnerability-alerts.html", Title: "Vulnerability alerts - OpenVox Console", Script: "vulnerability-alerts", ShowHeader: true, ActiveNav: "vulnerabilities"},
 	{Name: "vulnerability-providers.html", Title: "Vulnerability Providers - OpenVox Console", Script: "vulnerability-providers", ShowHeader: true, ActiveNav: "vulnerabilities"},
 	{Name: "group.html", Title: "Node Group - OpenVox Console", Script: "group", ShowHeader: true, ActiveNav: "groups"},
 	{Name: "groups.html", Title: "Node Groups - OpenVox Console", Script: "groups", ShowHeader: true, ActiveNav: "groups"},

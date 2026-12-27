@@ -28,6 +28,7 @@ import (
 	"github.com/voxpupuli/enterprise-console/internal/agentpackage"
 	"github.com/voxpupuli/enterprise-console/internal/agentrequests"
 	"github.com/voxpupuli/enterprise-console/internal/agentupgrade"
+	"github.com/voxpupuli/enterprise-console/internal/alerts"
 	"github.com/voxpupuli/enterprise-console/internal/auditlog"
 	"github.com/voxpupuli/enterprise-console/internal/benchmark"
 	"github.com/voxpupuli/enterprise-console/internal/certstatus"
@@ -328,6 +329,7 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 		auditlog.CategoryCode:            cfg.AuditCode,
 		auditlog.CategoryOrchestrator:    cfg.AuditOrchestrator,
 		auditlog.CategoryVulnerabilities: cfg.AuditVulnerabilities,
+		auditlog.CategoryFindings:        cfg.AuditFindings,
 	}, runtime.NewLogger(openAuditOutput(logger, cfg.AuditLogPath)))
 	auditWrite := func(category auditlog.Category) func(r *http.Request, event auditlog.Event) {
 		return func(r *http.Request, event auditlog.Event) {
@@ -719,9 +721,15 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 	}
 	vulnStore := vulnerability.NewStore(db.Pool, vulnRegistry, secretsSealer)
 	vulnEngine := vulnerability.NewEngine(db.Pool)
+	vulnEngine.RecordEvents(cfg.AuditFindings >= auditlog.LevelWrites)
 	vulnScheduler := vulnerability.NewScheduler(vulnStore, vulnEngine,
 		singletonLeases, openvoxdbClient,
 		vulnerability.Deps{Pool: db.Pool, HTTPClient: &http.Client{}, Logger: logger}, logger)
+
+	alertStore := alerts.NewStore(db.Pool, alerts.Types(), secretsSealer, groupnodes.NewResolver(classifierStore, openvoxdbClient).NodesInGroups,
+		alerts.Deps{HTTPClient: &http.Client{}, ConsoleURL: cfg.ConsoleBaseURL})
+	alertWorker := alerts.NewWorker(alertStore, singletonLeases, vulnEngine,
+		func(e auditlog.Event) { auditEmitter.Write(auditlog.CategoryFindings, e) }, logger)
 
 	// Route registration is expressed as one builder per named group, so
 	// that which groups run is decided by the mode table (see surface.go)
@@ -1196,6 +1204,7 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 				auditWrite(auditlog.CategoryVulnerabilities), auditRead(auditlog.CategoryVulnerabilities))
 			vulnHandlers.SetScope(nodeScope)
 			vulnHandlers.Register(mux, authorize)
+			alerts.NewHandlers(alertStore, nodeScope, auditWrite(auditlog.CategoryVulnerabilities)).Register(mux, authorize)
 		},
 		routeActivity: func(mux *http.ServeMux) {
 			activity.NewHandlers(activityStore).Register(mux, authorize)
@@ -1291,6 +1300,9 @@ func Run(ctx context.Context, cfg runtime.Config, logger *slog.Logger) error {
 	// (their leases simply expire if the process exits first).
 	if migrationsOK && surface.HasWorker(workerVulnScheduler) {
 		go vulnScheduler.Run(ctx)
+	}
+	if migrationsOK && surface.HasWorker(workerVulnAlerts) {
+		go alertWorker.Run(ctx)
 	}
 	if migrationsOK && surface.HasWorker(workerPatchScanner) {
 		go patchScheduler.Run(ctx)

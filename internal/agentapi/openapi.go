@@ -106,7 +106,7 @@ var undocumented = map[string]string{
 	"/api/v1/code-repositories": "the code page",
 	"/api/v1/agentless":         "administration of agentless targets and their credentials",
 	"/api/v1/node-connectivity": "the nodes page",
-	"/api/v1/vulnerability-":    "administration of vulnerability providers",
+	"/api/v1/vulnerability-":    "administration of vulnerability providers and alerts",
 	"/api/v1/compliance/benchmarks/results/{profile}/export": "a CSV file for people; the same data is in the documented routes",
 	"/api/v1/compliance/policy/export/":                      "CSV files for people; the same data is in the documented routes",
 	"/api/v1/compliance/policy/settings":                     "settings",
