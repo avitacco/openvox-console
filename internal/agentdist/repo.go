@@ -1,15 +1,19 @@
 package agentdist
 
 import (
+	"archive/tar"
 	"bytes"
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"path"
 	"sort"
+	"strconv"
+	"strings"
 	"time"
 )
 
@@ -138,14 +142,18 @@ func (r *packageRepo) buildAptMetadata(entries []manifestEntry) error {
 	for _, arch := range arches {
 		var buf bytes.Buffer
 		for _, e := range byArch[arch] {
-			fmt.Fprintf(&buf, "Package: %s\n", packageName)
-			fmt.Fprintf(&buf, "Version: %s\n", e.Version)
-			fmt.Fprintf(&buf, "Architecture: %s\n", e.Arch)
-			fmt.Fprintf(&buf, "Maintainer: OpenVox Console\n")
+			// The package's own fields, not a list of our own: apt takes
+			// a package whose fields differ between the index and the
+			// node (Installed-Size, dependencies) for another build of
+			// the same version, and offers it as an update forever.
+			control, err := debControl(r.debFiles[e.Filename])
+			if err != nil {
+				return fmt.Errorf("reading %s: %w", e.Filename, err)
+			}
+			buf.WriteString(control)
 			fmt.Fprintf(&buf, "Filename: %s\n", aptPoolPath(e.Filename))
 			fmt.Fprintf(&buf, "Size: %d\n", e.Size)
 			fmt.Fprintf(&buf, "SHA256: %s\n", e.SHA256)
-			fmt.Fprintf(&buf, "Description: OpenVox Console node-agent-client - connects a node to its console over the NATS-based node transport.\n")
 			fmt.Fprintf(&buf, "\n")
 		}
 		plain := buf.Bytes()
@@ -176,6 +184,62 @@ func (r *packageRepo) buildAptMetadata(entries []manifestEntry) error {
 	}
 	r.aptRelease = rel.Bytes()
 	return nil
+}
+
+// debControl returns the control fields of a .deb, one per line and
+// without the empty ones, which dpkg does not keep either. A .deb is an
+// ar archive: an 8-byte magic, then members each led by a 60-byte header
+// and padded to an even length.
+func debControl(deb []byte) (string, error) {
+	rest, ok := bytes.CutPrefix(deb, []byte("!<arch>\n"))
+	if !ok {
+		return "", errors.New("not a deb package")
+	}
+	for len(rest) >= 60 {
+		name := strings.TrimRight(string(rest[:16]), " /")
+		size, err := strconv.Atoi(strings.TrimSpace(string(rest[48:58])))
+		if err != nil || size < 0 || size > len(rest)-60 {
+			return "", errors.New("malformed deb package")
+		}
+		member := rest[60 : 60+size]
+		if name != "control.tar.gz" {
+			rest = rest[min(60+size+size%2, len(rest)):]
+			continue
+		}
+		gz, err := gzip.NewReader(bytes.NewReader(member))
+		if err != nil {
+			return "", err
+		}
+		for tr := tar.NewReader(gz); ; {
+			h, err := tr.Next()
+			if err != nil {
+				return "", fmt.Errorf("no control file: %w", err)
+			}
+			if path.Clean(h.Name) != "control" {
+				continue
+			}
+			data, err := io.ReadAll(tr)
+			if err != nil {
+				return "", err
+			}
+			return controlFields(string(data)), nil
+		}
+	}
+	return "", errors.New("no control.tar.gz in the deb package")
+}
+
+func controlFields(control string) string {
+	var out strings.Builder
+	lines := strings.Split(control, "\n")
+	for i, line := range lines {
+		line = strings.TrimRight(line, " \t\r")
+		continued := i+1 < len(lines) && strings.HasPrefix(lines[i+1], " ")
+		if line == "" || (strings.HasSuffix(line, ":") && !strings.HasPrefix(line, " ") && !continued) {
+			continue
+		}
+		out.WriteString(line + "\n")
+	}
+	return out.String()
 }
 
 // buildYumMetadata hand-formats primary.xml rather than using
