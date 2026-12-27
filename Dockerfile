@@ -94,7 +94,7 @@ RUN set -eux; \
 # 165MB (the distroless image it replaces was 129MB). Both the console
 # and g10k are CGO_ENABLED=0 static binaries, so musl never enters into
 # it - nothing in this stage links against the C library.
-FROM alpine:3.22
+FROM alpine:3.25
 RUN apk add --no-cache ca-certificates git openssh-client bash
 
 COPY --from=build /out/console /console
