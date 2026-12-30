@@ -22,7 +22,7 @@
 # a different Chrome lays text out differently, and a screenshot set that
 # moved because the browser moved is exactly the noise the determinism
 # requirement exists to prevent.
-FROM chromedp/headless-shell:131.0.6778.86
+FROM chromedp/headless-shell:160.0.8195.19
 
 # The font versions are pinned for that same reason - a font revision
 # changes glyph shapes and metrics, and every capture with it. Bumping
@@ -36,9 +36,9 @@ FROM chromedp/headless-shell:131.0.6778.86
 #   fonts-noto-core  - Devanagari for Hindi (hi), among many others
 #   fontconfig       - fc-cache; the library is already here for Chrome,
 #                      but the cache-building binary is not
-ARG NOTO_CJK_VERSION=1:20220127+repack1-1
-ARG NOTO_CORE_VERSION=20201225-1
-ARG FONTCONFIG_VERSION=2.14.1-4
+ARG NOTO_CJK_VERSION=1:20240730+repack1-1
+ARG NOTO_CORE_VERSION=20201225-2
+ARG FONTCONFIG_VERSION=2.15.0-2.3
 
 RUN apt-get update \
   && apt-get install -y --no-install-recommends \

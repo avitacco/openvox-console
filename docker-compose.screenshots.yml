@@ -80,7 +80,7 @@ services:
     # Named so the built image is reused rather than rebuilt from scratch
     # on every `up`, and so it is obvious in `docker image ls` what it is
     # and which upstream it came from.
-    image: enterprise-console/headless-chrome:131.0.6778.86-fonts
+    image: enterprise-console/headless-chrome:160.0.8195.19-fonts
     hostname: headless-chrome
     # Chrome needs more than the default 64MB of shared memory or it
     # crashes part-way through rendering a large page.
@@ -89,8 +89,8 @@ services:
     command:
       - --no-sandbox
       - --disable-gpu
-      - --remote-debugging-address=0.0.0.0
-      - --remote-debugging-port=9222
+      # No --remote-debugging-port here: the image forwards 9222 to
+      # Chrome itself, and a second listener on it stops Chrome's own.
       # Font rendering has to be identical run to run; these disable the
       # sources of variation that are not the page itself.
       - --force-device-scale-factor=2
