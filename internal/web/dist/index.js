@@ -180,7 +180,7 @@ async function loadRecentActivity() {
         const occurred = new Date(e.occurredAt);
         const time = formatTime(occurred);
         const fullDate = formatDateTime(occurred);
-        // Who did it, matching the Recent runs list's use of vox-datum
+        // Who did it, matching the Recent jobs list's use of vox-datum
         // above. Omitted rather than shown blank for an event with no
         // actor - a scheduled sync has no user behind it, and "User:"
         // with nothing after it reads as missing data.
@@ -209,9 +209,8 @@ async function loadRecentJobs() {
     const page = await fetchJSON('/api/v1/orchestrator/jobs?page=1&pageSize=5');
     if (page.items.length === 0) {
       recentJobsEl.innerHTML = `
-        <vox-empty-state heading="${t('No runs yet')}">
+        <vox-empty-state heading="${t('No jobs yet')}">
           <vox-icon slot="icon" name="orchestrate" size="lg"></vox-icon>
-          No runs triggered yet.
         </vox-empty-state>`;
       return;
     }
@@ -331,7 +330,7 @@ load();
 // Keep the dashboard's independently-loaded sections current without a
 // manual reload. Refreshed together, all in the same tick, rather than
 // staggered - these sections describe the same fleet state from
-// different angles (e.g. a failed run in Recent runs vs. its count in
+// different angles (e.g. a failed run in Recent jobs vs. its count in
 // Fleet status, or a newly-added node in the inventory table vs. Fleet
 // status's total), and refreshing them out of phase makes them visibly
 // disagree with each other for part of each cycle.

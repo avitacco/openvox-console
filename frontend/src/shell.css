@@ -84,7 +84,7 @@ body {
   position: relative;
 }
 
-/* Recent runs' status badge should sit flush against the card's right
+/* Recent jobs' status badge should sit flush against the card's right
    edge, like a table's trailing column. vox-record-list's :host sizes
    its 3 content columns (heading/meta/end) as max-content and adds a
    4th, always-empty 1fr column after them (no slot ever renders into
@@ -575,7 +575,7 @@ pre.value {
    1. The track override below is a WORKAROUND for a voxblocks defect:
       vox-record-list sets `grid-template-columns: repeat(3, max-content)
       1fr` in its shadow root, and a bare max-content track has no upper
-      bound, so one long cell (a fully-qualified hostname in Recent runs)
+      bound, so one long cell (a fully-qualified hostname in Recent jobs)
       made the grid wider than the card holding it - measured at 510px of
       content in a 483px container. An author rule on the host element
       wins over the component's own :host rule, which is the only reason
