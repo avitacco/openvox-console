@@ -227,7 +227,10 @@ local login or service tokens. It's entirely optional: leaving
 
 - `CONSOLE_OIDC_ISSUER`, `CONSOLE_OIDC_CLIENT_ID`,
   `CONSOLE_OIDC_CLIENT_SECRET`, `CONSOLE_OIDC_REDIRECT_URL` - standard
-  OIDC client registration values from your identity provider.
+  OIDC client registration values from your identity provider. The
+  redirect URL should be `https://`: some providers (Pocket ID 3, for one)
+  refuse plain `http://` except to localhost, and the console warns about
+  it at startup.
 - `CONSOLE_OIDC_SCOPES` (default `openid profile email groups`).
 - `CONSOLE_OIDC_USERNAME_CLAIM` (default `email`) - which ID token claim
   seeds the local, human-readable username on first login.
@@ -244,6 +247,10 @@ claims directly in the ID token**, not only via its userinfo endpoint -
 some providers withhold non-essential claims from the ID token by default
 whenever an access token is also issued, and need an explicit setting to
 include them anyway.
+
+**When a login fails**, the login page says what kind of failure it was
+and the console's log has the detail, including the error the provider
+sent: look for `OIDC provider refused the login` or `OIDC login failed`.
 
 **Local dev / testing** points at a real, self-hosted OIDC provider (not a
 mock) via `.env`'s `CONSOLE_OIDC_*` values - see `.env`'s comments for what

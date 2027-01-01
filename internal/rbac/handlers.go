@@ -183,7 +183,8 @@ func (h *Handlers) oidcLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	url, err := h.oidc.AuthorizationURL(r.Context())
 	if err != nil {
-		writeJSONError(w, http.StatusBadGateway, err.Error())
+		h.oidc.logger.Error("OIDC login could not be started", "error", err)
+		redirectToFailedSSO(w, r, ssoFailed)
 		return
 	}
 	http.Redirect(w, r, url, http.StatusFound)
@@ -192,22 +193,48 @@ func (h *Handlers) oidcLogin(w http.ResponseWriter, r *http.Request) {
 // oidcCallback completes an OIDC login and hands the issued tokens to
 // the frontend via a URL fragment (never sent to the server, not logged)
 // - see design.md's "Token delivery" decision.
+//
+// A person's browser lands here, not an API client, so every failure
+// goes back to the login page with a reason it can explain, and the
+// detail goes to the log for whoever runs the console.
 func (h *Handlers) oidcCallback(w http.ResponseWriter, r *http.Request) {
 	if !h.oidc.Configured() {
 		writeJSONError(w, http.StatusServiceUnavailable, "oidc is not configured")
 		return
 	}
 
-	code := r.URL.Query().Get("code")
-	state := r.URL.Query().Get("state")
+	query := r.URL.Query()
+	// A provider that turns a login down says why here, in place of a
+	// code (RFC 6749 section 4.1.2.1).
+	if providerError := query.Get("error"); providerError != "" {
+		h.oidc.logger.Warn("OIDC provider refused the login",
+			"error", truncateForLog(providerError),
+			"description", truncateForLog(query.Get("error_description")))
+		reason := ssoRefused
+		if providerError == "access_denied" {
+			reason = ssoDenied
+		}
+		redirectToFailedSSO(w, r, reason)
+		return
+	}
+
+	code := query.Get("code")
+	state := query.Get("state")
 	if code == "" || state == "" {
-		writeJSONError(w, http.StatusBadRequest, "missing code or state")
+		h.oidc.logger.Warn("OIDC callback arrived without a code or state, and without an error from the provider",
+			"hasCode", code != "", "hasState", state != "")
+		redirectToFailedSSO(w, r, ssoFailed)
 		return
 	}
 
 	pair, err := h.oidc.HandleCallback(r.Context(), code, state)
 	if err != nil {
-		writeJSONError(w, http.StatusUnauthorized, "oidc login failed")
+		h.oidc.logger.Warn("OIDC login failed", "error", truncateForLog(err.Error()))
+		reason := ssoFailed
+		if errors.Is(err, ErrInvalidOIDCState) {
+			reason = ssoExpired
+		}
+		redirectToFailedSSO(w, r, reason)
 		return
 	}
 
@@ -216,6 +243,31 @@ func (h *Handlers) oidcCallback(w http.ResponseWriter, r *http.Request) {
 		"refresh_token": {pair.RefreshToken},
 	}
 	http.Redirect(w, r, "/oidc-callback.html#"+fragment.Encode(), http.StatusFound)
+}
+
+// The reasons the login page can explain a failed SSO login by. They are
+// a fixed set, and the provider's own words are never among them: anyone
+// can make a link to the callback, so passing its text on would let them
+// choose what the login page says. login.js holds the message for each.
+const (
+	ssoDenied  = "denied"  // the person, or the provider's rules, said no
+	ssoRefused = "refused" // the provider rejected the request itself
+	ssoExpired = "expired" // the login state is unknown, used or too old
+	ssoFailed  = "failed"  // anything else
+)
+
+func redirectToFailedSSO(w http.ResponseWriter, r *http.Request, reason string) {
+	http.Redirect(w, r, "/login.html?sso_error="+reason, http.StatusFound)
+}
+
+// truncateForLog bounds text that came from outside the console, since
+// the callback answers anyone.
+func truncateForLog(s string) string {
+	const limit = 500
+	if len(s) <= limit {
+		return s
+	}
+	return strings.ToValidUTF8(s[:limit], "") + "..."
 }
 
 func (h *Handlers) logout(w http.ResponseWriter, r *http.Request) {

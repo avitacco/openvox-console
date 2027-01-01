@@ -167,7 +167,39 @@ explicitly configured (issuer, client ID/secret, redirect URI).
 #### Scenario: Invalid or tampered callback rejected
 - **WHEN** an OIDC callback arrives with a state that doesn't match a
   login the console initiated, or an ID token that fails validation
-- **THEN** the system rejects the callback and issues no tokens
+- **THEN** the system rejects the callback and issues no tokens, and the
+  user is returned to the login page with a message
+
+### Requirement: A failed OIDC login is explained
+An OIDC login that fails SHALL return the user to the login page with a
+message saying whether it was not allowed or cancelled, refused by the
+provider, expired or already used, or failed otherwise. The system SHALL
+log the reason, including the error and description the provider sent, up
+to a limited length. Text sent by the provider SHALL NOT be shown on the
+login page, since anyone can construct a link to the callback.
+
+#### Scenario: The provider refuses the login
+- **WHEN** the provider sends the user back with an error in place of an
+  authorization code
+- **THEN** the login page says the provider refused the request, or that
+  the sign-in was not allowed or was cancelled, and the log records the
+  provider's error and description
+
+#### Scenario: A crafted callback link cannot put text on the login page
+- **WHEN** someone opens a link to the callback carrying an error and
+  description of its author's choosing
+- **THEN** the login page shows only the console's own message
+
+### Requirement: An insecure OIDC redirect URI is reported
+The system SHALL log a warning at startup when the configured OIDC
+redirect URI is plain `http` to a host other than localhost or a loopback
+address.
+
+#### Scenario: Insecure redirect URI reported at startup
+- **WHEN** the console starts with an OIDC redirect URI that is plain
+  `http` to a host other than localhost or a loopback address
+- **THEN** the log carries a warning naming the setting, and OIDC login
+  stays available
 
 ### Requirement: OIDC login provisions a local user
 The system SHALL, on a successful OIDC login, find or create a local user

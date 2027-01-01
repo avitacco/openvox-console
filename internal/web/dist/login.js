@@ -37,6 +37,30 @@ async function login() {
   }
 }
 
+// Why an SSO sign-in came back without signing anyone in. The server
+// sends one of these reasons, never the provider's own text (see
+// redirectToFailedSSO in internal/rbac/handlers.go); anything else gets
+// the general message.
+function ssoErrorMessage(reason) {
+  switch (reason) {
+    case 'denied':
+      return t('Your identity provider did not let you sign in, or the sign-in was cancelled.');
+    case 'refused':
+      return t("Your identity provider refused the console's sign-in request. An administrator can find the reason in the console's log.");
+    case 'expired':
+      return t('This SSO sign-in has expired or was already used. Try again.');
+    default:
+      return t("SSO sign-in failed. An administrator can find the reason in the console's log.");
+  }
+}
+
+const ssoError = new URLSearchParams(window.location.search).get('sso_error');
+if (ssoError !== null) {
+  errorEl.innerHTML = `<vox-alert variant="danger">${escapeHtml(ssoErrorMessage(ssoError))}</vox-alert>`;
+  // So a reload, or a bookmark, does not show an old failure again.
+  history.replaceState(null, '', window.location.pathname);
+}
+
 button.addEventListener('click', login);
 for (const el of [usernameEl, passwordEl]) {
   el.addEventListener('keydown', (e) => {

@@ -8,6 +8,8 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
+	"net/url"
 	"strings"
 	"time"
 
@@ -100,6 +102,11 @@ func NewOIDCService(ctx context.Context, logger *slog.Logger, store oidcStore, i
 		return svc
 	}
 
+	if redirectIsInsecure(cfg.RedirectURL) {
+		logger.Warn("CONSOLE_OIDC_REDIRECT_URL is a plain http:// address. Login codes cross the network unencrypted, and some providers refuse it. Use https://, here and in the provider's registration",
+			"redirectURL", cfg.RedirectURL)
+	}
+
 	provider, err := oidc.NewProvider(ctx, cfg.Issuer)
 	if err != nil {
 		logger.Error("OIDC provider discovery failed; OIDC login is inactive", "issuer", cfg.Issuer, "error", err)
@@ -129,6 +136,21 @@ func NewOIDCService(ctx context.Context, logger *slog.Logger, store oidcStore, i
 	return svc
 }
 
+// redirectIsInsecure reports whether rawURL is plain http to a host other
+// than this machine, which is where providers draw the line too.
+func redirectIsInsecure(rawURL string) bool {
+	u, err := url.Parse(rawURL)
+	if err != nil || u.Scheme != "http" {
+		return false
+	}
+	host := strings.ToLower(u.Hostname())
+	if host == "localhost" || strings.HasSuffix(host, ".localhost") {
+		return false
+	}
+	ip := net.ParseIP(host)
+	return ip == nil || !ip.IsLoopback()
+}
+
 // Configured reports whether OIDC login is available.
 func (o *OIDCService) Configured() bool {
 	return o != nil && o.active
@@ -155,11 +177,11 @@ func (o *OIDCService) AuthorizationURL(ctx context.Context) (string, error) {
 		return "", fmt.Errorf("persist oidc login state: %w", err)
 	}
 
-	url := o.oauth2Cfg.AuthCodeURL(state,
+	authURL := o.oauth2Cfg.AuthCodeURL(state,
 		oauth2.S256ChallengeOption(verifier),
 		oauth2.SetAuthURLParam("nonce", nonce),
 	)
-	return url, nil
+	return authURL, nil
 }
 
 // HandleCallback completes an OIDC login: consumes the single-use login
@@ -172,8 +194,11 @@ func (o *OIDCService) HandleCallback(ctx context.Context, code, state string) (T
 	}
 
 	verifier, nonce, err := o.store.ConsumeOIDCState(ctx, state)
-	if err != nil {
+	if errors.Is(err, ErrNotFound) {
 		return TokenPair{}, ErrInvalidOIDCState
+	}
+	if err != nil {
+		return TokenPair{}, err
 	}
 
 	oauth2Token, err := o.oauth2Cfg.Exchange(ctx, code, oauth2.VerifierOption(verifier))
